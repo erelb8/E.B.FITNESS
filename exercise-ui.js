@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v291';
+  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v292';
 
   var Q = '', MUS = 'all', EQ = 'all', PLACE = 'all', FOR = null, DAY = 0, TARGET = null;
 
@@ -505,5 +505,5 @@
 
   window.EBExUI = { open: open, close: close,
                     fillTrainee: fillTrainee, fillAll: fillAll, fillDay: fillDay,
-                    applyGoal: applyGoal, applyGoalAll: applyGoalAll, goalKey: goalKey, rxKeeps: keepsRx, search: search, setMuscle: setMuscle, setEquip: setEquip, setPlace: setPlace, setPos: setPos, add: add };
+                    applyGoal: applyGoal, applyGoalAll: applyGoalAll, goalKey: goalKey, rxKeeps: keepsRx, isCompound: function (n) { return COMPOUND.test(String(n || '')); }, search: search, setMuscle: setMuscle, setEquip: setEquip, setPlace: setPlace, setPos: setPos, add: add };
 })();

@@ -9,6 +9,7 @@
    ו-touch_trainees), ודף המתאמן האמיתי מול אותו שרת. כל הנתונים מומצאים. */
 const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
+const APPV = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/EB_VERSION='(v\d+)'/) || [])[1];   // הגרסה הנוכחית, לא מספר קבוע
 
 let pass = 0, fail = 0;
 const t = (n, ok, i) => { ok ? pass++ : fail++; console.log((ok ? '✓ ' : '✗ ') + n + (ok ? '' : '  → ' + (i === undefined ? '' : i))); };
@@ -169,7 +170,7 @@ async function serve(p, db) {
   t('בכתיבה צרה, לא כשורה שלמה', writes(null, 'narrow') === 3 && writes(null, 'row') === 0, writes(null, 'narrow') + '/' + writes(null, 'row'));
   t('מה שבמכשיר זהה למה שבשרת', await deviceMatches());
   t('שום דבר אחר בשורות לא השתנה', db.trainees.every(r => core(r) === core(ORIG[r.id])) && db.rejected === 0, db.rejected);
-  t('מונה הגרסה עלה בדיוק באחד, וגרסת האפליקציה נרשמה', db.trainees.every(r => r.private.rev === 6 && r.private.appVer === 'v291'), canon(db.trainees.map(r => [r.private.rev, r.private.appVer])));
+  t('מונה הגרסה עלה בדיוק באחד, וגרסת האפליקציה נרשמה', db.trainees.every(r => r.private.rev === 6 && r.private.appVer === APPV), canon(db.trainees.map(r => [r.private.rev, r.private.appVer])));
   let n0 = writes();
   await runs(3);
   t('שלושה סנכרונים נוספים לא כותבים כלום (אין לולאה)', writes() === n0, writes() - n0);

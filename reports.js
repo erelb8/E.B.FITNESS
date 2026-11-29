@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['reports'] = 'v291';
+  (window.EB_MOD = window.EB_MOD || {})['reports'] = 'v292';
 
   var DAY = 86400000;
 
