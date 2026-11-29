@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['access'] = 'v292';
+  (window.EB_MOD = window.EB_MOD || {})['access'] = 'v293';
 
   /* מצב הגישה של מתאמן אחד */
   function check(t) {

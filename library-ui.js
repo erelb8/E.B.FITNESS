@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['libraryUi'] = 'v292';
+  (window.EB_MOD = window.EB_MOD || {})['libraryUi'] = 'v293';
 
   var Q = '', TYPE = 'all', OPEN = {}, TAB = 'meals';
 
