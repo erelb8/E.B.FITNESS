@@ -15,7 +15,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['sync'] = 'v293';
+  (window.EB_MOD = window.EB_MOD || {})['sync'] = 'v294';
 
   const CFG      = window.EBFIT_CONFIG || { URL: '', ANON: '' };
   const SNAP_KEY = 'ebfit_sync_v1';
@@ -98,7 +98,7 @@
      לרשומה משפטית. */
   const SHARED = ['id', 'name', 'goal', 'program', 'status', 'files', 'meals', 'mealsSelf',
                   'mealsCustom', 'habitsLog', 'foodLog', 'exercisesSelf', 'health', 'weighins', 'termsAccepted',
-                  'checkins'];
+                  'checkins', 'setupState'];
 
   /* גרסת האפליקציה בכל שורה שנדחפת. בשרת (min-client-version.sql)
      שמירה בלי גרסה עדכנית נדחית — כך מכשיר שנשכח פתוח עם גרסה ישנה
@@ -157,6 +157,9 @@
       habitsLog: (r.session_state || {}).habits || null,
       foodLog: (r.session_state || {}).foodLog || null,   // "אכלתי משהו שלא בתפריט"
       checkins: (r.session_state || {}).checkins || [],   // צ׳ק-אין חודשי — לקריאה בלבד
+      /* צעדים ראשונים בדף המתאמן: כניסה אחרונה, מסך הבית, תזכורות, אימון ראשון.
+         לקריאה בלבד, כמו termsAccepted */
+      setupState: (r.session_state || {}).setup || null,
       weighins: r.weighins || [],
       status: r.status,
       _token: r.access_token,

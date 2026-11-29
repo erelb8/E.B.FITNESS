@@ -98,13 +98,15 @@ const remText = p => p.evaluate(() => (document.querySelector('.thm-rem') || {})
     t('נגיעה בהתראת אימון — האימון נפתח לבד', await p.evaluate(() => !!document.querySelector('#categoryModal .dayc.on .srow')));
     t('הכתובת מתנקה, כדי שרענון לא יפתח שוב', await p.evaluate(() => location.search === '' && location.hash === '#tok-remind2'));
     await p.evaluate(() => document.querySelector('[data-category-close]').click()); await p.waitForTimeout(400);
-    t('במסך הבית: הצעה להפעיל תזכורות', !!(await p.$('[data-remind-card] [data-rem="on"]')));
-    await p.tap('[data-remind-card] [data-rem="on"]'); await p.waitForTimeout(700);
-    t('נגיעה אחת מפעילה, וההצעה נעלמת', calls[0] && calls[0][0] === 'trainee_push_subscribe' && !(await p.$('[data-remind-card]')), JSON.stringify(calls[0]));
-    await p.evaluate(() => { localStorage.removeItem('eb_push_tok-remind2'); }); await p.reload(); await p.waitForSelector('.category-tile'); await p.waitForTimeout(1500);
-    await p.tap('[data-remind-later]'); await p.waitForTimeout(300);
+    /* מנובמבר 2026 ההצעה יושבת בכרטיס "צעדים ראשונים" כשהוא מוצג, ולא בכרטיס נפרד */
+    const OFFER = '[data-setup] [data-step="push"] [data-rem="on"], [data-remind-card] [data-rem="on"]';
+    t('במסך הבית: הצעה להפעיל תזכורות', !!(await p.$(OFFER)));
+    await p.tap(OFFER); await p.waitForTimeout(700);
+    t('נגיעה אחת מפעילה, וההצעה נעלמת', calls[0] && calls[0][0] === 'trainee_push_subscribe' && !(await p.$(OFFER)), JSON.stringify(calls[0]));
+    await p.evaluate(() => { localStorage.removeItem('eb_push_tok-remind2'); localStorage.removeItem('ebfit_t_state_tok-remind2'); }); await p.reload(); await p.waitForSelector('.category-tile'); await p.waitForTimeout(1500);
+    await p.tap((await p.$('[data-setup-later]')) ? '[data-setup-later]' : '[data-remind-later]'); await p.waitForTimeout(300);
     await p.reload(); await p.waitForSelector('.category-tile'); await p.waitForTimeout(1500);
-    t('"לא עכשיו" — ההצעה לא חוזרת בפתיחה הבאה', !(await p.$('[data-remind-card]')));
+    t('"אחר כך" — ההצעה לא חוזרת בפתיחה הבאה', !(await p.$(OFFER)));
     t('אין שגיאות', !errs.length, errs.join(' | ')); await c.close(); }
 
   console.log('=== בלי אישור להתראות ===');
