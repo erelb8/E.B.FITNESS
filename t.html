@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v295">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v295">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v296">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v296">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -611,6 +611,45 @@ a.btn{display:inline-block;text-decoration:none;text-align:center}
 .th-week .today span{color:var(--tx);font-weight:700}
 .th-week .fut i{border-style:dashed;opacity:.55}
 html[data-theme="light"] .th-week .on i{color:#FFFFFF}
+/* התוכנית לפי שבועות — פס של כל שבועות התקופה בראש מסך האימון */
+.pw{margin-bottom:12px;padding:12px 12px 10px!important}
+.pw-h{display:flex;align-items:center;gap:10px}
+.pw-h > div{flex:1;min-width:0}
+.pw-k{display:block;font-size:11px;letter-spacing:.12em;color:var(--or);font-weight:800}
+.pw-h b{display:block;font-family:Heebo,sans-serif;font-size:17px;font-weight:800;margin-top:1px}
+.pw-h b small{font-family:inherit;font-size:12.5px;color:var(--mut);font-weight:600}
+.pw-left{flex:none;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.pw-s{display:flex;gap:6px;overflow-x:auto;padding:10px 3px 6px;margin:0 -3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.pw-s::-webkit-scrollbar{display:none}
+.pw-c{flex:none;width:46px;padding:6px 0 5px;border-radius:12px;border:1.5px solid var(--line2);background:var(--ink);color:var(--tx);font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;scroll-snap-align:center;-webkit-tap-highlight-color:transparent}
+.pw-c b{font-family:Heebo,sans-serif;font-size:15px;font-weight:800;line-height:1.1}
+.pw-c i{font-style:normal;font-size:10px;color:var(--mut);line-height:1.2;min-height:12px}
+.pw-c u{position:absolute;top:5px;inset-inline-end:6px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.pw-c.fut{border-style:dashed}
+.pw-c.fut b{color:var(--dim)}
+.pw-c.miss b{color:var(--dim)}
+.pw-c.part{border-color:rgba(var(--or-rgb),.55)}
+.pw-c.full{background:var(--or-soft);border-color:var(--or)}
+.pw-c.full i{color:var(--or)}
+.pw-c.cur{border-color:var(--or);box-shadow:0 0 0 2px rgba(var(--or-rgb),.28)}
+.pw-c.sel{background:var(--or);border-color:var(--or);color:var(--ink)}
+.pw-c.sel b,.pw-c.sel i{color:var(--ink)}
+.pw-c.sel u{background:var(--ink)}
+html[data-theme="light"] .pw-c.sel,html[data-theme="light"] .pw-c.sel b,html[data-theme="light"] .pw-c.sel i{color:#FFFFFF}
+html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
+.pw-d{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:13px;line-height:1.6}
+.pw-dh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.pw-dh b{font-size:14px;font-weight:800}
+.pw-dh span{font-size:11.5px;color:var(--mut)}
+.pw-dh em{margin-inline-start:auto;font-style:normal;font-size:11px;font-weight:800;color:var(--or)}
+.pw-fo{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--or-soft);color:var(--or);border:1px solid rgba(var(--or-rgb),.35);font-size:12px;font-weight:800;margin-bottom:6px}
+.pw-no{white-space:pre-wrap;margin-bottom:8px}
+.pw-m{font-size:12.5px;color:var(--mut)}
+.pw-l{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.pw-l button{display:inline-flex;align-items:center;gap:5px;max-width:100%;background:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 10px 4px 9px;font:inherit;font-size:12px;color:var(--tx);cursor:pointer}
+.pw-l button svg{width:13px;height:13px;flex:none;color:var(--or)}
+.pw-l button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.pw-l button small{flex:none;color:var(--mut);font-size:11px}
 .th-list{margin-top:12px!important}
 /* ראש החלון נשאר במסך; באימון — התקדמות הסטים */
 .cat-top{position:sticky;top:-18px;z-index:6;background:var(--ink);margin:-18px -16px 0;padding:18px 16px 2px}
@@ -672,16 +711,16 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v295">
-<link rel="stylesheet" href="theme-light.css?v=v295">
-<link rel="stylesheet" href="theme.css?v=v295">
+<link rel="stylesheet" href="ui-fx.css?v=v296">
+<link rel="stylesheet" href="theme-light.css?v=v296">
+<link rel="stylesheet" href="theme.css?v=v296">
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v295"></script>
+<script src="theme.js?v=v296"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v295" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v296" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -695,22 +734,22 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v295"></script>
-<script src="config.js?v=v295"></script>
-<script src="meal-library.js?v=v295"></script>
-<script src="exercise-library.js?v=v295"></script>
-<script src="anim.js?v=v295"></script>
-<script src="weight-plan.js?v=v295"></script>
-<script src="progress.js?v=v295"></script>
-<script src="habits.js?v=v295"></script>
-<script src="coach-bot.js?v=v295"></script>
-<script src="progress-chart.js?v=v295"></script>
-<script src="workout-log.js?v=v295"></script>
-<script src="share.js?v=v295"></script>
-<script src="targets.js?v=v295"></script>
-<script src="health.js?v=v295"></script>
-<script src="privacy.js?v=v295"></script>
-<script src="guides.js?v=v295"></script>
+<script src="vendor/supabase.js?v=v296"></script>
+<script src="config.js?v=v296"></script>
+<script src="meal-library.js?v=v296"></script>
+<script src="exercise-library.js?v=v296"></script>
+<script src="anim.js?v=v296"></script>
+<script src="weight-plan.js?v=v296"></script>
+<script src="progress.js?v=v296"></script>
+<script src="habits.js?v=v296"></script>
+<script src="coach-bot.js?v=v296"></script>
+<script src="progress-chart.js?v=v296"></script>
+<script src="workout-log.js?v=v296"></script>
+<script src="share.js?v=v296"></script>
+<script src="targets.js?v=v296"></script>
+<script src="health.js?v=v296"></script>
+<script src="privacy.js?v=v296"></script>
+<script src="guides.js?v=v296"></script>
 <script>
 (function () {
   'use strict';
@@ -1190,7 +1229,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
       paint();
       if (OPEN_CATEGORY) {
         const body = document.querySelector('#categoryModal .category-dialog-body');
-        if (body) body.innerHTML = categoryContent(OPEN_CATEGORY);
+        if (body) { body.innerHTML = categoryContent(OPEN_CATEGORY); if (OPEN_CATEGORY === 'workout') pwCenter(); }
       }
       if (EX_OPEN) refreshExModalBody();
       if (!silent) toast('התוכנית עודכנה');
@@ -2154,7 +2193,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   function refreshWorkoutBody() {
     if (OPEN_CATEGORY !== 'workout') return;
     const body = document.querySelector('#categoryModal .category-dialog-body');
-    if (body) body.innerHTML = categoryContent('workout');
+    if (body) { body.innerHTML = categoryContent('workout'); pwCenter(); }
   }
 
   window.__editW = () => {
@@ -2528,7 +2567,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
         + '<div class="mt" style="font-size:13px;line-height:1.7">ברגע שהמאמן יבנה לך תוכנית אימון היא תופיע כאן. בינתיים אפשר לעיין בספריית התרגילים.</div></div>'
         + exButton()+exBlockSafe();
     if(key==='workout') return EDIT_W ? editBar()+exButton()+planBlock(days)+exBlockSafe()
-                                      : logDateBar()+planBlock(days)+editBar()+exButton()+exBlockSafe();
+                                      : logDateBar()+pwBlockSafe()+planBlock(days)+editBar()+exButton()+exBlockSafe();
     if(key==='food') return libButton()+makerButton()+nutritionDisclaimer()+targetsBlock()+nutritionPlan();
     if(key==='body') return botBody()+bodyMetricsBlock()+healthAlert()+healthFolder()+filesBlock(files);
     if(key==='habits') return habitsScreen();
@@ -2630,6 +2669,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     closeCategory(true);
     if (key === 'log') { WL_SEL = WL_KEEP; WL_CAL = null; WL_KEEP = null; }
     LOG_DATE = key === 'workout' ? LOG_NEXT : null; LOG_NEXT = null;
+    if (key === 'workout') PW_SEL = null;   // כל פתיחה מתחילה מהשבוע הנוכחי
     OPEN_CATEGORY = key;
     /* כפתור "חזור" של הטלפון סוגר את החלון ולא יוצא מהאפליקציה */
     try { if (!(history.state && history.state.ebWin)) history.pushState({ ebWin: 1 }, ''); } catch (e) {}
@@ -2637,6 +2677,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     modal.innerHTML='<div class="category-dialog" role="dialog" aria-modal="true"><div class="cat-top"><div class="category-dialog-head"><div style="flex:1"><h2>'+item[0]+'</h2><p>'+item[1]+'</p></div><button class="category-close" data-category-close aria-label="סגירה">×</button></div>'+(key==='workout'?'<div class="wprog" id="wprog"></div>':'')+'</div><div class="category-dialog-body">'+categoryContent(key)+'</div></div>';
     document.body.appendChild(modal); document.body.style.overflow='hidden';
     wprogPaint();
+    if (key === 'workout') pwCenter();
   }
   /* כמה סטים נעשו ביום הפתוח — בראש חלון האימון, נשאר במסך בגלילה */
   function wprogPaint() {
@@ -3558,6 +3599,135 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   /* יום מוצג אם יש בו תרגיל אמיתי, או לפחות הנחיה אחת לקרוא */
   const dayShown = d => realOf(d).length > 0 || ((d || {}).exercises || []).some(isInfo) || !!String((d || {}).note || '').trim();
   function firstRealDay(days) { const k = days.findIndex(d => realOf(d).length); return k < 0 ? 0 : k; }
+
+  /* ---------- התוכנית לפי שבועות ----------
+     (דצמבר 2026, "שהמתאמנים רואים את התוכנית לפי מספר שבועות")
+     פס של כל שבועות התקופה שהמאמן קבע: באיזה שבוע אני, כמה אימונים
+     עשיתי בכל שבוע, ומה המאמן ביקש לכל שבוע (program.weekPlan —
+     מיקוד והנחיה). נגיעה בשבוע פותחת אותו, נגיעה באימון שנעשה בו
+     פותחת אותו ביומן.
+
+     האורך: planWeeks, ואם אין — planMonths × 4.345, אותו חישוב כמו
+     planOf אצל המאמן וכרטיס "המסע שלך". שבוע נספר מתאריך ההתחלה ולא
+     מיום ראשון, כדי ש"שבוע 3" כאן יהיה שבוע 3 גם אצל המאמן.
+     בלי תאריך התחלה — לא מוצג כלום. */
+  let PW_SEL = null;
+  function pwPlan() {
+    const p = (DATA && DATA.program) || {};
+    const start = String(p.planStart || '').slice(0, 10);
+    const d0 = new Date(start + 'T00:00');
+    if (!start || !isFinite(d0.getTime())) return null;
+    const wk = Math.round(Number(p.planWeeks)), mo = Number(p.planMonths);
+    const total = Math.min(270, wk > 0 ? wk : Math.max(1, Math.round((mo > 0 ? mo : 3) * 4.345)));
+    /* חצות מול חצות, ועיגול: בשבוע של מעבר שעון ההפרש הוא 23 או 25 שעות */
+    const passed = Math.round((new Date(isoLocal(new Date()) + 'T00:00') - d0) / 86400000);
+    const now = passed < 0 ? 0 : Math.floor(passed / 7) + 1;   // 0 = עוד לא התחילה
+    const weeks = [];
+    for (let k = 0; k < total; k++) {
+      const s = new Date(d0); s.setDate(d0.getDate() + k * 7);
+      const e = new Date(s); e.setDate(s.getDate() + 6);
+      weeks.push({ s: isoLocal(s), e: isoLocal(e) });
+    }
+    const wp = Array.isArray(p.weekPlan) ? p.weekPlan : [];
+    return { total, now, ended: now > total, weeks, wp };
+  }
+  function pwLogs(P) {
+    const by = P.weeks.map(() => []), first = P.weeks[0].s, last = P.weeks[P.weeks.length - 1].e;
+    (EXTRAS.logs || []).forEach(l => {
+      const d = String((l && l.date) || '').slice(0, 10);
+      if (!d || d < first || d > last) return;
+      const i = Math.floor(Math.round((new Date(d + 'T00:00') - new Date(first + 'T00:00')) / 86400000) / 7);
+      if (by[i]) by[i].push(l);
+    });
+    by.forEach(a => a.sort((x, y) => String(x.date).localeCompare(String(y.date))));
+    return by;
+  }
+  function pwText(x) { return String((x && x.focus) || '').trim(); }
+  function pwNote(x) { return String((x && x.note) || '').trim(); }
+  const PW_DAY = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+  function pwShort(iso) { const d = new Date(iso + 'T00:00'); return d.getDate() + '.' + (d.getMonth() + 1); }
+  function pwDefault(P) { return P.ended ? P.total : Math.max(1, P.now); }
+  function pwDetail(P, by, k) {
+    const w = P.weeks[k - 1], x = P.wp[k - 1], f = pwText(x), n = pwNote(x);
+    const logs = by[k - 1] || [], goal = realDays().length, cur = P.now === k;
+    let h = '<div class="pw-dh"><b>שבוע ' + k + '</b><span>' + pwShort(w.s) + ' – ' + pwShort(w.e) + '</span>'
+      + (cur ? '<em>השבוע</em>' : '') + '</div>'
+      + (f ? '<span class="pw-fo">' + esc(f) + '</span>' : '')
+      + (n ? '<div class="pw-no">' + esc(n) + '</div>' : '');
+    if (k > P.now) {
+      const d = new Date(w.s + 'T00:00');
+      return h + '<div class="pw-m">מתחיל ביום ' + WL_DAYNAME[d.getDay()] + ' ' + pwShort(w.s)
+        + (f || n ? '' : ' · ממשיכים עם ימי האימון שבתוכנית') + '</div>';
+    }
+    const c = logs.length;
+    let line;
+    if (cur) {
+      line = !goal ? (c ? 'השבוע: ' + heN(c, 'אימון אחד', 'אימונים') : 'עוד אין אימון השבוע')
+        : c >= goal ? (goal === 1 ? 'עשית את האימון של השבוע 💪' : 'עשית את כל ' + goal + ' האימונים של השבוע 💪')
+        : c ? c + ' מתוך ' + goal + ' אימונים · ' + (goal - c === 1 ? 'נשאר אימון אחד' : 'נשארו ' + (goal - c) + ' אימונים')
+        : 'עוד אין אימון השבוע · ' + heN(goal, 'אימון אחד', 'אימונים') + ' בתוכנית';
+    } else {
+      line = !c ? 'לא נרשמו אימונים בשבוע הזה'
+        : goal ? c + ' מתוך ' + goal + ' אימונים' : heN(c, 'אימון אחד', 'אימונים');
+    }
+    h += '<div class="pw-m">' + line + '</div>';
+    if (c) {
+      h += '<div class="pw-l">' + logs.map(l => {
+        const iso = String(l.date).slice(0, 10), d = new Date(iso + 'T00:00');
+        return '<button type="button" data-week="' + esc(iso) + '" aria-label="פתיחה ביומן">'
+          + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          + '<span>' + esc(l.day_name || l.dayName || 'אימון') + '</span>'
+          + '<small>' + PW_DAY[d.getDay()] + ' ' + pwShort(iso) + '</small></button>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
+  function pwBlock() {
+    const P = pwPlan(); if (!P) return '';
+    const by = pwLogs(P), goal = realDays().length;
+    if (!(PW_SEL >= 1 && PW_SEL <= P.total)) PW_SEL = pwDefault(P);
+    const left = P.total - P.now + 1;
+    const head = !P.now
+      ? '<b>מתחילה ב-' + pwShort(P.weeks[0].s) + ' <small>· ' + P.total + ' שבועות</small></b>'
+      : P.ended ? '<b>התוכנית הסתיימה <small>· ' + P.total + ' שבועות</small></b>'
+      : '<b>שבוע ' + P.now + ' <small>מתוך ' + P.total + '</small></b>';
+    const side = !P.now || P.ended ? '' : left === 1 ? 'השבוע האחרון' : 'נשארו ' + left + ' שבועות';
+    let chips = '';
+    for (let k = 1; k <= P.total; k++) {
+      const c = by[k - 1].length, x = P.wp[k - 1];
+      let cls = 'pw-c', sub = '';
+      if (k > P.now) cls += ' fut';
+      else {
+        sub = goal ? c + '/' + goal : String(c || '–');
+        cls += goal && c >= goal ? ' full' : c ? ' part' : (k < P.now ? ' miss' : '');
+        if (k === P.now) cls += ' cur';
+      }
+      if (k === PW_SEL) cls += ' sel';
+      const f = pwText(x);
+      chips += '<button type="button" class="' + cls + '" data-pweek="' + k + '" aria-label="שבוע ' + k
+        + (f ? ' — ' + esc(f) : '') + (k === P.now ? ' (השבוע)' : '') + '">'
+        + (f || pwNote(x) ? '<u></u>' : '') + '<b>' + k + '</b><i>' + sub + '</i></button>';
+    }
+    return '<div class="card pw" id="pwCard"><div class="pw-h"><div><span class="pw-k">התוכנית לפי שבועות</span>' + head + '</div>'
+      + (side ? '<span class="pw-left">' + side + '</span>' : '') + '</div>'
+      + '<div class="pw-s" id="pwStrip" role="tablist">' + chips + '</div>'
+      + '<div class="pw-d" id="pwDetail">' + pwDetail(P, by, PW_SEL) + '</div></div>';
+  }
+  /* בלי ציור מחדש: החלפת השבוע לא מזיזה את הפס ולא את הגלילה */
+  function pwSelect(k) {
+    const P = pwPlan(); if (!P || !(k >= 1 && k <= P.total)) return;
+    PW_SEL = k;
+    document.querySelectorAll('#pwStrip .pw-c').forEach(b => b.classList.toggle('sel', +b.dataset.pweek === k));
+    const d = document.getElementById('pwDetail'); if (d) d.innerHTML = pwDetail(P, pwLogs(P), k);
+  }
+  /* השבוע הנבחר במרכז הפס. ההפרש נמדד על המסך ולא מ-scrollLeft,
+     ולכן נכון גם מימין לשמאל, בכל דפדפן. */
+  function pwCenter() {
+    const s = document.getElementById('pwStrip'); if (!s) return;
+    const c = s.querySelector('.pw-c.sel') || s.querySelector('.pw-c.cur'); if (!c) return;
+    const sr = s.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    s.scrollLeft += (cr.left + cr.width / 2) - (sr.left + sr.width / 2);
+  }
 
   function planBlock(days) {
     if (!days.length && !EDIT_W) return '';
@@ -4961,6 +5131,8 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
       return;
     }
     /* מסך הבית: יום בשבוע או הטבעת → היומן על היום הזה; חצים → אימון אחר */
+    const pwk = e.target.closest('[data-pweek]');
+    if (pwk) { pwSelect(+pwk.dataset.pweek); return; }
     const wk = e.target.closest('[data-week]');
     if (wk) { WL_KEEP = wk.dataset.week; openCategory('log'); return; }
     const hd = e.target.closest('[data-hero-day]');
@@ -5505,6 +5677,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
                protein: Number(String(tg.protein || '').split(/[-–]/)[0]) || 0 };
     } catch (e) { return null; }
   }
+  function pwBlockSafe() { try { return pwBlock(); } catch (e) { return ''; } }
   function journeyBlockSafe() {
     try { return window.EBBot ? EBBot.journeyBlock() : ''; } catch (e) { return ''; }
   }
@@ -5901,6 +6074,6 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   });
 })();
 </script>
-<script src="ui-fx.js?v=v295"></script>
+<script src="ui-fx.js?v=v296"></script>
 </body>
 </html>

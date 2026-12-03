@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['period'] = 'v295';
+  (window.EB_MOD = window.EB_MOD || {})['period'] = 'v296';
 
   var W = 1080, H = 1350, PAD = 80;
   var C = { bg1: '#2b1d13', bg2: '#140d08', card: 'rgba(255,255,255,.045)', line: 'rgba(196,154,108,.22)',
@@ -37,7 +37,7 @@
     var p = (typeof planOf === 'function') ? planOf(t) : null;
     if (mode === 'plan' && p) {
       var end = p.endISO < today ? p.endISO : today;
-      return { from: p.start, to: end, label: p.months + (p.months === 1 ? ' חודש' : ' חודשים'), plan: true };
+      return { from: p.start, to: end, label: p.label || (p.months + (p.months === 1 ? ' חודש' : ' חודשים')), plan: true };
     }
     if (mode === 'joined' && t.joined) return { from: d10(t.joined), to: today, label: 'מאז ההצטרפות' };
     return { from: addDaysISO(today, -89), to: today, label: '90 ימים' };

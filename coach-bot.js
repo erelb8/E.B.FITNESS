@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v295';
+  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v296';
 
   var LOGS = [], WEIGH = [], PROGRAM = null, GOAL = '', HABITS = null, FOOD = null;
 
@@ -249,7 +249,10 @@
     var d0 = new Date(startISO + 'T00:00').getTime();
     if (!isFinite(d0)) return null;
 
-    var total = Math.max(1, Math.round(months * 4.345));
+    /* planWeeks — תוכנית שהמאמן קבע בשבועות (8 שבועות הם 8, לא
+       "חודשיים" שמתעגלים ל-9). כמו planOf בצד המאמן. */
+    var weeks = Math.round(Number(p.planWeeks));
+    var total = isFinite(weeks) && weeks > 0 ? weeks : Math.max(1, Math.round(months * 4.345));
     var passed = Math.floor((Date.now() - d0) / dayMs());
     var weekNow = Math.max(1, Math.floor(passed / 7) + 1);
 
@@ -991,6 +994,18 @@
     h += '<div style="height:9px;border-radius:99px;background:var(--ink);overflow:hidden;margin-bottom:9px">'
       + '<div style="width:' + p.pct + '%;height:100%;border-radius:99px;'
       + 'background:linear-gradient(90deg,var(--or),var(--gold))"></div></div>';
+
+    /* מה המאמן ביקש לשבוע הזה (program.weekPlan) — שורה אחת, והפירוט
+       ברשימת השבועות שבמסך האימון */
+    var wp = (PROGRAM || {}).weekPlan, cw = !p.ended && Array.isArray(wp) ? wp[p.weekNow - 1] : null;
+    var cf = cw && String(cw.focus || '').trim();
+    if (cf) {
+      h += '<div data-category="workout" role="button" tabindex="0" style="display:flex;align-items:center;gap:8px;'
+        + 'margin-bottom:10px;padding:8px 11px;border-radius:10px;border:1px solid var(--or);background:var(--or-soft);cursor:pointer">'
+        + '<span style="font-size:11px;font-weight:800;color:var(--or);letter-spacing:.06em">השבוע</span>'
+        + '<b style="flex:1;min-width:0;font-size:13.5px">' + esc(cf) + '</b>'
+        + '<span class="mt" style="font-size:11.5px">לכל השבועות ›</span></div>';
+    }
 
     h += '<div class="mt" style="font-size:11.5px;line-height:1.6;margin-bottom:13px">'
       + (p.ended

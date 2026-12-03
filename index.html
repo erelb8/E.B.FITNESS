@@ -19,9 +19,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BAUER POWER">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v295">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v295">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v295">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v296">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v296">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v296">
 <meta name="format-detection" content="telephone=no">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -736,15 +736,15 @@ tbody tr:hover{background:var(--panel)}
   .rep-sub{flex-basis:100%;margin-inline-start:106px;min-width:0}
 }
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v295">
-<link rel="stylesheet" href="theme-light.css?v=v295">
-<link rel="stylesheet" href="theme.css?v=v295">
+<link rel="stylesheet" href="ui-fx.css?v=v296">
+<link rel="stylesheet" href="theme-light.css?v=v296">
+<link rel="stylesheet" href="theme.css?v=v296">
 <!-- ערכת הצבע (חום מט / חום ולבן / שחור ולבן) — לפני הציור הראשון, כדי שלא יהבהב -->
-<script src="theme.js?v=v295"></script>
+<script src="theme.js?v=v296"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v295" alt="" width="30" height="30"><span class="brand-word" dir="ltr">BAUER<span class="dot"></span>POWER</span> <small id="brandSub">ניהול מתאמנים</small></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v296" alt="" width="30" height="30"><span class="brand-word" dir="ltr">BAUER<span class="dot"></span>POWER</span> <small id="brandSub">ניהול מתאמנים</small></div>
   <div class="spacer"></div>
   <button class="syncpill s-off" id="syncPill" onclick="go('settings')" title="מצב סנכרון">מקומי בלבד</button>
   <span class="now" id="topDate"></span>
@@ -764,8 +764,8 @@ tbody tr:hover{background:var(--panel)}
 <div id="toast"></div>
 
 <!-- ספריית Supabase מקומית (לא מ-CDN) כדי שהאפליקציה תעבוד גם בלי רשת -->
-<script src="vendor/supabase.js?v=v295"></script>
-<script src="config.js?v=v295"></script>
+<script src="vendor/supabase.js?v=v296"></script>
+<script src="config.js?v=v296"></script>
 
 <script>
 /* =======================================================================
@@ -800,7 +800,7 @@ function age(b){ if(!b) return null; const d=new Date(b), t=new Date(); let a=t.
 
 /* ---------------- אחסון ---------------- */
 const KEY='ebfit_v1';
-const EB_VERSION='v295';   // חייב להתאים ל-VERSION ב-sw.js
+const EB_VERSION='v296';   // חייב להתאים ל-VERSION ב-sw.js
 window.EB_APP_VER=EB_VERSION;   // נשלח בכל שורה — השרת דוחה גרסאות ישנות (sync.js)
 let mem=null, canStore=true;
 function load(){
@@ -3229,28 +3229,61 @@ function setDayPlace(tid,di,k){
    יושב בתוך program, שכבר מסונכרן — בלי מיגרציה בשרת, כמו ההערות.
    תאריך ההתחלה מוצע מ-joined אבל אינו נכתב מעצמו: מתאמן שהצטרף
    לפני שנה והתחיל תוכנית חדשה היום אינו מתחיל בשבוע 52. */
+/* משך בשבועות (דצמבר 2026, "שהמתאמנים רואים את התוכנית לפי מספר
+   שבועות"): planWeeks, כשהוא קיים, קובע את מספר השבועות במדויק —
+   תוכנית של 8 שבועות היא 8 ולא "חודשיים" שמתעגלים ל-9. planMonths
+   נשמר לצידו (מעוגל) כי החבילות והתזכורות לחידוש קוראות אותו. */
 function planOf(t){
   const p=t.program||{};
-  const months=Number(p.planMonths)>0?Number(p.planMonths):null;
+  const weeks=Number(p.planWeeks)>0?Math.round(Number(p.planWeeks)):null;
+  const months=Number(p.planMonths)>0?Number(p.planMonths):(weeks?Math.max(1,Math.round(weeks/4.345)):null);
   const start=String(p.planStart||'').slice(0,10);
   if(!start||!months) return null;
   const d0=new Date(start+'T00:00').getTime();
   if(!isFinite(d0)) return null;
-  const total=Math.max(1,Math.round(months*4.345));
+  const total=weeks||Math.max(1,Math.round(months*4.345));
   const weekNow=Math.max(1,Math.floor((Date.now()-d0)/86400000/7)+1);
   const end=new Date(d0); end.setDate(end.getDate()+total*7-1);
-  return {start,months,total,weekNow,ended:weekNow>total,
+  return {start,months,weeks,total,weekNow,ended:weekNow>total,
+          label:weeks?weeksLabel(weeks):monthsLabel(months),
           left:Math.max(0,total-weekNow+1),
           pct:Math.max(0,Math.min(100,Math.round((weekNow-1)/total*100))),
           endISO:isoOf(end)};
+}
+/* אחרי עריכה של תקופה או של שבוע: אותה שמירה כמו עריכת יום, כדי
+   שבסיס העורך יתעדכן והתוכנית לא תיראה כאילו יש בה שינוי שלא נשמר. */
+function savePlanProg(t){
+  if(window.PROGRAM_BASE_ID===t.id) commitProgram(); else save();
 }
 function startPlan(id){
   const t=tById(id); t.program=t.program||{days:[]};
   t.program.planStart=t.program.planStart||t.joined||todayISO();
   t.program.planMonths=t.program.planMonths||3;
-  save(); render(); toast('תקופת התוכנית הוגדרה');
+  savePlanProg(t); render(); toast('תקופת התוכנית הוגדרה');
 }
 function monthsLabel(m){ return m===1?'חודש אחד':m===2?'חודשיים':m+' חודשים'; }
+function weeksLabel(w){ return w===1?'שבוע אחד':w===2?'שבועיים':w+' שבועות'; }
+/* בחירת המשך: שבועות או חודשים באותה רשימה. הערך "w8" או "m3". */
+function planLenOpts(p){
+  const W=[2,3,4,5,6,8,10,12,14,16,20,24], M=[1,2,3,4,5,6,7,8,9,10,11,12,18,24];
+  if(p.weeks&&W.indexOf(p.weeks)<0){ W.push(p.weeks); W.sort((a,b)=>a-b); }
+  if(!p.weeks&&M.indexOf(p.months)<0){ M.push(p.months); M.sort((a,b)=>a-b); }
+  const cur=p.weeks?'w'+p.weeks:'m'+p.months;
+  const o=(v,l)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+l+'</option>';
+  return '<optgroup label="בשבועות">'+W.map(w=>o('w'+w,weeksLabel(w))).join('')+'</optgroup>'
+    +'<optgroup label="בחודשים">'+M.map(m=>o('m'+m,monthsLabel(m))).join('')+'</optgroup>';
+}
+function setPlanLen(id,v){
+  v=String(v||''); const n=Math.round(Number(v.slice(1))||0); if(!n) return;
+  if(v.charAt(0)==='w') setPlanWeeks(id,n); else setPlanMonths(id,n);
+}
+function setPlanWeeks(id,v){
+  const t=tById(id); if(!t.program) return;
+  const w=Math.min(260,Math.max(1,Math.round(Number(v)||0)));
+  if(!w) return;
+  t.program.planWeeks=w; t.program.planMonths=Math.max(1,Math.round(w/4.345));
+  savePlanProg(t); render(); toast('משך התוכנית: '+weeksLabel(w));
+}
 /* 1–12 ואז 18 ו-24. ערך קיים שאינו ברשימה (למשל 5 אחרי הארכות)
    נוסף לה, כדי שהבחירה תציג את מה ששמור ולא תקפוץ לערך אחר. */
 function planMonthOpts(cur){
@@ -3263,18 +3296,104 @@ function setPlanMonths(id,v){
   const t=tById(id); if(!t.program) return;
   const m=Math.min(60,Math.max(1,Math.round(Number(v)||0)));
   if(!m) return;
-  t.program.planMonths=m; save(); render(); toast('משך התוכנית: '+monthsLabel(m));
+  t.program.planMonths=m; delete t.program.planWeeks;
+  savePlanProg(t); render(); toast('משך התוכנית: '+monthsLabel(m));
 }
 function setPlanStart(id,v){
   const t=tById(id); t.program=t.program||{days:[]};
-  t.program.planStart=String(v||'').slice(0,10); save(); render();
+  t.program.planStart=String(v||'').slice(0,10); savePlanProg(t); render();
 }
 /* הארכה מוסיפה חודשים ואינה נוגעת בתאריך ההתחלה — כך הרצף, אבני
    הדרך וההיסטוריה של המתאמן ממשיכים ברצף ולא מתאפסים. */
 function extendPlan(id,months){
   const t=tById(id); if(!t.program||!t.program.planMonths) return;
   t.program.planMonths=Math.min(60,Number(t.program.planMonths)+months);
-  save(); render(); toast('התוכנית הוארכה ב-'+months+(months===1?' חודש':' חודשים'));
+  savePlanProg(t); render(); toast('התוכנית הוארכה ב-'+months+(months===1?' חודש':' חודשים'));
+}
+/* תוכנית בשבועות מוארכת בשבועות — חודש היה מוסיף 4.345 ומתעגל. */
+function extendPlanWeeks(id,w){
+  const t=tById(id); const p=planOf(t); if(!p||!p.weeks) return;
+  setPlanWeeks(id,p.weeks+w);
+}
+
+/* ---------- התוכנית לפי שבועות ----------
+   לכל שבוע בתקופה המאמן יכול לכתוב מיקוד קצר ("העמסה", "שבוע הקלה")
+   והנחיה למתאמן. המתאמן רואה את רשימת השבועות במסך האימון: באיזה
+   שבוע הוא, מה המאמן ביקש לשבוע הזה, וכמה אימונים עשה בכל שבוע.
+
+   program.weekPlan — מערך לפי מספר השבוע (0 = שבוע 1), כל תא
+   {focus, note} או null. יושב בתוך program, שכבר מסונכרן למתאמן —
+   בלי מיגרציה, כמו planStart. trainee_update_program כותב רק את
+   days, ולכן עריכה של המתאמן לא נוגעת בשבועות. */
+var WEEKP_OPEN = {};
+const WEEK_FOCUS=['בסיס','הסתגלות','העמסה','העמסה +','נפח','עצימות','כוח','שבוע הקלה','שבוע שיאים','מבחן'];
+/* בלוק של 4: שלושה שבועות שבהם מעלים, ושבוע הקלה. */
+const WEEK_FILL=[
+  ['בסיס','להיכנס לקצב: משקל שאפשר לעשות איתו את כל החזרות בטכניקה נקייה, עם 2–3 חזרות ברזרבה.'],
+  ['העמסה','להוסיף מעט משקל או חזרה אחת בכל תרגיל לעומת השבוע הקודם.'],
+  ['העמסה +','השבוע הכי קשה בבלוק: עוד קצת משקל או חזרה, 1–2 חזרות לפני כשל.'],
+  ['שבוע הקלה','אותם תרגילים, בערך חצי מהסטים ומשקל קצת יותר נמוך. הגוף מתאושש ומתחזק לבלוק הבא.']
+];
+function weekPlanOf(t){ const a=(t.program||{}).weekPlan; return Array.isArray(a)?a:[]; }
+function weekFilled(x){ return !!(x&&(String(x.focus||'').trim()||String(x.note||'').trim())); }
+function cleanWeekPlan(t){
+  const a=weekPlanOf(t).map(x=>weekFilled(x)?{focus:String(x.focus||'').trim(),note:String(x.note||'').trim()}:null);
+  while(a.length&&!a[a.length-1]) a.pop();
+  if(a.length) t.program.weekPlan=a; else delete t.program.weekPlan;
+}
+function setWeekPlan(id,i,k,v){
+  const t=tById(id); if(!t||!t.program) return;
+  const a=weekPlanOf(t).slice(); while(a.length<=i) a.push(null);
+  const x=Object.assign({focus:'',note:''},a[i]||{});
+  x[k]=String(v||'').trim().slice(0,k==='focus'?40:400);
+  a[i]=x; t.program.weekPlan=a; cleanWeekPlan(t);
+  savePlanProg(t); render();
+}
+function fillWeekPlan(id){
+  const t=tById(id); const p=planOf(t); if(!p) return;
+  const a=weekPlanOf(t).slice(); let n=0;
+  for(let i=0;i<p.total;i++){
+    if(weekFilled(a[i])) continue;
+    const f=WEEK_FILL[i%4]; a[i]={focus:f[0],note:f[1]}; n++;
+  }
+  if(!n){ toast('כל השבועות כבר מלאים'); return; }
+  t.program.weekPlan=a; cleanWeekPlan(t); WEEKP_OPEN[id]=true;
+  savePlanProg(t); render(); toast(heN(n,'שבוע אחד מולא','שבועות מולאו')+' — אפשר לערוך כל אחד');
+}
+function clearWeekPlan(id){
+  const t=tById(id); if(!t||!t.program||!weekPlanOf(t).some(weekFilled)) return;
+  if(!confirm('למחוק את המיקוד וההנחיות של כל השבועות?')) return;
+  delete t.program.weekPlan; savePlanProg(t); render(); toast('השבועות נוקו');
+}
+function weekPlanEditor(t,p){
+  const a=weekPlanOf(t), set=a.slice(0,p.total).filter(weekFilled).length;
+  const open=!!WEEKP_OPEN[t.id];
+  let h='<div class="noprint" style="margin-top:12px;padding-top:11px;border-top:1px solid var(--line)">'
+   +'<div class="row" style="gap:8px;cursor:pointer;align-items:center" onclick="WEEKP_OPEN[&#39;'+t.id+'&#39;]=!WEEKP_OPEN[&#39;'+t.id+'&#39;];render()">'
+   +'<div style="flex:1;min-width:0"><div style="font-family:Heebo;font-weight:700;font-size:13.5px">התוכנית לפי שבועות</div>'
+   +'<div class="muted" style="font-size:12px">'+(set?set+' מתוך '+p.total+' שבועות עם מיקוד · ':'')+'המתאמן רואה את כל '+p.total+' השבועות במסך האימון</div></div>'
+   +'<span class="muted" style="font-size:12px;white-space:nowrap">'+(open?'סגירה ▴':'עריכה ▾')+'</span></div>';
+  if(!open) return h+'</div>';
+  h+='<datalist id="wkFocusList">'+WEEK_FOCUS.map(f=>'<option value="'+esc(f)+'">').join('')+'</datalist>'
+   +'<div class="muted" style="font-size:12px;line-height:1.6;margin:8px 0 10px">מיקוד קצר והנחיה לכל שבוע. שבוע בלי כלום מוצג למתאמן עם ימי האימון הרגילים.</div>'
+   +'<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'
+   +'<button class="btn sm ghost" onclick="fillWeekPlan(&#39;'+t.id+'&#39;)">מילוי מהיר: 3 שבועות העמסה + שבוע הקלה</button>'
+   +(set?'<button class="btn sm ghost" onclick="clearWeekPlan(&#39;'+t.id+'&#39;)">ניקוי</button>':'')
+   +'</div>';
+  const d0=new Date(p.start+'T00:00');
+  for(let i=0;i<p.total;i++){
+    const x=a[i]||{}, cur=!p.ended&&p.weekNow===i+1;
+    const s=new Date(d0); s.setDate(d0.getDate()+i*7); const e=new Date(s); e.setDate(s.getDate()+6);
+    h+='<div style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 9px;margin-bottom:6px;border-radius:10px;'
+     +'border:1px solid '+(cur?'var(--or)':'var(--line)')+';background:'+(cur?'rgba(var(--or-rgb),.08)':'transparent')+'">'
+     +'<span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:Heebo;font-weight:800;font-size:12.5px;'
+     +(cur?'background:var(--or);color:#140d08':'border:1px solid var(--line2)')+'">'+(i+1)+'</span>'
+     +'<span class="muted" style="font-size:12px;min-width:104px">'+fmtDate(isoOf(s))+' – '+fmtDate(isoOf(e))+(cur?' · <b style="color:var(--or)">עכשיו</b>':'')+'</span>'
+     +'<input class="f" list="wkFocusList" maxlength="40" style="flex:1 1 120px;min-width:110px" placeholder="מיקוד (למשל: העמסה)" value="'+esc(x.focus||'')+'" onchange="setWeekPlan(&#39;'+t.id+'&#39;,'+i+',&#39;focus&#39;,this.value)">'
+     +'<input class="f" maxlength="400" style="flex:3 1 200px;min-width:160px" placeholder="הנחיה למתאמן לשבוע הזה" value="'+esc(x.note||'')+'" onchange="setWeekPlan(&#39;'+t.id+'&#39;,'+i+',&#39;note&#39;,this.value)">'
+     +'</div>';
+  }
+  return h+'</div>';
 }
 function planCard(t){
   const p=planOf(t);
@@ -3282,7 +3401,7 @@ function planCard(t){
     return '<div class="card" style="margin-bottom:12px">'
      +'<div style="font-family:Heebo;font-weight:700;font-size:14px;margin-bottom:5px">תקופת התוכנית</div>'
      +'<div class="muted" style="font-size:13px;line-height:1.6;margin-bottom:11px">'
-     +'עוד לא הוגדרה. ברגע שתגדיר, המתאמן יראה בדף שלו "שבוע X מתוך Y" ואת אבני הדרך שלו.</div>'
+     +'עוד לא הוגדרה. ברגע שתגדיר, המתאמן יראה בדף שלו את התוכנית לפי שבועות — "שבוע X מתוך Y", מה ביקשת לכל שבוע ואבני הדרך שלו.</div>'
      +'<button class="btn sm" onclick="startPlan(&#39;'+t.id+'&#39;)">התחלת מעקב'
      +(t.joined?' מ-'+fmtDate(t.joined):'')+'</button></div>';
   }
@@ -3295,7 +3414,7 @@ function planCard(t){
    +'<div style="height:7px;border-radius:99px;background:var(--ink);overflow:hidden;margin-bottom:10px">'
    +'<div style="width:'+p.pct+'%;height:100%;background:'+col+'"></div></div>'
    +'<div class="muted" style="font-size:12.5px;line-height:1.6;margin-bottom:12px">'
-   +p.months+(p.months===1?' חודש':' חודשים')+' · '+fmtDate(p.start)+' – '+fmtDate(p.endISO)
+   +p.label+(p.weeks?'':' ('+p.total+' שבועות)')+' · '+fmtDate(p.start)+' – '+fmtDate(p.endISO)
    +(p.ended?' · הרצף והשיאים של המתאמן נשמרו':' · נותרו '+p.left+(p.left===1?' שבוע':' שבועות'))
    +'</div>'
    +'<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">'
@@ -3303,13 +3422,16 @@ function planCard(t){
    +'<input class="f" type="date" style="width:150px" value="'+esc(p.start)+'" '
    +'onchange="setPlanStart(&#39;'+t.id+'&#39;,this.value)">'
    +'<label class="muted" style="font-size:12.5px">משך</label>'
-   +'<select class="f" style="width:auto" onchange="setPlanMonths(&#39;'+t.id+'&#39;,this.value)">'
-   +planMonthOpts(p.months).map(o=>'<option value="'+o[0]+'"'+(Number(o[0])===p.months?' selected':'')+'>'+o[1]+'</option>').join('')
+   +'<select class="f" style="width:auto" onchange="setPlanLen(&#39;'+t.id+'&#39;,this.value)">'
+   +planLenOpts(p)
    +'</select>'
    +'<div style="flex:1"></div>'
    +'<span class="muted" style="font-size:12.5px">הארכה</span>'
-   +[1,3,6].map(m=>'<button class="btn sm ghost" onclick="extendPlan(&#39;'+t.id+'&#39;,'+m+')">+'+m+'</button>').join('')
+   +(p.weeks
+     ? [1,2,4].map(w=>'<button class="btn sm ghost" title="'+weeksLabel(w)+'" onclick="extendPlanWeeks(&#39;'+t.id+'&#39;,'+w+')">+'+w+' שב׳</button>').join('')
+     : [1,3,6].map(m=>'<button class="btn sm ghost" onclick="extendPlan(&#39;'+t.id+'&#39;,'+m+')">+'+m+'</button>').join(''))
    +'</div>'
+   +weekPlanEditor(t,p)
    /* תמונת סיכום — בולטת כשהתקופה נגמרה או בשבועיים האחרונים שלה */
    +(window.EBPeriod?'<button class="btn sm'+(p.ended||p.left<=2?'':' ghost')+'" style="margin-top:10px" onclick="EBPeriod.open(&#39;'+t.id+'&#39;)">סיכום תקופה · תמונה למתאמן</button>':'')
    +'</div>';
@@ -5083,45 +5205,45 @@ if (location.protocol === 'file:') {
 }
 </script>
 
-<script src="health.js?v=v295"></script>
-<script src="privacy.js?v=v295"></script>
-<script src="backup.js?v=v295"></script>
-<script src="reorder.js?v=v295"></script>
-<script src="access.js?v=v295"></script>
-<script src="analysis.js?v=v295"></script>
-<script src="reports.js?v=v295"></script>
-<script src="business.js?v=v295"></script>
-<script src="team.js?v=v295"></script>
-<script src="intake.js?v=v295"></script>
-<script src="files.js?v=v295"></script>
-<script src="builder.js?v=v295"></script>
-<script src="import-program.js?v=v295"></script>
-<script src="program-templates.js?v=v295"></script>
-<script src="workout-log.js?v=v295"></script>
-<script src="tracking.js?v=v295"></script>
-<script src="metrics.js?v=v295"></script>
-<script src="targets.js?v=v295"></script>
-<script src="weight-plan.js?v=v295"></script>
-<script src="meal-library.js?v=v295"></script>
+<script src="health.js?v=v296"></script>
+<script src="privacy.js?v=v296"></script>
+<script src="backup.js?v=v296"></script>
+<script src="reorder.js?v=v296"></script>
+<script src="access.js?v=v296"></script>
+<script src="analysis.js?v=v296"></script>
+<script src="reports.js?v=v296"></script>
+<script src="business.js?v=v296"></script>
+<script src="team.js?v=v296"></script>
+<script src="intake.js?v=v296"></script>
+<script src="files.js?v=v296"></script>
+<script src="builder.js?v=v296"></script>
+<script src="import-program.js?v=v296"></script>
+<script src="program-templates.js?v=v296"></script>
+<script src="workout-log.js?v=v296"></script>
+<script src="tracking.js?v=v296"></script>
+<script src="metrics.js?v=v296"></script>
+<script src="targets.js?v=v296"></script>
+<script src="weight-plan.js?v=v296"></script>
+<script src="meal-library.js?v=v296"></script>
 <!-- חלקים של המאמן בלבד (תאילנדי, פירות). לא נטען ב-t.html בכוונה. -->
-<script src="meal-extra.js?v=v295"></script>
-<script src="progress-chart.js?v=v295"></script>
-<script src="notes.js?v=v295"></script>
-<script src="notes-ui.js?v=v295"></script>
-<script src="guides.js?v=v295"></script>
-<script src="library-ui.js?v=v295"></script>
-<script src="menu-auto.js?v=v295"></script>
-<script src="period-card.js?v=v295"></script>
-<script src="ui-fx.js?v=v295"></script>
-<script src="export-plan.js?v=v295"></script>
-<script src="cardio.js?v=v295"></script>
-<script src="cardio-ui.js?v=v295"></script>
-<script src="exercise-library.js?v=v295"></script>
-<script src="exercise-ui.js?v=v295"></script>
-<script src="video.js?v=v295"></script>
-<script src="anim.js?v=v295"></script>
-<script src="meals.js?v=v295"></script>
-<script src="sync.js?v=v295"></script>
+<script src="meal-extra.js?v=v296"></script>
+<script src="progress-chart.js?v=v296"></script>
+<script src="notes.js?v=v296"></script>
+<script src="notes-ui.js?v=v296"></script>
+<script src="guides.js?v=v296"></script>
+<script src="library-ui.js?v=v296"></script>
+<script src="menu-auto.js?v=v296"></script>
+<script src="period-card.js?v=v296"></script>
+<script src="ui-fx.js?v=v296"></script>
+<script src="export-plan.js?v=v296"></script>
+<script src="cardio.js?v=v296"></script>
+<script src="cardio-ui.js?v=v296"></script>
+<script src="exercise-library.js?v=v296"></script>
+<script src="exercise-ui.js?v=v296"></script>
+<script src="video.js?v=v296"></script>
+<script src="anim.js?v=v296"></script>
+<script src="meals.js?v=v296"></script>
+<script src="sync.js?v=v296"></script>
 <script>
 /* =================== חיבור הסנכרון לאפליקציה =================== */
 
