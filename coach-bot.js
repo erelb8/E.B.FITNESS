@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v295';
 
   var LOGS = [], WEIGH = [], PROGRAM = null, GOAL = '', HABITS = null, FOOD = null;
 
@@ -603,11 +603,11 @@
     /* נעלם */
     var twNow = thisWeek(), weekFull = twNow.planned && twNow.done >= twNow.planned;
     if (c.lastAt !== null && c.lastAt >= 10) {
-      out.push({ tone: 'warn', icon: '⏳', title: 'לא התאמנת ' + c.lastAt + ' ימים',
+      out.push({ tone: 'warn', icon: '⏳', title: 'לא התאמנת ' + (Number(c.lastAt) === 1 ? 'יום אחד' : c.lastAt + ' ימים') ,
         text: 'הכושר לא נעלם בשבוע, אבל ההרגל כן. תחזור לאימון אחד קצר — זה מספיק כדי לחזור למסלול.' });
     } else if (c.planned && c.perWeek + 0.01 < c.planned * 0.6 && !weekFull) {
       out.push({ tone: 'warn', icon: '📉', title: 'פחות אימונים מהתוכנית',
-        text: 'בחודש האחרון ' + c.last4Weeks + ' אימונים, בערך ' + c.perWeek
+        text: 'בחודש האחרון ' + (Number(c.last4Weeks) === 1 ? 'אימון אחד' : c.last4Weeks + ' אימונים') + ', בערך ' + c.perWeek
             + ' בשבוע, מול ' + c.planned + ' שתוכננו. עדיף יעד נמוך יותר שאתה עומד בו, מאשר יעד שמתפספס כל שבוע.' });
     }
 
@@ -623,7 +623,7 @@
       out.push({ tone: 'good', icon: '🏆', title: 'שיא חדש ב' + p.name,
         text: 'האימון האחרון היה הכי חזק שלך בתרגיל הזה — ' + r1(p.last.w) + ' ק״ג'
             + (p.last.reps ? ' ל-' + p.last.reps + ' חזרות' : '') + '. '
-            + (prs.length > 1 ? 'ועוד ' + (prs.length - 1) + ' תרגילים בשיא. ' : '')
+            + (prs.length > 2 ? 'ועוד ' + (prs.length - 1) + ' תרגילים בשיא. ' : prs.length === 2 ? 'ועוד תרגיל אחד בשיא. ' : '')
             + 'זה בדיוק איך שזה אמור להיראות.' });
     }
 
@@ -681,7 +681,7 @@
             + (tw.left === 1 ? 'עוד אחד ואתה סוגר שבוע מלא.' : 'יש עוד זמן לסגור את השבוע במלואו.') });
     } else if (tw.planned && tw.done >= tw.planned) {
       out.push({ tone: 'good', icon: '✅', title: 'סגרת את השבוע',
-        text: 'כל ' + tw.planned + ' האימונים שתוכננו בוצעו. שבועות מלאים הם מה שמביא תוצאות לאורך זמן.' });
+        text: (Number(tw.planned) === 1 ? 'האימון שתוכנן בוצע' : 'כל ' + tw.planned + ' האימונים שתוכננו בוצעו') + '. שבועות מלאים הם מה שמביא תוצאות לאורך זמן.' });
     }
 
     /* נפח: המדד שזז כשהמשקל עומד. מוצג רק כשיש מספיק אימונים
@@ -735,14 +735,14 @@
   function block(opts) {
     var msgs = messages(opts);
     var c = consistency();
-    var COL = { good: 'var(--ok)', warn: '#D9605A', info: 'var(--cop)' };
+    var COL = { good: 'var(--ok)', warn: 'var(--warn,#D8A23F)', info: 'var(--cop)' };
 
     var h = '<div class="card bot-card" style="margin-bottom:12px">'
       + '<div class="row" style="align-items:center;gap:9px;margin-bottom:10px">'
       + '<span class="bot-dot"></span>'
       + '<div style="flex:1;font-family:Heebo;font-weight:700;font-size:15px">המאמן החכם</div>'
       + (c.last4Weeks
-          ? '<span class="mt" style="font-size:11.5px">' + c.last4Weeks + ' אימונים ב-4 שבועות</span>'
+          ? '<span class="mt" style="font-size:11.5px">' + (Number(c.last4Weeks) === 1 ? 'אימון אחד' : c.last4Weeks + ' אימונים') + ' ב-4 שבועות</span>'
           : '')
       + '</div>';
 
@@ -1009,11 +1009,11 @@
     var prCount = trends().filter(function (x) { return x.isPR && x.sessions >= 2; }).length;
     if (prCount) {
       chips.push('<span class="jr-chip" style="color:var(--ok);border-color:rgba(221,191,142,.45);'
-        + 'background:rgba(221,191,142,.1)">' + prCount + ' שיאים</span>');
+        + 'background:rgba(221,191,142,.1)">' + (prCount === 1 ? 'שיא אחד' : prCount + ' שיאים') + '</span>');
     }
     var c = consistency();
     if (c.last4Weeks) {
-      chips.push('<span class="jr-chip">' + c.last4Weeks + ' אימונים בחודש</span>');
+      chips.push('<span class="jr-chip">' + (Number(c.last4Weeks) === 1 ? 'אימון אחד' : c.last4Weeks + ' אימונים') + ' בחודש</span>');
     }
     if (chips.length) {
       h += '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px">' + chips.join('') + '</div>';

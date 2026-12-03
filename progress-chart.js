@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['chart'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['chart'] = 'v295';
 
   var STATE = {};      // לכל פאנל: הדיווחים, התרגיל, המדד, טבלה או גרף
   var GEO = {};        // רוחב הציור לכל פאנל — בשביל מיקום החלונית הצפה
@@ -190,13 +190,13 @@
       sum = '<div class="pc-sum">'
         + '<span><b dir="ltr" class="' + (pct > 0 ? 'pc-up' : pct < 0 ? 'pc-down' : '') + '">' + (pct > 0 ? '+' : '') + pct + '%</b> ב-' + weeks + (weeks === 1 ? ' שבוע' : ' שבועות') + '</span>'
         + (perMonth != null ? '<span>מגמה <b dir="ltr">' + (perMonth > 0 ? '+' : '') + perMonth + '%</b> לחודש</span>' : '')
-        + '<span>' + P.length + ' אימונים</span></div>';
+        + '<span>' + (P.length === 1 ? 'אימון אחד' : P.length + ' אימונים') + '</span></div>';
     }
     var chips = names.slice(0, 8).map(function (n) {
       return '<button class="pc-chip' + (n === st.ex ? ' on' : '') + '" data-pcex="' + esc(n) + '" data-pcid="' + id + '">'
         + esc(n) + ' <span>' + by[n].length + '</span></button>';
     }).join('');
-    var more = names.length > 8 ? '<select class="pc-more" data-pcsel="' + id + '"><option value="">עוד ' + (names.length - 8) + ' תרגילים…</option>'
+    var more = names.length > 8 ? '<select class="pc-more" data-pcsel="' + id + '"><option value="">' + (names.length - 8 === 1 ? 'עוד תרגיל אחד…' : 'עוד ' + (names.length - 8) + ' תרגילים…') + '</option>'
       + names.slice(8).map(function (n) { return '<option' + (n === st.ex ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' : '';
     var mks = Object.keys(METRICS).map(function (k) {
       return '<button class="pc-seg' + (k === st.mk ? ' on' : '') + '" data-pcmk="' + k + '" data-pcid="' + id + '">' + METRICS[k].label + '</button>';

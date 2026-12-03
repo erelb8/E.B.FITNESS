@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['wlog'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['wlog'] = 'v295';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -186,6 +186,61 @@
      שנמדד בזמן אינם "משקל גבוה" — שם אין תוויות. */
   var FLEX_RE = /מוביליטי|מתיח|גמישות|mobility|stretch/i;
   function isFlexDay(day) { return FLEX_RE.test(String((day || {}).name || '')); }
+
+  /* ---------- כמה אימונים בשבוע (דצמבר 2026) ----------
+     מספר הימים בתוכנית אינו מספר האימונים בשבוע: תוכנית היא גם ספרייה של
+     ימים — שלושה מחזורים של ארבעה אימונים (13 ימים), ימים חלופיים לבית,
+     שבוע שלם של אירובי, מוביליטי, מתיחות ומבחן מקסימום. עד אז כל יום נספר:
+     היעד הקלורי חושב לפי "אימון פעמיים ביום" למי שיש לו 11 ימים בתוכנית,
+     והמתאמן ראה "0 מתוך 13 השבוע".
+     הסדר: מה שהמתאמן ענה בשאלון ("ימים בשבוע"), ואם אין — ימי הכוח
+     והאירובי בתוכנית, בלי מוביליטי, מתיחות, התאוששות ומבחן מקסימום, לכל
+     היותר 2 ימי אירובי ו-7 בסך הכול. */
+  var CARDIO_DAY_RE = /^\s*אירובי|\bZ[1-5]\b|אינטרוול/i;
+  var SKIP_DAY_RE = /מבחן מקסימום|התאוששות/;
+  function dayKind(day) {
+    var name = String((day || {}).name || '');
+    if (!realCount(day)) return 'empty';
+    if (isFlexDay(day) || SKIP_DAY_RE.test(name)) return 'extra';
+    var ex = ((day || {}).exercises || []).filter(isReal);
+    if (CARDIO_DAY_RE.test(name) || ex.every(function (e) { return /^\s*אירובי/.test(String(e.name || '')); })) return 'cardio';
+    return 'strength';
+  }
+  function weekSessions(program, declared) {
+    var d = Number(declared);
+    if (isFinite(d) && d >= 1 && d <= 14) return { n: Math.round(d), src: 'intake' };
+    var s = 0, c = 0;
+    ((program || {}).days || []).forEach(function (day) {
+      var k = dayKind(day);
+      if (k === 'strength') s++; else if (k === 'cardio') c++;
+    });
+    if (!s && !c) return { n: 0, src: 'none' };
+    return { n: Math.min(7, s + Math.min(2, c)), src: 'program', strength: s, cardio: c };
+  }
+
+  /* ---------- המטרה הכתובה: חיטוב / מסה / שמירה ----------
+     מקור אחד ליעד הקלורי (metrics.js) ולמעקב (tracking.js). עד דצמבר 2026
+     כל אחד חיפש בעצמו, וגם בהערות של המאמן — "ירידה בגב התחתון" הייתה
+     הופכת מתאמן לחיטוב. "העלאת משקל" ו"מסת השריר" לא זוהו בכלל, והמתאמן
+     קיבל יעד שמירה. כשכתובות שתי מטרות נשאר הכלל הישן (מסה), והמאמן
+     מכריע בבחירה הידנית; mixed מסמן את זה. */
+  var MASS_RE = /מסה|מסת|היפרטרופ|לעלות|העלאת משקל|להעלות משקל|עלי?יה במשקל|בניית שריר|לבנות שריר/g;
+  var CUT_RE  = /חיטוב|לחטב|להתחטב|חטוב|ירידה(?!\s+ב(?:לחץ|דופק|כאב|סוכר|כולסטרול))|לרזות|להרזות|לרדת|הרזי|דיאטה|שומן|להחטיב|הורדת משקל|להוריד(?!\s+(?:את\s+)?(?:ה?לחץ|ה?דופק|ה?כאב|ה?סוכר|ה?כולסטרול|עומס))|צמצום היקפים|לצמצם היקפים/g;
+  /* מילה שלפניה שלילה באותו משפטון אינה מטרה: "לא לרדת במשקל", "בלי לאבד
+     מסת שריר", "לא לעלות יותר מדי". בלי זה הראשון קיבל גירעון קלורי והשני עודף. */
+  var NEG_BEFORE = /(?:^|[\s,.;:\/(])(?:לא|בלי|ללא|מבלי|אל)\s+(?:\S+\s+)?$/;
+  function goalHit(re, s) {
+    var m; re.lastIndex = 0;
+    while ((m = re.exec(s))) {
+      if (!NEG_BEFORE.test(s.slice(Math.max(0, m.index - 16), m.index))) { re.lastIndex = 0; return true; }
+    }
+    return false;
+  }
+  function goalKind(text) {
+    var s = String(text || '');
+    var m = goalHit(MASS_RE, s), c = goalHit(CUT_RE, s);
+    return { kind: m ? 'mass' : c ? 'cut' : 'keep', mixed: m && c };
+  }
   function setRoles(ex, day) {
     ex = ex || {};
     if (day && isFlexDay(day)) return null;
@@ -224,6 +279,7 @@
     setRoles: setRoles, rolesLine: rolesLine, isFlexDay: isFlexDay,
     ROLE_LABEL: ROLE_LABEL, SETS_GUIDE: SETS_GUIDE,
     isInfo: isInfo, isReal: isReal, realCount: realCount,
+    dayKind: dayKind, weekSessions: weekSessions, goalKind: goalKind,
     draftOf: draftOf, setKey: setKey,
     buildEntries: buildEntries, volumeOf: volumeOf, lastTimeOf: lastTimeOf,
     esc: esc, num: num, r1: r1

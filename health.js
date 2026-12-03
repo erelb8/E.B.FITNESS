@@ -25,7 +25,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['health'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['health'] = 'v295';
 
   /* ---------- שבע שאלות הסינון ---------- */
   /* כל אחת מהן, אם נענתה ב'כן', מחייבת אישור רופא לפני תחילת אימון. */
@@ -123,6 +123,14 @@
   /* גיל מתוך 'תאריך לידה / גיל' — הערך יכול להיות גיל או תאריך */
   function ageOf(t, ans) {
     var raw = norm((ans && ans.birthOrAge) || (t && t.birthOrAge) || (t && t.age) || '');
+    /* מתאמן שנוסף בטופס ולא דרך שאלון הקליטה: תאריך הלידה יושב ב-t.birth.
+       עד דצמבר 2026 הוא לא נקרא, והסינון לפי גיל לא רץ אצלו בכלל. */
+    var iso = String((t && t.birth) || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!raw && iso) {
+      var now = new Date(), yrs = now.getFullYear() - +iso[1];
+      if ((now.getMonth() + 1) * 100 + now.getDate() < +iso[2] * 100 + +iso[3]) yrs--;
+      return yrs > 0 && yrs < 120 ? yrs : null;
+    }
     if (!raw) return null;
     var n = raw.match(/^\s*(\d{1,2})\s*$/);
     if (n) return +n[1];
@@ -244,15 +252,15 @@
 
   /* ---------- תצוגה ---------- */
   var LABEL = {
-    red:     { t: 'נדרש אישור רופא', c: '#C0392B', bg: 'rgba(192,57,43,.10)' },
-    amber:   { t: 'התאמות נדרשות',   c: '#B9770E', bg: 'rgba(185,119,14,.10)' },
-    green:   { t: 'תקין',            c: '#B08A5A', bg: 'rgba(176,138,90,.10)' },
-    unknown: { t: 'חסר מידע',        c: '#6B5B47', bg: 'rgba(107,91,71,.10)' }
+    red:     { t: 'נדרש אישור רופא', c: 'var(--bad)', bd: 'rgba(217,96,90,.35)', bg: 'rgba(192,57,43,.10)' },
+    amber:   { t: 'התאמות נדרשות',   c: 'var(--warn)', bd: 'rgba(185,119,14,.35)', bg: 'rgba(185,119,14,.10)' },
+    green:   { t: 'תקין',            c: 'var(--ok)', bd: 'rgba(176,138,90,.3)', bg: 'rgba(176,138,90,.10)' },
+    unknown: { t: 'חסר מידע',        c: 'var(--dim)', bd: 'rgba(151,135,116,.3)', bg: 'rgba(107,91,71,.10)' }
   };
   function badge(level) {
     var L = LABEL[level] || LABEL.unknown;
     return '<span style="display:inline-block;font-weight:800;font-size:12px;padding:3px 10px;'
-         + 'border-radius:20px;color:' + L.c + ';background:' + L.bg + ';border:1px solid ' + L.c + '33">'
+         + 'border-radius:20px;color:' + L.c + ';background:' + L.bg + ';border:1px solid ' + L.bd + '">'
          + L.t + '</span>';
   }
 
@@ -261,7 +269,7 @@
     var r = screen(t, null);
     var L = LABEL[r.level] || LABEL.unknown;
 
-    var h = '<div class="card" style="border-color:' + L.c + '44;background:' + L.bg + '">'
+    var h = '<div class="card" style="border-color:' + L.bd + ';background:' + L.bg + '">'
       + '<div class="row" style="margin-bottom:8px"><h3 style="flex:1;font-size:15px">סינון בריאות</h3>'
       + badge(r.level) + '</div>';
 
@@ -323,13 +331,18 @@
   function toggleCert(id) {
     var t = S.trainees.find(function (x) { return x.id === id; });
     if (!t) return;
-    t.health = t.health || {};
-    if (t.health.certFile) {
+    /* הסימון נשמר ב-t.healthCert, שדה של המאמן. עד דצמבר 2026 הוא נכתב רק
+       לתוך t.health — ההצהרה שנקראת מהשרת ולעולם לא נדחפת אליו — ולכן נעלם
+       בסנכרון הבא. sync.js מחזיר אותו לתוך health בכל משיכה. */
+    if (!t.health || typeof t.health !== 'object') t.health = {};
+    if (t.health.certFile || t.healthCert) {
       delete t.health.certFile;
       delete t.health.certAt;
+      delete t.healthCert;
     } else {
+      t.healthCert = { at: todayISO() };
       t.health.certFile = 'confirmed';
-      t.health.certAt = todayISO();
+      t.health.certAt = t.healthCert.at;
     }
     save();
     render();
@@ -363,7 +376,7 @@
     if (!rows.length) return h + '<div class="empty">אין מתאמנים פעילים.</div>';
 
     if (needs.length) {
-      h += '<div class="card" style="border-color:' + LABEL.red.c + '55;background:' + LABEL.red.bg + '">'
+      h += '<div class="card" style="border-color:' + LABEL.red.bd + ';background:' + LABEL.red.bg + '">'
         + '<h3 style="font-size:15px;margin-bottom:8px;color:' + LABEL.red.c + '">'
         + 'לבקש אישור רופא מ-' + needs.length + ' מתאמנים</h3>'
         + '<div style="font-size:13.5px;line-height:1.8">'
@@ -381,10 +394,10 @@
 
     rows.forEach(function (x) {
       h += '<tr>'
-        + '<td><b>' + esc(x.t.name) + '</b></td>'
-        + '<td>' + badge(x.r.level) + '</td>'
+        + '<td style="white-space:nowrap"><b>' + esc(x.t.name) + '</b></td>'
+        + '<td style="white-space:nowrap">' + badge(x.r.level) + '</td>'
         + '<td class="muted" style="font-size:12px">' + (x.r.signed ? 'נחתמה' : 'חסרה') + '</td>'
-        + '<td style="font-size:12.5px">' + esc((x.r.reasons[0] || '—').slice(0, 90)) + '</td>'
+        + '<td style="font-size:12.5px;min-width:190px">' + esc((x.r.reasons[0] || '—').slice(0, 90)) + '</td>'
         + '<td><button class="btn sm ghost" onclick="go(\'trainee\',\'' + x.t.id + '\')">פתיחה</button></td>'
         + '</tr>';
     });

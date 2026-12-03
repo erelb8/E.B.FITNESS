@@ -10,7 +10,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['intake'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['intake'] = 'v295';
 
   /* ---------- מילון: תווית בשאלון -> שדה במערכת ---------- */
   /* הסדר משנה — הביטוי הראשון שמתאים מנצח, ולכן ביטויים ארוכים
@@ -486,7 +486,7 @@
 
     var healthEl = document.getElementById('ik_health');
     if (healthEl && healthEl.value.trim()) {
-      t.health = healthEl.value.trim();
+      t.healthNote = healthEl.value.trim();
       var hok = document.getElementById('ik_hok');
       t.healthOk = hok ? hok.checked : false;
       if (!S.features.health) S.features.health = true;   // אחרת ההצהרה לא תוצג

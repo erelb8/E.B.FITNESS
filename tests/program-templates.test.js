@@ -206,7 +206,7 @@ const click = (p, sel) => p.click(sel).then(() => p.waitForTimeout(200));
     await click(p, 'button:has-text("תצוגה מקדימה")');
     const pv = await text(p);
     t(label + ': תצוגה — בית, חיטוב, בלי ציוד מכון', /גובלט סקוואט/.test(pv) && !/משיכת פולי עליון|לחיצת רגליים/.test(pv), pv.slice(0, 300));
-    t(label + ': שני כפתורים — להחליף או להוסיף', /להחליף את התוכנית של/.test(pv) && /להוסיף אחרי 4 הימים שלו/.test(pv));
+    t(label + ': שני כפתורים — להחליף או להוסיף', /להחליף את התוכנית של/.test(pv) && /להוסיף אחרי 4 הימים הקיימים/.test(pv));
     await click(p, 'button:has-text("להחליף את התוכנית של")');
     let s = await p.evaluate(() => { const x = tById('a1'); return { n: x.program.days.length, d0: x.program.days[0].name, pl: x.program.days[0].place, note: x.program.note || '',
       base: JSON.stringify(window.PROGRAM_BASE) === JSON.stringify(x.program), saves: window.__saves, tg: JSON.stringify(x.program.targets) }; });
@@ -243,7 +243,7 @@ const click = (p, sel) => p.click(sel).then(() => p.waitForTimeout(200));
     await p.waitForTimeout(200);
     await click(p, 'button:has-text("תוכניות מוכנות")');
     const m2 = await text(p);
-    t(label + ': בלי תוכנית — אין הוספה ואין שינוי', !/להוסיף יום אחד/.test(m2) && !/לשנות את התוכנית שיש לו/.test(m2));
+    t(label + ': בלי תוכנית — אין הוספה ואין שינוי', !/להוסיף יום אחד/.test(m2) && !/לשנות את התוכנית הקיימת/.test(m2));
     t(label + ': הרמה נלקחת מהמתאמן (מתחיל)', await p.evaluate(() => EBTpl.state().level === 'beg'));
     await p.evaluate(() => EBTpl.preset(3)); await p.waitForTimeout(150);
     const m3 = await text(p);

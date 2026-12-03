@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['progress'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['progress'] = 'v295';
 
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -368,7 +368,7 @@
     }
     if (o.state === 'stale') {
       return box(kick('היעד השבועי')
-        + line('המשקל האחרון שנרשם הוא מלפני ' + o.gap + ' שבועות. שקילה אחת מחזירה את היעד השבועי.'), false);
+        + line('המשקל האחרון שנרשם הוא מלפני ' + (Number(o.gap) === 1 ? 'שבוע' : o.gap + ' שבועות') + '. שקילה אחת מחזירה את היעד השבועי.'), false);
     }
     if (o.state === 'first') {
       return box(kick('היעד השבועי')
@@ -398,7 +398,7 @@
       + ';margin-top:8px">' + esc(v.txt) + '</div>'
       /* יעד שנשען על משקל מלפני כמה שבועות — אומרים מאיפה הוא, כדי שפער גדול לא ייראה כמו טעות */
       + (o.gap >= 2 ? note('היעד חושב ' + (o.anchor.src === 'coach' ? 'מהמדידה אצל המאמן ב-' : 'מהשקילה ב-')
-                           + WP.dayLabel(o.anchor.date) + ', לפני ' + o.gap + ' שבועות.') : '')
+                           + WP.dayLabel(o.anchor.date) + ', לפני ' + (Number(o.gap) === 1 ? 'שבוע' : o.gap + ' שבועות') + '.') : '')
       + note('היעד לחמישי הבא: ' + WP.fmt(o.next) + ' ק״ג.'), false);
   }
   /* היעד של שבוע שעבר, לטבלת כל השקילות */
@@ -418,7 +418,7 @@
     var idx  = rows.map(function (r) { return r.week; }).indexOf(thisW);
     var prev = idx > 0 ? rows[idx - 1] : null;
 
-    var wk = DB.workouts[thisW] || 0;
+    var wk = WK_EXT !== null ? WK_EXT : (DB.workouts[thisW] || 0);
     var h = '<div class="card" style="margin-bottom:12px">'
       + '<div class="row" style="align-items:baseline;margin-bottom:2px">'
       + '<div style="flex:1;font-family:Heebo;font-weight:700;font-size:15px">השיפור שלי</div>'
@@ -441,7 +441,7 @@
 
     var delta = (cur && prev) ? r1(cur.log.w - prev.log.w) : null;
     var j = judge(delta, dir);
-    var color = j.cls === 'good' ? 'var(--ok)' : j.cls === 'warn' ? '#D9605A' : 'var(--mut)';
+    var color = j.cls === 'good' ? 'var(--ok)' : j.cls === 'warn' ? 'var(--warn,#D8A23F)' : 'var(--mut)';
     var arrow = delta === null ? '' : (delta > 0 ? '▲' : delta < 0 ? '▼' : '=');
 
     h += '<div class="row" style="align-items:center;gap:14px;margin-top:10px">'
@@ -454,7 +454,7 @@
       + (j.txt ? '<div style="font-size:13.5px;color:' + color + ';font-weight:500">' + j.txt + '</div>' : '')
       + '<div class="mt" style="font-size:12.5px;margin-top:3px">'
       + (cur ? 'נשקלת השבוע: ' + num2(r1(cur.log.w)) + ' ק״ג'
-             : 'לא נשקלת השבוע — אחרונה ב-' + weekLabel(rows[rows.length - 1].week))
+             : 'לא נשקלת השבוע — אחרונה בשבוע של ' + weekLabel(rows[rows.length - 1].week))
       + '</div></div></div>';
 
     /* ההודעה של המאמן — לפי המטרה ולפי הקצב בפועל */
@@ -514,7 +514,7 @@
               + (plan ? '<span class="mt" style="min-width:46px;text-align:center;font-family:Heebo">'
                         + (ex === null ? '—' : num2(window.EBWPlan.fmt(ex))) + '</span>' : '')
               + '<span style="min-width:48px;text-align:center;font-family:Heebo;color:'
-              + (d === null ? 'var(--dim)' : d < 0 ? 'var(--ok)' : d > 0 ? '#D9605A' : 'var(--dim)') + '">'
+              + (function (c) { return c === 'good' ? 'var(--ok)' : c === 'warn' ? 'var(--warn,#D8A23F)' : 'var(--dim)'; })(judge(d, dir).cls) + '">'
               + (d === null ? '—' : num2((d > 0 ? '+' : '') + d)) + '</span></div>';
           }).join('')
         + '</div></details>';
@@ -561,6 +561,10 @@
     DB.logs = DB.logs.filter(function (l) { return l.date !== d; });
     save();
   }
+  /* כמה אימונים נרשמו השבוע לפי היומן שבשרת (t.html מעביר). המונה המקומי
+     נשאר כגיבוי לפני שהיומן נטען. */
+  var WK_EXT = null;
+  function setWeekWorkouts(n) { WK_EXT = (typeof n === 'number' && isFinite(n)) ? n : null; }
   function logWorkout() {
     var w = weekOf(today());
     DB.workouts[w] = (DB.workouts[w] || 0) + 1;
@@ -568,7 +572,7 @@
   }
 
   window.EBProg = {
-    load: load, block: block, add: add, clearToday: clearToday, logWorkout: logWorkout,
+    load: load, block: block, add: add, clearToday: clearToday, logWorkout: logWorkout, setWeekWorkouts: setWeekWorkouts,
     direction: direction, weekOf: weekOf, judge: judge, coach: coach,
     attach: attach, mergeServer: mergeServer, flush: flush,
     isWeighDay: isWeighDay, daysToWeighDay: daysToWeighDay, trendPerWeek: trendPerWeek,

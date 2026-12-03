@@ -15,7 +15,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['sync'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['sync'] = 'v295';
 
   const CFG      = window.EBFIT_CONFIG || { URL: '', ANON: '' };
   const SNAP_KEY = 'ebfit_sync_v1';
@@ -135,6 +135,13 @@
          ורשומה שנמחקה נשארת מחוקה עד שמישהו יחזיר אותה במפורש. */
     };
   }
+  /* "התקבל אישור רופא" הוא סימון של המאמן (private.healthCert). הוא מוצג דרך
+     health.certFile, ולכן מוחזר לשם בכל משיכה — ההצהרה עצמה לא משתנה בשרת. */
+  function healthWithCert(r) {
+    const c = (r.private || {}).healthCert, h = r.health || null;
+    if (!c || !c.at) return h;
+    return Object.assign({}, (h && typeof h === 'object') ? h : {}, { certFile: 'confirmed', certAt: c.at });
+  }
   function traineeFromRow(r) {
     return Object.assign({}, r.private || {}, {
       id: r.id,
@@ -145,7 +152,7 @@
       meals: r.meals || [],
       mealsSelf: r.meals_self || [],
       exercisesSelf: r.exercises_self || [],
-      health: r.health || null,
+      health: healthWithCert(r),
       /* אישור התקנון יושב ב-session_state, אותו בלוב שהמתאמן כותב
          דרך trainee_save_state. הוא נקרא לכאן ולעולם לא נדחף חזרה:
          traineeToRow אינו כולל את העמודה, ולכן שמירה של המאמן
@@ -365,8 +372,8 @@
      מודול שלא עלה, או קובץ ישן מהמטמון, מחשבים אחרת — ואסור שזה יגיע למתאמן. */
   function derivedReady() {
     const v = APPVER(), m = window.EB_MOD || {};
-    return !DERIVED_OFF && !!v && !!(window.EBMetrics && window.EBTargets && window.EBWPlan && window.EBCardio && window.EBAnalyze)
-      && ['metrics', 'targets', 'weight-plan', 'cardio', 'analysis'].every(k => m[k] === v);
+    return !DERIVED_OFF && !!v && !!(window.EBMetrics && window.EBTargets && window.EBWPlan && window.EBCardio && window.EBAnalyze && window.EBWLog && EBWLog.weekSessions)
+      && ['metrics', 'targets', 'weight-plan', 'cardio', 'analysis', 'wlog'].every(k => m[k] === v);
   }
   function markTried(id, v, kind) {
     const prev = TRIED[id] && TRIED[id].v === v ? TRIED[id].n : 0, n = prev + 1;

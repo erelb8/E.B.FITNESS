@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v294">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v294">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v295">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v295">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,7 @@
   --or:#C49A6C; --or-soft:rgba(196,154,108,.15);
   --or-rgb:196,154,108; --cop-rgb:184,144,31; --hdr:rgba(12,12,14,.9); --nav:rgba(18,18,21,.97);
   --cop:#B8901F; --gold:#E6D3A8; --glow:rgba(var(--or-rgb),.18);
-  --ok:#DDBF8E; --r:10px;
+  --ok:#DDBF8E; --warn:#D8A23F; --r:10px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -185,7 +185,7 @@ button{cursor:pointer}
 #toast{
   position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));right:50%;transform:translate(50%,14px);
   background:var(--card);border:1px solid var(--line2);padding:11px 18px;border-radius:11px;
-  opacity:0;pointer-events:none;transition:.25s;z-index:60;font-size:14px;max-width:90vw;text-align:center
+  opacity:0;pointer-events:none;transition:.25s;z-index:10050;font-size:14px;max-width:90vw;text-align:center
 }
 #toast.on{opacity:1;transform:translate(50%,0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -282,6 +282,7 @@ button{cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){ .bot-dot{animation:none} }
 .bot-msg{padding:8px 11px;margin-top:8px;border-radius:0 9px 9px 0;background:rgba(0,0,0,.16)}
+html[data-theme="light"] .bot-msg{background:rgba(120,84,40,.07)}
 /* פס שבועיים: עמודה לכל יום. תמונה אחת שאומרת מתי התאמנת, ובעיקר
    מראה את החורים — שני משפטים לא עושים את זה באותה מהירות. */
 .bot-track{display:flex;gap:4px;margin-bottom:12px}
@@ -671,16 +672,16 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v294">
-<link rel="stylesheet" href="theme-light.css?v=v294">
-<link rel="stylesheet" href="theme.css?v=v294">
+<link rel="stylesheet" href="ui-fx.css?v=v295">
+<link rel="stylesheet" href="theme-light.css?v=v295">
+<link rel="stylesheet" href="theme.css?v=v295">
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v294"></script>
+<script src="theme.js?v=v295"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v294" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v295" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -694,22 +695,22 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v294"></script>
-<script src="config.js?v=v294"></script>
-<script src="meal-library.js?v=v294"></script>
-<script src="exercise-library.js?v=v294"></script>
-<script src="anim.js?v=v294"></script>
-<script src="weight-plan.js?v=v294"></script>
-<script src="progress.js?v=v294"></script>
-<script src="habits.js?v=v294"></script>
-<script src="coach-bot.js?v=v294"></script>
-<script src="progress-chart.js?v=v294"></script>
-<script src="workout-log.js?v=v294"></script>
-<script src="share.js?v=v294"></script>
-<script src="targets.js?v=v294"></script>
-<script src="health.js?v=v294"></script>
-<script src="privacy.js?v=v294"></script>
-<script src="guides.js?v=v294"></script>
+<script src="vendor/supabase.js?v=v295"></script>
+<script src="config.js?v=v295"></script>
+<script src="meal-library.js?v=v295"></script>
+<script src="exercise-library.js?v=v295"></script>
+<script src="anim.js?v=v295"></script>
+<script src="weight-plan.js?v=v295"></script>
+<script src="progress.js?v=v295"></script>
+<script src="habits.js?v=v295"></script>
+<script src="coach-bot.js?v=v295"></script>
+<script src="progress-chart.js?v=v295"></script>
+<script src="workout-log.js?v=v295"></script>
+<script src="share.js?v=v295"></script>
+<script src="targets.js?v=v295"></script>
+<script src="health.js?v=v295"></script>
+<script src="privacy.js?v=v295"></script>
+<script src="guides.js?v=v295"></script>
 <script>
 (function () {
   'use strict';
@@ -1470,7 +1471,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     });
     const nk = EBLib.MEALS.filter(m => EBLib.kosherOf(m) !== 'ok').length;
     if (nk) h += libTag('nonkosher', 'לא כשר', nk);
-    h += '</div><div style="color:var(--mut);font-size:12.5px;margin-bottom:10px">' + items.length + ' ארוחות</div>';
+    h += '</div><div style="color:var(--mut);font-size:12.5px;margin-bottom:10px">' + (items.length === 1 ? 'ארוחה אחת' : items.length + ' ארוחות') + '</div>';
 
     if (!items.length) h += '<div class="msg">לא נמצאה ארוחה מתאימה.</div>';
     items.forEach(m => h += libCard(m));
@@ -1986,7 +1987,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
       if (byM[k]) h += exTag(k, EBEx.MUSCLES[k], byM[k].length);
     });
     h += '</div><div style="color:var(--mut);font-size:12.5px;margin-bottom:10px">'
-      + all.length + ' תרגילים</div>';
+      + (all.length === 1 ? 'תרגיל אחד' : all.length + ' תרגילים') + '</div>';
 
     if (!all.length) return h + '<div class="msg">לא נמצא תרגיל מתאים.</div>';
 
@@ -2322,7 +2323,11 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     const t = e.target.closest('[data-lt]');
     if (t) { LIB_TYPE = t.dataset.lt; screen(libScreen()); return; }
     var sl = e.target.closest('[data-slot]');
-    if (sl) { var i = +sl.dataset.slot; SLOT = (SLOT === i ? -1 : i); paint(); return; }
+    if (sl) { var i = +sl.dataset.slot; SLOT = (SLOT === i ? -1 : i);
+      /* בחלון התזונה מציירים את החלון עצמו. paint() מצייר רק את דף הבית,
+         ולכן לחיצה על "צהריים" או "ערב" לא פתחה כלום */
+      if (OPEN_CATEGORY === 'food') repaintFood(); else paint();
+      return; }
     const ba = e.target.closest('[data-badd]');
     if (ba) {
       const n = ba.dataset.badd;
@@ -2517,6 +2522,11 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     /* קודם האימון עצמו. שלושה כפתורים גדולים (עריכה, ספריית תרגילים,
        ספריית הדמיות) עמדו מעליו, ובטלפון התרגיל הראשון היה מתחת למסך.
        במצב עריכה הסרגל נשאר למעלה — שם עובדים איתו */
+    if(key==='workout' && !EDIT_W && !days.some(d => ((d||{}).exercises||[]).length))
+      return '<div class="card" style="text-align:center;padding:28px 16px;margin-bottom:12px">'
+        + '<div style="font-size:16px;font-weight:700;margin-bottom:7px">עוד אין תוכנית</div>'
+        + '<div class="mt" style="font-size:13px;line-height:1.7">ברגע שהמאמן יבנה לך תוכנית אימון היא תופיע כאן. בינתיים אפשר לעיין בספריית התרגילים.</div></div>'
+        + exButton()+exBlockSafe();
     if(key==='workout') return EDIT_W ? editBar()+exButton()+planBlock(days)+exBlockSafe()
                                       : logDateBar()+planBlock(days)+editBar()+exButton()+exBlockSafe();
     if(key==='food') return libButton()+makerButton()+nutritionDisclaimer()+targetsBlock()+nutritionPlan();
@@ -2561,14 +2571,14 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
       if (d.n) { fDays++; fSum += d.k; }
       if (EBHabits.dayDone(HABITS, iso, 'mob') || EBHabits.dayDone(HABITS, iso, 'meals')) hDays++;
     }
-    const goal = +((todayTargets() || {}).kcal) || 0, avg = fDays ? Math.round(fSum / fDays) : 0;
+    const goal = tnum((todayTargets() || {}).kcal), avg = fDays ? Math.round(fSum / fDays) : 0;
     const total = weeks.reduce((a, b) => a + b, 0);
     if (!total && !ws.length && !fDays && !hDays) {
       return '<div class="card" style="margin-bottom:12px"><div style="font-family:Heebo;font-weight:700;font-size:14px;margin-bottom:6px">החודש שלי</div>'
         + '<div class="mt" style="font-size:13px;line-height:1.6">כאן יופיע סיכום של ארבעת השבועות האחרונים — אימונים, משקל ותזונה. '
         + 'הוא מתמלא ממה שמסמנים: "סיימתי את האימון הזה", שקילה ביום חמישי, ו"אכלתי?" בתזונה.</div></div>';
     }
-    const stat = (v, l) => '<div style="flex:1;min-width:70px;text-align:center"><div style="font-family:Heebo;font-weight:800;font-size:22px;color:var(--or);line-height:1.1">'
+    const stat = (v, l) => '<div style="flex:1;min-width:0;text-align:center"><div style="font-family:Heebo;font-weight:800;font-size:22px;color:var(--or);line-height:1.1">'
       + v + '</div><div class="mt" style="font-size:11.5px;margin-top:3px">' + l + '</div></div>';
     const mx = Math.max(1, ...weeks);
     let h = '<div class="card" style="margin-bottom:12px">'
@@ -2598,7 +2608,8 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     }
     // משפט אחד, לפי מה שקרה באמת
     let line = '';
-    if (weeks[3] && weeks[3] >= weeks[2] && weeks[2]) line = 'השבוע הקצב טוב יותר מהשבוע שעבר 💪';
+    if (weeks[3] && weeks[2] && weeks[3] > weeks[2]) line = 'השבוע הקצב טוב יותר מהשבוע שעבר 💪';
+    else if (weeks[3] && weeks[3] === weeks[2]) line = 'השבוע באותו קצב כמו שבוע שעבר.';
     else if (total >= 8) line = total + ' אימונים בחודש — עקביות אמיתית 🔥';
     else if (!weeks[3] && total) line = 'השבוע עוד לא נרשם אימון — אימון אחד מחזיר את הרצף.';
     if (line) h += '<div style="font-size:13px;margin-top:10px;color:var(--tx)">' + line + '</div>';
@@ -2758,6 +2769,9 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     } catch (e) { return ''; }
   }
   /* טופס השקילה נמצא ב"מעקב". פותחים שם וגוללים אליו */
+  /* התאריך לפי השעון של הטלפון. toISOString נותן UTC: הצהרה שנחתמה בין חצות
+     ל-2 בלילה נרשמה עם התאריך של אתמול */
+  function localDay() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function goWeigh() {
     openCategory('follow');
     setTimeout(() => {
@@ -2904,7 +2918,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
       const wk = logs.filter(l => dOf(l) >= B && dOf(l) < C);
       if (!wk.length) return '';
       const wk2 = logs.filter(l => dOf(l) >= A && dOf(l) < B);
-      const planned = days.filter(d => realOf(d).length).length;
+      const planned = weekGoal(days);
       const vol = wk.reduce((a, l) => a + EBWLog.volumeOf(l.entries || []), 0);
       const vol2 = wk2.reduce((a, l) => a + EBWLog.volumeOf(l.entries || []), 0);
 
@@ -3051,7 +3065,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
        מתאמן קורא "כל ביצוע קטן מצטבר" פעם אחת, ומהפעם השנייה
        מדלג על האזור כולו — כולל המספרים שיושבים בו. */
     const logs = EXTRAS.logs || [];
-    const planned = days.filter(d => realOf(d).length).length;
+    const planned = weekGoal(days);
     let weekDone = 0, lastVol = 0, lastWhen = null;
     try {
       const wkStart = new Date();
@@ -3061,6 +3075,8 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
         const d = new Date(String(l.date).slice(0, 10) + 'T00:00');
         if (isFinite(d.getTime()) && d >= wkStart) weekDone++;
       });
+      /* אותו מספר גם ב"השיפור שלי". שם נספר עד דצמבר 2026 רק מה שנשלח מהמכשיר הזה */
+      if (SRV_LOADED && window.EBProg && EBProg.setWeekWorkouts) EBProg.setWeekWorkouts(weekDone);
       const sorted = logs.slice().sort(function (a, b) {
         return String(a.date).localeCompare(String(b.date));
       });
@@ -3443,6 +3459,12 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     return (DATA.program && DATA.program.targets) || null;
   }
 
+  /* יעד כמספר לחישוב ולגרף. יעד שהוא טווח ("2100-2300") נותן את האמצע;
+     עד דצמבר 2026 הוא יצא NaN והגרף השבועי איבד את קו היעד. */
+  function tnum(v) {
+    if (typeof EBTargets !== 'undefined' && EBTargets.midVal) { const m = EBTargets.midVal(v); if (isFinite(m) && m > 0) return Number(m); }
+    return +v || 0;
+  }
   /* ערך יעד לתצוגה: מספר עם מפריד אלפים, או טווח כמו שהוא */
   function tv(v) {
     if (v === null || v === undefined || v === '') return null;
@@ -3526,6 +3548,13 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   const isReal = e => (typeof EBWLog !== 'undefined' ? EBWLog.isReal(e) : !!String((e || {}).name || '').trim());
   const isInfo = e => (typeof EBWLog !== 'undefined' ? EBWLog.isInfo(e) : false);
   const realOf = d => ((d || {}).exercises || []).filter(isReal);
+  /* כמה אימונים בשבוע (לטבעת ולסיכום השבועי): ימי הכוח והאירובי, בלי מוביליטי,
+     מתיחות ומבחן מקסימום. תוכנית היא גם ספרייה של ימים, ומי שיש לו 13 ימים
+     בתוכנית ראה "0 מתוך 13 השבוע". ראה EBWLog.weekSessions */
+  function weekGoal(days) {
+    const all = days.filter(d => realOf(d).length).length;
+    try { const w = EBWLog.weekSessions({ days: days }); return w.n || all; } catch (e) { return all; }
+  }
   /* יום מוצג אם יש בו תרגיל אמיתי, או לפחות הנחיה אחת לקרוא */
   const dayShown = d => realOf(d).length > 0 || ((d || {}).exercises || []).some(isInfo) || !!String((d || {}).note || '').trim();
   function firstRealDay(days) { const k = days.findIndex(d => realOf(d).length); return k < 0 ? 0 : k; }
@@ -3950,7 +3979,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
 
     HEALTH = HEALTH || { answers: {} };
     HEALTH.files = HEALTH.files || [];
-    HEALTH.files.push({ name: file.name || 'צילום', url: url, at: new Date().toISOString().slice(0, 10) });
+    HEALTH.files.push({ name: file.name || 'צילום', url: url, at: localDay() });
     try { localStorage.setItem(hKey(), JSON.stringify(HEALTH)); } catch (e) {}
     paint();
     toast('הקובץ התקבל. המאמן יאמת אותו.');
@@ -4085,7 +4114,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   async function hSave() {
     hKeepText();
     var miss = EBHealth.PARQ.filter(function (q) { return !HEALTH.answers || !HEALTH.answers[q.k]; });
-    if (miss.length) { toast('נשארו ' + miss.length + ' שאלות ללא תשובה'); return; }
+    if (miss.length) { toast(miss.length === 1 ? 'נשארה שאלה אחת ללא תשובה' : 'נשארו ' + miss.length + ' שאלות ללא תשובה'); return; }
     if (!String(HEALTH.signature || '').trim()) { toast('חסרה חתימה'); return; }
     /* בלי הסכמה מתועדת אין בסיס חוקי לאיסוף מידע רפואי, ולכן זו
        חסימה ולא אזהרה. */
@@ -4095,7 +4124,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     }
     if (typeof EBPrivacy !== 'undefined') HEALTH.consent = EBPrivacy.consentRecord();
 
-    HEALTH.signedAt = new Date().toISOString().slice(0, 10);
+    HEALTH.signedAt = localDay();
     try { localStorage.setItem(hKey(), JSON.stringify(HEALTH)); } catch (e) {}
     HFORM = false;
     paint();                    // healthGate בתוך paint רואה שנחתם ומסיר את השער
@@ -4135,6 +4164,8 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   var SLOT_ORDER = ['breakfast', 'snack', 'pre', 'lunch', 'post', 'dinner', 'other'];
   var SLOT_HE = { breakfast:'בוקר', snack:'ביניים', pre:'לפני אימון',
                   post:'אחרי אימון', lunch:'צהריים', dinner:'ערב', other:'נוספות' };
+  /* לעיגול הקטן שליד שם הארוחה. חיתוך של ארבע אותיות נתן "ביני", "צהרי" */
+  var SLOT_SHORT = { breakfast:'בוקר', snack:'נשנוש', pre:'לפני', post:'אחרי', lunch:'צהר׳', dinner:'ערב', other:'עוד' };
   let SLOT = 0;
 
   function nz(v) { var x = Number(v); return isFinite(x) && x > 0 ? x : 0; }
@@ -4209,7 +4240,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   }
   const WEEK_HE = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
   function weekCard(by, tg) {
-    const today = EBHabits.todayISO(), goal = +tg.kcal || 0;
+    const today = EBHabits.todayISO(), goal = tnum(tg.kcal);
     const days = [];
     for (let b = 6; b >= 0; b--) { const iso = EBHabits.shiftISO(today, b); days.push({ iso: iso, t: dayEaten(iso, by) }); }
     const logged = days.filter(d => d.t.n).length;
@@ -4354,7 +4385,11 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
         + macro('שומן', Math.round(tot.f), tg.fat)
         + '</div>'
         + '<div class="mt" style="font-size:11.5px;margin-top:8px;line-height:1.6">'
-        + (ate ? 'רשמת ' + (ate === 1 ? 'ארוחה אחת' : ate + ' ארוחות') + ' היום' + (cnt ? ', מתוך ' + cnt + ' בתפריט.' : '.')
+        + (ate ? (function (mAte, ex) {
+                   var a = mAte ? 'סימנת ' + (mAte === 1 ? 'ארוחה אחת' : mAte + ' ארוחות') + ' מהתפריט' + (cnt ? ' (מתוך ' + cnt + ')' : '') : '';
+                   var b = ex ? (mAte ? ', ועוד ' : 'רשמת ') + (ex === 1 ? 'דבר אחד' : ex + ' דברים') + ' מחוץ לתפריט' : '';
+                   return a + b + '.';
+                 })(Math.max(0, ate - extra.length), extra.length)
                : 'סמן ✓ "אכלתי" על ארוחה מהתפריט, או הוסף למטה משהו אחר שאכלת — וזה ייספר כאן מול היעד היומי.')
         + '</div>'
         + extraList(today, extra)
@@ -4372,7 +4407,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
 
       h += '<div class="dayc' + (open ? ' on' : '') + '">'
         + '<button class="dayh" data-slot="' + i + '">'
-        + '<span class="daynum" style="font-size:11px">' + esc(SLOT_HE[key].slice(0, 4)) + '</span>'
+        + '<span class="daynum" style="font-size:11px">' + esc(SLOT_SHORT[key] || SLOT_HE[key]) + '</span>'
         + '<span class="dayt"><span class="dayn">' + esc(SLOT_HE[key]) + '</span>'
         + '<span class="daym">' + (g.length ? (g.length === 1 ? 'ארוחה אחת · ' : g.length + ' ארוחות · ') + Math.round(sk) + ' קק״ל' : 'ריק')
         + '</span></span><span class="daychev"></span></button>'
@@ -4620,7 +4655,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
       const hint = setHint(e, st, q, roles), role = roles && roles[q], at = ' data-s="' + q + '" data-i="' + i + '" data-d="' + d + '"';
       if (role && role !== roles[q - 1]) {
         let to = q; while (roles[to + 1] === role) to++;
-        h += '<div class="srole r-' + role + '">' + (to > q ? 'סטים ' + (q + 1) + '–' + (to + 1) : 'סט ' + (q + 1)) + ' · ' + esc(EBWLog.ROLE_LABEL[role]) + '</div>';
+        h += '<div class="srole r-' + role + '">' + (to > q ? 'סטים <bdi dir="ltr">' + (q + 1) + '–' + (to + 1) + '</bdi>' : 'סט ' + (q + 1)) + ' · ' + esc(EBWLog.ROLE_LABEL[role]) + '</div>';
       }
       h += '<div class="srow' + (c.ok ? (c.t ? ' typed' : ' ok') : '') + (role && role !== 'work' ? ' warm' : '') + '" data-srow="' + q + '">'
         + '<span class="sn">' + (q + 1) + '</span>'
@@ -5244,7 +5279,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     return [fmtSets(e.sets), fmtReps(e.reps), withRest ? fmtRest(e.rest) : ''].filter(Boolean).join(' · ');
   }
 
-  let STATE_TIMER = null, SRV_LOADED = false, STATE_DIRTY = false;
+  let STATE_TIMER = null, SRV_LOADED = false, STATE_DIRTY = false, STATE_SENDING = false;
   /* יציאה מהאפליקציה (מעבר לרקע, נעילה, סגירה) שולחת מיד את מה שממתין.
      בטלפון מערכת ההפעלה עוצרת דף ברקע, וטיימר של שנייה וחצי לא תמיד
      מספיק לרוץ — השינוי היה נשאר רק במכשיר. */
@@ -5260,9 +5295,11 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     /* rpc לא זורק כשהשרת דוחה — הוא מחזיר { error }. עד ספטמבר 2026 דחייה
        נחשבה הצלחה, ולא נוסה שוב. */
     try {
+      STATE_SENDING = true;
       const r = await sb.rpc('trainee_save_state', { p_token: TOKEN, p_state: STATE });
       if (r && r.error) STATE_DIRTY = true;
     } catch (e) { STATE_DIRTY = true; }
+    STATE_SENDING = false;
   }
   function queueStateSync() {
     STATE_DIRTY = true;
@@ -5313,6 +5350,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
     const m = String((er && er.message) || '');
     if (/too many logs/i.test(m)) return 'נשלחו היום יותר מדי דיווחים — נסה שוב מחר';
     if (/invalid token/i.test(m)) return 'הקישור כבר לא פעיל — בקש מהמאמן קישור חדש';
+    if (m && !/fetch|network|timeout|load failed/i.test(m)) return 'האימון לא נשמר. נסה שוב, ואם זה חוזר — כתוב למאמן';
     return 'לא הצלחנו לשלוח — נסה שוב כשתהיה רשת';
   }
   /* היומן שהמסך רואה = מה שבשרת + מה שמחכה בתור (מסומן pending) */
@@ -5389,6 +5427,11 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   });
   async function loadExtras() {
     if (!sb || !TOKEN) { SRV_LOADED = true; return; }   // אין שרת — אין מה לחכות לו
+    /* שינוי במכשיר שעוד לא הגיע לשרת (ממתין או באמצע שליחה) חדש יותר ממה שהשרת
+       יחזיר עכשיו. בלי הבדיקה, "סיימתי" ניקה את הסימונים, הקריאה הזאת יצאה לפני
+       שהניקוי נשלח, והטיוטה הישנה חזרה: אימון גמור נראה חצי-גמור ואפשר היה
+       לשלוח אותו שוב (דצמבר 2026). */
+    const localNewer = STATE_DIRTY || STATE_SENDING;
     try {
       const { data, error } = await sb.rpc('trainee_extras', { p_token: TOKEN, p_limit: 200 });
       if (error) throw error;
@@ -5410,7 +5453,7 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
       }
       /* טיוטה משבוע שעבר לא חוזרת מהשרת — היא כבר אופסה (rollWeek).
          בלוב בלי wk נכתב בגרסה ישנה, לפני האיפוס השבועי, ולכן מתקבל */
-      if (hasDraft(srv) && !hasDraft(STATE) && (!srv.wk || srv.wk === STATE.wk)) {
+      if (hasDraft(srv) && !hasDraft(STATE) && !localNewer && !STATE_DIRTY && !STATE_SENDING && (!srv.wk || srv.wk === STATE.wk)) {
         Object.keys(srv).forEach(k => { if (/^\d+:\d+$/.test(k)) STATE[k] = srv[k]; });
         writeState();
       }
@@ -5858,6 +5901,6 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
   });
 })();
 </script>
-<script src="ui-fx.js?v=v294"></script>
+<script src="ui-fx.js?v=v295"></script>
 </body>
 </html>

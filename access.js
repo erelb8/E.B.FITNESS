@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['access'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['access'] = 'v295';
 
   /* מצב הגישה של מתאמן אחד */
   function check(t) {
@@ -87,7 +87,7 @@
 
     if (bad.length) {
       h += '<div class="card" style="border-color:#C0392B55;background:#C0392B0D">'
-        + '<h3 style="font-size:15px;margin-bottom:8px;color:#C0392B">'
+        + '<h3 style="font-size:15px;margin-bottom:8px;color:var(--bad)">'
         + bad.length + ' מתאמנים לא יכולים להיכנס</h3>'
         + '<div style="font-size:13.5px;line-height:1.9">'
         + bad.map(function (r) {
@@ -109,8 +109,8 @@
         + '<td class="muted" style="font-size:12.5px;direction:ltr;text-align:right">'
         + esc(r.t._username || '—') + '</td>'
         + '<td>' + (c.ok
-            ? '<span style="color:#B08A5A;font-weight:800;font-size:12.5px">תקין</span>'
-            : '<span style="color:#C0392B;font-weight:800;font-size:12.5px">' + esc(c.why || 'חסום') + '</span>')
+            ? '<span style="color:var(--ok);font-weight:800;font-size:12.5px">תקין</span>'
+            : '<span style="color:var(--bad);font-weight:800;font-size:12.5px">' + esc(c.why || 'חסום') + '</span>')
           + '</td>'
         + '<td style="white-space:nowrap">'
         + (c.link ? '<button class="btn sm ghost" onclick="EBAccess.copy(\'' + r.t.id + '\')">העתקת קישור</button>' : '')

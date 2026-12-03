@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['metrics'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['metrics'] = 'v295';
 
   /* סוגי תזונה שהמאמן בוחר למתאמן. משנים רק את חלוקת המאקרו — ראו compute */
   var DIETS = {
@@ -222,9 +222,12 @@
       {d:3,f:1.55,t:'3–5 אימונים בשבוע'},  {d:6,f:1.725,t:'6–7 אימונים בשבוע'},
       {d:8,f:1.9,t:'אימון פעמיים ביום'}
     ];
-    var days = Number(ik(t,'daysPerWeek')) || (((t.program||{}).days||[]).length) || 3;
+    /* אימונים בשבוע ולא ימים בתוכנית — ראה EBWLog.weekSessions */
+    var wk = window.EBWLog && EBWLog.weekSessions ? EBWLog.weekSessions(t.program, ik(t,'daysPerWeek')) : null;
+    var days = wk ? (wk.n || 3) : (Number(ik(t,'daysPerWeek')) || (((t.program||{}).days||[]).length) || 3);
     var act = ACT[0]; ACT.forEach(function (x) { if (days >= x.d) act = x; });
     o.days = days; o.act = act;
+    o.daysSrc = !wk || wk.src === 'none' ? 'ברירת מחדל' : wk.src === 'intake' ? 'מהשאלון' : 'מהתוכנית';
     if (o.bmr) {
       o.tdee = Math.round(o.bmr * act.f);
       o.f.tdee = o.bmr + ' × ' + act.f + '  (' + days + ' ימי אימון)';
@@ -236,11 +239,15 @@
        נופלת ל"שמירה" בשקט — כלומר המתאמן מקבל יעד אחזקה בלי
        שאיש התכוון לכך. macroGoal נותן למאמן להכריע. */
     var explicit = String(t.macroGoal || '');
-    var g = (explicit === 'cut' || explicit === 'mass' || explicit === 'keep')
-      ? explicit
-      : /מסה|מסת שריר|היפרטרופ|לעלות/.test(String(t.goal||'')+' '+String(t.notes||'')) ? 'mass'
-      : /חיטוב|ירידה|לרזות|שומן|להחטיב/.test(String(t.goal||'')+' '+String(t.notes||'')) ? 'cut' : 'keep';
+    var isExplicit = explicit === 'cut' || explicit === 'mass' || explicit === 'keep';
+    var gk = window.EBWLog && EBWLog.goalKind ? EBWLog.goalKind(t.goal) : null;
+    var g = isExplicit ? explicit
+      : gk ? gk.kind
+      : /מסה|מסת שריר|היפרטרופ|לעלות/.test(String(t.goal||'')) ? 'mass'
+      : /חיטוב|ירידה|לרזות|שומן|להחטיב/.test(String(t.goal||'')) ? 'cut' : 'keep';
     o.goal = g;
+    /* שתי מטרות בטקסט ("חיטוב והעלאת מסה") ואף בחירה ידנית: המאמן צריך להכריע */
+    o.goalMixed = !isExplicit && !!(gk && gk.mixed);
     o.goalSrc = explicit ? 'נבחר ידנית' : 'זוהה מהמטרה הכתובה';
     o.goalTxt = {cut:'חיטוב וירידה', mass:'עלייה במסה', keep:'שמירה'}[g];
     if (o.tdee) {
@@ -537,7 +544,7 @@
 
     /* --- אורח חיים --- */
     var L = o.life, lf = '';
-    lf += row('ימי אימון בשבוע', o.days);
+    lf += row('אימונים בשבוע', o.days, o.daysSrc || '');
     lf += row('מיקום אימון', L.place);
     lf += row('שעות שינה', L.sleep, L.sleepQ || '');
     lf += row('רמת סטרס', L.stress ? L.stress + ' מתוך 10' : '');

@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['backup'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['backup'] = 'v295';
 
   var LAST_KEY = 'ebfit_backup_at';
   var TABLES = ['trainees', 'sessions', 'measures', 'payments'];
@@ -201,7 +201,7 @@
         }).join('')
       + (missing.length
           ? '<div style="margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid #C0392B66;background:#C0392B14;line-height:1.6">'
-            + '<b style="color:#C0392B">לא נכנס לגיבוי:</b> ' + missing.map(E).join(' · ')
+            + '<b style="color:var(--bad)">לא נכנס לגיבוי:</b> ' + missing.map(E).join(' · ')
             + '<br><span class="muted" style="font-size:12px">השאר שמור בקובץ. כדאי לנסות שוב בעוד דקה.</span></div>'
           : '')
       + '<p class="muted" style="font-size:12px;margin:12px 0 0;line-height:1.6">כדאי להעתיק את הקובץ גם לכונן חיצוני או לענן.</p>');
@@ -697,9 +697,9 @@
   function card() {
     var d = daysSince(), a = lastAt();
     var warn = (d === null || d > 7);
-    var c = warn ? '#C0392B' : '#B08A5A';
+    var c = warn ? 'var(--bad)' : 'var(--ok)', cb = warn ? '217,96,90' : '176,138,90';
 
-    return '<div class="card" style="border-color:' + c + '44;background:' + c + '0D">'
+    return '<div class="card" style="border-color:rgba(' + cb + ',.3);background:rgba(' + cb + ',.06)">'
       + '<div class="row" style="margin-bottom:6px">'
       + '<h3 style="flex:1;font-size:15px">גיבוי</h3>'
       + '<span style="font-weight:800;font-size:12.5px;color:' + c + '">'

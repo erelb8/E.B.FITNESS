@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v295';
 
   var BUCKET = 'programs';
   var MAXW   = 900;          // רוחב מרבי אחרי הקטנה
@@ -88,7 +88,7 @@
     var h = '<div class="card" style="margin-bottom:14px;border-color:var(--line2)">'
       + '<div class="row" style="align-items:baseline;margin-bottom:8px">'
       + '<h3 style="flex:1;font-size:14.5px">' + esc(t.name.split(' ')[0]) + (t.gender === 'נקבה' ? ' הוסיפה לעצמה' : ' הוסיף לעצמו') + '</h3>'
-      + '<span class="muted" style="font-size:12px">' + rows.length + ' ארוחות</span></div>'
+      + '<span class="muted" style="font-size:12px">' + (rows.length === 1 ? 'ארוחה אחת' : rows.length + ' ארוחות') + '</span></div>'
       + '<div class="row" style="gap:14px;flex-wrap:wrap;font-size:13px;margin-bottom:6px">'
       + '<span><b style="font-family:Heebo;color:var(--or)">' + Math.round(k) + '</b> קק״ל</span>'
       + '<span class="muted">חלבון <b>' + Math.round(p) + '</b></span>'
@@ -105,7 +105,7 @@
     });
     return h + '<div class="muted" style="font-size:11.5px;margin-top:9px">'
       + (t.gender === 'נקבה' ? 'היא בחרה או בנתה אותן בעצמה בדף שלה. אפשר להוסיף אותן לתפריט הרשמי או לדבר איתה עליהן.'
-                             : 'הוא בחר או בנה אותן בעצמו בדף שלו. אפשר להוסיף אותן לתפריט הרשמי או לדבר איתו עליהן.')
+                             : 'נבחרו או נבנו בדף המתאמן. אפשר להוסיף אותן לתפריט הרשמי או לדבר עליהן.')
       + '</div></div>';
   }
 
@@ -177,7 +177,7 @@
       + '<span class="muted" style="font-size:12px">' + anyDay + ' מתוך 7 ימים</span></div>';
     if (!rows.length) {
       return h + '<div class="muted" style="font-size:12.5px;line-height:1.6;margin-top:6px">'
-        + 'אין סימונים בשבוע האחרון. בדף שלו יש "אכלתי?" על כל ארוחה, ו"אכלתי לפי התוכנית היום" בהרגלים.</div></div>';
+        + 'אין סימונים בשבוע האחרון. בדף המתאמן יש "אכלתי?" על כל ארוחה, ו"אכלתי לפי התוכנית היום" בהרגלים.</div></div>';
     }
     return h + rows.join('')
       + '<div class="muted" style="font-size:11.5px;margin-top:8px">✎ — משהו שרשם בעצמו, לא מהתפריט.</div></div>';
@@ -191,7 +191,7 @@
     var goals = window.EBMetrics ? EBMetrics.compute(t) : {};
 
     var h = '<div class="row" style="margin-bottom:12px">'
-      + '<h3 style="flex:1;font-size:16px">תפריט · ' + list.length + ' ארוחות</h3>'
+      + '<h3 style="flex:1;font-size:16px">תפריט · ' + (list.length === 1 ? 'ארוחה אחת' : list.length + ' ארוחות') + '</h3>'
       + (on && window.EBMenu ? '<button class="btn sm ghost" onclick="EBMenu.open(\'' + t.id + '\')">תפריט אוטומטי</button>' : '')
       + (on ? '<button class="btn sm ghost" onclick="EBLibUI.browse(\'' + t.id + '\')">ספריית ארוחות</button>'
             + '<button class="btn sm" onclick="EBMeals.edit(\'' + t.id + '\')">+ ארוחה</button>' : '')

@@ -28,7 +28,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['templates'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['templates'] = 'v295';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -709,12 +709,12 @@
       + '<button class="btn" style="width:100%" onclick="EBTpl.previewBuild()">תצוגה מקדימה</button>';
 
     if (days.length) {
-      h += head('להוסיף יום אחד לתוכנית שיש לו');
-      h += '<div class="muted" style="font-size:12px;margin-bottom:6px">לפי המטרה, המקום והרמה שלמעלה. נכנס אחרי ' + days.length + ' הימים שלו.</div>';
+      h += head('להוסיף יום אחד לתוכנית הקיימת');
+      h += '<div class="muted" style="font-size:12px;margin-bottom:6px">לפי המטרה, המקום והרמה שלמעלה. נכנס אחרי ' + days.length + ' הימים הקיימים.</div>';
       h += '<div class="row" style="gap:6px;flex-wrap:wrap">'
         + ADD.map(function (a) { return chip('+ ' + a[1], false, "EBTpl.previewAdd('" + a[0] + "')"); }).join('') + '</div>';
 
-      h += head('לשנות את התוכנית שיש לו');
+      h += head('לשנות את התוכנית הקיימת');
       h += '<div class="card" style="padding:12px 13px;margin-bottom:10px">'
         + '<div style="font-weight:700;font-size:14px;margin-bottom:3px">💪 כבד וקצר</div>'
         + '<div class="muted" style="font-size:12.5px;line-height:1.6;margin-bottom:8px">אותם תרגילים, 6-8 חזרות, פחות תרגילים ביום וסופרסטים. '
@@ -778,7 +778,7 @@
     try {
       var s = window.EBHealth && window.EBHealth.screen && window.EBHealth.screen(t);
       if (s && (s.level === 'amber' || s.level === 'red') && /heavy|strength/.test(P.goal))
-        w.push('בהצהרת הבריאות הוא במסלול ' + (s.level === 'red' ? 'אדום' : 'כתום') + ' — לבדוק לפני משקל כבד. "כבד ובינוני" שומר את הכבד למכונות.');
+        w.push('בהצהרת הבריאות: מסלול ' + (s.level === 'red' ? 'אדום' : 'כתום') + ' — לבדוק לפני משקל כבד. "כבד ובינוני" שומר את הכבד למכונות.');
     } catch (e) {}
     if (/heavy|strength/.test(P.goal) && P.goal !== 'heavymod' && level === 'beg')
       w.push('רמה: מתחיל. משקל כבד בתחילת הדרך מעלה סיכון לפציעה — עדיף "כושר כללי" או "כמו שאני כותב".');
@@ -839,7 +839,7 @@
     var nm = esc(t.name || '');
     h += '</div><div class="mf"><button class="btn ghost" onclick="EBTpl.back()">חזרה</button><div style="flex:1"></div>';
     if (P.kind === 'build' && have) {
-      h += '<button class="btn ghost" onclick="EBTpl.apply(\'append\')">להוסיף אחרי ' + have + ' הימים שלו</button>'
+      h += '<button class="btn ghost" onclick="EBTpl.apply(\'append\')">להוסיף אחרי ' + have + ' הימים הקיימים</button>'
         + '<button class="btn" onclick="EBTpl.apply(\'replace\')">להחליף את התוכנית של ' + nm + '</button>';
     } else if (P.kind === 'build') {
       h += '<button class="btn" onclick="EBTpl.apply(\'replace\')">להחיל על ' + nm + '</button>';
@@ -881,7 +881,7 @@
     show('<div class="mh"><h3>✓ נשמר</h3><button class="iconbtn" onclick="closeModal()">✕</button></div>'
       + '<div class="mb"><div style="font-size:14px;line-height:1.7">' + esc(title) + ' — '
       + (mode === 'append' ? (n === 1 ? 'היום נוסף' : n + ' ימים נוספו') + ' לתוכנית של ' : 'התוכנית של ')
-      + esc(t.name || '') + (mode === 'append' ? '' : ' עודכנה') + ' ונשמרה, גם אצלו. אין צורך ללחוץ שמירה.</div></div>'
+      + esc(t.name || '') + (mode === 'append' ? '' : ' עודכנה') + ' ונשמרה, גם בדף המתאמן. אין צורך ללחוץ שמירה.</div></div>'
       + '<div class="mf"><button class="btn" onclick="closeModal()">סגירה</button><div style="flex:1"></div>'
       + '<button class="btn ghost" onclick="EBTpl.undo()">ביטול — להחזיר את מה שהיה</button></div>');
   }

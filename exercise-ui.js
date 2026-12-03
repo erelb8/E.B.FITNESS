@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v295';
 
   var Q = '', MUS = 'all', EQ = 'all', PLACE = 'all', FOR = null, DAY = 0, TARGET = null;
 
@@ -124,7 +124,7 @@
     h += '</div>';
 
     h += '<div class="row" style="gap:6px;align-items:center;margin-bottom:10px">'
-      + '<span class="muted" style="font-size:12.5px;flex:1">' + items.length + ' תרגילים</span>'
+      + '<span class="muted" style="font-size:12.5px;flex:1">' + (items.length === 1 ? 'תרגיל אחד' : items.length + ' תרגילים') + '</span>'
       + '<span class="muted" style="font-size:11.5px">הוספה</span>'
       + chip('בסוף', POS === 'end', 'data-expos="end"')
       + chip('בהתחלה', POS === 'start', 'data-expos="start"')
@@ -437,6 +437,13 @@
     var g = String((t && t.goal) || '') + ' ' + String((t && t.goal2) || '');
     if (/סיבולת|סבולת|מרתון|טריאתלון|ריצה למרחקים/.test(g)) return 'endur';
     if (/כוח|חזק|פאוור|powerlift/i.test(g))            return 'strength';
+    /* חיטוב או מסה: קודם מה שהמאמן בחר לחישוב התזונה, ואז אותו זיהוי של היעד
+       הקלורי (EBWLog.goalKind) — אחרת "חיטוב ועלייה במסה" קיבל כאן חזרות של
+       חיטוב ובתזונה עודף קלורי של מסה. */
+    var mg = String((t && t.macroGoal) || '');
+    if (mg === 'cut' || mg === 'mass') return mg;
+    var gk = window.EBWLog && EBWLog.goalKind ? EBWLog.goalKind(g).kind : 'keep';
+    if (gk !== 'keep') return gk;
     if (/חיטוב|ירידה|שומן|הרזי|לרדת|דיאטה|מיצוק/.test(g)) return 'cut';
     if (/מסה|היפרטרופ|בניית שריר|לעלות|עלייה|נפח/.test(g)) return 'mass';
     return 'base';

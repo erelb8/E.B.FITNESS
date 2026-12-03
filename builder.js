@@ -14,7 +14,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['builder'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['builder'] = 'v295';
 
   /* ---------- דפוסי תנועה ----------
      החלוקה לפי דפוס ולא לפי שריר, כי כך בונים פיצולים מאוזנים
@@ -324,6 +324,8 @@
   };
   function guessGoal(txt) {
     var s = String(txt || '');
+    var gk = window.EBWLog && EBWLog.goalKind ? EBWLog.goalKind(s).kind : 'keep';
+    if (gk !== 'keep') return gk;
     if (/מסה|מסת שריר|היפרטרופ|לעלות/.test(s)) return 'mass';
     if (/חיטוב|ירידה|לרזות|שומן|להחטיב/.test(s)) return 'cut';
     if (/כוח|מתפרץ|פאוור/.test(s))               return 'power';

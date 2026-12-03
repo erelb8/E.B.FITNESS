@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['reports'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['reports'] = 'v295';
 
   var DAY = 86400000;
 
@@ -131,7 +131,7 @@
 
   /* ---------- שורה אחת בדוח ---------- */
   function line(label, value, sub, tone) {
-    var C = { good: '#B08A5A', warn: '#B9770E', bad: '#C0392B' };
+    var C = { good: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)' };
     var c = C[tone] || 'var(--tx)';
     return '<div class="rep-row">'
       + '<span class="rep-lbl">' + esc(label) + '</span>'

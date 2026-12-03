@@ -20,15 +20,17 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['tracking'] = 'v294';
+  (window.EB_MOD = window.EB_MOD || {})['tracking'] = 'v295';
 
   /* ---------- חישוב היעדים ---------- */
   var ACT = [
-    { d:0, f:1.2,   t:'ללא אימונים' },
-    { d:2, f:1.375, t:'2 אימונים בשבוע' },
-    { d:3, f:1.55,  t:'3–4 אימונים בשבוע' },
-    { d:5, f:1.725, t:'5 אימונים בשבוע' },
-    { d:6, f:1.9,   t:'6+ אימונים בשבוע' }
+    /* אותה טבלה כמו ב-metrics.js. החישוב כאן הוא רק גיבוי למתאמן שעוד אין לו
+       יעד בתוכנית; עד דצמבר 2026 הטבלה כאן הייתה אחרת (6 אימונים = 1.9). */
+    { d:0, f:1.2,   t:'יושבני, בלי אימונים' },
+    { d:1, f:1.375, t:'1–3 אימונים בשבוע' },
+    { d:3, f:1.55,  t:'3–5 אימונים בשבוע' },
+    { d:6, f:1.725, t:'6–7 אימונים בשבוע' },
+    { d:8, f:1.9,   t:'אימון פעמיים ביום' }
   ];
   function actFor(days) {
     var pick = ACT[0];
@@ -36,7 +38,8 @@
     return pick;
   }
   function goalKind(t) {
-    var s = String((t.goal || '') + ' ' + (t.notes || ''));
+    if (window.EBWLog && EBWLog.goalKind) return EBWLog.goalKind(t.goal).kind;
+    var s = String(t.goal || '');
     if (/מסה|מסת שריר|היפרטרופ|לעלות/.test(s)) return 'mass';
     if (/חיטוב|ירידה|לרזות|שומן|להחטיב/.test(s)) return 'cut';
     return 'keep';
@@ -57,6 +60,7 @@
     return (a > 5 && a < 100) ? a : null;
   }
 
+  var TKEYS = ['kcal','protein','carbs','fat','water'];
   function targets(t) {
     var w = latestWeight(t), h = Number(t.height) || null, a = ageOf(t);
     var missing = [];
@@ -66,11 +70,22 @@
 
     // ידני גובר על מחושב
     var man = t.targets || {};
-    if (missing.length && !man.kcal) return { missing: missing };
+    /* מה שהמתאמן רואה בדף שלו: program.targets — החישוב של metrics.js
+       ועליו הדריסות של המאמן (targetsOverride). טווח ("2100-2300") מוצג
+       כאן באמצע שלו. */
+    var pub = (t.program || {}).targets || {};
+    var ovr = (t.program || {}).targetsOverride || {};
+    var pubNum = function (k) {
+      var v = window.EBTargets && EBTargets.midVal ? EBTargets.midVal(pub[k]) : Number(pub[k]);
+      return isFinite(v) && v > 0 ? Number(v) : null;
+    };
+    if (missing.length && !man.kcal && !pubNum('kcal')) return { missing: missing };
 
     var g = goalKind(t);
-    var days = Number(((t.intake || {}).answers || {}).daysPerWeek) ||
-               (((t.program || {}).days || []).length) || 3;
+    var wk = window.EBWLog && EBWLog.weekSessions
+      ? EBWLog.weekSessions(t.program, ((t.intake || {}).answers || {}).daysPerWeek) : null;
+    var days = wk ? (wk.n || 3) : (Number(((t.intake || {}).answers || {}).daysPerWeek) ||
+               (((t.program || {}).days || []).length) || 3);
     var act = actFor(days);
 
     var out = { goal: g, goalTxt: GOAL_TXT[g], act: act, weight: w, height: h, age: a, missing: [] };
@@ -93,9 +108,28 @@
       out.carbs   = Math.max(0, Math.round((out.kcal - out.protein*4 - out.fat*9) / 4));
       out.water   = Math.max(2.5, Math.round(w * 35 / 100) / 10);
     }
-    // דריסה ידנית
-    ['kcal','protein','carbs','fat','water'].forEach(function (k) {
-      if (man[k] !== undefined && man[k] !== '') { out[k] = Number(man[k]); out.manual = true; }
+    /* עד דצמבר 2026 הלשונית חישבה לבד, בטבלת פעילות ובמקדם חלבון משלה
+       (6 אימונים = 1.9, מול 1.725 בדף המתאמן), והמאמן ראה כאן מספר אחד
+       בזמן שהמתאמן ראה אחר. מעכשיו המספר שנשלח למתאמן הוא גם מה שמוצג. */
+    TKEYS.forEach(function (k) {
+      var v = pubNum(k);
+      if (v === null) return;
+      out[k] = v; out.shared = true;
+      if (ovr[k] !== undefined && ovr[k] !== '' && ovr[k] !== null) out.manual = true;
+    });
+    if (out.shared && window.EBMetrics) {
+      try {
+        var mm = EBMetrics.compute(t);
+        if (mm && mm.kcal) { out.bmr = mm.bmr; out.tdee = mm.tdee; out.act = mm.act || out.act; out.goal = mm.goal || out.goal; out.goalTxt = mm.goalTxt || out.goalTxt; }
+      } catch (e) {}
+    }
+    /* יעדים ידניים מהגרסה הישנה של החלון (t.targets) נשמרו רק אצל המאמן
+       ולא הגיעו למתאמן. הם עדיין גוברים כאן, ומסומנים localOnly כדי שהמאמן
+       יראה שהמתאמן רואה מספר אחר. שמירה בחלון מעבירה אותם לדריסות. */
+    TKEYS.forEach(function (k) {
+      if (man[k] === undefined || man[k] === '') return;
+      if (out.shared && Number(man[k]) !== out[k]) { out.localOnly = true; out.pubKcal = pubNum('kcal'); }
+      out[k] = Number(man[k]); out.manual = true;
     });
     return out;
   }
@@ -142,7 +176,7 @@
     } else {
       h += '<div class="grid g4">'
         + stat('קלוריות', T.kcal, 'ליום')
-        + stat('חלבון', T.protein + ' ג׳', Math.round(T.protein / T.weight * 10) / 10 + ' ג׳ לק״ג')
+        + stat('חלבון', T.protein + ' ג׳', T.weight ? Math.round(T.protein / T.weight * 10) / 10 + ' ג׳ לק״ג' : '')
         + stat('פחמימות', T.carbs + ' ג׳', '')
         + stat('שומן', T.fat + ' ג׳', '')
         + '</div>'
@@ -151,7 +185,14 @@
         + (T.manual ? pill('יעדים ידניים', 1)
                     : pill('BMR ' + T.bmr) + pill(T.act.t) + pill(T.goalTxt))
         + '</div>';
-      if (!T.manual) {
+      if (T.localOnly) {
+        h += '<div style="font-size:12.5px;margin-top:10px;line-height:1.6;color:var(--cop)">'
+          + 'היעדים הידניים האלה שמורים רק אצלך. בדף של המתאמן מופיע ' + (T.pubKcal ? T.pubKcal + ' קק״ל' : 'החישוב האוטומטי')
+          + '. כדי שיראה את אותם מספרים: "עריכה ידנית" ושמירה.</div>';
+      } else if (T.shared) {
+        h += '<div class="muted" style="font-size:12px;margin-top:10px">אלה המספרים שהמתאמן רואה בדף שלו.</div>';
+      }
+      if (!T.manual && !T.shared) {
         h += '<div class="muted" style="font-size:12px;margin-top:10px">'
           + 'חושב לפי Mifflin-St Jeor ממשקל ' + T.weight + ' ק״ג, גובה ' + T.height + ' ס״מ וגיל ' + T.age + '. '
           + (T.assumedSex ? 'המין לא מוגדר, אז זו הערכה ממוצעת — הפרש של כ-166 קק״ל בין גבר לאישה. ' : '')
@@ -302,9 +343,15 @@
 
   function editTargets(id) {
     var t = tById(id); if (!t) return;
-    var m = t.targets || {}, T = targets(t);
+    var T = targets(t), m = {};
+    var ov0 = (t.program || {}).targetsOverride || {};
+    TKEYS.forEach(function (k) {
+      var v = (t.targets || {})[k];
+      if (v === undefined || v === '') v = isFinite(Number(ov0[k])) && ov0[k] !== null && ov0[k] !== '' ? ov0[k] : '';
+      if (v !== '' && v !== undefined) m[k] = v;
+    });
     openModal('<div class="mh"><h3>יעדים ידניים</h3><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">'
-      + '<p class="muted" style="font-size:13px;margin:0 0 12px">שדה שתמלא גובר על החישוב. שדה ריק ימשיך להיות מחושב אוטומטית.</p>'
+      + '<p class="muted" style="font-size:13px;margin:0 0 12px">שדה שתמלא גובר על החישוב, וזה גם מה שהמתאמן יראה בדף שלו. שדה ריק ימשיך להיות מחושב אוטומטית.</p>'
       + '<div class="grid g2">'
       + fld('קלוריות', 'mt_kcal', 'number', m.kcal) + fld('חלבון (ג׳)', 'mt_protein', 'number', m.protein)
       + fld('פחמימות (ג׳)', 'mt_carbs', 'number', m.carbs) + fld('שומן (ג׳)', 'mt_fat', 'number', m.fat)
@@ -319,11 +366,18 @@
   }
   function saveTargets(id, silent) {
     var t = tById(id); if (!t) return;
-    t.targets = {};
-    ['kcal','protein','carbs','fat','water'].forEach(function (k) {
-      var v = gv('mt_' + k);
-      if (v) t.targets[k] = Number(v);
+    /* נשמר בדריסות של התוכנית (program.targetsOverride), אותו מקום שבו שומר
+       כרטיס היעדים בלשונית התוכנית, כדי שהמתאמן יראה את אותם מספרים.
+       דריסה שהיא טווח נשארת כמו שהיא כשהשדה כאן ריק. */
+    var p = t.program || (t.program = { days: [] });
+    var ov = Object.assign({}, p.targetsOverride || {});
+    TKEYS.forEach(function (k) {
+      var v = Number(gv('mt_' + k));
+      if (isFinite(v) && v > 0) ov[k] = v;
+      else if (ov[k] === null || ov[k] === '' || isFinite(Number(ov[k]))) delete ov[k];
     });
+    if (Object.keys(ov).length) p.targetsOverride = ov; else delete p.targetsOverride;
+    delete t.targets;
     save();
     if (silent) return;
     closeModal(); render(); toast('היעדים נשמרו');
@@ -333,6 +387,8 @@
     /* בלי זה שמירה ממתינה הייתה כותבת את היעדים הידניים מחדש בסגירה. */
     if (typeof cancelAuto === 'function') cancelAuto();
     delete t.targets;
+    var po = (t.program || {}).targetsOverride;
+    if (po) { TKEYS.forEach(function (k) { delete po[k]; }); if (!Object.keys(po).length) delete t.program.targetsOverride; }
     save(); closeModal(); render(); toast('חזרה לחישוב אוטומטי');
   }
 
