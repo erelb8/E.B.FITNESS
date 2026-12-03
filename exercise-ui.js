@@ -438,8 +438,8 @@
     if (/סיבולת|סבולת|מרתון|טריאתלון|ריצה למרחקים/.test(g)) return 'endur';
     if (/כוח|חזק|פאוור|powerlift/i.test(g))            return 'strength';
     /* חיטוב או מסה: קודם מה שהמאמן בחר לחישוב התזונה, ואז אותו זיהוי של היעד
-       הקלורי (EBWLog.goalKind) — אחרת "חיטוב ועלייה במסה" קיבל כאן חזרות של
-       חיטוב ובתזונה עודף קלורי של מסה. */
+       הקלורי (EBWLog.goalKind). כשכתובות שתי מטרות יחד הזיהוי מחזיר keep
+       (התזונה מחושבת באמצע), וכאן נשאר הכלל הוותיק שלמטה: חיטוב קודם. */
     var mg = String((t && t.macroGoal) || '');
     if (mg === 'cut' || mg === 'mass') return mg;
     var gk = window.EBWLog && EBWLog.goalKind ? EBWLog.goalKind(g).kind : 'keep';

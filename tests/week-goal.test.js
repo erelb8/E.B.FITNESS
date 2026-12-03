@@ -38,8 +38,8 @@ console.log('=== המטרה הכתובה ===');
  ['העלאת משקל וכושר', 'mass'], ['העלעת מסת שירי', 'mass'], ['בניית שריר', 'mass'], ['שיקום', 'keep'], ['מטרה עיקרית זה כוח מתפרץ', 'keep'],
  ['להיראות טוב ולראות שרירים, בלי להוסיף משקל', 'keep'], ['להעלות את הכושר', 'keep'], ['', 'keep']]
   .forEach(([g, e]) => t('"' + g + '" → ' + e, W.goalKind(g).kind === e && !W.goalKind(g).mixed, JSON.stringify(W.goalKind(g))));
-t('שתי מטרות: נשאר מסה (כמו קודם) ומסומן mixed', W.goalKind('חיטוב והגדלת מסת שריר').kind === 'mass' && W.goalKind('חיטוב והגדלת מסת שריר').mixed === true);
-t('"עלייה במסת השריר, ולאחריה מיני־קאט להפחתת אחוז שומן" → מסה', W.goalKind('עלייה איכותית במסת השריר, ולאחריה תקופת מיני־קאט להפחתת אחוז שומן').kind === 'mass');
+t('שתי מטרות: לא מנחשים כיוון, מסומן mixed', W.goalKind('חיטוב והגדלת מסת שריר').kind === 'keep' && W.goalKind('חיטוב והגדלת מסת שריר').mixed === true);
+t('"עלייה במסת השריר, ולאחריה מיני־קאט להפחתת אחוז שומן" → שתי מטרות', W.goalKind('עלייה איכותית במסת השריר, ולאחריה תקופת מיני־קאט להפחתת אחוז שומן').mixed === true);
 
 (async () => {
   await new Promise(r => srv.listen(0, r));
@@ -75,7 +75,7 @@ t('"עלייה במסת השריר, ולאחריה מיני־קאט להפחתת
       window.S.trainees = window.S.trainees.filter(x => x.id !== 'trk2');
       const today = todayISO(), jan = today.slice(0, 4) + '-01-01';
       const hasWlogTag = [...document.scripts].some(s => /workout-log\.js/.test(s.src));
-      return { a: [a.days, a.act.f, a.daysSrc], b: [bq.days, bq.act.f], cy: [cy.days, cy.daysSrc], notes: notes.goal, mass: mass.goal, mixed: [mixed.goal, mixed.goalMixed], picked: [picked.goal, picked.goalMixed],
+      return { a: [a.days, a.act.f, a.daysSrc], b: [bq.days, bq.act.f], cy: [cy.days, cy.daysSrc], notes: notes.goal, mass: mass.goal, mixed: [mixed.goal, mixed.goalMixed, mixed.kcal, mixed.tdee], picked: [picked.goal, picked.goalMixed],
         tr: tr ? [tr.goal, tr.act && tr.act.f] : null, hasWlogTag, track,
         guess: [birthGuess({ birth: '1999-01-01' }), birthGuess({ birth: '1999-01-01', birthExact: true }), birthGuess({ birth: '1999-03-04', birthApprox: true }), birthGuess({ birth: '1999-03-04' }), birthGuess({})],
         isB: isBirthday(jan.replace(/^\d{4}/, '1999'), jan),
@@ -87,7 +87,7 @@ t('"עלייה במסת השריר, ולאחריה מיני־קאט להפחתת
     t('השאלון קודם: 13 ימים בתוכנית, 4 בשבוע', r.cy[0] === 4 && r.cy[1] === 'מהשאלון', JSON.stringify(r.cy));
     t('ההערות של המאמן לא קובעות מטרה ("ירידה בגב התחתון")', r.notes === 'keep', r.notes);
     t('"העלאת משקל" → מסה', r.mass === 'mass', r.mass);
-    t('שתי מטרות בלי בחירה: מסה + סימון למאמן; עם בחירה ידנית אין סימון', r.mixed[0] === 'mass' && r.mixed[1] === true && r.picked[0] === 'cut' && r.picked[1] === false, JSON.stringify([r.mixed, r.picked]));
+    t('שתי מטרות בלי בחירה: באמצע (96% מהתחזוקה) + סימון למאמן; עם בחירה ידנית אין סימון', r.mixed[0] === 'keep' && r.mixed[1] === true && r.mixed[2] === Math.round(r.mixed[3] * 0.96) && r.picked[0] === 'cut' && r.picked[1] === false, JSON.stringify([r.mixed, r.picked]));
     t('גם המעקב (tracking.js) סופר אותו דבר ולא קורא הערות', !!r.tr && r.tr[0] === 'cut' && r.tr[1] === 1.725, JSON.stringify(r.tr));
     t('לשונית המעקב מציגה את היעד שנשלח למתאמן', r.track.same && r.track.shared && !r.track.manual0, JSON.stringify(r.track));
     t('דריסה של המאמן מופיעה במעקב כידנית, ולא כ"רק אצלך"', r.track.ov[0] === 2222 && r.track.ov[1] && !r.track.ov[2], JSON.stringify(r.track.ov));

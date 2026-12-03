@@ -895,6 +895,9 @@ function wplanFor(t,m,targets){
   if(!window.EBWPlan || !m) return undefined;
   const explicit=['cut','mass','keep'].indexOf(String(t.macroGoal||''))>-1;
   if(!explicit && !(window.EBAnalyze && EBAnalyze.direction)) return undefined;
+  /* שתי מטרות בטקסט בלי בחירה ביד: הקלוריות מחושבות באמצע, אבל יעד משקל לא נקבע
+     (כמו שהיה מאז שיעד המשקל נבנה). בחירה ביד מחזירה אותו. */
+  if(!explicit && m.goalMixed) return null;
   const textDir=explicit ? null : EBAnalyze.direction(t.goal);
   const kcal=(targets && targets.kcal!=null && window.EBTargets) ? EBTargets.midVal(targets.kcal) : (m.kcal||null);
   return EBWPlan.build({ mode:m.goal, explicit:explicit, textDir:textDir, tdee:m.tdee||null, kcal:kcal,
@@ -1105,7 +1108,7 @@ function macroCard(t){
    +'</div>'
    +'<div class="muted" style="font-size:11.5px;margin-top:10px;line-height:1.65">'
    +esc(m.goalTxt)+' · '+esc(m.goalSrc||'')+' · TDEE '+m.tdee+' לפי '+esc(m.act.t)+'.<br>'
-   +(m.goalMixed?'<b style="color:var(--cop)">במטרה כתובות גם חיטוב וגם מסה. החישוב הלך על מסה. אם זה לא נכון, בחר למעלה.</b><br>':'')
+   +(m.goalMixed?'<b style="color:var(--cop)">במטרה כתובות גם חיטוב וגם מסה, אז החישוב באמצע בין השניים. כדי להכריע, בחר למעלה.</b><br>':'')
    +'המספרים האלה כבר מוצגים למתאמן. שדה שתקליד למטה גובר עליהם.'
    +'</div></div>';
   return h;
@@ -3936,7 +3939,7 @@ function calcNutriCard(t){
    +'</div>'
    +'<div class="muted" style="font-size:11.5px;margin-top:10px;line-height:1.65">'
    +esc(m.goalTxt)+' · '+esc(m.goalSrc||'')+' · BMR '+m.bmr+' ('+esc(m.bmrSrc||'')+') · TDEE '+m.tdee+' ('+heN(m.days,'אימון אחד','אימונים')+' בשבוע, '+esc(m.daysSrc||'')+').<br>'
-   +(m.goalMixed?'<b style="color:var(--cop)">במטרה כתובות גם חיטוב וגם מסה. החישוב הלך על מסה. אם זה לא נכון, בחר למעלה.</b><br>':'')
+   +(m.goalMixed?'<b style="color:var(--cop)">במטרה כתובות גם חיטוב וגם מסה, אז החישוב באמצע בין השניים. כדי להכריע, בחר למעלה.</b><br>':'')
    +(m.bmrHint?esc(m.bmrHint)+'<br>':'')
    +'ההחלה כותבת ליעדים הידניים, כך שהיא לא תימחק בחישוב האוטומטי הבא.'
    +'</div></div>';

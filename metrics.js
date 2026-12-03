@@ -249,11 +249,13 @@
     /* שתי מטרות בטקסט ("חיטוב והעלאת מסה") ואף בחירה ידנית: המאמן צריך להכריע */
     o.goalMixed = !isExplicit && !!(gk && gk.mixed);
     o.goalSrc = explicit ? 'נבחר ידנית' : 'זוהה מהמטרה הכתובה';
-    o.goalTxt = {cut:'חיטוב וירידה', mass:'עלייה במסה', keep:'שמירה'}[g];
+    /* שתי מטרות יחד: באמצע בין גירעון של חיטוב (0.80) לעודף של מסה (1.12) */
+    var mix = o.goalMixed;
+    o.goalTxt = mix ? 'חיטוב ומסה יחד' : {cut:'חיטוב וירידה', mass:'עלייה במסה', keep:'שמירה'}[g];
     if (o.tdee) {
-      var adj = g==='cut' ? 0.80 : g==='mass' ? 1.12 : 1;
+      var adj = mix ? 0.96 : g==='cut' ? 0.80 : g==='mass' ? 1.12 : 1;
       o.kcal = Math.round(o.tdee * adj);
-      o.f.kcal = o.tdee + ' × ' + adj + '  (' + (g==='cut'?'גירעון 20%':g==='mass'?'עודף 12%':'ללא שינוי') + ')';
+      o.f.kcal = o.tdee + ' × ' + adj + '  (' + (mix?'באמצע בין חיטוב למסה':g==='cut'?'גירעון 20%':g==='mass'?'עודף 12%':'ללא שינוי') + ')';
     }
 
     /* ---------- מאקרו ---------- */
@@ -268,8 +270,8 @@
       var base = o.leanKg || w;
       var onLean = !!o.leanKg;
       var pk = onLean
-        ? (g==='cut' ? 2.8 : g==='mass' ? 2.2 : 1.9)   // לכל ק״ג מסה רזה
-        : (g==='cut' ? 2.4 : g==='mass' ? 1.9 : 1.6);  // לכל ק״ג משקל גוף
+        ? (mix ? 2.5 : g==='cut' ? 2.8 : g==='mass' ? 2.2 : 1.9)   // לכל ק״ג מסה רזה
+        : (mix ? 2.0 : g==='cut' ? 2.4 : g==='mass' ? 1.9 : 1.6);  // לכל ק״ג משקל גוף
       o.protein = Math.round(base * pk);
       o.proteinPerKg = r1(o.protein / w);
       o.proteinRange = g==='cut' ? [Math.round(w*2.3), Math.round(w*3.1)] : [Math.round(w*1.4), Math.round(w*2.0)];
