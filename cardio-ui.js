@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['cardioUi'] = 'v295';
+  (window.EB_MOD = window.EB_MOD || {})['cardioUi'] = 'v296';
 
   var SHOW_F = false;   // הצגת הנוסחאות
 
