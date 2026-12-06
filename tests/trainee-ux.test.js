@@ -54,8 +54,11 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
   t('סגירה ב-X לא משאירה רשומה בהיסטוריה', await p.evaluate(() => !(history.state && history.state.ebWin)));
 
   console.log('=== באימון ===');
-  await p.tap('.bar'); await p.waitForTimeout(500);
-  t('הסרגל התחתון פותח את האימון', await p.evaluate(() => !!document.querySelector('#categoryModal .dayc')));
+  /* הסרגל התחתון ירד בדצמבר 2026. האריח נפתח על היום הבא בתור (B),
+     ומכאן עוברים ליום A, שבו יש מה לבדוק */
+  await p.tap('[data-category="workout"].category-tile'); await p.waitForTimeout(500);
+  t('האריח פותח את האימון על היום הבא בתור', await p.evaluate(() => (document.querySelector('#categoryModal .dayc.on') || {}).dataset.d === '1'));
+  await p.tap('#categoryModal [data-day="0"]'); await p.waitForTimeout(300);
   const ex = await p.evaluate(() => [...document.querySelectorAll('#categoryModal .dayc.on .ex')].map(e => ({ last: (e.querySelector('.ex-last') || {}).innerText || '', rest: (e.querySelector('.rest-btn') || {}).innerText || '' })));
   t('בפעם הקודמת — מהדיווח האחרון', /70 ק״ג × 6/.test(ex[0].last) && !ex[1].last, JSON.stringify(ex));
   t('מנוחה לפי התוכנית: 120 שנ׳, 2 דק׳, ובלי — דקה וחצי', /2:00/.test(ex[0].rest) && /2:00/.test(ex[1].rest) && /1:30/.test(ex[2].rest), JSON.stringify(ex));
@@ -71,7 +74,8 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
   await p.clock.fastForward(150000); await p.waitForTimeout(300);
   t('בסוף: נעלם, ורטט', await p.evaluate(() => !document.getElementById('restPill')) && vib === 1, 'vib ' + vib);
 
-  await p.tap('.bar'); await p.waitForTimeout(500);
+  await p.tap('[data-category="workout"].category-tile'); await p.waitForTimeout(500);
+  await p.tap('#categoryModal [data-day="0"]'); await p.waitForTimeout(300);
   const y0 = await p.evaluate(() => document.querySelector('.category-dialog').scrollTop);
   await p.tap('#categoryModal .dayc.on [data-chk="0"]'); await p.clock.fastForward(1500); await p.waitForTimeout(700);
   const y1 = await p.evaluate(() => document.querySelector('.category-dialog').scrollTop);

@@ -27,7 +27,7 @@ async function open(b, w, D, vids) {
   });
   await p.goto('http://localhost:' + srv.address().port + '/t.html#tok-vid' + w);
   await p.waitForSelector('.category-tile'); await p.waitForTimeout(1200);
-  await p.tap('.bar'); await p.waitForSelector('#categoryModal .dayc.on .ex'); await p.waitForTimeout(900);
+  await p.tap('[data-category="workout"].category-tile'); await p.waitForSelector('#categoryModal .dayc.on .ex'); await p.waitForTimeout(900);
   return { c, p, errs };
 }
 const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModal .dayc.on .ex')].map(e => {
@@ -98,7 +98,7 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
     /* סגירה ופתיחה של האימון מציירות את הכרטיסים מחדש */
     await p.evaluate(() => document.querySelector('[data-category-close]').click()); await p.waitForTimeout(400);
     const before = hits['/tests/fixtures/clip-portrait.webm'] || 0;
-    await p.tap('.bar'); await p.waitForSelector('#categoryModal .dayc.on .ex .ex-vid video'); await p.waitForTimeout(500);
+    await p.tap('[data-category="workout"].category-tile'); await p.waitForSelector('#categoryModal .dayc.on .ex .ex-vid video'); await p.waitForTimeout(500);
     t('ציור מחדש מחזיר את אותו אלמנט וידאו, בלי טעינה נוספת', await p.evaluate(() => document.querySelector('#categoryModal .ex-vid video').__mark === 'same')
       && (hits['/tests/fixtures/clip-portrait.webm'] || 0) === before, before + ' → ' + hits['/tests/fixtures/clip-portrait.webm']);
 

@@ -344,9 +344,10 @@ html[data-theme="light"] .bot-msg{background:rgba(120,84,40,.07)}
 .wl-role.r-move{color:var(--cop)}
 .wl-role.r-work{color:var(--tx)}
 .ex .roles{color:var(--cop);font-size:12px;margin-top:3px}
-.sets-guide{margin:10px 12px 4px;padding:10px 12px;border-radius:11px;border:1px solid var(--or);
-  background:var(--or-soft)}
-.sets-guide .sg-h{font-family:'Heebo';font-weight:800;font-size:13px;color:var(--or);cursor:pointer;list-style:none}
+/* שורה שקטה (דצמבר 2026): במסגרת זהב היא נראתה ככפתור הראשי של היום */
+.sets-guide{margin:8px 12px 2px;padding:4px 2px;border:0;background:transparent}
+.sets-guide[open]{padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--ink)}
+.sets-guide .sg-h{font-family:'Heebo';font-weight:600;font-size:12.5px;color:var(--mut);cursor:pointer;list-style:none}
 .sets-guide .sg-h::-webkit-details-marker{display:none}
 .sets-guide[open] .sg-h{margin-bottom:6px}
 .sets-guide .sg-r{display:flex;gap:8px;font-size:12.5px;line-height:1.6;padding:2px 0}
@@ -655,6 +656,23 @@ html[data-theme="light"] .th-week .on i{color:#FFFFFF}
 .pw-h b{display:block;font-family:Heebo,sans-serif;font-size:17px;font-weight:800;margin-top:1px}
 .pw-h b small{font-family:inherit;font-size:12.5px;color:var(--mut);font-weight:600}
 .pw-left{flex:none;font-size:11.5px;color:var(--mut);white-space:nowrap}
+/* מקופל לשורה אחת (דצמבר 2026) — פתוח הוא דחף את התרגיל הראשון אל מתחת למסך */
+.pw-fold{padding:9px 12px!important}
+.pw-fold > summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pw-fold > summary::-webkit-details-marker{display:none}
+.pw-fold > summary .pw-k{display:none}
+.pw-fold > summary b{display:inline;font-size:14.5px}
+.pw-fold > summary::after{content:'›';flex:none;color:var(--or);font-size:18px;line-height:1;transform:rotate(90deg);transition:.15s}
+.pw-fold[open] > summary::after{transform:rotate(-90deg)}
+.pw-fold[open] .pw-now{display:none}
+.pw-now{margin-top:6px;font-size:13px;line-height:1.6;font-weight:400}
+.pw-now .pw-fo{margin-bottom:0}
+.dbm{display:flex;align-items:center;gap:10px;padding:10px 13px!important;margin-bottom:12px}
+.dbm > div{flex:1;min-width:0;font-size:13px}
+.dbm > div span{display:block;font-size:11.5px;color:var(--mut)}
+.dbm button{flex:none;background:transparent;border:1px solid var(--line2);color:var(--tx);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.lib-row{display:flex;gap:8px;margin-bottom:12px}
+.lib-row .btn{flex:1;min-width:0;font-size:13.5px;padding:11px 8px}
 .pw-s{display:flex;gap:6px;overflow-x:auto;padding:10px 3px 6px;margin:0 -3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .pw-s::-webkit-scrollbar{display:none}
 .pw-c{flex:none;width:46px;padding:6px 0 5px;border-radius:12px;border:1.5px solid var(--line2);background:var(--ink);color:var(--tx);font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;scroll-snap-align:center;-webkit-tap-highlight-color:transparent}
@@ -2170,8 +2188,12 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (el && !EDIT_W) el.innerHTML = workoutDock();
   }
 
-  function exButton() {
+  function exButton(quiet) {
     if (typeof EBEx === 'undefined') return '';
+    /* בסוף האימון: שני כפתורים שקטים בשורה אחת. הזהוב הרחב היה הכפתור
+       הבולט ביותר בחלון — יותר מהשמירה (דצמבר 2026) */
+    if (quiet) return '<div class="lib-row"><button class="btn ghost" onclick="__exOpen()">🏋 ספריית התרגילים</button>'
+      + (window.EBAnim ? '<button class="btn ghost" onclick="EBAnim.openLibrary()">🎬 ספריית הדמיות</button>' : '') + '</div>';
     return '<button class="btn" style="width:100%;margin-bottom:12px;font-size:15px;padding:13px" '
       + 'onclick="__exOpen()">🏋 ספריית התרגילים · ' + EBEx.count
       + '</button>'
@@ -2751,6 +2773,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
     const days  = (DATA.program && DATA.program.days) || [];
     const files = DATA.files || [];
+    const dy = dailyBlock();
 
     screen(
         bdayBlock()      /* ביום ההולדת זה הדבר הראשון בדף */
@@ -2766,12 +2789,13 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
          גלל מסך וחצי כדי להגיע אליה */
       + categoryBlock()
       + remindCard()
-      + dailyBlock()
-      + checkinBlock()
+      /* בקשה אחת בכל פעם (דצמבר 2026): הצ׳ק-אין החודשי מחכה עד
+         שענו על "איך היה היום", או עד שהיא לא מוצגת */
+      + (dy || checkinBlock())
       + monthlyBlock(days)
       + weeklyBlock(days)
-      + journeyBlockSafe()
-      + contactBlock()
+      /* "המסע שלך" ו"להמליץ לחבר" עברו למעקב */
+      + contactBlock(false)
       + footerBlock()
     );
     bar();
@@ -2797,12 +2821,17 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + '<div class="mt" style="font-size:13px;line-height:1.7">ברגע שהמאמן יבנה לך תוכנית אימון היא תופיע כאן. בינתיים אפשר לעיין בספריית התרגילים.</div></div>'
         + exButton()+exBlockSafe();
     if(key==='workout') return EDIT_W ? editBar()+exButton()+planBlock(days)+exBlockSafe()+saveDock()
-                                      : logDateBar()+pwBlockSafe()+planBlock(days)+editBar()+exButton()+exBlockSafe()+saveDock();
+                                      /* דצמבר 2026: נפתח ישר על התרגילים. שורת התאריך עולה למעלה רק
+                                         כשרושמים ליום אחר; אחרת היא שורה שקטה מתחת לאימון */
+                                      : (LOG_DATE ? logDateBar() : '')+pwBlockSafe()+planBlock(days)+(LOG_DATE ? '' : logDateMini())
+                                        +editBar()+exButton(true)+exBlockSafe()+saveDock();
     if(key==='food') return libButton()+makerButton()+nutritionDisclaimer()+targetsBlock()+nutritionPlan();
-    if(key==='body') return botBody()+bodyMetricsBlock()+healthAlert()+healthFolder()+filesBlock(files);
+    /* גרף המשקל עבר כולו למעקב, ליד השקילה (דצמבר 2026): שני גרפים
+       בשני אריחים הראו שלושה הפרשים שונים. כאן נשארת הפניה אחת. */
+    if(key==='body') return weightLink()+bodyMetricsBlock()+healthAlert()+healthFolder()+filesBlock(files);
     if(key==='habits') return habitsScreen();
     if(key==='guides') return guidesScreen();
-    return monthCard()+chartCard()+botBlock({skipWeight:true})+progBlock();
+    return monthCard()+chartCard()+botBlock({skipWeight:true})+progBlock()+journeyBlockSafe()+contactBlock(true);
   }
 
   /* ---------- החודש שלי ----------
@@ -2820,27 +2849,33 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
   function monthCard() {
     if (!window.EBHabits) return '';
-    const today = EBHabits.todayISO(), from = EBHabits.shiftISO(today, 27);
+    /* שבועות מיום ראשון עד שבת — כמו הטבעת בבית ו"השבוע שעבר". עד דצמבר
+       2026 נספרו כאן 7 ימים אחורה, ובאותו מסך הופיעו "השבוע 2" ו"סיימת 0 מתוך 3". */
+    const today = EBHabits.todayISO();
+    const wkOf = iso => { const d = new Date(String(iso).slice(0, 10) + 'T00:00'); d.setDate(d.getDate() - d.getDay()); return d; };
+    const sun = wkOf(today), fromD = new Date(sun.getFullYear(), sun.getMonth(), sun.getDate() - 21);
+    const from = isoLocal(fromD), span = Math.round((new Date(today + 'T00:00') - fromD) / 864e5) + 1;
     const inRange = d => { d = String(d || '').slice(0, 10); return d >= from && d <= today; };
     // אימונים לפי שבוע (4 עמודות, מהישן לחדש)
     const weeks = [0, 0, 0, 0];
     const logs = (EXTRAS.logs || []).filter(l => inRange(l.date));
     logs.forEach(l => {
-      const back = Math.floor((new Date(today + 'T00:00') - new Date(String(l.date).slice(0, 10) + 'T00:00')) / 864e5);
-      const w = 3 - Math.min(3, Math.floor(back / 7)); weeks[w]++;
+      const k = Math.round((sun - wkOf(l.date)) / 6048e5);
+      if (k >= 0 && k <= 3) weeks[3 - k]++;
     });
     // משקל
     const ws = ((window.EBProg && EBProg.db().logs) || []).filter(x => inRange(x.date) && +x.w > 0)
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
     const dw = ws.length > 1 ? Math.round((ws[ws.length - 1].w - ws[0].w) * 10) / 10 : null;
     // תזונה
-    const by = slots(); let fDays = 0, fSum = 0, hDays = 0;
-    for (let b = 0; b < 28; b++) {
+    const by = slots(); let fDays = 0, fSum = 0, kDays = 0, hDays = 0;
+    for (let b = 0; b < span; b++) {
       const iso = EBHabits.shiftISO(today, b), d = dayEaten(iso, by);
-      if (d.n) { fDays++; fSum += d.k; }
+      if (d.n) fDays++;
+      if (d.k) { kDays++; fSum += d.k; }   // ממוצע רק מימים עם קלוריות, לא מ"אכלתי לפי התפריט"
       if (EBHabits.dayDone(HABITS, iso, 'mob') || EBHabits.dayDone(HABITS, iso, 'meals')) hDays++;
     }
-    const goal = tnum((todayTargets() || {}).kcal), avg = fDays ? Math.round(fSum / fDays) : 0;
+    const goal = tnum((todayTargets() || {}).kcal), avg = kDays ? Math.round(fSum / kDays) : 0;
     const total = weeks.reduce((a, b) => a + b, 0);
     if (!total && !ws.length && !fDays && !hDays) {
       return '<div class="card" style="margin-bottom:12px"><div style="font-family:Heebo;font-weight:700;font-size:14px;margin-bottom:6px">החודש שלי</div>'
@@ -3326,6 +3361,15 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + '</i><span>' + ch + '</span></button>';
     }).join('') + '</div>';
   }
+  /* האימון הבא בתור — אותו יום בכרטיס הפתיחה ובאריח "אימון".
+     עד דצמבר 2026 האריח פתח את יום A עם התג "היום" בזמן שהבית אמר C. */
+  function nextDayIdx() {
+    const days = (DATA && DATA.program && DATA.program.days) || [];
+    let n = -1;
+    try { n = EBWLog.suggestDay(DATA.program, EXTRAS.logs || []); } catch (e) { n = -1; }
+    if (n < 0 || !days[n] || !realOf(days[n]).length) n = days.findIndex(d => realOf(d).length);
+    return n;
+  }
   function openerBlock(days) {
     const first = (DATA.name || '').trim().split(/\s+/)[0] || '';
     const ex    = days.reduce((a, d) => a + realOf(d).length, 0);
@@ -3367,9 +3411,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     /* כרטיס הפתיחה (נובמבר 2026, "תשנה לסגנון מטורף"): טבעת של השבוע,
        האימון הבא בתור וכפתור אחד גדול שפותח אותו — הדבר הראשון שמתאמן
        רוצה כשהוא נכנס בחדר כושר. השם כבר בכותרת שמעל, אז כאן רק ברכה. */
-    let nextI = -1;
-    try { nextI = EBWLog.suggestDay(DATA.program, logs); } catch (e) { nextI = -1; }
-    if (nextI < 0 || !days[nextI] || !realOf(days[nextI]).length) nextI = days.findIndex(d => realOf(d).length);
+    let nextI = nextDayIdx();
     const realIdx = days.map((d, i) => realOf(d).length ? i : -1).filter(i => i > -1), sug = nextI;
     if (HERO_DAY != null && realIdx.indexOf(HERO_DAY) > -1) nextI = HERO_DAY;
     const hr = new Date().getHours();
@@ -3385,28 +3427,18 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const nCount = nd ? realOf(nd).length : 0;
     const next = nd
       ? '<div class="th-next"><span class="th-k">' + (nextI === sug ? 'האימון הבא שלך' : 'האימון שבחרת') + '</span><strong>' + esc(nName) + '</strong>'
-        + '<span class="th-s">' + heN(nCount, 'תרגיל אחד', 'תרגילים') + (sinceTxt === 'היום' ? ' · כבר התאמנת היום' : '') + '</span>'
-        + (realIdx.length > 1 ? '<span class="th-sw"><button data-hero-day="-1" aria-label="היום הקודם בתוכנית">‹</button><i>יום ' + (realIdx.indexOf(nextI) + 1) + ' מתוך ' + realIdx.length
-          + '</i><button data-hero-day="1" aria-label="היום הבא בתוכנית">›</button></span>' : '') + '</div>'
+        + '<span class="th-s">' + heN(nCount, 'תרגיל אחד', 'תרגילים') + (sinceTxt === 'היום' ? ' · כבר התאמנת היום' : '') + '</span></div>'
       : '<div class="th-next"><span class="th-k">התוכנית</span><strong>המאמן עוד בונה לך תוכנית</strong></div>';
     return '<section class="hero th-hero">'
       + '<div class="th-hi">' + hello + (first ? ', ' + esc(first) : '') + ' <span>· יום ' + wdays[new Date().getDay()] + '</span></div>'
       + '<div class="th-main">' + ring + next + '</div>'
       + weekStrip(logs)
-      /* מה מחכה באימון — שמות התרגילים כבר כאן, בלי לפתוח */
-      + (nd ? (function () {
-          const r = realOf(nd), top = r.slice(0, 4);
-          return '<ol class="th-list">' + top.map(e => '<li><span>' + esc(e.name || 'תרגיל') + '</span>'
-            + (e.sets ? '<em>' + esc(String(e.sets)) + '×' + esc(String(e.reps || '')) + '</em>' : '') + '</li>').join('')
-            + (r.length > top.length ? '<li class="more">ועוד ' + (r.length - top.length) + '</li>' : '') + '</ol>';
-        })() : '')
+      /* דצמבר 2026, "האפליקציה מבולגנת": רשימת התרגילים, החצים "יום 3 מתוך 3"
+         ושורת שלושת המספרים ירדו מכאן. הרשימה מחכה בחלון האימון, יום אחר
+         בוחרים שם בחצים, והמספרים כבר במעקב. כך הבית נכנס במסך אחד. */
       + (nd ? '<button class="th-go" data-go-day="' + nextI + '"><span>להתחיל את האימון</span>'
         + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '')
-      + '<div class="hero-stats th-stats">'
-      + stat(sinceTxt, sinceLbl, lastWhen !== null && lastWhen > 3)
-      + stat(logs.length, 'אימונים בסך הכול', !logs.length)
-      + stat(lastVol ? lastVol.toLocaleString('en-US') : '—', 'ק״ג באימון', !lastVol)
-      + '</div></section>';
+      + '</section>';
   }
 
 
@@ -3512,7 +3544,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     ['all', 'עשית את כל השאר כמו שצריך?', [['yes', 'כן'], ['no', 'לא']]]
   ];
   const DY_HOUR = 17;
-  let DY = {}, DY_EDIT = false;
+  let DY = {}, DY_EDIT = false, DY_OPEN = false;
   const dyKey = () => 'ebfit_dy_' + String(TOKEN || '').slice(0, 12);
   function dyNeg(d) { return d.tr === 'no' || d.ate === 'no' || d.ate === 'partial' || d.all === 'no'; }
   function dailyBlock() {
@@ -3529,6 +3561,14 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + 'background:' + (DY[k] === v ? 'var(--or)' : 'transparent') + ';color:' + (DY[k] === v ? 'var(--ink)' : 'var(--tx)') + '">' + l + '</button>';
       const ready = DY_Q.every(q => DY[q[0]]);
       const neg = dyNeg(DY);
+      /* שורה אחת עד שבוחרים לענות (דצמבר 2026) — שלוש שאלות פתוחות
+         היו הכרטיס הגדול ביותר בבית אחרי כרטיס הפתיחה, כל ערב */
+      if (!DY_OPEN && !DY_EDIT && !Object.keys(DY).length) {
+        return '<div class="card th-row" style="margin-bottom:12px" data-dy-row>'
+          + '<div style="flex:1;min-width:0"><b>איך היה היום?</b><span>שלוש שאלות · 10 שניות</span></div>'
+          + '<button class="btn" data-dy-open style="flex:none;padding:9px 16px;font-size:14px">לענות</button>'
+          + '<button data-dy-later class="th-later">לא היום</button></div>';
+      }
       return '<div class="card" style="margin-bottom:14px;border-color:var(--or)">'
         + '<div style="display:flex;align-items:baseline;margin-bottom:8px">'
         + '<div style="flex:1;font-family:Heebo;font-weight:700;font-size:15px">איך היה היום?</div>'
@@ -3548,6 +3588,13 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (!e.target.closest) return;
     const b = e.target.closest('[data-dy]');
     if (b) { const p = b.dataset.dy.split(':'); DY[p[0]] = p[1]; repaintDaily(); return; }
+    if (e.target.closest('[data-dy-open]')) {
+      DY_OPEN = true;
+      const row = document.querySelector('[data-dy-row]'), tmp = document.createElement('div');
+      tmp.innerHTML = dailyBlock();
+      if (row && tmp.firstElementChild) row.replaceWith(tmp.firstElementChild); else paint();
+      return;
+    }
     if (e.target.closest('[data-dy-later]')) {
       try { localStorage.setItem(dyKey(), EBHabits.todayISO()); } catch (er) {}
       paint(); return;
@@ -3561,7 +3608,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       const d = { tr: DY.tr, ate: DY.ate, all: DY.all, note: dyNeg(DY) ? String(DY.note || '').trim() : '', at: new Date().toISOString() };
       const got = EBHabits.applyDaily(HABITS, today, d, habitItems());
       saveHabits();
-      DY = {}; DY_EDIT = false;
+      DY = {}; DY_EDIT = false; DY_OPEN = false;
       toast(got.length ? 'נשמר. נכנס להרגלים: ' + got.join(', ') : 'נשמר. תודה!');
       paint();
     }
@@ -3623,8 +3670,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
     /* ----- תזונה ----- */
     h += '<div style="font-family:Frank Ruhl Libre,serif;font-weight:700;font-size:15px;margin:22px 0 10px">תזונה</div>';
-    h += '<div class="muted" style="font-size:11.5px;margin:-4px 0 10px;line-height:1.6">'
-      + 'התפריט הוא המלצה של מדריך כושר ויועץ תזונה, ולא הוראה רפואית. הפירוט המלא באריח "תזונה".</div>';
+    /* ההסתייגות המלאה יושבת בראש אריח "תזונה"; כאן היה עותק שלה */
     h += '<div class="card" style="margin-bottom:12px">' + habWeek('food') + '</div>';
 
     const onFood = EBHabits.isMarked(HABITS, EBHabits.todayISO(), 'food', null);
@@ -3650,10 +3696,10 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     return h;
   }
 
+  /* בלי הכותרת "המרחב שלך" (דצמבר 2026): הכפתור "צבעים ותזכורות" שבה
+     פתח את אותו חלון כמו כפתור הפלטה שבראש הדף */
   function categoryBlock() {
-    return '<div class="section-head"><h3>המרחב שלך</h3><button class="theme-sw" data-thm-sw onclick="EBTheme.open()">'
-      + '<i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-.9-1.5-.9-2.6 0-1 .8-1.7 1.8-1.7h2.1A4.2 4.2 0 0 0 21 10.8C21 6.5 17 3 12 3z"/><circle cx="7.6" cy="11.5" r="1.1"/><circle cx="10.4" cy="7.4" r="1.1"/><circle cx="15.2" cy="7.6" r="1.1"/></svg></i>צבעים ותזכורות</button></div>'
-      + '<div class="category-grid">'
+    return '<div class="category-grid" style="margin-top:4px">'
       + categoryTile('log','יומן','מה שעשית בפועל')
       + categoryTile('workout','אימון','התוכנית והביצוע')
       + categoryTile('food','תזונה','ארוחות ויעדים')
@@ -3938,11 +3984,16 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + (f ? ' — ' + esc(f) : '') + (k === P.now ? ' (השבוע)' : '') + '">'
         + (f || pwNote(x) ? '<u></u>' : '') + '<b>' + k + '</b><i>' + sub + '</i></button>';
     }
-    return '<div class="card pw" id="pwCard"><div class="pw-h"><div><span class="pw-k">התוכנית לפי שבועות</span>' + head + '</div>'
-      + (side ? '<span class="pw-left">' + side + '</span>' : '') + '</div>'
+    /* מה המאמן ביקש לשבוע הזה נשאר גלוי גם כשהפס מקופל */
+    const cw = P.now >= 1 && !P.ended ? P.wp[P.now - 1] : null, cf = pwText(cw), cn = pwNote(cw);
+    /* בתוך ה-summary: מה שמחוץ לו לא מוצג כשהפס מקופל */
+    return '<details class="card pw pw-fold" id="pwCard"><summary class="pw-h"><div><span class="pw-k">התוכנית לפי שבועות</span>' + head
+      + (cf || cn ? '<div class="pw-now">' + (cf ? '<span class="pw-fo">' + esc(cf) + '</span>' : '') + (cn ? '<div class="pw-no">' + esc(cn) + '</div>' : '') + '</div>' : '')
+      + '</div>' + (side ? '<span class="pw-left">' + side + '</span>' : '') + '</summary>'
       + '<div class="pw-s" id="pwStrip" role="tablist">' + chips + '</div>'
-      + '<div class="pw-d" id="pwDetail">' + pwDetail(P, by, PW_SEL) + '</div></div>';
+      + '<div class="pw-d" id="pwDetail">' + pwDetail(P, by, PW_SEL) + '</div></details>';
   }
+  document.addEventListener('toggle', e => { if (e.target && e.target.id === 'pwCard' && e.target.open) pwCenter(); }, true);
   /* בלי ציור מחדש: החלפת השבוע לא מזיזה את הפס ולא את הגלילה */
   function pwSelect(k) {
     const P = pwPlan(); if (!P || !(k >= 1 && k <= P.total)) return;
@@ -3965,12 +4016,17 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const shown = EDIT_W ? days.map((_, i) => i) : days.map((d, i) => i).filter(i => dayShown(days[i]));
     if (!shown.length && !EDIT_W) return '';
     let vn = 0;
+    /* מחוץ לעריכה (דצמבר 2026): בלי הכותרת "תוכנית האימון", והיום של
+       האימון ראשון — הימים האחרים מקופלים מתחתיו. עד אז יום C הופיע
+       אחרי התיקיות של A ו-B, והתרגיל הראשון היה מתחת למסך. */
     let h = warmupNote((DATA.program || {}).warmupNote) + trainerNote((DATA.program || {}).note, 'הערה מהמאמן')
-      + '<div class="section-head"><h3>תוכנית האימון</h3><span>' + heN((EDIT_W ? days.length : days.filter(d => realOf(d).length).length), 'יום אחד', 'ימים') + ' · ' + heN(days.reduce((n, d) => n + (EDIT_W ? (d.exercises || []).length : realOf(d).length), 0), 'תרגיל אחד', 'תרגילים') + '</span></div>';
+      + (EDIT_W ? '<div class="section-head"><h3>תוכנית האימון</h3><span>' + heN(days.length, 'יום אחד', 'ימים') + ' · ' + heN(days.reduce((n, d) => n + (d.exercises || []).length, 0), 'תרגיל אחד', 'תרגילים') + '</span></div>' : '');
+    const parts = [];
 
     days.forEach((d, i) => {
       if (!EDIT_W && !dayShown(d)) return;
       vn++;
+      const mark = h.length;   // ה-HTML של היום נאסף ל-parts ומסודר אחרי הלולאה
       const ex   = d.exercises || [];
       const real = EDIT_W ? ex.length : realOf(d).length;
       const open = EDIT_W ? true : DAY === i;
@@ -4025,7 +4081,15 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
           + (dayAny(i) ? '' : ' disabled') + '>💾 שמירת האימון ושליחה למאמן</button></div>';
       }
       h += '</div></div>';
+      parts.push({ i: i, html: h.slice(mark) }); h = h.slice(0, mark);
     });
+    if (EDIT_W) h += parts.map(p => p.html).join('');
+    else {
+      const first = parts.filter(p => p.i === DAY), rest = parts.filter(p => p.i !== DAY);
+      h += first.map(p => p.html).join('')
+        + (rest.length && first.length ? '<div class="mt" style="font-size:12px;margin:14px 2px 6px">ימים אחרים בתוכנית</div>' : '')
+        + rest.map(p => p.html).join('');
+    }
     if (EDIT_W) {
       h += '<button class="btn ghost" style="width:100%;font-size:13.5px" data-dayadd>+ הוספת יום אימון</button>';
     }
@@ -4079,6 +4143,10 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       + '<div><b>' + (LOG_DATE ? 'רושם אימון ל' + esc(wlDateLabel(d)) : 'האימון של היום') + '</b>'
       + '<span>' + (LOG_DATE ? name + ' · האימון יירשם בתאריך הזה' : esc(wlDateLabel(d)) + ' · התאמנת ביום אחר? החצים מחליפים תאריך') + '</span></div>'
       + '<button data-logdate-step="1" aria-label="היום הבא"' + (gap <= 0 ? ' disabled' : '') + '>›</button></div>';
+  }
+  function logDateMini() {
+    return '<div class="card dbm" id="dateBar"><div><b>התאמנת ביום אחר?</b><span>אפשר לרשום אימון עד ' + WL_BACK + ' ימים אחורה</span></div>'
+      + '<button data-logdate-step="-1">‹ לתאריך קודם</button></div>';
   }
   function calBlock() {
     const today = wlToday(), sel = wlSel(), by = wlByDate();
@@ -4616,6 +4684,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     (foodLog()[iso] || []).forEach(function (x) {
       t.n++; t.k += +x.k || 0; t.p += +x.p || 0; t.c += +x.c || 0; t.f += +x.f || 0;
     });
+    /* "אכלתי לפי התפריט" — מהשאלה של הערב או מההרגלים — הוא יום עם רישום,
+       גם בלי ארוחה מסומנת. עד דצמבר 2026 המתאמן סימן וראה כאן 0. */
+    if (!t.n && window.EBHabits && EBHabits.isMarked(HABITS, iso, 'food', null)) { t.n = 1; t.plan = true; }
     return t;
   }
   function extraList(iso, list) {
@@ -4657,12 +4728,14 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       + (goal ? '<div style="position:absolute;left:0;right:0;bottom:' + Math.round(goal / max * 96)
           + 'px;border-top:1px dashed var(--line2)"></div>' : '');
     days.forEach(function (d) {
-      const hgt = d.t.k ? Math.max(4, Math.round(d.t.k / max * 96)) : 3;
+      /* יום "לפי התפריט" בלי קלוריות: עמודה בגובה היעד עם ✓ */
+      const hgt = d.t.k ? Math.max(4, Math.round(d.t.k / max * 96)) : d.t.plan ? Math.round((goal ? goal / max : 0.6) * 96) : 3;
       const near = goal && d.t.k >= goal * 0.85 && d.t.k <= goal * 1.1;
       h += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
-        + (d.t.k ? '<span style="font-size:10px;color:var(--mut);margin-bottom:2px">' + Math.round(d.t.k) + '</span>' : '')
+        + (d.t.k ? '<span style="font-size:10px;color:var(--mut);margin-bottom:2px">' + Math.round(d.t.k) + '</span>'
+           : d.t.plan ? '<span style="font-size:11px;color:var(--ok);margin-bottom:2px">✓</span>' : '')
         + '<div style="width:100%;max-width:26px;height:' + hgt + 'px;border-radius:6px 6px 2px 2px;background:'
-        + (d.t.k ? (near ? 'var(--ok)' : 'var(--or)') : 'var(--line)') + '"></div></div>';
+        + (d.t.k ? (near ? 'var(--ok)' : 'var(--or)') : d.t.plan ? 'var(--ok)' : 'var(--line)') + ';opacity:' + (d.t.plan ? '.55' : '1') + '"></div></div>';
     });
     h += '</div><div style="display:flex;gap:6px;margin-top:5px">';
     days.forEach(function (d) {
@@ -4735,12 +4808,15 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
      הסיפה מחזירה אליי: מתאמן שיש לו מגבלה צריך גם להתייעץ עם רופא
      וגם לעדכן אותי, אחרת אבנה לו שוב את אותו תפריט. */
+  /* דצמבר 2026 ("האפליקציה מבולגנת"): הכותרת נשארת גלויה בראש התזונה,
+     ושמונה שורות ההסבר נפתחות בנגיעה. פתוחות הן דחפו את היעדים והתפריט
+     אל מתחת למסך בכל פתיחה. */
   function nutritionDisclaimer() {
-    return '<div class="card" style="margin-bottom:12px;border-color:var(--line2);'
-      + 'background:rgba(var(--cop-rgb),.06)">'
-      + '<div style="font-family:Heebo;font-weight:700;font-size:13.5px;color:var(--cop);'
-      + 'margin-bottom:6px">המלצה, לא הוראה רפואית</div>'
-      + '<div style="font-size:12.5px;line-height:1.75;color:var(--tx)">'
+    return '<details class="card nut-disc" style="margin-bottom:12px;border-color:var(--line2);'
+      + 'background:rgba(var(--cop-rgb),.06);padding-top:11px;padding-bottom:11px">'
+      + '<summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-family:Heebo;font-weight:700;font-size:13.5px;color:var(--cop)">'
+      + '<span style="flex:1">המלצה, לא הוראה רפואית</span><span style="font-weight:400;font-size:12px;text-decoration:underline;text-underline-offset:3px">לפרטים</span></summary>'
+      + '<div style="font-size:12.5px;line-height:1.75;color:var(--tx);margin-top:8px">'
       + 'אני מדריך כושר ויועץ תזונה — לא דיאטן קליני ולא רופא. התפריט והיעדים כאן הם המלצה '
       + 'שבניתי לפי המטרה שלך, וההחלטה מה לאכול היא שלך. אין בהם אבחון, טיפול '
       + 'או תחליף לייעוץ רפואי.'
@@ -4754,7 +4830,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       + '<a href="terms.html" target="_blank" rel="noopener" '
       + 'style="display:inline-block;margin-top:11px;font-size:12.5px;color:var(--cop);'
       + 'text-decoration:underline;text-underline-offset:3px">התקנון המלא ותנאי השימוש ←</a>'
-      + '</div>';
+      + '</details>';
   }
 
   function nutritionPlan() {
@@ -4789,7 +4865,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + macro('שומן', Math.round(tot.f), tg.fat)
         + '</div>'
         + '<div class="mt" style="font-size:11.5px;margin-top:8px;line-height:1.6">'
-        + (ate ? (function (mAte, ex) {
+        + (day.plan ? 'סימנת שאכלת היום לפי התפריט ✓ — כדי לראות קלוריות, סמן גם "אכלתי?" על הארוחות.'
+           : ate ? (function (mAte, ex) {
                    var a = mAte ? 'סימנת ' + (mAte === 1 ? 'ארוחה אחת' : mAte + ' ארוחות') + ' מהתפריט' + (cnt ? ' (מתוך ' + cnt + ')' : '') : '';
                    var b = ex ? (mAte ? ', ועוד ' : 'רשמת ') + (ex === 1 ? 'דבר אחד' : ex + ' דברים') + ' מחוץ לתפריט' : '';
                    return a + b + '.';
@@ -5064,7 +5141,11 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + esc(e.note || '') + '</div>';
     }
     const st = STATE[d + ':' + i] || {};
-    const meta = fmtSpec(e, true);
+    /* זמן מנוחה במספרים כבר כתוב על כפתור המנוחה שמתחת — לא פעמיים
+       (דצמבר 2026). מנוחה במילים ("עד שהנשימה נרגעת") או טווח ("60-90")
+       נשארת בשורה: הכפתור לא יודע להראות אותם */
+    const rs = String(e.rest || '').trim();
+    const meta = fmtSpec(e, !!rs && (!(parseFloat(rs.replace(',', '.')) > 0) || /[-–]/.test(rs)));
     const vb = vidBox(e);
     const info = (e.note ? '<div class="note">' + esc(e.note) + '</div>' : '')
       + lastLine(e)
@@ -5253,32 +5334,23 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
   /* הסרגל מסכם את כל השבוע. כפתור השליחה עבר לתוך היום עצמו — עם כל
      הימים פרושים, כפתור אחד למטה לא היה יודע איזה יום התכוונת לשדר. */
+  /* הסרגל הקבוע בתחתית ירד (דצמבר 2026): "0 מתוך 15 תרגילים השבוע" סתר
+     את הטבעת "0/3 אימונים" שבראש הדף, ונראה כמו עוד מספר שצריך להבין.
+     הכניסה לאימון: הכפתור הגדול "להתחיל את האימון" והאריח. נשאר רק
+     העדכון של מונה הסטים בראש חלון האימון. */
   function bar() {
-    const days = (DATA.program && DATA.program.days) || [];
-    let tot = 0, done = 0;
-    days.forEach((d, i) => {
-      const ex = d.exercises || [];
-      tot += realOf(d).length;
-      done += ex.filter((e, j) => isReal(e) && (STATE[i + ':' + j] || {}).done).length;
-    });
-    let b = document.querySelector('.bar');
-    if (!tot) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('div'); b.className = 'bar'; document.body.appendChild(b); }
-    const pct = Math.round(done / tot * 100);
+    const b = document.querySelector('.bar');
+    if (b) b.remove();
     wprogPaint();
-    /* הסרגל הוא גם כפתור: נגיעה פותחת את האימון */
-    b.setAttribute('data-category', 'workout'); b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'פתיחת האימון');
-    b.innerHTML =
-      '<div class="prog"><div class="bar-title">ההתקדמות שלך</div><div class="bar-copy"><b>' + done + '</b> מתוך <b>' + tot + '</b> תרגילים השבוע</div></div>'
-      + '<div style="flex:none;width:74px;height:5px;border-radius:20px;background:var(--card);overflow:hidden">'
-      + '<div style="height:100%;width:' + pct + '%;border-radius:20px;background:var(--or)"></div></div>'
-      + '<b style="font-family:Heebo;font-size:14px;min-width:34px;text-align:left">' + pct + '%</b>';
   }
 
   /* ---------- אינטראקציה ---------- */
   document.addEventListener('click', e => {
     const category = e.target.closest('[data-category]');
-    if (category) { openCategory(category.dataset.category); return; }
+    if (category) {
+      if (category.dataset.category === 'workout' && DATA) { const n = nextDayIdx(); if (n > -1) DAY = n; }
+      openCategory(category.dataset.category); return;
+    }
     if (e.target.closest('[data-category-close]') || (e.target.id === 'categoryModal' && !e.target.closest('.category-dialog'))) {
       closeCategory(); return;
     }
@@ -5439,7 +5511,10 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       const iso = isoLocal(cur), gap = EBWLog.dayGap(iso);
       if (gap === null || gap < 0 || gap > WL_BACK) return;
       LOG_DATE = gap === 0 ? null : iso;
-      const el = document.getElementById('dateBar'); if (el) el.outerHTML = logDateBar();
+      const el = document.getElementById('dateBar');
+      /* מהשורה השקטה שבתחתית: פותחים מחדש, ושורת התאריך המלאה עולה לראש החלון */
+      if (el && el.classList.contains('dbm')) { LOG_NEXT = LOG_DATE; openCategory('workout'); return; }
+      if (el) el.outerHTML = logDateBar();
       return;
     }
     /* יום אחר בתוכנית, מראש חלון האימון */
@@ -6005,6 +6080,11 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   }
   function botBlock(o) { try { return window.EBBot ? EBBot.block(o) : ''; } catch (e) { return ''; } }
   function botBody()  { try { return window.EBBot ? EBBot.bodyBlock() : ''; } catch (e) { return ''; } }
+  function weightLink() {
+    return '<button class="card th-row" data-category="follow" style="width:100%;margin-bottom:12px;text-align:right;cursor:pointer;font:inherit;color:inherit">'
+      + '<div style="flex:1;min-width:0"><b>⚖️ המשקל שלי</b><span>הגרף והשקילה — באריח "מעקב"</span></div>'
+      + '<span style="color:var(--or);font-size:20px;line-height:1">‹</span></button>';
+  }
 
   /* ---------- שליחת דיווח ---------- */
   async function finish(dayIdx, btn) {
@@ -6285,16 +6365,18 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   });
 
   /* תחתית מסך הבית: לכתוב למאמן, ולהמליץ לחבר */
-  function contactBlock() {
+  /* friend=false: הבית, רק "לכתוב למאמן". friend=true: תחתית המעקב, רק
+     "להמליץ לחבר" — בבית זו הייתה בקשה שלישית באותו מסך (דצמבר 2026) */
+  function contactBlock(friend) {
     try {
       if (!DATA || !TOKEN) return '';
       const who = coachFirst(), wa = waCoach('היי' + (who ? ' ' + who : '') + ', ');
-      return '<div class="card th-links" style="margin-bottom:12px">'
-        + (wa ? '<a class="th-link" data-coach-wa href="' + esc(wa) + '" target="_blank" rel="noopener">' + ICO_CHAT
+      const inner = !friend
+        ? (wa ? '<a class="th-link" data-coach-wa href="' + esc(wa) + '" target="_blank" rel="noopener">' + ICO_CHAT
             + '<span><b>לכתוב ל' + (who ? esc(who) : 'מאמן') + '</b><small>שאלה, עדכון או שינוי בתוכנית — נפתח בווטסאפ</small></span></a>' : '')
-        + (window.EBShare ? '<button class="th-link" data-friend>' + ICO_FRIEND
-            + '<span><b>להמליץ לחבר או חברה</b><small>הודעה מוכנה עם הפרטים של ' + (who ? esc(who) : 'המאמן') + ', שולחים למי שרוצים</small></span></button>' : '')
-        + '</div>';
+        : (window.EBShare ? '<button class="th-link" data-friend>' + ICO_FRIEND
+            + '<span><b>להמליץ לחבר או חברה</b><small>הודעה מוכנה עם הפרטים של ' + (who ? esc(who) : 'המאמן') + ', שולחים למי שרוצים</small></span></button>' : '');
+      return inner ? '<div class="card th-links" style="margin-bottom:12px">' + inner + '</div>' : '';
     } catch (e) { return ''; }
   }
   document.addEventListener('click', function (e) {

@@ -136,16 +136,17 @@ const LOGS = [{ date: '2026-11-20', day_name: 'יום A', entries: [{ ex: 'מת�
   await p.tap('.th-ring'); await p.waitForTimeout(400);
   t('הטבעת פותחת את היומן', await p.evaluate(() => !!document.querySelector('#categoryModal .cal')));
   await closeAll();
-  const h0 = await p.evaluate(() => document.querySelector('.th-next strong').textContent + '|' + document.querySelector('.th-hero [data-go-day]').dataset.goDay);
-  await p.tap('[data-hero-day="1"]'); await p.waitForTimeout(300);
-  const h1 = await p.evaluate(() => document.querySelector('.th-next strong').textContent + '|' + document.querySelector('.th-hero [data-go-day]').dataset.goDay + '|' + document.querySelector('.th-k').textContent);
-  t('חצים בכרטיס הפתיחה מחליפים את האימון', h0.split('|')[1] !== h1.split('|')[1] && /האימון שבחרת|האימון הבא/.test(h1), h0 + ' → ' + h1);
+  /* מדצמבר 2026 אין חצים בכרטיס הפתיחה — יום אחר בוחרים בחלון האימון */
+  const h1 = await p.evaluate(() => document.querySelector('.th-next strong').textContent + '|' + document.querySelector('.th-hero [data-go-day]').dataset.goDay);
+  t('בכרטיס הפתיחה אין חצים', !(await p.$('[data-hero-day]')));
   await p.tap('.th-hero [data-go-day]'); await p.waitForTimeout(500);
-  t('"להתחיל את האימון" פותח את היום שנבחר', await p.evaluate(() => document.querySelector('#categoryModal .dayc.on').dataset.d) === h1.split('|')[1]);
-  /* מסך האימון: חצי התאריך וחצי יום התוכנית */
-  const bar0 = await p.evaluate(() => { const b = document.getElementById('dateBar'); return b.innerText.replace(/\s+/g, ' ') + '|' + b.classList.contains('logdate') + '|' + b.querySelector('[data-logdate-step="1"]').disabled; });
-  t('במסך האימון: "האימון של היום", ואין יום הבא', /האימון של היום/.test(bar0) && /\|false\|true$/.test(bar0), bar0);
-  await p.tap('[data-logdate-step="-1"]'); await p.waitForTimeout(200); await p.tap('[data-logdate-step="-1"]'); await p.waitForTimeout(200);
+  t('"להתחיל את האימון" פותח את היום המוצע', await p.evaluate(() => document.querySelector('#categoryModal .dayc.on').dataset.d) === h1.split('|')[1]);
+  /* מסך האימון: שורה שקטה מתחת לאימון; "לתאריך קודם" מעלה את שורת התאריך לראש החלון */
+  const bar0 = await p.evaluate(() => { const b = document.getElementById('dateBar'); return b.innerText.replace(/\s+/g, ' ') + '|' + b.classList.contains('logdate') + '|' + b.classList.contains('dbm'); });
+  t('במסך האימון: "התאמנת ביום אחר?" בשורה שקטה', /התאמנת ביום אחר/.test(bar0) && /\|false\|true$/.test(bar0), bar0);
+  await p.tap('[data-logdate-step="-1"]'); await p.waitForTimeout(400);
+  t('אחרי הנגיעה: שורת התאריך בראש החלון', await p.evaluate(() => { const b = document.querySelector('#categoryModal .datebar.logdate'), d = document.querySelector('#categoryModal .dayc'); return !!b && b.getBoundingClientRect().top < d.getBoundingClientRect().top; }));
+  await p.tap('[data-logdate-step="-1"]'); await p.waitForTimeout(200);
   const bar2 = await p.evaluate(() => document.getElementById('dateBar').innerText.replace(/\s+/g, ' '));
   t('חץ אחורה פעמיים — רושם ל-24 בנובמבר', /24 בנובמבר/.test(bar2) && /לפני 2 ימים/.test(bar2), bar2);
   const dBefore = await p.evaluate(() => document.querySelector('#categoryModal .dayc.on').dataset.d);

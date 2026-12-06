@@ -64,7 +64,7 @@ const look = root => {
     t('הערכה נטענה', await p.evaluate(() => document.documentElement.getAttribute('data-theme') || 'dark') === theme);
     const has = await p.evaluate(() => ({ fb: !!document.querySelector('[data-fb]'), fbBtns: document.querySelectorAll('[data-fb] .fb-a .btn').length, out: !!document.querySelector('[data-outbox] [data-out-drop]'),
       wa: !!document.querySelector('[data-coach-wa]'), fr: !!document.querySelector('[data-friend]') }));
-    t('במסך הבית: תגובת המאמן (3 כפתורים), אימון שהשרת סירב לו, לכתוב למאמן ולהמליץ', has.fb && has.fbBtns === 3 && has.out && has.wa && has.fr, JSON.stringify(has));
+    t('במסך הבית: תגובת המאמן (3 כפתורים), אימון שהשרת סירב לו, לכתוב למאמן ולהמליץ', has.fb && has.fbBtns === 3 && has.out && has.wa && !has.fr, JSON.stringify(has));   // "להמליץ" עבר למעקב בדצמבר 2026
     let r = await p.evaluate(look);
     t('מסך הבית לא רחב מהטלפון, וכל הכפתורים בפנים', r.scroll <= 321 && !r.out.length, JSON.stringify(r));
 

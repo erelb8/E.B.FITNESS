@@ -543,7 +543,8 @@ const TRAINEE_DATA = {
       const s0 = sum();
       document.querySelector('#categoryModal [data-habkind="meals"]').click(); await wait(300);
       const s1 = sum();
-      const det = document.querySelector('#categoryModal details'); det.open = true;
+      /* ההסתייגות היא details מדצמבר 2026 — מחפשים את טופס ההוספה */
+      const det = [...document.querySelectorAll('#categoryModal details')].find(d => d.querySelector('[data-qf]')); det.open = true;
       det.querySelector('[data-qf="n"]').value = 'תפוח'; det.querySelector('[data-qf="k"]').value = '80';
       det.querySelector('[data-qfadd]').click(); await wait(300);
       return { s0, s1, s2: sum() };
@@ -591,7 +592,8 @@ const TRAINEE_DATA = {
       return document.querySelector('#categoryModal').innerText;
     });
     t('מנוחה בלי יחידה כפולה', !/שנ׳שנ|שנ'שנ/.test(spec));
-    t('מנוחה מקבלת יחידה', /מנוחה 90 שנ׳/.test(spec));
+    /* מדצמבר 2026 מנוחה במספרים כתובה פעם אחת — על כפתור המנוחה, בדקות */
+    t('מנוחה מקבלת יחידה', /מנוחה 1:30/.test(spec) && !/מנוחה 90 שנ׳/.test(spec));
     t('אין undefined או NaN', !/undefined|NaN/.test(spec));
     /* כרטיס הפתיחה: כפתור "להתחיל את האימון" פותח את האימון ביום שבתור */
     const go = await page.evaluate(async () => {

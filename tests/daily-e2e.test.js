@@ -39,12 +39,15 @@ async function visit(b, when) {
   let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ channel: 'chrome' }); }
 
   console.log('=== בבוקר אין שאלה ===');
-  { const { c, p } = await visit(b, new Date('2026-11-02T10:00:00')); t('ב-10:00 הכרטיס לא מופיע', !(await p.$('[data-dy-save]'))); await c.close(); }
+  { const { c, p } = await visit(b, new Date('2026-11-02T10:00:00')); t('ב-10:00 הכרטיס לא מופיע', !(await p.$('[data-dy-save]')) && !(await p.$('[data-dy-row]'))); await c.close(); }
 
   console.log('=== בערב המתאמן עונה ===');
   {
     const { c, p, errs } = await visit(b);
-    t('ב-19:30 הכרטיס מופיע', !!(await p.$('[data-dy-save]')));
+    /* מדצמבר 2026: שורה אחת עד שלוחצים "לענות" */
+    t('ב-19:30 מופיעה שורה אחת, בלי השאלות', !!(await p.$('[data-dy-row]')) && !(await p.$('[data-dy-save]')));
+    await p.click('[data-dy-open]'); await p.waitForTimeout(200);
+    t('"לענות" פותח את הכרטיס', !!(await p.$('[data-dy-save]')));
     t('"שמירה" נעול לפני שעונים', await p.$eval('[data-dy-save]', x => x.disabled));
     await p.click('[data-dy="tr:no"]'); await p.click('[data-dy="ate:yes"]'); await p.click('[data-dy="all:no"]');
     t('תשובה שלילית פותחת "מה עשית ומה לא"', !!(await p.$('[data-dy-note]')));
@@ -62,7 +65,7 @@ async function visit(b, when) {
     t('אין שגיאות', !errs.length, errs.join(' | '));
     await c.close();
   }
-  { const { c, p } = await visit(b); t('במכשיר אחר לא נשאל שוב באותו ערב', !(await p.$('[data-dy-save]'))); await c.close(); }
+  { const { c, p } = await visit(b); t('במכשיר אחר לא נשאל שוב באותו ערב', !(await p.$('[data-dy-save]')) && !(await p.$('[data-dy-row]'))); await c.close(); }
 
   console.log('=== המאמן רואה ===');
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });

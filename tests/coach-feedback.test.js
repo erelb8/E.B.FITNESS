@@ -202,9 +202,12 @@ async function traineeUI(b) {
 
   await load();
   t('שרת שעוד לא עודכן: אין כרטיס תגובה ואין ווטסאפ למאמן', !(await p.$('[data-fb]')) && !(await p.$('[data-coach-wa]')));
+  /* "להמליץ לחבר" עבר מהבית לתחתית המעקב (דצמבר 2026) */
+  await p.tap('[data-category="follow"]'); await p.waitForTimeout(400);
   t('"להמליץ לחבר" קיים גם אז', !!(await p.$('[data-friend]')));
   await p.tap('[data-friend]'); await p.waitForTimeout(200);
   let sh = await p.evaluate(() => window.__shared && window.__shared.text);
+  await closeCat();
   t('בלי טלפון של המאמן — ההמלצה מפנה לדף הפרטים', !!sh && /BAUER POWER/.test(sh) && /promo-trainees\.html/.test(sh) && !/wa\.me/.test(sh), sh);
 
   S.mode = 'new'; await load();
@@ -215,8 +218,10 @@ async function traineeUI(b) {
   t('"להשיב בווטסאפ" פותח שיחה עם המאמן, בקידומת בינלאומית', /^https:\/\/wa\.me\/972541234567\?text=/.test(wa) && /היי אראל/.test(decodeURIComponent(wa)) && /חזה וכתפיים/.test(decodeURIComponent(wa)), wa);
   const cw = await p.$eval('[data-coach-wa]', a => a.href + ' | ' + a.innerText);
   t('בתחתית: "לכתוב לאראל" בווטסאפ', /wa\.me\/972541234567/.test(cw) && /לכתוב לאראל/.test(cw), cw);
+  await p.tap('[data-category="follow"]'); await p.waitForTimeout(400);
   await p.tap('[data-friend]'); await p.waitForTimeout(200);
   sh = await p.evaluate(() => window.__shared && window.__shared.text);
+  await closeCat();
   t('ההמלצה לחבר: קישור ווטסאפ למאמן, עם שם הממליץ בהודעה', !!sh && /אראל מ-BAUER POWER/.test(sh) && /https:\/\/wa\.me\/972541234567\?text=/.test(sh) && /מדני/.test(decodeURIComponent(sh)), sh);
 
   await p.tap('[data-fb-open]'); await p.waitForTimeout(600);

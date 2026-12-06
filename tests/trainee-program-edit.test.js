@@ -50,7 +50,7 @@ async function open(b, w, D, opt) {
   });
   await p.goto('http://localhost:' + srv.address().port + '/t.html#tok-edit' + w + (opt.tag || ''));
   await p.waitForSelector('.category-tile'); await p.waitForTimeout(1000);
-  await p.tap('.bar'); await p.waitForSelector('#categoryModal .dayc'); await p.waitForTimeout(500);
+  await p.tap('[data-category="workout"].category-tile'); await p.waitForSelector('#categoryModal .dayc'); await p.waitForTimeout(500);
   return { c, p, errs, S };
 }
 const last = (S, fn) => S.calls.filter(x => x.fn === fn).pop();
@@ -122,7 +122,7 @@ const pickLib = (p, skip) => p.evaluate(skip => {
     const lg = last(S, 'trainee_log');
     t('"שמירת האימון" בפס שולח את האימון למאמן', !!lg && lg.a.p_day_index === 0 && (lg.a.p_entries || []).length === 2, JSON.stringify(lg && lg.a.p_day_index));
     await p.evaluate(() => { const x = document.querySelector('[data-fin-close]'); if (x) x.click(); }); await p.waitForTimeout(300);
-    if (!(await p.evaluate(() => !!document.getElementById('categoryModal')))) { await p.tap('.bar'); await p.waitForSelector('#categoryModal .dayc'); await p.waitForTimeout(400); }
+    if (!(await p.evaluate(() => !!document.getElementById('categoryModal')))) { await p.tap('[data-category="workout"].category-tile'); await p.waitForSelector('#categoryModal .dayc'); await p.waitForTimeout(400); }
     t('אחרי השליחה הפס ריק', await p.evaluate(() => !document.getElementById('saveDock').innerText.trim()));
 
     /* ---- עריכת התוכנית ---- */

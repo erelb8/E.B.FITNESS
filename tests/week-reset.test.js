@@ -46,8 +46,9 @@ async function run(b, { local, server, when, then, oldServer }) {
 }
 const look = p => p.evaluate(k => {
   const s = JSON.parse(localStorage.getItem(k) || '{}');
-  const bar = document.querySelector('.bar .bar-copy b');
-  return { s, marks: Object.keys(s).filter(x => /^\d+:\d+$/.test(x)), bar: bar ? bar.textContent : '-',
+  /* הסרגל התחתון ירד בדצמבר 2026; סופרים את התרגילים שסומנו כמו שהוא ספר */
+  const bar = String(Object.keys(s).filter(x => /^\d+:\d+$/.test(x) && s[x] && s[x].done).length);
+  return { s, marks: Object.keys(s).filter(x => /^\d+:\d+$/.test(x)), bar,
            banner: !!document.querySelector('[data-left-send]') };
 }, KEY);
 

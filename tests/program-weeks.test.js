@@ -48,7 +48,9 @@ async function visit(b, program, o) {
   await p.waitForSelector('.category-tile'); await p.waitForTimeout(1500);
   return { c, p, errs };
 }
-const openWorkout = async p => { await p.tap('[data-category="workout"]'); await p.waitForTimeout(400); };
+/* מדצמבר 2026 הפס מקופל לשורה אחת — פותחים אותו כמו שמתאמן נוגע בשורה */
+const openWorkout = async p => { await p.tap('[data-category="workout"]'); await p.waitForTimeout(400);
+  await p.evaluate(() => { const c = document.getElementById('pwCard'); if (c) c.open = true; }); await p.waitForTimeout(150); };
 const card = p => p.evaluate(() => {
   const c = document.getElementById('pwCard'); if (!c) return null;
   const chips = [...c.querySelectorAll('.pw-c')].map(b => ({ k: +b.dataset.pweek, cls: b.className, sub: b.querySelector('i').textContent, dot: !!b.querySelector('u') }));
@@ -64,7 +66,10 @@ const card = p => p.evaluate(() => {
     const WP = [null, { focus: 'בסיס', note: '' }, { focus: 'העמסה', note: 'להוסיף 2.5 ק״ג בסקוואט' }, { focus: 'שבוע הקלה', note: 'חצי מהסטים' }];
     const { c, p, errs } = await visit(b, { planStart: '2026-11-10', planWeeks: 8, planMonths: 2, weekPlan: WP });
 
+    /* "המסע שלך" עבר מהבית למעקב (דצמבר 2026) */
+    await p.tap('[data-category="follow"]'); await p.waitForTimeout(400);
     const home = await p.evaluate(() => { const j = document.querySelector('.jr-card'); return j ? j.innerText.replace(/\s+/g, ' ') : ''; });
+    await p.tap('[data-category-close]'); await p.waitForTimeout(300);
     t('"המסע שלך": שבוע 3 מתוך 8 (planWeeks ולא חודשיים)', /שבוע 3 מתוך 8/.test(home), home);
     t('"המסע שלך": המיקוד של השבוע', /השבוע העמסה/.test(home), home);
 
@@ -84,7 +89,7 @@ const card = p => p.evaluate(() => {
 
     const order = await p.evaluate(() => { const y = e => e ? e.getBoundingClientRect().top : -1;
       return { pw: y(document.getElementById('pwCard')), day: y(document.querySelector('.dayc')), date: y(document.getElementById('dateBar')) }; });
-    t('אחרי שורת התאריך ולפני ימי האימון', order.date < order.pw && order.pw < order.day, JSON.stringify(order));
+    t('לפני ימי האימון; שורת התאריך השקטה מתחת לאימון', order.pw < order.day && order.day < order.date, JSON.stringify(order));
 
     const vis = await p.evaluate(() => { const s = document.getElementById('pwStrip').getBoundingClientRect(), c = document.querySelector('.pw-c.sel').getBoundingClientRect();
       return c.left >= s.left - 1 && c.right <= s.right + 1; });
