@@ -83,6 +83,9 @@ const pickLib = (p, skip) => p.evaluate(skip => {
       return { txt: d.innerText, top: Math.round(r.top), bottom: Math.round(r.bottom), h: innerHeight }; });
     t('סימון סט — מופיע "💾 שמירת האימון ושליחה למאמן" עם היום והמספר', /💾 שמירת האימון ושליחה למאמן/.test(dock.txt) && /יום A/.test(dock.txt) && /תרגיל אחד מסומן/.test(dock.txt), dock.txt);
     t('הפס נראה בתחתית המסך בלי לגלול', dock.bottom <= dock.h + 1 && dock.top > dock.h * 0.55, JSON.stringify(dock));
+    const ov = await p.evaluate(() => { const r = document.getElementById('restPill'), d = document.getElementById('saveDock');
+      if (!r) return 'אין טיימר'; const a = r.getBoundingClientRect(), b = d.getBoundingClientRect(); return { pill: Math.round(a.bottom), dock: Math.round(b.top) }; });
+    t('טיימר המנוחה עולה מעל כפתור השמירה ולא מסתיר אותו', ov && ov.pill <= ov.dock + 1, JSON.stringify(ov));
     t('גם הכפתור בסוף היום נקרא "שמירת האימון"', await p.evaluate(() => /💾 שמירת האימון ושליחה למאמן/.test(document.querySelector('#categoryModal .dayc.on [data-fin]').innerText)));
 
     /* ---- ספרייה: תרגיל נכנס לתוכנית ---- */

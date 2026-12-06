@@ -429,7 +429,10 @@ html[data-theme="light"] .th-go{color:#FFFFFF;background:#A8764A}
 @media(max-width:350px){.ex-vid{flex-basis:104px}}
 /* כפתור שמירה שתמיד נראה (דצמבר 2026, "שיהיה להם כפתור שמור"): באימון — שמירה
    ושליחה למאמן ברגע שסומן משהו; בעריכת התוכנית — שמירת התוכנית. */
-.save-dock{position:sticky;bottom:0;z-index:6;margin:14px -16px 0;padding:12px 16px 12px;
+.save-dock{position:sticky;z-index:6;margin:14px -16px 0;padding:12px 16px 12px;
+  /* עד הקצה התחתון של החלון, גם על הריפוד שלו — אחרת תוכן מציץ מתחת לפס */
+  bottom:calc(-28px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-28px - env(safe-area-inset-bottom,0px));
+  padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
   background:var(--ink);border-top:1px solid var(--line2);box-shadow:0 -10px 24px rgba(0,0,0,.28)}
 .save-dock:empty{display:none}
 .save-dock .btn{width:100%;font-size:16px;padding:14px;font-weight:800}
@@ -5226,7 +5229,18 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     el.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rp-bg"/><circle cx="18" cy="18" r="15" class="rp-fg" stroke-dasharray="' + (C * p).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>'
       + '<div class="rp-t"><b>' + mmss(left) + '</b><span>' + (REST.name ? esc(REST.name) : 'מנוחה') + '</span></div>'
       + '<button data-rest="add" dir="ltr">+30</button><button data-rest="stop">דילוג</button>';
+    liftRest(el);
     REST.t = setTimeout(tickRest, 250);
+  }
+  /* כפתור השמירה בתחתית האימון (דצמבר 2026) — הטיימר עולה מעליו ולא מסתיר אותו */
+  function liftRest(el) {
+    const d = document.getElementById('saveDock');
+    let b = '';
+    if (d && d.offsetHeight > 0) {
+      const r = d.getBoundingClientRect();
+      if (r.bottom > innerHeight - 150 && r.top < innerHeight) b = Math.round(innerHeight - r.top + 10) + 'px';
+    }
+    if (el.style.bottom !== b) el.style.bottom = b;
   }
   function nextEx(cur) {
     try {
