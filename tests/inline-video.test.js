@@ -1,0 +1,123 @@
+/* סרטון הביצוע פתוח בתוך כרטיס התרגיל (דצמבר 2026, "שבכל תרגיל בדף מתאמן יהיה
+   בבירור כבר פתוח סרטון של התרגיל"). עד אז הוא הסתתר מאחורי כפתור קטן.
+   הקבצים ב-tests/fixtures הם תבנית בדיקה של ffmpeg, לא צילום. */
+const http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'); const { chromium } = require(ROOT + '/node_modules/playwright');
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.css': 'text/css', '.webm': 'video/webm' };
+const hits = {};
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0].split('#')[0]); const f = path.join(ROOT, u);
+  if (/\.webm$/.test(u)) hits[u] = (hits[u] || 0) + 1;
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); });
+
+let pass = 0, fail = 0;
+const t = (n, ok, i) => { ok ? pass++ : fail++; console.log((ok ? '✓ ' : '✗ ') + n + (ok ? '' : '  → ' + i)); };
+const ex = (name, extra) => Object.assign({ name: name, sets: '3', reps: '10', rest: '60' }, extra || {});
+
+async function open(b, w, D, vids) {
+  const c = await b.newContext({ viewport: { width: w, height: 760 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route(/supabase\.co/, rt => {
+    const fn = (rt.request().url().split('/rpc/')[1] || '').split('?')[0]; let body = 'null';
+    if (fn === 'trainee_program') body = JSON.stringify([D]);
+    if (fn === 'trainee_videos') body = JSON.stringify(vids);
+    if (fn === 'trainee_extras') body = JSON.stringify([{ logs: [], weighins: [], session_state: { terms: { at: '2026-10-01T10:00:00.000Z', version: '3' } } }]);
+    if (fn === 'trainee_save_state') body = 'true';
+    rt.fulfill({ status: 200, contentType: 'application/json', body });
+  });
+  await p.goto('http://localhost:' + srv.address().port + '/t.html#tok-vid' + w);
+  await p.waitForSelector('.category-tile'); await p.waitForTimeout(1200);
+  await p.tap('.bar'); await p.waitForSelector('#categoryModal .dayc.on .ex'); await p.waitForTimeout(900);
+  return { c, p, errs };
+}
+const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModal .dayc.on .ex')].map(e => {
+  const b = e.querySelector('.ex-vid'), v = b && b.querySelector('video'), r = b && b.getBoundingClientRect(), cr = e.getBoundingClientRect();
+  const inf = e.querySelector('.ex-info');
+  const nm = e.querySelector('.nm').getBoundingClientRect();
+  return { name: e.querySelector('.nm').innerText, box: !!b, video: !!v, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, cardW: Math.round(cr.width),
+    wide: !!(b && b.classList.contains('wide')), off: !!(b && b.classList.contains('off')), src: v ? (v.getAttribute('src') || '') : '', paused: v ? v.paused : null,
+    muted: v ? v.muted : null, loop: v ? v.loop : null, inline: v ? v.playsInline : null, ready: v ? v.readyState : 0, nmW: Math.round(nm.width), infW: inf ? Math.round(inf.getBoundingClientRect().width) : 0,
+    btn: /צפייה בביצוע/.test(e.innerText), anim: /הדמיה/.test(e.innerText), top: r ? Math.round(r.top) : 0 };
+}));
+
+(async () => {
+  await new Promise(r => srv.listen(0, r));
+  const base = 'http://localhost:' + srv.address().port + '/tests/fixtures/';
+  let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ channel: 'chrome' }); }
+  const names = ['סקוואט', 'לחיצת חזה במוט', 'מתח', 'פלאנק', 'כפיפות מרפק עם משקולות יד בישיבה על ספסל', 'דדליפט', 'לחיצת כתפיים', 'חתירה', 'פשיטת מרפקים בפולי'];
+  const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026-08-01', answers: {} },
+    program: { days: [{ name: 'יום A', exercises: names.map((n, i) => ex(n, i === 3 ? { video: { url: base + 'clip-landscape.webm?own=1' } } : null)) }] },
+    meals: [], meals_self: [], exercises_self: [], files: [] };
+  const V = {};
+  V['סקוואט'] = { url: base + 'clip-portrait.webm?a=1' };
+  V['לחיצת חזה במוט'] = { url: base + 'clip-landscape.webm?a=2' };
+  V['פלאנק'] = { url: base + 'clip-portrait.webm?general=1' };
+  V['כפיפות מרפק עם משקולות יד בישיבה על ספסל'] = { url: base + 'clip-portrait.webm?a=3' };
+  V['דדליפט'] = { url: base + 'missing.webm' };
+  V['פשיטת מרפקים בפולי'] = { url: base + 'clip-portrait.webm?last=1' };
+
+  for (const w of [390, 320]) {
+    console.log('=== רוחב ' + w + ' ===');
+    const { c, p, errs } = await open(b, w, D, V);
+    let k = await cards(p);
+    t('סרטון שרחוק מהמסך עוד לא נטען', k[8].box && !k[8].src && k[8].top > 760 + 300, JSON.stringify(k[8]));
+    /* עוברים על הכרטיסים עד לפני האחרון, כדי שכל אחד מהם ייטען, וחוזרים לראש */
+    for (let j = 1; j <= 6; j++) { await p.evaluate(q => document.querySelectorAll('#categoryModal .dayc.on .ex')[q].scrollIntoView({ block: 'center' }), j); await p.waitForTimeout(450); }
+    await p.evaluate(() => document.querySelector('#categoryModal .dayc.on .ex').scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
+    k = await cards(p);
+    t('תרגיל עם סרטון: הסרטון כבר בתוך הכרטיס, בלי כפתור "צפייה בביצוע"', k[0].box && k[0].video && !k[0].btn, JSON.stringify(k[0]));
+    t('הסרטון נראה: לפחות 90 פיקסלים רוחב ו-160 גובה', k[0].w >= 90 && k[0].h >= 160, k[0].w + 'x' + k[0].h);
+    t('נטען רק פריים ראשון, מושתק, בלולאה ובתוך הדף', /#t=0\.1$/.test(k[0].src) && k[0].muted && k[0].loop && k[0].inline && k[0].paused && k[0].ready >= 1, JSON.stringify(k[0]));
+    t('ליד סרטון לאורך נשאר מקום להערות ולכפתור המנוחה', k[0].infW >= 70, k[0].infW);
+    t('צילום לרוחב נפרש לכל רוחב הכרטיס, מתחת לשם', k[1].wide && k[1].w > k[1].cardW * 0.8 && !k[0].wide, JSON.stringify(k[1]));
+    t('תרגיל בלי סרטון נשאר בלי תיבה', !k[2].box, JSON.stringify(k[2]));
+    t('סרטון אישי גובר על הכללי', /own=1/.test(k[3].src), k[3].src);
+    t('שם התרגיל נשאר ברוחב מלא, מעל הסרטון', k[4].nmW >= k[4].cardW * 0.6, k[4].nmW + ' / ' + k[4].cardW);
+    t('קובץ שלא נמצא: התיבה מוסתרת', k[5].box && k[5].off && k[5].w === 0, JSON.stringify(k[5]));
+    t('אין גלילה לצדדים', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#categoryModal .ex')].every(e => e.scrollWidth <= e.clientWidth + 1)));
+
+    await p.tap('#categoryModal .dayc.on .ex >> nth=0 >> .ex-vid'); await p.waitForTimeout(500);
+    k = await cards(p);
+    t('נגיעה מנגנת במקום', k[0].paused === false && await p.evaluate(() => document.querySelector('#categoryModal .ex-vid').classList.contains('playing')), JSON.stringify(k[0]));
+    await p.evaluate(() => { document.querySelector('#categoryModal .ex-vid video').__mark = 'same'; });
+    await p.tap('#categoryModal .dayc.on .ex >> nth=1 >> .ex-vid'); await p.waitForTimeout(500);
+    k = await cards(p);
+    t('סרטון שני עוצר את הראשון', k[0].paused === true && k[1].paused === false, JSON.stringify([k[0].paused, k[1].paused]));
+    await p.tap('#categoryModal .dayc.on .ex >> nth=1 >> .ex-vid'); await p.waitForTimeout(300);
+    t('נגיעה נוספת עוצרת', (await cards(p))[1].paused === true);
+    t('סימון סט לא נוגע בסרטון', await p.evaluate(async () => { const e = document.querySelector('#categoryModal .dayc.on .ex'); e.querySelector('[data-sok]').click();
+      await new Promise(r => setTimeout(r, 300)); const v = document.querySelector('#categoryModal .dayc.on .ex .ex-vid video'); return !!v && v.__mark === 'same'; }));
+
+    await p.tap('#categoryModal .dayc.on .ex >> nth=0 >> .ex-vid'); await p.waitForTimeout(300);
+    await p.tap('#categoryModal .dayc.on .ex >> nth=0 >> .ex-vid .xp'); await p.waitForTimeout(400);
+    const big = await p.evaluate(() => { const m = document.getElementById('vidModal'), v = m && m.querySelector('video');
+      return { open: !!m, controls: !!(v && v.controls), title: m ? m.querySelector('h2').innerText : '', inlinePaused: document.querySelector('#categoryModal .ex-vid video').paused }; });
+    t('הכפתור בפינה פותח את הסרטון גדול, עם פקדים, והקטן נעצר', big.open && big.controls && big.title === 'סקוואט' && big.inlinePaused, JSON.stringify(big));
+    await p.evaluate(() => __vidClose()); await p.waitForTimeout(200);
+
+    /* סגירה ופתיחה של האימון מציירות את הכרטיסים מחדש */
+    await p.evaluate(() => document.querySelector('[data-category-close]').click()); await p.waitForTimeout(400);
+    const before = hits['/tests/fixtures/clip-portrait.webm'] || 0;
+    await p.tap('.bar'); await p.waitForSelector('#categoryModal .dayc.on .ex .ex-vid video'); await p.waitForTimeout(500);
+    t('ציור מחדש מחזיר את אותו אלמנט וידאו, בלי טעינה נוספת', await p.evaluate(() => document.querySelector('#categoryModal .ex-vid video').__mark === 'same')
+      && (hits['/tests/fixtures/clip-portrait.webm'] || 0) === before, before + ' → ' + hits['/tests/fixtures/clip-portrait.webm']);
+
+    await p.evaluate(() => { const l = [...document.querySelectorAll('#categoryModal .dayc.on .ex')].pop(); l.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(900);
+    k = await cards(p);
+    t('גלילה אליו טוענת אותו', /last=1/.test(k[8].src) && k[8].ready >= 1, JSON.stringify(k[8]));
+    t('אין שגיאות (' + w + ')', !errs.length, errs.join(' | '));
+    await c.close();
+  }
+
+  console.log('=== בלי סרטונים בכלל ===');
+  const { c, p, errs } = await open(b, 390, D0(D), {});
+  const k = await cards(p);
+  t('בלי סרטונים שום כרטיס לא מקבל תיבה', k.every(x => !x.box), JSON.stringify(k.map(x => x.box)));
+  t('אין שגיאות', !errs.length, errs.join(' | '));
+  await c.close();
+
+  await b.close(); srv.close();
+  console.log('\n' + (fail ? '✗ ' : '✓ ') + 'סרטון פתוח בכרטיס התרגיל: ' + pass + ' עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));
+  process.exit(fail ? 1 : 0);
+})();
+function D0(D) { const d = JSON.parse(JSON.stringify(D)); d.program.days[0].exercises.forEach(e => delete e.video); return d; }

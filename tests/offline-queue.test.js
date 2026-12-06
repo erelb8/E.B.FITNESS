@@ -146,7 +146,7 @@ const SEED = [{ cid: 'seed1', date: '2026-11-25', at: '2026-11-25T18:00:00.000Z'
   await tapFinish(); await p.waitForTimeout(700);
   t('הודעה ברורה', /יותר מדי דיווחים/.test(await home('#toast')), await home('#toast'));
   t('לא בתור, והסימון נשאר', (await box()).length === 0 && !!(await st())['0:1'] && got.length === n2);
-  t('החלון נשאר פתוח והכפתור חזר', await p.evaluate(() => { const f = document.querySelector('#categoryModal .dayc.on [data-fin]'); return !!f && !f.disabled && /סיימתי/.test(f.textContent); }));
+  t('החלון נשאר פתוח והכפתור חזר', await p.evaluate(() => { const f = document.querySelector('#categoryModal .dayc.on [data-fin]'); return !!f && !f.disabled && /שמירת האימון/.test(f.textContent); }));
   t('אין מסך סיכום', !(await p.$('#finSheet')));
 
   console.log('=== השרת מסרב לאימון שבתור ===');

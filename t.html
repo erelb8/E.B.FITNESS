@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v296">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v296">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v297">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v297">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -409,6 +409,39 @@ html[data-theme="light"] .th-go{color:#FFFFFF;background:#A8764A}
 /* ---------- נוחות באימון (נובמבר 2026) ---------- */
 .ex-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .ex-acts > button{margin-top:0!important}
+/* סרטון הביצוע פתוח בתוך כרטיס התרגיל (דצמבר 2026). שם התרגיל נשאר ברוחב מלא,
+   ומתחתיו שורה: ההערה, הפעם הקודמת וכפתור המנוחה מימין, והסרטון משמאל.
+   צילום לרוחב נפרש לכל רוחב הכרטיס. */
+.ex-mid{display:flex;flex-wrap:wrap;gap:0 12px;align-items:flex-start;margin-top:10px}
+.ex-info{flex:1 1 0;min-width:0}
+.ex-info > :first-child{margin-top:0}
+.ex-vid{flex:0 0 132px;aspect-ratio:9/16;position:relative;border-radius:12px;overflow:hidden;
+  background:#000;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ex-vid.wide{flex:0 0 100%;aspect-ratio:16/9;margin-top:10px}
+.ex-vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ex-vid .pl{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .15s}
+.ex-vid .pl i{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.85);
+  display:grid;place-items:center;color:#fff;font-size:17px;font-style:normal;padding-inline-start:3px}
+.ex-vid.playing .pl{opacity:0}
+.ex-vid .xp{position:absolute;top:6px;inset-inline-start:6px;width:30px;height:30px;border-radius:9px;border:0;padding:0;
+  background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.ex-vid.off{display:none}
+@media(max-width:350px){.ex-vid{flex-basis:104px}}
+/* כפתור שמירה שתמיד נראה (דצמבר 2026, "שיהיה להם כפתור שמור"): באימון — שמירה
+   ושליחה למאמן ברגע שסומן משהו; בעריכת התוכנית — שמירת התוכנית. */
+.save-dock{position:sticky;bottom:0;z-index:6;margin:14px -16px 0;padding:12px 16px 12px;
+  background:var(--ink);border-top:1px solid var(--line2);box-shadow:0 -10px 24px rgba(0,0,0,.28)}
+.save-dock:empty{display:none}
+.save-dock .btn{width:100%;font-size:16px;padding:14px;font-weight:800}
+.save-dock .sd-row{display:flex;gap:8px}
+.save-dock .sd-row .btn.ghost{flex:0 0 auto;width:auto;padding:14px 16px;font-weight:600;font-size:14px}
+.save-dock .sd-sub{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+.day-add{display:flex;gap:8px;margin:4px 0 12px}
+.day-add .btn{flex:1;font-size:13px;padding:10px 8px}
+.pick-day{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:13px 14px;margin-bottom:8px;
+  border-radius:12px;border:1px solid var(--line2);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.pick-day b{flex:1;font-size:15px}
+.pick-day span{color:var(--mut);font-size:12.5px;white-space:nowrap}
 .rest-btn{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid var(--line2);border-radius:20px;padding:3px 11px;
   font:inherit;font-size:12.5px;color:var(--mut);cursor:pointer}
 .rest-btn svg{width:14px;height:14px}
@@ -711,16 +744,16 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v296">
-<link rel="stylesheet" href="theme-light.css?v=v296">
-<link rel="stylesheet" href="theme.css?v=v296">
+<link rel="stylesheet" href="ui-fx.css?v=v297">
+<link rel="stylesheet" href="theme-light.css?v=v297">
+<link rel="stylesheet" href="theme.css?v=v297">
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v296"></script>
+<script src="theme.js?v=v297"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v296" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v297" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -734,22 +767,22 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v296"></script>
-<script src="config.js?v=v296"></script>
-<script src="meal-library.js?v=v296"></script>
-<script src="exercise-library.js?v=v296"></script>
-<script src="anim.js?v=v296"></script>
-<script src="weight-plan.js?v=v296"></script>
-<script src="progress.js?v=v296"></script>
-<script src="habits.js?v=v296"></script>
-<script src="coach-bot.js?v=v296"></script>
-<script src="progress-chart.js?v=v296"></script>
-<script src="workout-log.js?v=v296"></script>
-<script src="share.js?v=v296"></script>
-<script src="targets.js?v=v296"></script>
-<script src="health.js?v=v296"></script>
-<script src="privacy.js?v=v296"></script>
-<script src="guides.js?v=v296"></script>
+<script src="vendor/supabase.js?v=v297"></script>
+<script src="config.js?v=v297"></script>
+<script src="meal-library.js?v=v297"></script>
+<script src="exercise-library.js?v=v297"></script>
+<script src="anim.js?v=v297"></script>
+<script src="weight-plan.js?v=v297"></script>
+<script src="progress.js?v=v297"></script>
+<script src="habits.js?v=v297"></script>
+<script src="coach-bot.js?v=v297"></script>
+<script src="progress-chart.js?v=v297"></script>
+<script src="workout-log.js?v=v297"></script>
+<script src="share.js?v=v297"></script>
+<script src="targets.js?v=v297"></script>
+<script src="health.js?v=v297"></script>
+<script src="privacy.js?v=v297"></script>
+<script src="guides.js?v=v297"></script>
 <script>
 (function () {
   'use strict';
@@ -1104,6 +1137,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   /* התרגילים שהמתאמן בחר לעצמו. נשמרים במכשיר ובשרת, כמו הארוחות —
      המכשיר לתגובה מיידית וגם בלי רשת, השרת כדי שהמאמן יראה. */
   let MY_EX = [], EX_OPEN = false, EX_Q = '', EX_MUS = 'all', EX_LIMIT = 60;
+  /* EX_DAY: הספרייה נפתחה מתוך יום מסוים במצב עריכה. PROG_PENDING: תרגיל נוסף
+     לתוכנית ועוד לא אושר בשרת — הריענון האוטומטי לא מחליף את התוכנית עד אז. */
+  let EX_DAY = null, EX_DIRTY = false, PROG_PENDING = false;
 
   /* מצב עריכה במודל האימון: השינויים נצברים מקומית ונשמרים לשרת
      רק בלחיצה על שמירה, כדי שהמאמן יראה עדכון אחד שלם. */
@@ -1185,7 +1221,16 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       }
       DATA = data[0];
       mergeMy(DATA.meals_self);
-      mergeEx(DATA.exercises_self);
+      /* תרגיל שנוסף לתוכנית בלי רשת ולא הגיע לשרת — לא נבלע בטעינה מחדש.
+         גם הרשימה הישנה נשארת כמו בטלפון, אחרת מה שהועבר לתוכנית היה חוזר אליה */
+      let pend = false; try { pend = localStorage.getItem(pendKey()) === '1'; } catch (e) {}
+      if (pend && cached && cached.program && Array.isArray(cached.program.days)) {
+        DATA.program = cached.program; MY_EX = readEx(); PROG_PENDING = true;
+        setTimeout(() => pushEdit(true), 0);
+      } else {
+        if (pend) setPend(false);
+        mergeEx(DATA.exercises_self);
+      }
       if (window.EBProg) EBProg.mergeServer(DATA.weighins);
       writeCache(DATA);
       paint();
@@ -1207,7 +1252,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   let REFRESH_TIMER = null, REFRESHING = false;
   /* פתיחה/סגירה של מודלים גם בריענון — התוכן מתחתם מחדש */
   async function refreshData(silent) {
-    if (EDIT_W || !TOKEN || !sb || REFRESHING) return;
+    if (EDIT_W || PROG_PENDING || !TOKEN || !sb || REFRESHING) return;
     /* שקילה שלא נשלחה — ניסיון נוסף בכל ריענון, לא רק בטעינה */
     if (window.EBProg) EBProg.flush();
     outFlush();   // וגם אימון שמחכה בתור
@@ -1964,8 +2009,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   function refreshEx(id) {
     const b = document.querySelector('[data-exadd="' + id + '"]');
     if (b) {
-      const on = inEx(id);
-      b.textContent = on ? '✓ באימון שלי' : '+ הוספה לאימון שלי';
+      const x0 = EBEx.byId(id);
+      const on = !!x0 && (EX_DAY != null ? inDay(EX_DAY, x0.n) : inProg(x0.n));
+      b.textContent = on ? (EX_DAY != null ? '✓ ביום הזה' : '✓ בתוכנית שלי') : (EX_DAY != null ? '+ הוספה ליום הזה' : '+ הוספה לתוכנית');
       b.style.background  = on ? 'var(--or-soft)' : 'transparent';
       b.style.color       = on ? 'var(--or)' : 'var(--mut)';
       b.style.borderColor = on ? 'var(--or)' : 'var(--line2)';
@@ -1974,11 +2020,157 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (c) c.textContent = MY_EX.length;
   }
 
+  /* ---------- הוספה לתוכנית עצמה (דצמבר 2026) ----------
+     "כל תרגיל שהם מוסיפים לעצמם, שיוסף לתוכנית שלהם כבר". עד אז תרגיל מהספרייה
+     ישב ברשימה נפרדת ("תרגילים שהוספתי"), לא באף יום, ולא נשמר כאימון.
+     עכשיו בוחרים יום, והתרגיל נכנס לסוף היום ונשמר בשרת דרך trainee_update_program,
+     אותה שמירה של "עריכת התוכנית שלי". לפני הוספה מחוץ לעריכה התוכנית נקראת שוב
+     מהשרת, כדי לא לשלוח עותק ישן מעל שינוי שהמאמן עשה בינתיים. */
+  function exKeyN(n) { return String(n || '').replace(/\s+/g, ' ').trim(); }
+  function progDays() {
+    if (!DATA.program || typeof DATA.program !== 'object') DATA.program = { days: [] };
+    if (!Array.isArray(DATA.program.days)) DATA.program.days = [];
+    return DATA.program.days;
+  }
+  function dayLabel(d) { const day = progDays()[d] || {}; return String(day.name || ('יום ' + (d + 1))); }
+  function inDay(d, name) { const k = exKeyN(name); return ((progDays()[d] || {}).exercises || []).some(e => exKeyN(e.name) === k); }
+  function inProg(name) { return progDays().some((d, i) => inDay(i, name)); }
+  function exByName(name) {
+    const k = exKeyN(name);
+    if (typeof EBEx === 'undefined') return null;
+    return EBEx.search('', 'all', 'all').find(x => exKeyN(x.n) === k) || null;
+  }
+  /* תרגיל מהספרייה כשורה בתוכנית. m — התאמות שהמתאמן כבר עשה ברשימה הישנה */
+  function libRow(x, m) {
+    m = m || {};
+    return { name: String(m.name || (x && x.n) || ''), sets: String(m.s || (x && x.s) || '3'),
+             reps: String(m.r || (x && x.r) || '10'), rest: '', weight: '',
+             note: String(m.note || (x && x.note) || '') };
+  }
+  function addToDay(d, rows) {
+    const day = progDays()[d]; if (!day) return false;
+    if (!Array.isArray(day.exercises)) day.exercises = [];
+    rows.forEach(r => day.exercises.push(r));
+    writeCache(DATA);
+    return true;
+  }
+  async function freshProgram() {
+    if (!sb || !TOKEN || PROG_PENDING || EDIT_W) return false;
+    try {
+      const { data, error } = await withTimeout(sb.rpc('trainee_program', { p_token: TOKEN }), 6000);
+      if (error || !data || !data.length || !data[0].program) return false;
+      DATA.program = data[0].program; writeCache(DATA);
+      return true;
+    } catch (e) { return false; }
+  }
+  function pendKey() { return 'ebfit_t_progpend_' + TOKEN; }
+  function setPend(on) { try { on ? localStorage.setItem(pendKey(), '1') : localStorage.removeItem(pendKey()); } catch (e) {} }
+  async function commitProg(msg) {
+    if (EDIT_W) { queueEdit(); toast(msg); return; }
+    PROG_PENDING = true; setPend(true);
+    const ok = await pushEdit(true);
+    toast(ok ? msg + ' ✓ נשמר בתוכנית' : 'נשמר בטלפון. יישלח לשרת כשתהיה רשת');
+    if (!document.getElementById('exModal')) refreshWorkoutBody();
+    paint();
+  }
+  /* בחירת יום. יום אחד — בלי לשאול; בלי ימים — נפתח "יום 1" */
+  function pickDay(title, cb) {
+    const days = progDays();
+    if (!days.length) { days.push({ name: 'יום 1', exercises: [] }); cb(0); return; }
+    if (days.length === 1) { cb(0); return; }
+    const old = document.getElementById('pickDayModal'); if (old) old.remove();
+    const m = document.createElement('div');
+    m.className = 'category-modal'; m.id = 'pickDayModal'; m.style.zIndex = '120';
+    m.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
+      + '<div class="category-dialog-head"><div style="flex:1"><h2 style="font-size:18px">' + esc(title) + '</h2>'
+      + '<p>התרגיל ייכנס בסוף היום שתבחר</p></div>'
+      + '<button class="category-close" data-pick-close aria-label="סגירה">×</button></div>'
+      + '<div style="padding-top:12px">' + days.map((d, i) => '<button class="pick-day" data-pick="' + i + '"><b>'
+        + esc(dayLabel(i)) + '</b><span>' + heN((d.exercises || []).length, 'תרגיל אחד', 'תרגילים') + '</span></button>').join('')
+      + '</div></div>';
+    m.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const p = ev.target.closest('[data-pick]');
+      if (p) { m.remove(); cb(+p.dataset.pick); return; }
+      if (ev.target === m || ev.target.closest('[data-pick-close]')) m.remove();
+    });
+    document.body.appendChild(m);
+  }
+  async function progAdd(id) {
+    const x = (typeof EBEx !== 'undefined') ? EBEx.byId(id) : null;
+    if (!x) return;
+    if (EX_DAY != null) {                       // מצב עריכה, מתוך יום מסוים
+      const day = progDays()[EX_DAY]; if (!day) return;
+      if (!Array.isArray(day.exercises)) day.exercises = [];
+      const k = exKeyN(x.n);
+      let at = -1; day.exercises.forEach((e, j) => { if (exKeyN(e.name) === k) at = j; });
+      if (at > -1) { day.exercises.splice(at, 1); shiftStateEx(EX_DAY, at); }
+      else addToDay(EX_DAY, [libRow(x)]);
+      EX_DIRTY = true; refreshEx(id); queueEdit();
+      return;
+    }
+    if (inProg(x.n)) {
+      const where = progDays().map((d, i) => inDay(i, x.n) ? dayLabel(i) : null).filter(Boolean).join(', ');
+      toast('כבר בתוכנית — ' + where);
+      return;
+    }
+    await freshProgram();
+    pickDay('לאיזה יום להוסיף את "' + x.n + '"?', d => {
+      if (!addToDay(d, [libRow(x)])) return;
+      EX_DIRTY = true; refreshEx(id);
+      commitProg('"' + x.n + '" נוסף ל' + dayLabel(d));
+    });
+  }
+  /* תרגילים שנוספו לרשימה הנפרדת לפני דצמבר 2026 — עוברים לתוכנית בבחירת יום */
+  async function moveSelf(ids) {
+    const rows = ids.map(id => MY_EX.find(m => m.exId === id)).filter(Boolean)
+      .map(m => ({ m: m, x: exByName(m.name) || ((typeof EBEx !== 'undefined') ? EBEx.byId(m.exId) : null) }));
+    if (!rows.length) return;
+    await freshProgram();
+    const title = rows.length === 1 ? 'לאיזה יום להוסיף את "' + (rows[0].m.name || rows[0].x.n) + '"?'
+                                    : 'לאיזה יום להוסיף ' + rows.length + ' תרגילים?';
+    pickDay(title, d => {
+      if (!addToDay(d, rows.map(r => libRow(r.x, r.m)))) return;
+      const gone = rows.map(r => r.m.exId);
+      MY_EX = MY_EX.filter(m => gone.indexOf(m.exId) < 0); writeEx();
+      refreshWorkoutBody();
+      commitProg(rows.length === 1 ? '"' + (rows[0].m.name || rows[0].x.n) + '" נוסף ל' + dayLabel(d)
+                                   : rows.length + ' תרגילים נוספו ל' + dayLabel(d));
+    });
+  }
+
+  /* ---------- כפתור השמירה בתחתית ---------- */
+  function exMarked(d) {
+    return Object.keys(STATE).filter(k => { if (k.indexOf(d + ':') !== 0) return false; const v = STATE[k];
+      return v && (v.done || Object.keys(v.sets || {}).some(q => v.sets[q] && v.sets[q].ok)); }).length;
+  }
+  function dockDay() {
+    const days = (DATA.program && DATA.program.days) || [];
+    if (days[DAY] && dayAny(DAY)) return DAY;
+    for (let i = 0; i < days.length; i++) if (dayAny(i)) return i;
+    return -1;
+  }
+  function workoutDock() {
+    const d = dockDay(); if (d < 0) return '';
+    return '<button class="btn" data-dock-fin="' + d + '">💾 שמירת האימון ושליחה למאמן</button>'
+      + '<div class="sd-sub">' + esc(dayLabel(d)) + ' · ' + heN(exMarked(d), 'תרגיל אחד מסומן', 'תרגילים מסומנים') + '</div>';
+  }
+  function saveDock() {
+    if (EDIT_W) return '<div class="save-dock" id="saveDock"><div class="sd-row">'
+      + '<button class="btn" onclick="__saveW()">💾 שמירת התוכנית</button>'
+      + '<button class="btn ghost" onclick="__cancelW()">ביטול</button></div>'
+      + '<div class="sd-sub" data-editstate>שינויים נשמרים גם תוך כדי. בסוף לוחצים שמירה.</div></div>';
+    return '<div class="save-dock" id="saveDock">' + workoutDock() + '</div>';
+  }
+  function refreshDock() {
+    const el = document.getElementById('saveDock');
+    if (el && !EDIT_W) el.innerHTML = workoutDock();
+  }
+
   function exButton() {
     if (typeof EBEx === 'undefined') return '';
     return '<button class="btn" style="width:100%;margin-bottom:12px;font-size:15px;padding:13px" '
       + 'onclick="__exOpen()">🏋 ספריית התרגילים · ' + EBEx.count
-      + (MY_EX.length ? ' · <b>' + MY_EX.length + ' שלי</b>' : '')
       + '</button>'
       + (window.EBAnim ? '<button class="btn ghost" style="width:100%;margin-bottom:12px;font-size:15px;padding:12px" '
         + 'onclick="EBAnim.openLibrary()">🎬 ספריית הדמיות — איך עושים כל תרגיל</button>' : '');
@@ -1995,7 +2187,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     modal.style.zIndex = '95';
     modal.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
       + '<div class="category-dialog-head"><div style="flex:1"><h2>ספריית התרגילים</h2>'
-      + '<p>בחר תרגילים להוספה לאימון שלך</p></div>'
+      + '<p>' + (EX_DAY != null ? 'הוספה ל' + esc(dayLabel(EX_DAY)) : 'כל תרגיל שתוסיף נכנס לתוכנית שלך') + '</p></div>'
       + '<button class="category-close" data-ex-close aria-label="סגירה">×</button></div>'
       + '<div class="category-dialog-body">' + exScreen() + '</div></div>';
     document.body.appendChild(modal);
@@ -2004,7 +2196,12 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   function closeExModal() {
     EX_OPEN = false;
     const modal = document.getElementById('exModal');
-    if (modal) modal.remove();
+    /* רק סגירה של חלון פתוח מאפסת את היום — exModal קורא לכאן גם לפני שנפתח */
+    if (modal) {
+      modal.remove();
+      EX_DAY = null;
+      if (EX_DIRTY) { EX_DIRTY = false; refreshWorkoutBody(); }
+    }
     /* אם מודל הקטגוריה עדיין פתוח מתחת, הוא זה שמונע גלילה בגוף */
     if (!document.getElementById('categoryModal')) document.body.style.overflow = '';
   }
@@ -2031,7 +2228,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (!all.length) return h + '<div class="msg">לא נמצא תרגיל מתאים.</div>';
 
     items.forEach(x => {
-      const on = inEx(x.id);
+      const on = EX_DAY != null ? inDay(EX_DAY, x.n) : inProg(x.n);
       h += '<div class="card" style="margin-bottom:9px;padding:12px">'
         + '<div style="font-family:Heebo;font-weight:700;font-size:15px;line-height:1.3">'
         + esc(x.n) + '</div>'
@@ -2047,7 +2244,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + 'border:1px solid ' + (on ? 'var(--or)' : 'var(--line2)') + ';'
         + 'background:' + (on ? 'var(--or-soft)' : 'transparent') + ';'
         + 'color:' + (on ? 'var(--or)' : 'var(--mut)') + '">'
-        + (on ? '✓ באימון שלי' : '+ הוספה לאימון שלי') + '</button></div>';
+        + (on ? (EX_DAY != null ? '✓ ביום הזה' : '✓ בתוכנית שלי') : (EX_DAY != null ? '+ הוספה ליום הזה' : '+ הוספה לתוכנית')) + '</button></div>';
     });
     /* 576 כרטיסים בבת אחת הופכים את הפתיחה בטלפון לאיטית */
     if (all.length > items.length) {
@@ -2073,39 +2270,44 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
      סטים/חזרות/הערה שהמתאמן שינה דורסים את ברירת המחדל של הספרייה. */
   function myExBlock() {
     if (typeof EBEx === 'undefined' || !MY_EX.length) return '';
-    const rows = MY_EX.map(m => ({ m: m, x: EBEx.byId(m.exId) })).filter(r => r.x);
+    const rows = MY_EX.map(m => ({ m: m, x: exByName(m.name) || EBEx.byId(m.exId) })).filter(r => r.x);
     if (!rows.length) return '';
-    let h = '<div class="card" style="margin-bottom:12px;border-color:var(--line2)">'
-      + '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px">'
+    let h = '<div class="card" style="margin-bottom:12px;border-color:var(--or)">'
+      + '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">'
       + '<div style="flex:1;font-family:Frank Ruhl Libre,serif;font-weight:700;font-size:15px">'
-      + 'תרגילים שהוספתי</div>'
-      + '<span class="mt" style="font-size:12px">' + rows.length + '</span></div>';
+      + 'תרגילים שהוספת — עוד לא בתוכנית</div>'
+      + '<span class="mt" style="font-size:12px">' + rows.length + '</span></div>'
+      + '<div class="mt" style="font-size:12.5px;line-height:1.6;margin-bottom:10px">מעכשיו כל תרגיל נכנס ישר לאחד הימים. את אלה אפשר להכניס עכשיו:</div>'
+      + '<button class="btn" data-exmoveall style="width:100%;margin-bottom:8px;padding:11px">'
+      + (rows.length === 1 ? '+ להכניס לתוכנית' : '+ להכניס את כולם לתוכנית') + '</button>';
     rows.forEach(r => {
       const s = r.m.s || r.x.s, rr = r.m.r || r.x.r;
       if (EDIT_W) {
         h += '<div style="padding:9px 0;border-top:1px solid var(--line)">'
           + '<div style="display:flex;align-items:center;gap:10px">'
           + '<div style="flex:1;min-width:0">'
-          + '<div style="font-size:14px;font-weight:500">' + esc(r.x.n) + '</div>'
+          + '<div style="font-size:14px;font-weight:500">' + esc(r.m.name || r.x.n) + '</div>'
           + '<div class="mt" style="font-size:11.5px;margin-top:2px">'
           + esc(EBEx.MUSCLES[r.x.m]) + ' · ' + esc(EBEx.EQUIP[r.x.e] || 'אחר') + '</div></div>'
-          + '<button class="delbtn" data-exrm="' + esc(r.x.id) + '" title="הסרה">✕</button></div>'
+          + '<button class="delbtn" data-exrm="' + esc(r.m.exId) + '" title="הסרה">✕</button></div>'
           + '<div class="editrow">'
-          + '<input data-exsf="s" data-exid="' + esc(r.x.id) + '" value="' + esc(r.m.s || '') + '" placeholder="' + esc(r.x.s) + ' סטים">'
-          + '<input data-exsf="r" data-exid="' + esc(r.x.id) + '" value="' + esc(r.m.r || '') + '" placeholder="' + esc(r.x.r) + ' חזרות">'
-          + '<input data-exsf="note" data-exid="' + esc(r.x.id) + '" value="' + esc(r.m.note || '') + '" placeholder="הערה">'
+          + '<input data-exsf="s" data-exid="' + esc(r.m.exId) + '" value="' + esc(r.m.s || '') + '" placeholder="' + esc(r.x.s) + ' סטים">'
+          + '<input data-exsf="r" data-exid="' + esc(r.m.exId) + '" value="' + esc(r.m.r || '') + '" placeholder="' + esc(r.x.r) + ' חזרות">'
+          + '<input data-exsf="note" data-exid="' + esc(r.m.exId) + '" value="' + esc(r.m.note || '') + '" placeholder="הערה">'
           + '</div></div>';
         return;
       }
       h += '<div style="padding:9px 0;border-top:1px solid var(--line)">'
         + '<div style="display:flex;align-items:center;gap:10px">'
         + '<div style="flex:1;min-width:0">'
-        + '<div style="font-size:14px;font-weight:500">' + esc(r.x.n) + '</div>'
+        + '<div style="font-size:14px;font-weight:500">' + esc(r.m.name || r.x.n) + '</div>'
         + '<div class="mt" style="font-size:11.5px;margin-top:2px">'
         + esc(EBEx.MUSCLES[r.x.m]) + ' · ' + esc(EBEx.EQUIP[r.x.e] || 'אחר') + '</div></div>'
         + '<span style="font-family:Heebo;font-weight:700;font-size:13px;white-space:nowrap">'
         + esc(s) + '×' + esc(rr) + '</span>'
-        + '<button data-exrm="' + esc(r.x.id) + '" style="background:none;border:0;color:var(--dim);'
+        + '<button data-exmove="' + esc(r.m.exId) + '" style="font-size:12px;padding:6px 10px;border-radius:9px;cursor:pointer;'
+        + 'border:1px solid var(--or);background:var(--or-soft);color:var(--or);white-space:nowrap">+ לתוכנית</button>'
+        + '<button data-exrm="' + esc(r.m.exId) + '" style="background:none;border:0;color:var(--dim);'
         + 'font-size:17px;cursor:pointer;padding:0 4px;line-height:1">✕</button></div>'
         + (r.m.note ? '<div style="font-size:12px;color:var(--or);margin-top:6px;line-height:1.5">' + esc(r.m.note) + '</div>' : '')
         + '</div>';
@@ -2160,9 +2362,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   function editBar() {
     return '<div class="editbar">'
       + (EDIT_W
-          ? '<button class="btn" onclick="__saveW()">✓ סיום</button>'
+          ? '<button class="btn" onclick="__saveW()">💾 שמירה</button>'
           + '<button class="btn ghost" onclick="__cancelW()">ביטול כל השינויים</button>'
-          + '<span id="editState" class="mt" style="font-size:12px;align-self:center">כל שינוי נשמר לבד</span>'
+          + '<span id="editState" class="mt" style="font-size:12px;align-self:center">נשמר גם תוך כדי</span>'
           : '<button class="btn ghost" onclick="__editW()">✏️ עריכת התוכנית שלי</button>')
       + '</div>'
       + traineeNoteBox();
@@ -2196,7 +2398,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (body) { body.innerHTML = categoryContent('workout'); pwCenter(); }
   }
 
-  window.__editW = () => {
+  window.__editW = async () => {
+    await freshProgram();   // עורכים את הגרסה האחרונה, לא עותק מלפני שעה
+    EDIT_PUSHED = false;
     if (!DATA.program) DATA.program = { days: [] };
     if (!Array.isArray(DATA.program.days)) DATA.program.days = [];
     EDIT_SNAP    = JSON.parse(JSON.stringify(DATA.program));
@@ -2223,7 +2427,10 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
      וסגירת החלון בלי ללחוץ מחקה הכל. עכשיו כל שינוי נשלח לבד, שנייה
      אחרי השינוי האחרון, ובכל יציאה מהמסך או מהאפליקציה. */
   let EDIT_TIMER = null, EDIT_BUSY = false, EDIT_AGAIN = false, EDIT_PUSHED = false;
-  function editState(txt) { const el = document.getElementById('editState'); if (el) el.textContent = txt; }
+  function editState(txt) {
+    const el = document.getElementById('editState'); if (el) el.textContent = txt;
+    document.querySelectorAll('[data-editstate]').forEach(x => { x.textContent = txt; });
+  }
   function queueEdit() {
     if (!EDIT_W) return;
     clearTimeout(EDIT_TIMER);
@@ -2246,6 +2453,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       if (!r3.error && DATA.program) DATA.program.traineeNote = note;
       writeCache(DATA);
       EDIT_PUSHED = true;
+      PROG_PENDING = false; setPend(false);
       if (!quiet) editState('✓ נשמר');
       return true;
     } catch (e) {
@@ -2267,12 +2475,14 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   }, true));
   document.addEventListener('click', e => {
     if (!EDIT_W || !e.target.closest) return;
-    if (e.target.closest('.editbar')) return;
+    if (e.target.closest('.editbar, .save-dock')) return;
     if (e.target.closest('#categoryModal') && e.target.closest('button')) setTimeout(queueEdit, 0);
   }, true);
 
   window.__saveW = async () => {
     if (!EDIT_W) return;
+    clearTimeout(EDIT_TIMER);
+    editState('שומר…');
     try {
       const r = await sb.rpc('trainee_update_program', { p_token: TOKEN, p_program: DATA.program });
       if (r.error) throw r.error;
@@ -2289,9 +2499,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         if (!r3.error && r3.data) DATA.program = r3.data;
       }
       writeCache(DATA);
-      EDIT_W = false; EDIT_SNAP = EDIT_EX_SNAP = null;
+      EDIT_W = false; EDIT_SNAP = EDIT_EX_SNAP = null; PROG_PENDING = false; EDIT_PUSHED = false;
       paint(); refreshWorkoutBody();
-      toast('נשמר — המאמן יראה את העדכון');
+      toast('✓ התוכנית נשמרה — המאמן יראה את העדכון');
     } catch (e) {
       /* שגיאה שמזכירה פונקציה חסרה = ה-SQL של העריכה לא הורץ בשרת */
       const m = String((e && (e.message || e.details)) || '');
@@ -2382,7 +2592,10 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (e.target.closest('[data-beat]')) { eatBuild(); return; }
 
     const ea = e.target.closest('[data-exadd]');
-    if (ea) { const id = ea.dataset.exadd; inEx(id) ? exRemove(id) : exAdd(id); return; }
+    if (ea) { progAdd(ea.dataset.exadd); return; }
+    const mv = e.target.closest('[data-exmove]');
+    if (mv) { moveSelf([mv.dataset.exmove]); return; }
+    if (e.target.closest('[data-exmoveall]')) { moveSelf(MY_EX.map(m => m.exId)); return; }
     const er = e.target.closest('[data-exrm]');
     if (er) { exRemove(er.dataset.exrm); refreshWorkoutBody(); return; }
 
@@ -2406,6 +2619,20 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       DATA.program.days.splice(dd3, 1);
       shiftStateDay(dd3);
       refreshWorkoutBody();
+      return;
+    }
+    const al = e.target.closest('[data-addlib]');
+    if (al) { EX_DAY = +al.dataset.addlib; EX_Q = ''; EX_MUS = 'all'; EX_LIMIT = 60; exModal(); return; }
+    const af = e.target.closest('[data-addfree]');
+    if (af) {
+      const d = +af.dataset.addfree, day = progDays()[d];
+      if (!day) return;
+      if (!Array.isArray(day.exercises)) day.exercises = [];
+      day.exercises.push({ name: '', sets: '3', reps: '10', rest: '', weight: '', note: '' });
+      const j = day.exercises.length - 1;
+      refreshWorkoutBody();
+      const inp = document.querySelector('#categoryModal [data-ef="name"][data-d="' + d + '"][data-i="' + j + '"]');
+      if (inp) { inp.scrollIntoView({ block: 'center' }); inp.focus(); }
       return;
     }
     if (e.target.closest('[data-dayadd]')) {
@@ -2566,8 +2793,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + '<div style="font-size:16px;font-weight:700;margin-bottom:7px">עוד אין תוכנית</div>'
         + '<div class="mt" style="font-size:13px;line-height:1.7">ברגע שהמאמן יבנה לך תוכנית אימון היא תופיע כאן. בינתיים אפשר לעיין בספריית התרגילים.</div></div>'
         + exButton()+exBlockSafe();
-    if(key==='workout') return EDIT_W ? editBar()+exButton()+planBlock(days)+exBlockSafe()
-                                      : logDateBar()+pwBlockSafe()+planBlock(days)+editBar()+exButton()+exBlockSafe();
+    if(key==='workout') return EDIT_W ? editBar()+exButton()+planBlock(days)+exBlockSafe()+saveDock()
+                                      : logDateBar()+pwBlockSafe()+planBlock(days)+editBar()+exButton()+exBlockSafe()+saveDock();
     if(key==='food') return libButton()+makerButton()+nutritionDisclaimer()+targetsBlock()+nutritionPlan();
     if(key==='body') return botBody()+bodyMetricsBlock()+healthAlert()+healthFolder()+filesBlock(files);
     if(key==='habits') return habitsScreen();
@@ -2584,7 +2811,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (!window.EBChart) return '';
     return '<div class="card" style="margin-bottom:12px">'
       + EBChart.panel('pc_me', EXTRAS.logs || [], { title: 'ההתקדמות שלי בתרגילים',
-          empty: 'הגרף מתמלא מהאימונים שמדווחים עם משקל וחזרות — "סיימתי את האימון הזה" בסוף כל אימון. אחרי שני אימונים באותו תרגיל תראה כאן את המגמה.' })
+          empty: 'הגרף מתמלא מהאימונים שמדווחים עם משקל וחזרות — "שמירת האימון" בסוף כל אימון. אחרי שני אימונים באותו תרגיל תראה כאן את המגמה.' })
       + '</div>';
   }
 
@@ -2615,7 +2842,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (!total && !ws.length && !fDays && !hDays) {
       return '<div class="card" style="margin-bottom:12px"><div style="font-family:Heebo;font-weight:700;font-size:14px;margin-bottom:6px">החודש שלי</div>'
         + '<div class="mt" style="font-size:13px;line-height:1.6">כאן יופיע סיכום של ארבעת השבועות האחרונים — אימונים, משקל ותזונה. '
-        + 'הוא מתמלא ממה שמסמנים: "סיימתי את האימון הזה", שקילה ביום חמישי, ו"אכלתי?" בתזונה.</div></div>';
+        + 'הוא מתמלא ממה שמסמנים: "שמירת האימון", שקילה ביום חמישי, ו"אכלתי?" בתזונה.</div></div>';
     }
     const stat = (v, l) => '<div style="flex:1;min-width:0;text-align:center"><div style="font-family:Heebo;font-weight:800;font-size:22px;color:var(--or);line-height:1.1">'
       + v + '</div><div class="mt" style="font-size:11.5px;margin-top:3px">' + l + '</div></div>';
@@ -3778,6 +4005,10 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       h += ex.length
         ? ex.map((e, j) => exCard(e, j, i)).join('')
         : '<div class="mt" style="text-align:center;padding:14px;font-size:13.5px">אין תרגילים ליום הזה</div>';
+      if (EDIT_W) {
+        h += '<div class="day-add"><button class="btn" data-addlib="' + i + '">+ תרגיל מהספרייה</button>'
+          + '<button class="btn ghost" data-addfree="' + i + '">+ תרגיל משלי</button></div>';
+      }
 
       if (real && !EDIT_W) {
         h += '<div class="card" style="margin:4px 0 10px;background:var(--ink)">'
@@ -3788,7 +4019,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
           + '<textarea data-finnote="' + i + '" maxlength="500" placeholder="הערה למאמן (לא חובה) — למשל אם משהו כאב או הרגיש לא נכון" style="width:100%;margin-top:10px;min-height:54px;resize:vertical;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;color:var(--tx)">'
           + esc(FIN_NOTE[i] || '') + '</textarea>'
           + '<button class="btn" data-fin="' + i + '" style="width:100%;margin-top:10px"'
-          + (dayAny(i) ? '' : ' disabled') + '>סיימתי את האימון הזה</button></div>';
+          + (dayAny(i) ? '' : ' disabled') + '>💾 שמירת האימון ושליחה למאמן</button></div>';
       }
       h += '</div></div>';
     });
@@ -4696,22 +4927,94 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const g = VIDEOS[vidKey(e && e.name)];
     return g && g.url ? g.url : '';
   }
+  /* מספר קבוע לכל סרטון, ולא מתאפס בציור: חלון קטגוריה שנשאר פתוח
+     לא מצטייר מחדש, והכפתורים שבו חייבים להמשיך להצביע על אותו סרטון */
+  function vidIdx(e, url) {
+    let n = VID_LIST.findIndex(v => v.url === url && v.name === (e.name || ''));
+    if (n < 0) { VID_LIST.push({ url: url, name: e.name || '' }); n = VID_LIST.length - 1; }
+    return n;
+  }
+  /* הסרטון עצמו, פתוח בתוך הכרטיס. התיבה ריקה כאן; vidMount ממלא אותה,
+     כדי שציור מחדש של המסך לא יטען את הסרטון מחדש ולא יעצור אותו. */
+  function vidBox(e) {
+    const url = vidOf(e);
+    if (!url) return '';
+    return '<div class="ex-vid" data-v="' + vidIdx(e, url) + '" role="button" tabindex="0" aria-label="סרטון ביצוע: '
+      + esc(e.name || '') + '"></div>';
+  }
   function vidBtn(e) {
     const url = vidOf(e);
+    if (url) return '';   // הסרטון כבר פתוח בכרטיס (vidBox)
     /* אין סרטון של המאמן — הדמיה של התנועה, אם יש לה תבנית */
     if (!url) return (window.EBAnim && EBAnim.has(e.name))
       ? '<button onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(e.name || '') + '" style="margin-top:6px;background:none;'
         + 'border:1px solid var(--line2);border-radius:20px;padding:3px 11px;font:inherit;font-size:12.5px;'
         + 'color:var(--mut);cursor:pointer">▶ הדמיה</button>'
       : '';
-    /* מספר קבוע לכל סרטון, ולא מתאפס בציור: חלון קטגוריה שנשאר פתוח
-       לא מצטייר מחדש, והכפתורים שבו חייבים להמשיך להצביע על אותו סרטון */
-    let n = VID_LIST.findIndex(v => v.url === url && v.name === (e.name || ''));
-    if (n < 0) { VID_LIST.push({ url: url, name: e.name || '' }); n = VID_LIST.length - 1; }
-    return '<button onclick="__vidOpen(' + n + ')" style="margin-top:6px;background:none;'
-      + 'border:1px solid var(--line2);border-radius:20px;padding:3px 11px;font:inherit;font-size:12.5px;'
-      + 'color:var(--or);cursor:pointer">▶ צפייה בביצוע</button>';
   }
+
+  /* ---------- הנגן שבתוך הכרטיס ----------
+     - מושתק ובלולאה, מתנגן בנגיעה ונעצר בנגיעה. הכפתור בפינה פותח אותו גדול, עם קול.
+     - נטען רק כשהכרטיס מתקרב למסך, ורק תחילת הקובץ (פריים ראשון): הורדה של כל
+       הסרטונים של אימון שלם בבת אחת היא עשרות מגה לכל כניסה לדף.
+     - אלמנט הווידאו נשמר בין ציורים של המסך, אז ציור מחדש לא עוצר סרטון שמתנגן. */
+  const VID_EL = {};
+  let VID_IO = null, VID_RAF = 0;
+  const vidSave = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch (er) { return false; } };
+  function vidLoad(vd) { if (!vd.getAttribute('src')) vd.src = vd.dataset.src; }
+  function vidMake(n) {
+    const vd = document.createElement('video');
+    vd.muted = true; vd.loop = true; vd.playsInline = true;
+    vd.setAttribute('muted', ''); vd.setAttribute('playsinline', ''); vd.setAttribute('webkit-playsinline', '');
+    vd.preload = vidSave() ? 'none' : 'metadata';
+    vd.dataset.src = VID_LIST[n].url + '#t=0.1';   // #t: אייפון מציג פריים ראשון רק כך
+    const box = () => vd.parentNode && vd.parentNode.classList ? vd.parentNode : null;
+    vd.addEventListener('loadedmetadata', () => { vd._wide = vd.videoWidth > vd.videoHeight; const b = box(); if (b) b.classList.toggle('wide', vd._wide); });
+    vd.addEventListener('play',  () => { const b = box(); if (b) b.classList.add('playing'); });
+    vd.addEventListener('pause', () => { const b = box(); if (b) b.classList.remove('playing'); });
+    vd.addEventListener('error', () => { vd._bad = true; const b = box(); if (b) b.classList.add('off'); });
+    return vd;
+  }
+  function vidPauseAll(except) {
+    document.querySelectorAll('.ex-vid video').forEach(o => { if (o !== except) { o._want = false; if (!o.paused) o.pause(); } });
+  }
+  function vidTap(ev) {
+    const b = ev.currentTarget, vd = b.querySelector('video'); if (!vd) return;
+    ev.stopPropagation();
+    if (ev.target.closest('.xp')) { vidPauseAll(); __vidOpen(+b.dataset.v); return; }
+    if (vd.paused) {
+      vidPauseAll(vd); vidLoad(vd); vd._want = true;
+      const p = vd.play(); if (p && p.catch) p.catch(() => {});
+    } else { vd._want = false; vd.pause(); }
+  }
+  function vidMount() {
+    VID_RAF = 0;
+    document.querySelectorAll('.ex-vid[data-v]').forEach(b => {
+      if (b.firstChild) return;
+      const n = +b.dataset.v; if (!VID_LIST[n]) return;
+      let vd = VID_EL[n];
+      /* אותו סרטון בשני כרטיסים שמוצגים יחד: השני מקבל אלמנט משלו */
+      if (vd && vd.isConnected) vd = vidMake(n); else if (!vd) vd = VID_EL[n] = vidMake(n);
+      if (vd._bad) { vd._bad = false; vd.removeAttribute('src'); vd.load(); }
+      b.classList.toggle('wide', !!vd._wide);
+      b.appendChild(vd);
+      b.insertAdjacentHTML('beforeend', '<span class="pl"><i>▶</i></span><button class="xp" aria-label="הגדלת הסרטון">⤢</button>');
+      b.addEventListener('click', vidTap);
+      b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); vidTap(ev); } });
+      if (vd._want) { const p = vd.play(); if (p && p.catch) p.catch(() => {}); }
+      if (!('IntersectionObserver' in window)) { vidLoad(vd); return; }
+      if (!VID_IO) VID_IO = new IntersectionObserver(es => es.forEach(x => {
+        if (!x.isIntersecting) return;
+        const v2 = x.target.querySelector('video'); if (v2) vidLoad(v2);
+        VID_IO.unobserve(x.target);
+      }), { rootMargin: '300px 0px' });
+      VID_IO.observe(b);
+    });
+  }
+  try {
+    new MutationObserver(() => { if (!VID_RAF) VID_RAF = requestAnimationFrame(vidMount); })
+      .observe(document.body, { childList: true, subtree: true });
+  } catch (er) {}
   window.__vidOpen = (i) => {
     const v = VID_LIST[i]; if (!v) return;
     const modal = document.createElement('div');
@@ -4759,14 +5062,17 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     }
     const st = STATE[d + ':' + i] || {};
     const meta = fmtSpec(e, true);
+    const vb = vidBox(e);
+    const info = (e.note ? '<div class="note">' + esc(e.note) + '</div>' : '')
+      + lastLine(e)
+      + '<div class="ex-acts">' + vidBtn(e) + restBtn(e) + '</div>';
     return '<div class="ex' + (exDone(e, st) ? ' done' : '') + '" data-ex="' + i + '" data-exd="' + d + '">'
       + '<div class="hd"><button class="chk" data-chk="' + i + '" data-chkd="' + d + '">✓</button>'
       + '<div style="flex:1;min-width:0"><div class="nm">' + esc(e.name || 'תרגיל') + '</div>'
       + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '')
-      + (e.note ? '<div class="note">' + esc(e.note) + '</div>' : '')
-      + lastLine(e)
-      + '<div class="ex-acts">' + vidBtn(e) + restBtn(e) + '</div>'
+      + (vb ? '' : info)
       + '</div></div>'
+      + (vb ? '<div class="ex-mid"><div class="ex-info">' + info + '</div>' + vb + '</div>' : '')
       + setRows(e, i, d, st) + '</div>';
   }
 
@@ -5154,6 +5460,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
     const fin = e.target.closest('[data-fin]');
     if (fin) { finish(+fin.dataset.fin, fin); return; }
+    const dock = e.target.closest('[data-dock-fin]');
+    if (dock) { finish(+dock.dataset.dockFin, dock); return; }
 
     if (e.target.id === 'finish') finish(DAY);
   });
@@ -5712,7 +6020,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (queued && !outAdd({ cid: cid, args: args, date: at || isoLocal(new Date()), tried: tried })) { queued = false; refused = {}; }
     if (refused) {
       toast(refusedText(refused));
-      if (btn) { btn.disabled = false; btn.textContent = 'סיימתי את האימון הזה'; }
+      if (btn) { btn.disabled = false; btn.textContent = '💾 שמירת האימון ושליחה למאמן'; }
       return;
     }
     let sumHtml = '';
@@ -5998,6 +6306,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     card.classList.toggle('full', real > 0 && done === real);
     const fin = card.querySelector('[data-fin]');
     if (fin) fin.disabled = !dayAny(i);
+    refreshDock();
   }
   /* "סיימתי" נפתח כשיש משהו לשלוח — גם סט אחד, לא רק תרגיל שלם */
   function dayAny(i) {
@@ -6074,6 +6383,6 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   });
 })();
 </script>
-<script src="ui-fx.js?v=v296"></script>
+<script src="ui-fx.js?v=v297"></script>
 </body>
 </html>
