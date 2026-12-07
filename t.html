@@ -410,6 +410,11 @@ html[data-theme="light"] .th-go{color:#FFFFFF;background:#A8764A}
 /* ---------- נוחות באימון (נובמבר 2026) ---------- */
 .ex-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .ex-acts > button{margin-top:0!important}
+/* ביצוע והדמיה זה לצד זה בכל כרטיס (7.12.2026) */
+.ex-watch{display:flex;gap:8px;margin-top:10px}
+.ex-watch .exw{flex:1;min-width:0;background:none;border:1px solid var(--line2);border-radius:20px;padding:8px 6px;
+  font:inherit;font-size:13px;line-height:1.25;color:var(--tx);cursor:pointer}
+.ex-watch .exw:active{background:var(--line)}
 /* סרטון הביצוע פתוח בתוך כרטיס התרגיל (דצמבר 2026). שם התרגיל נשאר ברוחב מלא,
    ומתחתיו שורה: ההערה, הפעם הקודמת וכפתור המנוחה מימין, והסרטון משמאל.
    צילום לרוחב נפרש לכל רוחב הכרטיס. */
@@ -2190,15 +2195,12 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
   function exButton(quiet) {
     if (typeof EBEx === 'undefined') return '';
-    /* בסוף האימון: שני כפתורים שקטים בשורה אחת. הזהוב הרחב היה הכפתור
-       הבולט ביותר בחלון — יותר מהשמירה (דצמבר 2026) */
-    if (quiet) return '<div class="lib-row"><button class="btn ghost" onclick="__exOpen()">🏋 ספריית התרגילים</button>'
-      + (window.EBAnim ? '<button class="btn ghost" onclick="EBAnim.openLibrary()">🎬 ספריית הדמיות</button>' : '') + '</div>';
+    /* בסוף האימון: כפתור שקט. ספריית ההדמיות לא נפתחת למתאמנים (7.12.2026) —
+       הביצוע וההדמיה של כל תרגיל נמצאים בכרטיס שלו */
+    if (quiet) return '<div class="lib-row"><button class="btn ghost" onclick="__exOpen()">🏋 ספריית התרגילים</button></div>';
     return '<button class="btn" style="width:100%;margin-bottom:12px;font-size:15px;padding:13px" '
       + 'onclick="__exOpen()">🏋 ספריית התרגילים · ' + EBEx.count
-      + '</button>'
-      + (window.EBAnim ? '<button class="btn ghost" style="width:100%;margin-bottom:12px;font-size:15px;padding:12px" '
-        + 'onclick="EBAnim.openLibrary()">🎬 ספריית הדמיות — איך עושים כל תרגיל</button>' : '');
+      + '</button>';
   }
 
   /* ספריית התרגילים כחלון מעל מודל האימון, לא מסך נפרד —
@@ -2263,7 +2265,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + (x.note ? '<div style="font-size:12px;color:var(--or);margin-top:7px;line-height:1.5">'
                     + esc(x.note) + '</div>' : '')
         + (window.EBAnim && EBAnim.has(x.n) ? '<button onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(x.n) + '" style="font-size:12.5px;padding:7px 12px;'
-            + 'margin-top:10px;margin-left:6px;border-radius:9px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--mut)">▶ הדמיה</button>' : '')
+            + 'margin-top:10px;margin-left:6px;border-radius:9px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--mut)">🎬 צפייה בהדמיה</button>' : '')
         + '<button data-exadd="' + esc(x.id) + '" style="font-size:12.5px;padding:7px 14px;'
         + 'margin-top:10px;border-radius:9px;cursor:pointer;'
         + 'border:1px solid ' + (on ? 'var(--or)' : 'var(--line2)') + ';'
@@ -5022,15 +5024,17 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     return '<div class="ex-vid" data-v="' + vidIdx(e, url) + '" role="button" tabindex="0" aria-label="סרטון ביצוע: '
       + esc(e.name || '') + '"></div>';
   }
+  /* בכל תרגיל, זה לצד זה: "צפייה בביצוע" (הסרטון של המאמן, גדול ועם קול)
+     ו"צפייה בהדמיה" (התנועה והשרירים). 7.12.2026: "אל תיתן גישה למתאמנים
+     [לספרייה]... תשים להם בנפרד בצפייה בביצוע ובצפייה בהדמיה, שיהיה להם ביחד".
+     המתאמן לא מקבל את ספריית ההדמיות — רק את מה שבתוכנית שלו. */
   function vidBtn(e) {
     const url = vidOf(e);
-    if (url) return '';   // הסרטון כבר פתוח בכרטיס (vidBox)
-    /* אין סרטון של המאמן — הדמיה של התנועה, אם יש לה תבנית */
-    if (!url) return (window.EBAnim && EBAnim.has(e.name))
-      ? '<button onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(e.name || '') + '" style="margin-top:6px;background:none;'
-        + 'border:1px solid var(--line2);border-radius:20px;padding:3px 11px;font:inherit;font-size:12.5px;'
-        + 'color:var(--mut);cursor:pointer">▶ הדמיה</button>'
+    const run = url ? '<button class="exw" data-watch="run" onclick="__vidRun(' + vidIdx(e, url) + ')">▶ צפייה בביצוע</button>' : '';
+    const anim = (window.EBAnim && EBAnim.has(e.name))
+      ? '<button class="exw" data-watch="anim" onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(e.name || '') + '">🎬 צפייה בהדמיה</button>'
       : '';
+    return (run || anim) ? '<div class="ex-watch">' + run + anim + '</div>' : '';
   }
 
   /* ---------- הנגן שבתוך הכרטיס ----------
@@ -5110,6 +5114,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
   };
+  window.__vidRun = (i) => { vidPauseAll(); __vidOpen(i); };
   window.__vidClose = () => {
     const m = document.getElementById('vidModal');
     if (m) { const vd = m.querySelector('video'); if (vd) vd.pause(); m.remove(); }
@@ -5149,7 +5154,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const vb = vidBox(e);
     const info = (e.note ? '<div class="note">' + esc(e.note) + '</div>' : '')
       + lastLine(e)
-      + '<div class="ex-acts">' + vidBtn(e) + restBtn(e) + '</div>';
+      + '<div class="ex-acts">' + restBtn(e) + '</div>';
     return '<div class="ex' + (exDone(e, st) ? ' done' : '') + '" data-ex="' + i + '" data-exd="' + d + '">'
       + '<div class="hd"><button class="chk" data-chk="' + i + '" data-chkd="' + d + '">✓</button>'
       + '<div style="flex:1;min-width:0"><div class="nm">' + esc(e.name || 'תרגיל') + '</div>'
@@ -5157,6 +5162,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       + (vb ? '' : info)
       + '</div></div>'
       + (vb ? '<div class="ex-mid"><div class="ex-info">' + info + '</div>' + vb + '</div>' : '')
+      + vidBtn(e)
       + setRows(e, i, d, st) + '</div>';
   }
 

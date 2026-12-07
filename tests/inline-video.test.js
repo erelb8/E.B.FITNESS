@@ -37,7 +37,10 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
   return { name: e.querySelector('.nm').innerText, box: !!b, video: !!v, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, cardW: Math.round(cr.width),
     wide: !!(b && b.classList.contains('wide')), off: !!(b && b.classList.contains('off')), src: v ? (v.getAttribute('src') || '') : '', paused: v ? v.paused : null,
     muted: v ? v.muted : null, loop: v ? v.loop : null, inline: v ? v.playsInline : null, ready: v ? v.readyState : 0, nmW: Math.round(nm.width), infW: inf ? Math.round(inf.getBoundingClientRect().width) : 0,
-    btn: /צפייה בביצוע/.test(e.innerText), anim: /הדמיה/.test(e.innerText), top: r ? Math.round(r.top) : 0 };
+    btn: !!e.querySelector('.ex-watch [data-watch="run"]'), anim: !!e.querySelector('.ex-watch [data-watch="anim"]'),
+    pair: (() => { const a = e.querySelector('[data-watch="run"]'), z = e.querySelector('[data-watch="anim"]'); if (!a || !z) return null;
+      const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(); return { same: Math.abs(ra.top - rz.top) < 2, fit: a.scrollWidth <= a.clientWidth + 1 && z.scrollWidth <= z.clientWidth + 1, aw: Math.round(ra.width), zw: Math.round(rz.width), ta: a.innerText, tz: z.innerText }; })(),
+    top: r ? Math.round(r.top) : 0 };
 }));
 
 (async () => {
@@ -65,7 +68,11 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
     for (let j = 1; j <= 6; j++) { await p.evaluate(q => document.querySelectorAll('#categoryModal .dayc.on .ex')[q].scrollIntoView({ block: 'center' }), j); await p.waitForTimeout(450); }
     await p.evaluate(() => document.querySelector('#categoryModal .dayc.on .ex').scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
     k = await cards(p);
-    t('תרגיל עם סרטון: הסרטון כבר בתוך הכרטיס, בלי כפתור "צפייה בביצוע"', k[0].box && k[0].video && !k[0].btn, JSON.stringify(k[0]));
+    t('תרגיל עם סרטון: הסרטון כבר בתוך הכרטיס, ועוד כפתור "צפייה בביצוע"', k[0].box && k[0].video && k[0].btn, JSON.stringify(k[0]));
+    t('"צפייה בביצוע" ו"צפייה בהדמיה" זה לצד זה, בשורה אחת', k[0].pair && k[0].pair.same && k[0].pair.fit && k[0].pair.aw >= 85 && k[0].pair.zw >= 85
+      && /צפייה בביצוע/.test(k[0].pair.ta) && /צפייה בהדמיה/.test(k[0].pair.tz), JSON.stringify(k[0].pair));
+    t('תרגיל בלי סרטון: רק "צפייה בהדמיה"', !k[2].btn && k[2].anim, JSON.stringify(k[2]));
+    t('אין כניסה לספריית ההדמיות מהאימון', await p.evaluate(() => !document.querySelector('[onclick*="openLibrary"]') && !/ספריית הדמיות/.test(document.getElementById('categoryModal').innerText)));
     t('הסרטון נראה: לפחות 90 פיקסלים רוחב ו-160 גובה', k[0].w >= 90 && k[0].h >= 160, k[0].w + 'x' + k[0].h);
     t('נטען רק פריים ראשון, מושתק, בלולאה ובתוך הדף', /#t=0\.1$/.test(k[0].src) && k[0].muted && k[0].loop && k[0].inline && k[0].paused && k[0].ready >= 1, JSON.stringify(k[0]));
     t('ליד סרטון לאורך נשאר מקום להערות ולכפתור המנוחה', k[0].infW >= 70, k[0].infW);
@@ -94,6 +101,15 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
       return { open: !!m, controls: !!(v && v.controls), title: m ? m.querySelector('h2').innerText : '', inlinePaused: document.querySelector('#categoryModal .ex-vid video').paused }; });
     t('הכפתור בפינה פותח את הסרטון גדול, עם פקדים, והקטן נעצר', big.open && big.controls && big.title === 'סקוואט' && big.inlinePaused, JSON.stringify(big));
     await p.evaluate(() => __vidClose()); await p.waitForTimeout(200);
+    await p.tap('#categoryModal .dayc.on .ex >> nth=1 >> [data-watch="run"]'); await p.waitForTimeout(400);
+    const run = await p.evaluate(() => { const m = document.getElementById('vidModal'), v = m && m.querySelector('video');
+      return { open: !!m, controls: !!(v && v.controls), muted: v ? v.muted : null, title: m ? m.querySelector('h2').innerText : '' }; });
+    t('"צפייה בביצוע" פותח את הסרטון של התרגיל גדול, עם קול', run.open && run.controls && run.muted === false && run.title === 'לחיצת חזה במוט', JSON.stringify(run));
+    await p.evaluate(() => __vidClose()); await p.waitForTimeout(200);
+    await p.tap('#categoryModal .dayc.on .ex >> nth=0 >> [data-watch="anim"]'); await p.waitForTimeout(500);
+    t('"צפייה בהדמיה" פותח את ההדמיה של אותו תרגיל', await p.evaluate(() => { const m = document.getElementById('ebAnimModal');
+      return !!m && !!m.querySelector('canvas[data-anim="סקוואט"]'); }));
+    await p.evaluate(() => EBAnim.close()); await p.waitForTimeout(200);
 
     /* סגירה ופתיחה של האימון מציירות את הכרטיסים מחדש */
     await p.evaluate(() => document.querySelector('[data-category-close]').click()); await p.waitForTimeout(400);
@@ -113,6 +129,7 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
   const { c, p, errs } = await open(b, 390, D0(D), {});
   const k = await cards(p);
   t('בלי סרטונים שום כרטיס לא מקבל תיבה', k.every(x => !x.box), JSON.stringify(k.map(x => x.box)));
+  t('בלי סרטונים: אין "צפייה בביצוע", ו"צפייה בהדמיה" נשאר', k.every(x => !x.btn) && k.filter(x => x.anim).length >= 6, JSON.stringify(k.map(x => [x.btn, x.anim])));
   t('אין שגיאות', !errs.length, errs.join(' | '));
   await c.close();
 

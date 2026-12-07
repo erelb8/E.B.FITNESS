@@ -88,7 +88,7 @@ const close = p => p.evaluate(() => { const x = document.querySelector('[data-ca
       foldTxt: (m.querySelector('#pwCard > summary') || {}).innerText || '', focus: (m.querySelector('#pwCard .pw-now') || {}).innerText || '',
       head: /תוכנית האימון/.test(m.querySelector('.category-dialog-body').innerText.split('\n').slice(0, 8).join(' ')),
       meta: (m.querySelector('.dayc.on .ex .meta, .dayc.on .ex .sp') || {}).innerText || m.querySelector('.dayc.on .ex').innerText.split('\n').slice(0, 3).join(' '),
-      libs: m.querySelectorAll('.lib-row .btn').length };
+      libs: m.querySelectorAll('.lib-row .btn').length, animLib: !!document.querySelector('[onclick*="openLibrary"]') || /ספריית הדמיות/.test(m.innerText) };
   });
   t('נפתח על יום C — כמו בבית', w.on === '2' && w.today === '2', JSON.stringify(w));
   t('היום של האימון ראשון בחלון', w.first === '2', w.first);
@@ -97,7 +97,7 @@ const close = p => p.evaluate(() => { const x = document.querySelector('[data-ca
   t('פס השבועות מקופל לשורה אחת', w.fold && /שבוע 6/.test(w.foldTxt), w.foldTxt);
   t('מה שהמאמן ביקש לשבוע — גלוי גם מקופל', /הורדת עומס/.test(w.focus), w.focus);
   t('מנוחה במספרים לא כתובה פעמיים', !/מנוחה 90/.test(w.meta), w.meta);
-  t('שתי הספריות בשורה אחת שקטה', w.libs === 2, w.libs);
+  t('ספריית התרגילים בשורה שקטה, וספריית ההדמיות לא נפתחת למתאמן', w.libs === 1 && !w.animLib, JSON.stringify([w.libs, w.animLib]));
   await p.evaluate(() => { const s = document.querySelector('#pwCard > summary'); s.scrollIntoView(); s.click(); }); await p.waitForTimeout(200);
   t('נגיעה פותחת את פס השבועות', await p.evaluate(() => document.getElementById('pwCard').open && document.querySelectorAll('#pwStrip .pw-c').length > 10));
   await p.evaluate(() => document.querySelector('#dateBar.dbm [data-logdate-step="-1"]').click()); await p.waitForTimeout(500);
