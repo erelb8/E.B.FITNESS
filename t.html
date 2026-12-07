@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v297">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v297">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v298">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v298">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -770,16 +770,16 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v297">
-<link rel="stylesheet" href="theme-light.css?v=v297">
-<link rel="stylesheet" href="theme.css?v=v297">
+<link rel="stylesheet" href="ui-fx.css?v=v298">
+<link rel="stylesheet" href="theme-light.css?v=v298">
+<link rel="stylesheet" href="theme.css?v=v298">
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v297"></script>
+<script src="theme.js?v=v298"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v297" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v298" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -793,22 +793,22 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v297"></script>
-<script src="config.js?v=v297"></script>
-<script src="meal-library.js?v=v297"></script>
-<script src="exercise-library.js?v=v297"></script>
-<script src="anim.js?v=v297"></script>
-<script src="weight-plan.js?v=v297"></script>
-<script src="progress.js?v=v297"></script>
-<script src="habits.js?v=v297"></script>
-<script src="coach-bot.js?v=v297"></script>
-<script src="progress-chart.js?v=v297"></script>
-<script src="workout-log.js?v=v297"></script>
-<script src="share.js?v=v297"></script>
-<script src="targets.js?v=v297"></script>
-<script src="health.js?v=v297"></script>
-<script src="privacy.js?v=v297"></script>
-<script src="guides.js?v=v297"></script>
+<script src="vendor/supabase.js?v=v298"></script>
+<script src="config.js?v=v298"></script>
+<script src="meal-library.js?v=v298"></script>
+<script src="exercise-library.js?v=v298"></script>
+<script src="anim.js?v=v298"></script>
+<script src="weight-plan.js?v=v298"></script>
+<script src="progress.js?v=v298"></script>
+<script src="habits.js?v=v298"></script>
+<script src="coach-bot.js?v=v298"></script>
+<script src="progress-chart.js?v=v298"></script>
+<script src="workout-log.js?v=v298"></script>
+<script src="share.js?v=v298"></script>
+<script src="targets.js?v=v298"></script>
+<script src="health.js?v=v298"></script>
+<script src="privacy.js?v=v298"></script>
+<script src="guides.js?v=v298"></script>
 <script>
 (function () {
   'use strict';
@@ -2975,6 +2975,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   let POP_SKIP = false;
   window.addEventListener('popstate', () => {
     if (POP_SKIP) { POP_SKIP = false; return; }
+    /* "חזור" כשהסרטון הגדול פתוח סוגר את הסרטון, לא את האימון שמתחתיו —
+       הסרטון בלולאה ועם קול, והוא היה נשאר מעל מסך הבית (7.12.2026) */
+    if (document.getElementById('vidModal')) { __vidClose(); if (OPEN_CATEGORY) try { history.pushState({ ebWin: 1 }, ''); } catch (e) {} return; }
     if (document.getElementById('thmSheet') && window.EBTheme) { EBTheme.close(); if (OPEN_CATEGORY) try { history.pushState({ ebWin: 1 }, ''); } catch (e) {} return; }
     if (OPEN_CATEGORY) closeCategory(true);
   });
@@ -5114,13 +5117,18 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     modal.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
       + '<div class="category-dialog-head"><div style="flex:1"><h2 style="font-size:18px">' + esc(v.name) + '</h2></div>'
       + '<button class="category-close" aria-label="סגירה" onclick="__vidClose()">×</button></div>'
-      + '<video src="' + esc(v.url) + '" controls playsinline autoplay preload="metadata" '
+      + '<video src="' + esc(v.url) + '" controls playsinline autoplay loop preload="metadata" '
       + 'style="width:100%;max-height:70vh;border-radius:12px;background:#000;margin-top:10px"></video></div>';
     modal.addEventListener('click', ev => { if (ev.target === modal) __vidClose(); });
     document.body.appendChild(modal);
     document.body.style.overflow = 'hidden';
   };
   window.__vidRun = (i) => { vidPauseAll(); __vidOpen(i); };
+  /* הסרטון הגדול בלולאה ועם קול: נעילת הטלפון בין סטים לא משאירה אותו
+     מתנגן בכיס (7.12.2026) */
+  const vidHide = () => { const v = document.querySelector('#vidModal video'); if (v && !v.paused) v.pause(); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') vidHide(); });
+  window.addEventListener('pagehide', vidHide);
   window.__vidClose = () => {
     const m = document.getElementById('vidModal');
     if (m) { const vd = m.querySelector('video'); if (vd) vd.pause(); m.remove(); }
@@ -6491,6 +6499,6 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   });
 })();
 </script>
-<script src="ui-fx.js?v=v297"></script>
+<script src="ui-fx.js?v=v298"></script>
 </body>
 </html>

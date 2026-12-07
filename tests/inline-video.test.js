@@ -103,9 +103,19 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
     await p.evaluate(() => __vidClose()); await p.waitForTimeout(200);
     await p.tap('#categoryModal .dayc.on .ex >> nth=1 >> [data-watch="run"]'); await p.waitForTimeout(400);
     const run = await p.evaluate(() => { const m = document.getElementById('vidModal'), v = m && m.querySelector('video');
-      return { open: !!m, controls: !!(v && v.controls), muted: v ? v.muted : null, title: m ? m.querySelector('h2').innerText : '' }; });
-    t('"צפייה בביצוע" פותח את הסרטון של התרגיל גדול, עם קול', run.open && run.controls && run.muted === false && run.title === 'לחיצת חזה במוט', JSON.stringify(run));
-    await p.evaluate(() => __vidClose()); await p.waitForTimeout(200);
+      return { open: !!m, controls: !!(v && v.controls), muted: v ? v.muted : null, loop: v ? v.loop : null, title: m ? m.querySelector('h2').innerText : '' }; });
+    t('"צפייה בביצוע" פותח את הסרטון של התרגיל גדול, עם קול ובלולאה', run.open && run.controls && run.muted === false && run.title === 'לחיצת חזה במוט' && run.loop === true, JSON.stringify(run));
+    /* הסרטון בלולאה ועם קול: נעילת הטלפון עוצרת אותו, ו"חזור" סוגר אותו ולא את האימון */
+    const hid = await p.evaluate(async () => { const v = document.querySelector('#vidModal video'); v.muted = true; try { await v.play(); } catch (er) {}
+      const was = !v.paused; Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; return { was, paused: v.paused }; });
+    t('נעילת הטלפון עוצרת את הסרטון הגדול', hid.was && hid.paused, JSON.stringify(hid));
+    await p.evaluate(() => history.back()); await p.waitForTimeout(500);
+    const back = await p.evaluate(() => ({ vid: !!document.getElementById('vidModal'), cat: !!document.getElementById('categoryModal') }));
+    t('"חזור" סוגר את הסרטון הגדול והאימון נשאר פתוח', !back.vid && back.cat, JSON.stringify(back));
+    await p.evaluate(() => history.back()); await p.waitForTimeout(500);
+    t('"חזור" שני סוגר את האימון', await p.evaluate(() => !document.getElementById('categoryModal')));
+    await p.tap('[data-category="workout"].category-tile'); await p.waitForSelector('#categoryModal .dayc.on .ex'); await p.waitForTimeout(600);
     await p.tap('#categoryModal .dayc.on .ex >> nth=0 >> [data-watch="anim"]'); await p.waitForTimeout(500);
     t('"צפייה בהדמיה" פותח את ההדמיה של אותו תרגיל', await p.evaluate(() => { const m = document.getElementById('ebAnimModal');
       return !!m && !!m.querySelector('canvas[data-anim="סקוואט"]'); }));

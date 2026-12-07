@@ -25,7 +25,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['habits'] = 'v297';
+  (window.EB_MOD = window.EB_MOD || {})['habits'] = 'v298';
 
   var KEEP_DAYS = 120;
   var KINDS = ['mob', 'food'];
