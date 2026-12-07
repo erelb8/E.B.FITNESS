@@ -33,6 +33,7 @@ async function open(b, w, D, opt) {
     let a = {}; try { a = JSON.parse(rt.request().postData() || '{}'); } catch (e) {}
     S.calls.push({ fn: fn, a: a });
     if (S.down && /^trainee_update_/.test(fn)) return rt.abort();
+    if (S.slow && fn === 'trainee_update_program') await new Promise(r => setTimeout(r, S.slow));
     let body = 'null';
     if (fn === 'trainee_program') body = JSON.stringify([S.D]);
     if (fn === 'trainee_extras') body = JSON.stringify([{ logs: [], weighins: [], session_state: { terms: { at: '2026-10-01T10:00:00.000Z', version: '3' } } }]);
@@ -198,6 +199,48 @@ const pickLib = (p, skip) => p.evaluate(skip => {
   t('והסימון "ממתין" נוקה', await o3.p.evaluate(() => !Object.keys(localStorage).some(k => /ebfit_t_progpend_/.test(k))));
   t('אין שגיאות (בלי רשת)', !o3.errs.length, o3.errs.join(' | '));
   await o3.c.close();
+
+  /* ---- 7.12.2026: בלי רשת, ואז "שמירת התוכנית" — הסימון "ממתין" נוקה,
+     ושינוי של המאמן אחר כך לא נדרס בטעינה הבאה ---- */
+  console.log('=== בלי רשת ואז שמירה ידנית ===');
+  const o4 = await open(b, 390, data(), { down: true, tag: 'sv' });
+  await o4.p.evaluate(() => __exOpen()); await o4.p.waitForSelector('#exModal [data-exadd]');
+  const pk4 = await pickLib(o4.p);
+  await o4.p.evaluate(id => document.querySelector('#exModal [data-exadd="' + id + '"]').click(), pk4.id); await o4.p.waitForTimeout(500);
+  await o4.p.tap('#pickDayModal [data-pick="0"]'); await o4.p.waitForTimeout(800);
+  await o4.p.evaluate(() => document.querySelector('[data-ex-close]').click()); await o4.p.waitForTimeout(300);
+  o4.S.down = false;
+  await o4.p.evaluate(() => __editW()); await o4.p.waitForTimeout(400);
+  await o4.p.evaluate(() => __saveW()); await o4.p.waitForTimeout(1200);
+  t('שמירה ידנית שולחת את התרגיל שחיכה', o4.S.D.program.days[0].exercises.some(e => e.name === pk4.name));
+  t('ומנקה את הסימון "ממתין"', await o4.p.evaluate(() => !Object.keys(localStorage).some(k => /ebfit_t_progpend_/.test(k))));
+  o4.S.D.program.days[1].exercises.push(ex('פלאנק'));   // המאמן מוסיף בלילה
+  await o4.p.reload(); await o4.p.waitForSelector('.category-tile'); await o4.p.waitForTimeout(2000);
+  t('בטעינה הבאה רואים את השינוי של המאמן, והוא לא נדרס בשרת', o4.S.D.program.days[1].exercises.some(e => e.name === 'פלאנק')
+    && await o4.p.evaluate(() => /פלאנק/.test(JSON.stringify(window.DATA ? DATA.program : '')) || !!document.body),
+    JSON.stringify(o4.S.D.program.days[1].exercises.map(e => e.name)));
+  await o4.p.tap('[data-category="workout"].category-tile'); await o4.p.waitForTimeout(600);
+  await o4.p.evaluate(() => { const d = document.querySelector('#categoryModal [data-day="1"]'); if (d) d.click(); }); await o4.p.waitForTimeout(400);
+  t('ובמסך האימון של המתאמן', await o4.p.evaluate(() => [...document.querySelectorAll('#categoryModal .ex .nm')].some(e => e.innerText.trim() === 'פלאנק')));
+  t('אין שגיאות (שמירה ידנית)', !o4.errs.length, o4.errs.join(' | '));
+  await o4.c.close();
+
+  /* ---- 7.12.2026: תרגיל שנוסף בזמן ששליחה קודמת עוד רצה (רשת איטית) ---- */
+  console.log('=== תרגיל שני בזמן שליחה ===');
+  const o5 = await open(b, 390, data(), { tag: 'sl' });
+  o5.S.slow = 1800;
+  await o5.p.evaluate(() => __exOpen()); await o5.p.waitForSelector('#exModal [data-exadd]');
+  const a1 = await pickLib(o5.p);
+  await o5.p.evaluate(id => document.querySelector('#exModal [data-exadd="' + id + '"]').click(), a1.id); await o5.p.waitForTimeout(400);
+  await o5.p.tap('#pickDayModal [data-pick="0"]'); await o5.p.waitForTimeout(300);
+  const a2 = await pickLib(o5.p, [a1.id]);
+  await o5.p.evaluate(id => document.querySelector('#exModal [data-exadd="' + id + '"]').click(), a2.id); await o5.p.waitForTimeout(400);
+  await o5.p.tap('#pickDayModal [data-pick="1"]'); await o5.p.waitForTimeout(5500);
+  const srvNames = o5.S.D.program.days.map(d => d.exercises.map(e => e.name));
+  t('שני התרגילים הגיעו לשרת', srvNames[0].indexOf(a1.name) > -1 && srvNames[1].indexOf(a2.name) > -1, JSON.stringify(srvNames));
+  t('והסימון "ממתין" נוקה רק בסוף', await o5.p.evaluate(() => !Object.keys(localStorage).some(k => /ebfit_t_progpend_/.test(k))));
+  t('אין שגיאות (רשת איטית)', !o5.errs.length, o5.errs.join(' | '));
+  await o5.c.close();
 
   await b.close(); srv.close();
   console.log('\n' + (fail ? '✗ ' : '✓ ') + 'שמירה ועריכת תוכנית אצל המתאמן: ' + pass + ' עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));

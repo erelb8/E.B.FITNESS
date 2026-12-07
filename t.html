@@ -2444,7 +2444,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     if (box) box.value = (EDIT_SNAP && EDIT_SNAP.traineeNote) || '';
     /* השמירה האוטומטית כבר שלחה חלק מהשינויים — מחזירים לשרת את המצב
        שלפני העריכה, אחרת "ביטול" היה מבטל רק במסך */
-    if (pushed) await pushEdit(true);
+    /* גם תרגיל שנוסף בלי רשת לפני העריכה ועדיין מחכה — נשלח עכשיו, אחרת
+       הניסיון החוזר נעצר עם הביטול (7.12.2026) */
+    if (pushed || PROG_PENDING) await pushEdit(true);
     EDIT_W = false; EDIT_SNAP = EDIT_EX_SNAP = null; EDIT_PUSHED = false;
     refreshWorkoutBody();
     toast('השינויים בוטלו');
@@ -2480,7 +2482,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       if (!r3.error && DATA.program) DATA.program.traineeNote = note;
       writeCache(DATA);
       EDIT_PUSHED = true;
-      PROG_PENDING = false; setPend(false);
+      /* שינוי שנוסף בזמן שהשליחה רצה עוד לא בשרת — הסימון נשאר עד שהוא יגיע */
+      if (!EDIT_AGAIN) { PROG_PENDING = false; setPend(false); }
       if (!quiet) editState('✓ נשמר');
       return true;
     } catch (e) {
@@ -2493,7 +2496,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       return false;
     } finally {
       EDIT_BUSY = false;
-      if (EDIT_AGAIN) { EDIT_AGAIN = false; queueEdit(); }
+      /* מחוץ למסך העריכה queueEdit לא עושה כלום, ותרגיל שנוסף מהספרייה
+         בזמן שליחה היה נשאר רק בטלפון (7.12.2026) */
+      if (EDIT_AGAIN) { EDIT_AGAIN = false; EDIT_W ? queueEdit() : pushEdit(true); }
     }
   }
   // כל הקלדה, בחירה או לחיצה בתוך מסך העריכה מתזמנת שמירה
@@ -2527,6 +2532,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       }
       writeCache(DATA);
       EDIT_W = false; EDIT_SNAP = EDIT_EX_SNAP = null; PROG_PENDING = false; EDIT_PUSHED = false;
+      setPend(false);   // אחרת הטעינה הבאה מעדיפה את העותק בטלפון על שינויי המאמן
       paint(); refreshWorkoutBody();
       toast('✓ התוכנית נשמרה — המאמן יראה את העדכון');
     } catch (e) {
