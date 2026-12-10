@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['find'] = 'v299';
+  (window.EB_MOD = window.EB_MOD || {})['find'] = 'v300';
 
   var FINAL = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
   var SOUND = { 'ת': 'ט', 'כ': 'ק' };
@@ -77,6 +77,7 @@
     }
     return best;
   }
+  var STOP = { 'עמ': 1, 'על': 1, 'של': 1, 'את': 1, 'או': 1 };
   var NAME_PTS = [0, 9, 12, 16], ALIAS_PTS = [0, 0, 7, 13];
 
   /* התאמה מדויקת של מילת חיפוש אחת: בשם, בכינוי או בהערה.
@@ -87,9 +88,17 @@
     if (s && e.name.indexOf(t) === 0) s += 2;
     if (!s) s = ALIAS_PTS[wordHit(e.aw, t)];
     if (!s && t.length >= 5 && /(ימ|ות)$/.test(t)) {
-      var stem = t.slice(0, -2);
+      /* זוגי: "ברכיים" מול "ברך", "כתפיים" מול "כתף" */
+      var stem = (/יימ$/.test(t) && t.length >= 6) ? t.slice(0, -3) : t.slice(0, -2);
       if (wordHit(e.nw, stem) >= 2) s = 10;
       else if (wordHit(e.aw, stem) >= 2) s = 6;
+    }
+    /* אות שימוש בחיפוש עצמו: "במכונה" מול הכינוי "מכונה", "במוט" מול "מוט" —
+       רק מילה שלמה */
+    if (!s && t.length >= 4 && PREFIX.test(t)) {
+      var bare = t.slice(1);
+      if (wordHit(e.nw, bare) === 3) s = 11;
+      else if (wordHit(e.aw, bare) === 3) s = 6;
     }
     if (!s && t.length >= 3 && e.note.indexOf(t) > -1) s = 2;
     return s;
@@ -139,6 +148,9 @@
       var q = norm(query);
       if (!q) return list;
       var toks = words(q), ents = list.map(entryOf);
+      /* מילות קישור לא מסננות: "לחיצת חזה עם מוט" = "לחיצת חזה מוט" */
+      var real = toks.filter(function (t) { return !STOP[t]; });
+      if (real.length) toks = real;
       var hits = pass(list, ents, q, toks, false);
       if (!hits.length) hits = pass(list, ents, q, toks, true);
       hits.sort(function (a, b) { return b.s - a.s || a.i - b.i; });

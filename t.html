@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v299">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v299">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v300">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v300">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -456,6 +456,14 @@ html[data-theme="light"] .th-go{color:#FFFFFF;background:#A8764A}
 .rest-btn svg{width:14px;height:14px}
 .rest-btn:active{transform:scale(.96)}
 .ex-last{font-size:12.5px;color:var(--mut);margin-top:4px}
+.ex-mynote{display:block;width:100%;text-align:right;background:none;border:0;border-right:2px solid var(--or);padding:2px 8px 2px 0;margin-top:6px;
+  font:inherit;font-size:12.5px;line-height:1.5;color:var(--tx);cursor:pointer;overflow-wrap:anywhere}
+.ex-swapped{font-size:12px;color:var(--cop);margin-top:5px;line-height:1.5}
+.ex-swapped button{background:none;border:0;padding:0 6px;font:inherit;color:var(--or);text-decoration:underline;cursor:pointer}
+.plates{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:14px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.plate{display:grid;place-items:center;min-width:38px;height:64px;padding:0 6px;border-radius:7px;font-family:'Heebo';font-weight:800;font-size:13.5px;
+  background:var(--or-soft);border:1px solid var(--or);color:var(--tx)}
+.plate.p15{height:58px}.plate.p10{height:50px}.plate.p5{height:42px}.plate.p2_5{height:36px}.plate.p1_25{height:30px}
 .ex-last b{color:var(--tx);font-weight:700}
 .chk{width:46px!important;height:46px!important;flex:none}
 .ex.done{border-color:rgba(var(--or-rgb),.45)}
@@ -770,16 +778,16 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v299">
-<link rel="stylesheet" href="theme-light.css?v=v299">
-<link rel="stylesheet" href="theme.css?v=v299">
+<link rel="stylesheet" href="ui-fx.css?v=v300">
+<link rel="stylesheet" href="theme-light.css?v=v300">
+<link rel="stylesheet" href="theme.css?v=v300">
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v299"></script>
+<script src="theme.js?v=v300"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v299" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v300" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -793,23 +801,23 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v299"></script>
-<script src="config.js?v=v299"></script>
-<script src="find.js?v=v299"></script>
-<script src="meal-library.js?v=v299"></script>
-<script src="exercise-library.js?v=v299"></script>
-<script src="anim.js?v=v299"></script>
-<script src="weight-plan.js?v=v299"></script>
-<script src="progress.js?v=v299"></script>
-<script src="habits.js?v=v299"></script>
-<script src="coach-bot.js?v=v299"></script>
-<script src="progress-chart.js?v=v299"></script>
-<script src="workout-log.js?v=v299"></script>
-<script src="share.js?v=v299"></script>
-<script src="targets.js?v=v299"></script>
-<script src="health.js?v=v299"></script>
-<script src="privacy.js?v=v299"></script>
-<script src="guides.js?v=v299"></script>
+<script src="vendor/supabase.js?v=v300"></script>
+<script src="config.js?v=v300"></script>
+<script src="find.js?v=v300"></script>
+<script src="meal-library.js?v=v300"></script>
+<script src="exercise-library.js?v=v300"></script>
+<script src="anim.js?v=v300"></script>
+<script src="weight-plan.js?v=v300"></script>
+<script src="progress.js?v=v300"></script>
+<script src="habits.js?v=v300"></script>
+<script src="coach-bot.js?v=v300"></script>
+<script src="progress-chart.js?v=v300"></script>
+<script src="workout-log.js?v=v300"></script>
+<script src="share.js?v=v300"></script>
+<script src="targets.js?v=v300"></script>
+<script src="health.js?v=v300"></script>
+<script src="privacy.js?v=v300"></script>
+<script src="guides.js?v=v300"></script>
 <script>
 (function () {
   'use strict';
@@ -1761,7 +1769,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   function saveBuild() {
     const items = BUILD.filter(x => x.v || Number(x.g) > 0);
     if (!items.length) { toast('הוסף לפחות מוצר אחד'); return; }
-    if (!SLOT_HE[BUILD_TYPE] || BUILD_TYPE === 'other') { toast('לאיזו ארוחה? בחר בוקר, צהריים…'); return; }
+    if (!SLOT_HE[BUILD_TYPE] || BUILD_TYPE === 'other') { toast('לאיזו ארוחה? בוחרים בוקר, צהריים…'); return; }
     const t = buildTotals();
     /* השם הוא המפתח של ארוחה שבנית (עריכה, מחיקה, "אכלתי"), ולכן שני
        שמות זהים היו מתנגשים — השנייה מקבלת מספר */
@@ -2229,7 +2237,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     modal.style.zIndex = '95';
     modal.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
       + '<div class="category-dialog-head"><div style="flex:1"><h2>ספריית התרגילים</h2>'
-      + '<p>' + (EX_DAY != null ? 'הוספה ל' + esc(dayLabel(EX_DAY)) : 'כל תרגיל שתוסיף נכנס לתוכנית שלך') + '</p></div>'
+      + '<p>' + (EX_DAY != null ? 'הוספה ל' + esc(dayLabel(EX_DAY)) : 'כל תרגיל שנבחר כאן נכנס לתוכנית שלך') + '</p></div>'
       + '<button class="category-close" data-ex-close aria-label="סגירה">×</button></div>'
       + '<div class="category-dialog-body">' + exScreen() + '</div></div>';
     document.body.appendChild(modal);
@@ -3011,6 +3019,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     /* "חזור" כשהסרטון הגדול פתוח סוגר את הסרטון, לא את האימון שמתחתיו —
        הסרטון בלולאה ועם קול, והוא היה נשאר מעל מסך הבית (7.12.2026) */
     if (document.getElementById('vidModal')) { __vidClose(); if (OPEN_CATEGORY) try { history.pushState({ ebWin: 1 }, ''); } catch (e) {} return; }
+    if (document.getElementById('swapModal') || document.getElementById('plateModal') || document.getElementById('noteModal')) { closeSwap(); closePlate(); closeNote(); if (OPEN_CATEGORY) try { history.pushState({ ebWin: 1 }, ''); } catch (e) {} return; }
     if (document.getElementById('thmSheet') && window.EBTheme) { EBTheme.close(); if (OPEN_CATEGORY) try { history.pushState({ ebWin: 1 }, ''); } catch (e) {} return; }
     if (OPEN_CATEGORY) closeCategory(true);
   });
@@ -5193,6 +5202,10 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
         + esc(e.note || '') + '</div>';
     }
     const st = STATE[d + ':' + i] || {};
+    /* אחרי "החלפה" הכרטיס מציג את החלופה: שם, הדמיה, פעם קודמת ושיא שלה.
+       הסטים והחזרות נשארים של התרגיל המקורי. */
+    const orig = e; e = effEx(e, st);
+    const swapped = e !== orig;
     /* זמן מנוחה במספרים כבר כתוב על כפתור המנוחה שמתחת — לא פעמיים
        (דצמבר 2026). מנוחה במילים ("עד שהנשימה נרגעת") או טווח ("60-90")
        נשארת בשורה: הכפתור לא יודע להראות אותם */
@@ -5201,7 +5214,14 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const vb = vidBox(e);
     const info = (e.note ? '<div class="note">' + esc(e.note) + '</div>' : '')
       + lastLine(e)
-      + '<div class="ex-acts">' + restBtn(e) + '</div>';
+      + myNoteLine(e, d, i)
+      + (swapped ? '<div class="ex-swapped">במקום ' + esc(orig.name || '') + ' · רק באימון הזה'
+          + '<button data-unswap="' + d + ':' + i + '">ביטול</button></div>' : '')
+      + '<div class="ex-acts">' + restBtn(e)
+      + (isBarEx(e) ? '<button class="rest-btn" data-plate="' + d + ':' + i + '">⚖ פלטות</button>' : '')
+      + (swapOptions(orig, d).length ? '<button class="rest-btn" data-swapopen="' + d + ':' + i + '">🔁 החלפה</button>' : '')
+      + (myNote(e) ? '' : '<button class="rest-btn" data-mynote="' + d + ':' + i + '">📝 הערה שלי</button>')
+      + '</div>';
     return '<div class="ex' + (exDone(e, st) ? ' done' : '') + '" data-ex="' + i + '" data-exd="' + d + '">'
       + '<div class="hd"><button class="chk" data-chk="' + i + '" data-chkd="' + d + '">✓</button>'
       + '<div style="flex:1;min-width:0"><div class="nm">' + esc(e.name || 'תרגיל') + '</div>'
@@ -5224,9 +5244,200 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       if (!window.EBWLog || !EBWLog.lastTimeOf) return '';
       const l = EBWLog.lastTimeOf(EXTRAS.logs, e.name);
       if (!l || !(l.weight || l.reps)) return '';
-      return '<div class="ex-last">בפעם הקודמת <b>' + (l.weight ? EBWLog.r1(l.weight) + ' ק״ג' : '') + (l.weight && l.reps ? ' × ' : '') + (l.reps ? l.reps : '') + '</b></div>';
+      const best = EBWLog.bestOf ? EBWLog.bestOf(EXTRAS.logs, e.name) : 0;
+      const pr = !best || !l.weight ? '' : best > l.weight ? ' · שיא <b>' + EBWLog.r1(best) + ' ק״ג</b>' : ' · זה השיא';
+      return '<div class="ex-last">בפעם הקודמת <b>' + (l.weight ? EBWLog.r1(l.weight) + ' ק״ג' : '') + (l.weight && l.reps ? ' × ' : '') + (l.reps ? l.reps : '') + '</b>' + pr + '</div>';
     } catch (er) { return ''; }
   }
+
+  /* ---------- החלפת תרגיל לאימון הזה (דצמבר 2026) ----------
+     המכשיר תפוס, אין את המשקולות, משהו כואב בתנועה הזאת — עד עכשיו
+     המתאמן דילג או ניחש לבד. "החלפה" מציעה תרגילים לאותו שריר, לפי
+     מקום האימון של היום, וקודם את אותה תנועה בציוד אחר.
+     ההחלפה נשמרת ב-STATE[יום:תרגיל].swap, כלומר רק לסימונים של השבוע
+     הזה: התוכנית שהמאמן כתב לא משתנה, והדיווח יוצא בשם התרגיל שבוצע
+     בפועל, עם was = התרגיל שבתוכנית. */
+  function effEx(e, st) {
+    const sw = st && st.swap;
+    if (!sw || !sw.name) return e;
+    return Object.assign({}, e, { name: sw.name, note: sw.note || '', video: null, weight: '' });
+  }
+  function rawEx(d, i) { return (((DATA.program.days || [])[d] || {}).exercises || [])[i] || {}; }
+  const SWAP_CACHE = {};
+  function swapOptions(e, d) {
+    try {
+      if (typeof EBEx === 'undefined' || !e || !e.name) return [];
+      const day = progDays()[d] || {}, place = day.place || 'all';
+      const ck = exKeyN(e.name) + '|' + place + '|' + (day.exercises || []).length;
+      if (SWAP_CACHE[ck]) return SWAP_CACHE[ck];
+      /* תרגיל שהמאמן כתב בשם משלו ("פשיטת ברכיים במכונה") — השריר נלקח
+         מהתרגיל הכי קרוב בספרייה. בלי התאמה אין כפתור: עדיף כלום מהצעה
+         לשריר אחר. */
+      const base = exByName(e.name) || EBEx.search(e.name, 'all', 'all')[0] || null;
+      if (!base) return (SWAP_CACHE[ck] = []);
+      const have = {}; (day.exercises || []).forEach(x => { have[exKeyN(x.name)] = 1; });
+      let pool = EBEx.search('', base.m, 'all', place).filter(x => !have[exKeyN(x.n)]);
+      {
+        const w0 = base.n.split(' ')[0];
+        pool = pool.map((x, k) => ({ x: x, k: k, s: (x.n.split(' ')[0] === w0 ? 2 : 0) + (x.e !== base.e ? 1 : 0) }))
+          .sort((a, b) => (b.s - a.s) || (a.k - b.k)).map(o => o.x);
+      }
+      return (SWAP_CACHE[ck] = pool.slice(0, 8));
+    } catch (er) { return []; }
+  }
+  let SWAP_AT = null;
+  function swapModal(d, i) {
+    closeSwap();
+    const e = rawEx(d, i), opts = swapOptions(e, d);
+    if (!opts.length) return;
+    SWAP_AT = { d: d, i: i };
+    const m = document.createElement('div');
+    m.className = 'category-modal'; m.id = 'swapModal'; m.style.zIndex = '95';
+    let h = '<div class="category-dialog" role="dialog" aria-modal="true">'
+      + '<div class="category-dialog-head"><div style="flex:1"><h2>החלפת תרגיל</h2>'
+      + '<p>במקום ' + esc(e.name || '') + ' — רק באימון הזה. התוכנית עצמה לא משתנה.</p></div>'
+      + '<button class="category-close" data-swap-close aria-label="סגירה">×</button></div>'
+      + '<div class="category-dialog-body">';
+    opts.forEach(x => {
+      h += '<div class="card" style="margin-bottom:9px;padding:12px">'
+        + '<div style="font-family:Heebo;font-weight:700;font-size:15px;line-height:1.3">' + esc(x.n) + '</div>'
+        + '<div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap">' + tag(EBEx.EQUIP[x.e] || 'אחר') + '</div>'
+        + (x.note ? '<div style="font-size:12px;color:var(--or);margin-top:7px;line-height:1.5">' + esc(x.note) + '</div>' : '')
+        + '<div class="ex-watch" style="margin-top:10px">'
+        + (window.EBAnim && EBAnim.has(x.n) ? '<button class="exw" onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(x.n) + '">🎬 צפייה בהדמיה</button>' : '')
+        + '<button class="exw" data-swappick="' + esc(x.id) + '" style="border-color:var(--or);color:var(--or)">בחירה</button>'
+        + '</div></div>';
+    });
+    m.innerHTML = h + '</div></div>';
+    document.body.appendChild(m);
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSwap() {
+    const m = document.getElementById('swapModal');
+    if (m) m.remove();
+    SWAP_AT = null;
+    if (!document.getElementById('categoryModal')) document.body.style.overflow = '';
+  }
+  function swapPick(id) {
+    const x = EBEx.byId(id); if (!x || !SWAP_AT) return;
+    const k = SWAP_AT.d + ':' + SWAP_AT.i, st = STATE[k] = STATE[k] || {};
+    /* סטים שנרשמו על התרגיל המקורי לא עוברים לחלופה — משקל אחר לגמרי */
+    st.swap = { name: x.n, note: x.note || '' };
+    delete st.sets; delete st.weight; delete st.reps; st.done = false;
+    writeState(); queueStateSync();
+    closeSwap(); refreshWorkoutBody(); bar();
+  }
+  function unswap(d, i) {
+    const st = STATE[d + ':' + i]; if (!st || !st.swap) return;
+    delete st.swap; delete st.sets; delete st.weight; delete st.reps; st.done = false;
+    writeState(); queueStateSync();
+    refreshWorkoutBody(); bar();
+  }
+
+  /* ---------- הערה אישית לתרגיל ----------
+     "מושב בגובה 4", "אחיזה רחבה", "כיסא שני מהסוף" — מה שהמתאמן צריך
+     לזכור מאימון לאימון. נשמרת לפי שם התרגיל ב-STATE.xnotes, כך שהיא
+     לא נמחקת ב"סיימתי" ולא בתחילת שבוע, ומופיעה בכל יום שבו התרגיל חוזר. */
+  function myNote(e) { const N = STATE && STATE.xnotes; return (N && N[exKeyN(e && e.name)]) || ''; }
+  function myNoteLine(e, d, i) {
+    const n = myNote(e);
+    return n ? '<button class="ex-mynote" data-mynote="' + d + ':' + i + '" aria-label="עריכת ההערה שלי">📝 ' + esc(n) + '</button>' : '';
+  }
+  let NOTE_NAME = '';
+  function noteModal(d, i) {
+    closeNote();
+    const e = effEx(rawEx(d, i), STATE[d + ':' + i] || {});
+    NOTE_NAME = exKeyN(e.name); if (!NOTE_NAME) return;
+    const m = document.createElement('div');
+    m.className = 'category-modal'; m.id = 'noteModal'; m.style.zIndex = '95';
+    m.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
+      + '<div class="category-dialog-head"><div style="flex:1"><h2>ההערה שלי</h2><p>' + esc(e.name || '') + '</p></div>'
+      + '<button class="category-close" data-note-close aria-label="סגירה">×</button></div>'
+      + '<div class="category-dialog-body">'
+      + '<textarea id="noteT" maxlength="140" rows="3" placeholder="למשל: מושב בגובה 4, אחיזה רחבה" style="width:100%;background:var(--card);'
+      + 'border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;color:var(--tx);resize:none">' + esc(myNote(e)) + '</textarea>'
+      + '<div class="msg" style="margin:8px 0 12px">נשארת בתרגיל הזה מאימון לאימון.</div>'
+      + '<div style="display:flex;gap:8px"><button class="btn" data-note-save style="flex:1">שמירה</button>'
+      + (myNote(e) ? '<button class="btn ghost" data-note-del style="flex:none">הסרה</button>' : '') + '</div>'
+      + '</div></div>';
+    document.body.appendChild(m);
+    document.body.style.overflow = 'hidden';
+  }
+  function closeNote() {
+    const m = document.getElementById('noteModal');
+    if (m) m.remove();
+    NOTE_NAME = '';
+    if (!document.getElementById('categoryModal')) document.body.style.overflow = '';
+  }
+  function saveNote(del) {
+    const ta = document.getElementById('noteT'), v = del ? '' : String((ta && ta.value) || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+    if (!NOTE_NAME) return;
+    STATE.xnotes = STATE.xnotes || {};
+    STATE.xnotes[NOTE_NAME] = v;
+    writeState(); queueStateSync();
+    closeNote(); refreshWorkoutBody();
+  }
+
+  /* ---------- מחשבון פלטות ----------
+     רק בתרגילי מוט. נפתח עם המשקל של הסט הבא; המוט שנבחר נזכר במכשיר. */
+  function isBarEx(e) {
+    const n = String((e && e.name) || '');
+    if (/סמית|מכונ|משקולות|קטלבל/.test(n)) return false;
+    if (/מוט/.test(n)) return true;
+    const x = exByName(n);
+    return !!x && x.e === 'bar';
+  }
+  const BARS = [[20, 'מוט אולימפי 20'], [15, 'מוט 15'], [10, 'מוט קצר / EZ 10']];
+  let PLATE_BAR = 20;
+  try { const pb = Number(localStorage.getItem('ebfit_bar')); if (pb) PLATE_BAR = pb; } catch (er) {}
+  function plateBody(total) {
+    const r = EBWLog.plates(total, PLATE_BAR);
+    let h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">' + BARS.map(b =>
+        '<button data-platebar="' + b[0] + '" style="font-size:12.5px;padding:7px 12px;border-radius:20px;cursor:pointer;'
+        + 'border:1px solid ' + (PLATE_BAR === b[0] ? 'var(--or)' : 'var(--line)') + ';background:' + (PLATE_BAR === b[0] ? 'var(--or-soft)' : 'var(--card)') + ';'
+        + 'color:' + (PLATE_BAR === b[0] ? 'var(--or)' : 'var(--mut)') + '">' + b[1] + ' ק״ג</button>').join('') + '</div>';
+    if (!String(total).trim()) return h + '<div class="msg">כמה ק״ג על המוט בסך הכול?</div>';
+    if (!r) return h + '<div class="msg">המשקל נמוך ממשקל המוט (' + PLATE_BAR + ' ק״ג).</div>';
+    if (!r.list.length && !r.left) return h + '<div class="msg">מוט ריק — בלי פלטות.</div>';
+    h += '<div style="font-size:13px;color:var(--mut);margin-bottom:8px">בכל צד של המוט</div>'
+      + '<div class="plates" dir="ltr">' + r.list.map(x => '<span class="plate p' + String(x).replace('.', '_') + '">' + x + '</span>').join('') + '</div>';
+    if (r.left) h += '<div style="font-size:13px;color:var(--or);margin-top:10px;line-height:1.6">אי אפשר להרכיב בדיוק — זה נותן <bdi dir="ltr">' + r.made + '</bdi> ק״ג.</div>';
+    return h;
+  }
+  function plateModal(d, i) {
+    closePlate();
+    const k = d + ':' + i, st = STATE[k] || {}, e = effEx(rawEx(d, i), st), roles = rolesOf(e, d), n = EBWLog.setCount(e);
+    /* המשקל של הסט הבא שעוד לא בוצע; אם אין — מהרמז או מהפעם הקודמת */
+    let w = '';
+    for (let q = 0; q < n && !w; q++) {
+      const c = (st.sets || {})[q] || {};
+      if (c.ok && !c.t) continue;
+      if (roles && roles[q] === 'move') continue;
+      w = filled(c.w) ? String(c.w) : setHint(e, st, q, roles).w;
+    }
+    const m = document.createElement('div');
+    m.className = 'category-modal'; m.id = 'plateModal'; m.style.zIndex = '95';
+    m.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
+      + '<div class="category-dialog-head"><div style="flex:1"><h2>כמה פלטות לשים</h2><p>' + esc(e.name || '') + '</p></div>'
+      + '<button class="category-close" data-plate-close aria-label="סגירה">×</button></div>'
+      + '<div class="category-dialog-body">'
+      + '<label style="display:block;font-size:13px;color:var(--mut);margin-bottom:6px">המשקל הכולל, עם המוט (ק״ג)</label>'
+      + '<input id="plateW" inputmode="decimal" value="' + esc(w) + '" style="width:100%;background:var(--card);border:1px solid var(--line);'
+      + 'border-radius:10px;padding:12px;font-size:20px;font-weight:700;text-align:center;margin-bottom:12px;color:var(--tx)">'
+      + '<div id="plateOut">' + plateBody(w) + '</div></div></div>';
+    document.body.appendChild(m);
+    document.body.style.overflow = 'hidden';
+  }
+  function closePlate() {
+    const m = document.getElementById('plateModal');
+    if (m) m.remove();
+    if (!document.getElementById('categoryModal')) document.body.style.overflow = '';
+  }
+  function plateRefresh() {
+    const inp = document.getElementById('plateW'), out = document.getElementById('plateOut');
+    if (inp && out) out.innerHTML = plateBody(inp.value);
+  }
+  document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'plateW') plateRefresh(); });
   /* ---------- שורה לכל סט (נובמבר 2026) ----------
      מתאמנים התלוננו על הסימון: שדה משקל אחד ושדה חזרות אחד לכל התרגיל,
      כשבפועל עושים 3-5 סטים במשקלים שונים. עכשיו שורה לכל סט, עם וי משלה.
@@ -5305,6 +5516,14 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   /* מה נשלח לשרת על תרגיל אחד */
   function entryOf(e, st) {
     st = st || {};
+    /* אחרי החלפה מדווחים את מה שבוצע בפועל; was — מה שהיה בתוכנית */
+    const was = (st.swap && st.swap.name) ? (e.name || '') : '';
+    e = effEx(e, st);
+    const out0 = entryOf0(e, st);
+    if (was) out0.was = was;
+    return out0;
+  }
+  function entryOf0(e, st) {
     const S = st.sets || null, log = [];
     let heavy = null, okN = 0;
     if (S) {
@@ -5431,7 +5650,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       chk.closest('.ex').classList.toggle('done', STATE[k].done);
       /* הווי הגדול מסמן (או מנקה) את כל הסטים; סט ריק מתמלא מהרמז שלו */
       { const st = STATE[k], card = chk.closest('.ex'), on = st.done;
-        const exo = (((DATA.program.days || [])[d] || {}).exercises || [])[+chk.dataset.chk] || {};
+        const exo = effEx((((DATA.program.days || [])[d] || {}).exercises || [])[+chk.dataset.chk] || {}, st);
         adoptLegacy(st);
         card.querySelectorAll('.srow').forEach(row => {
           const q = +row.dataset.srow, c = st.sets[q] = st.sets[q] || {};
@@ -5450,8 +5669,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const sok = e.target.closest('[data-sok]');
     if (sok) {
       const d = +sok.dataset.d, i = +sok.dataset.i, q = +sok.dataset.sok, k = d + ':' + i;
-      const exo = (((DATA.program.days || [])[d] || {}).exercises || [])[i] || {};
       const st = STATE[k] = STATE[k] || {}, row = sok.closest('.srow'), card = sok.closest('.ex');
+      const exo = effEx((((DATA.program.days || [])[d] || {}).exercises || [])[i] || {}, st);
       adoptLegacy(st);
       const c = st.sets[q] = st.sets[q] || {};
       if (c.ok && c.t) delete c.t;          // הוקלד — הנגיעה מאשרת
@@ -5468,6 +5687,23 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       }
       return;
     }
+    const so = e.target.closest('[data-swapopen]');
+    if (so) { const a = so.dataset.swapopen.split(':'); swapModal(+a[0], +a[1]); return; }
+    const sp = e.target.closest('[data-swappick]');
+    if (sp) { swapPick(sp.dataset.swappick); return; }
+    const us = e.target.closest('[data-unswap]');
+    if (us) { const a = us.dataset.unswap.split(':'); unswap(+a[0], +a[1]); return; }
+    if (e.target.closest('[data-swap-close]') || e.target.id === 'swapModal') { closeSwap(); return; }
+    const mn = e.target.closest('[data-mynote]');
+    if (mn) { const a = mn.dataset.mynote.split(':'); noteModal(+a[0], +a[1]); return; }
+    if (e.target.closest('[data-note-save]')) { saveNote(false); return; }
+    if (e.target.closest('[data-note-del]')) { saveNote(true); return; }
+    if (e.target.closest('[data-note-close]') || e.target.id === 'noteModal') { closeNote(); return; }
+    const pl = e.target.closest('[data-plate]');
+    if (pl) { const a = pl.dataset.plate.split(':'); plateModal(+a[0], +a[1]); return; }
+    const pbar = e.target.closest('[data-platebar]');
+    if (pbar) { PLATE_BAR = +pbar.dataset.platebar; try { localStorage.setItem('ebfit_bar', String(PLATE_BAR)); } catch (er) {} plateRefresh(); return; }
+    if (e.target.closest('[data-plate-close]') || e.target.id === 'plateModal') { closePlate(); return; }
     const rb = e.target.closest('[data-rest]');
     if (rb) {
       const v = rb.dataset.rest;
@@ -5528,7 +5764,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       if (pg.dataset.pg === 'save') {
         const inp = document.getElementById('pg_w');
         const v = inp ? inp.value : '';
-        if (!String(v).trim()) { toast('הזן משקל'); if (inp) inp.focus(); return; }
+        if (!String(v).trim()) { toast('חסר משקל'); if (inp) inp.focus(); return; }
         if (!EBProg.add(v)) { toast('משקל לא תקין'); if (inp) inp.select(); return; }
         toast('נרשם ✓'); paint(); repaintFollow();
       } else if (pg.dataset.pg === 'edit') {
@@ -5640,8 +5876,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const sf = e.target.dataset && e.target.dataset.sf;
     if (sf) {
       const d = +e.target.dataset.d, i = +e.target.dataset.i, q = +e.target.dataset.s, k = d + ':' + i;
-      const exo = (((DATA.program.days || [])[d] || {}).exercises || [])[i] || {};
       const st = STATE[k] = STATE[k] || {};
+      const exo = effEx((((DATA.program.days || [])[d] || {}).exercises || [])[i] || {}, st);
       adoptLegacy(st);
       const c = st.sets[q] = st.sets[q] || {};
       c[sf] = e.target.value;
@@ -6090,6 +6326,14 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       mergeFood(srv.foodLog);
       mergeCheckins(srv.checkins);
       mergeSetup(srv.setup);
+      /* ההערות האישיות לתרגילים: מה שבמכשיר קובע, השרת משלים את מה שחסר
+         (טלפון חדש). הערה שהוסרה נשמרת ריקה, כדי שלא תחזור מהשרת. */
+      if (srv.xnotes && typeof srv.xnotes === 'object') {
+        STATE.xnotes = STATE.xnotes || {};
+        let add = 0;
+        Object.keys(srv.xnotes).slice(0, 200).forEach(k => { if (!(k in STATE.xnotes) && srv.xnotes[k]) { STATE.xnotes[k] = String(srv.xnotes[k]).slice(0, 140); add++; } });
+        if (add) writeState();
+      }
       if (window.EBProg) EBProg.mergeServer(EXTRAS.weighins);
       feedBot();
       paint();
@@ -6532,6 +6776,6 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   });
 })();
 </script>
-<script src="ui-fx.js?v=v299"></script>
+<script src="ui-fx.js?v=v300"></script>
 </body>
 </html>

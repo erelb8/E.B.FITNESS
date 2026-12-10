@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['wlog'] = 'v299';
+  (window.EB_MOD = window.EB_MOD || {})['wlog'] = 'v300';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -179,6 +179,36 @@
     return best;
   }
 
+  /* ---------- השיא בתרגיל ----------
+     המשקל הכבד ביותר שנרשם אי פעם בתרגיל הזה, מכל הסטים. מוצג ליד
+     "בפעם הקודמת" — מי שרואה שהשיא שלו 65 לא מסתפק ב-60 של שבוע שעבר. */
+  function bestOf(logs, exName) {
+    var name = String(exName || '').trim(), best = 0;
+    if (!name) return 0;
+    (logs || []).forEach(function (l) {
+      (l.entries || []).forEach(function (e) {
+        if (String(e.ex || '').trim() !== name || !e.done) return;
+        var w = num(e.weight) || 0;
+        (e.setLog || []).forEach(function (s) { var x = num(s && s.w) || 0; if (x > w) w = x; });
+        if (w > best) best = w;
+      });
+    });
+    return best;
+  }
+
+  /* ---------- מחשבון פלטות ----------
+     כמה לשים בכל צד של המוט כדי להגיע למשקל. מהכבדה לקלה, כמו שמעמיסים.
+     left — מה שאי אפשר להרכיב מהפלטות הקיימות (למשל 61 ק״ג על מוט 20). */
+  var PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+  function plates(total, bar) {
+    total = num(total); bar = num(bar);
+    if (total === null || bar === null || total < bar) return null;
+    var side = Math.round((total - bar) / 2 * 1000) / 1000, list = [];
+    PLATES.forEach(function (p) { while (side >= p - 1e-6) { list.push(p); side = Math.round((side - p) * 1000) / 1000; } });
+    var left = Math.round(side * 2 * 100) / 100;
+    return { list: list, left: left, made: Math.round((total - left) * 100) / 100 };
+  }
+
   /* ---------- מבנה הסטים ----------
      הכלל של המאמן, זהה לכל המתאמנים: 5 סטים = חימום תנועה בלי משקל,
      חימום במשקל נמוך ושלושה סטי עבודה; 4 סטים = חימום במשקל נמוך
@@ -285,6 +315,7 @@
     dayKind: dayKind, weekSessions: weekSessions, goalKind: goalKind,
     draftOf: draftOf, setKey: setKey,
     buildEntries: buildEntries, volumeOf: volumeOf, lastTimeOf: lastTimeOf,
+    bestOf: bestOf, plates: plates, PLATES: PLATES,
     esc: esc, num: num, r1: r1
   };
 })();
