@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['library'] = 'v298';
+  (window.EB_MOD = window.EB_MOD || {})['library'] = 'v299';
 
   var DB = {
     "אבוקדו":[160,2,8.5,14.7],
@@ -11609,6 +11609,62 @@
     return out;
   }
 
+  /* ══════════ חיפוש וסינון ══════════
+     מקום אחד לשני המסכים (המאמן והמתאמן), כדי שלא יהיו שתי גרסאות של
+     "מה נחשב עתיר חלבון". המנוע ב-find.js: כל מילה נבדקת בנפרד, בשם
+     הארוחה ובמרכיבים — "עוף אורז" מוצא כל ארוחה שיש בה את שניהם. */
+  var TOT = {};
+  function totals(m) { return TOT[m.id] || (TOT[m.id] = calc(m.items).total); }
+
+  var KCAL = { a:[0,300], b:[300,500], c:[500,700], d:[700,1e9] };
+  var KCAL_LABELS = [['a','עד 300 קק״ל'], ['b','300–500 קק״ל'], ['c','500–700 קק״ל'], ['d','700+ קק״ל']];
+  var SORTS = [['', 'סדר רגיל'], ['p', 'הכי הרבה חלבון'], ['k', 'הכי מעט קלוריות'], ['kd', 'הכי הרבה קלוריות']];
+  /* עתיר חלבון: גם כמות (25 גרם ומעלה) וגם חלק מהארוחה (28% מהקלוריות).
+     כמות לבדה מסמנת כל ארוחה גדולה; אחוז לבדו מסמן כל גביע יוגורט. */
+  function isHiProtein(m) { var t = totals(m); return t.p >= 25 && t.p * 4 >= t.k * 0.28; }
+
+  var FIND = null;
+  function describe(m) {
+    return { name: m.name, note: m.note,
+             alias: (TYPES[m.type] || '') + ' ' + m.items.map(function (p) { return p[0]; }).join(' ') };
+  }
+  /* o: { type, section, nonkosher, kcal:'a'|'b'|'c'|'d', hp, sort:'p'|'k'|'kd' }
+     ארוחה ששייכת לחלק (דיאטה, תאילנדי) חיה רק בחלק שלה; אוכל לא כשר
+     רק בקטגוריה שלו — כמו שהיה עד עכשיו בשני המסכים. */
+  function find(q, o) {
+    o = o || {};
+    var s = String(q || '').trim(), list = MEALS;
+    if (s) {
+      if (!FIND && window.EBFind) FIND = window.EBFind.make(describe);
+      list = FIND ? FIND(MEALS, s) : MEALS.filter(function (m) {
+        return m.name.indexOf(s) > -1 || m.items.some(function (p) { return p[0].indexOf(s) > -1; });
+      });
+    }
+    var range = KCAL[o.kcal];
+    list = list.filter(function (m) {
+      if (o.section) { if (m.section !== o.section) return false; }
+      else if (m.section) return false;
+      else if (o.nonkosher) { if (kosherOf(m) === 'ok') return false; }
+      else {
+        if (kosherOf(m) !== 'ok') return false;
+        if (o.type && o.type !== 'all' && m.type !== o.type) return false;
+      }
+      if (range) { var k = totals(m).k; if (k < range[0] || k >= range[1]) return false; }
+      if (o.hp && !isHiProtein(m)) return false;
+      return true;
+    });
+    if (o.sort) {
+      var key = o.sort === 'p' ? function (m) { return -totals(m).p; }
+              : o.sort === 'kd' ? function (m) { return -totals(m).k; }
+              : function (m) { return totals(m).k; };
+      list = list.map(function (m, i) { return { m: m, v: key(m), i: i }; })
+        .sort(function (a, b) { return (a.v - b.v) || (a.i - b.i); })
+        .map(function (x) { return x.m; });
+    }
+    return list;
+  }
+
   window.EBLib = { NONKOSHER: NONKOSHER, MEAT: MEAT, DAIRY: DAIRY,
-                   kosherOf: kosherOf, kosherLabel: kosherLabel, DB:DB, MEALS:MEALS, TYPES:TYPES, calc:calc, byId:byId, byType:byType };
+                   kosherOf: kosherOf, kosherLabel: kosherLabel, DB:DB, MEALS:MEALS, TYPES:TYPES, calc:calc, byId:byId, byType:byType,
+                   find: find, totals: totals, isHiProtein: isHiProtein, KCAL_LABELS: KCAL_LABELS, SORTS: SORTS };
 })();

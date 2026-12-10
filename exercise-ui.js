@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v298';
+  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v299';
 
   var Q = '', MUS = 'all', EQ = 'all', PLACE = 'all', FOR = null, DAY = 0, TARGET = null;
 
@@ -16,6 +16,23 @@
      היום; הבחירה נשמרת כל עוד הספרייה פתוחה, כדי שמי שבונה חימום
      שלם לא יצטרך לבחור 'בהתחלה' מחדש בכל תרגיל. */
   var POS = 'end';
+
+  /* "⭐ שלי": התרגילים שכבר יושבים בתוכניות של המתאמנים, מהנפוץ לנדיר.
+     מתוך 855 תרגילים המאמן עובד בפועל עם כמה עשרות, ואותם הוא מחפש
+     רוב הזמן. נספר בפתיחת הספרייה — לא נשמר בשום מקום. */
+  var USED = {};
+  function countUsed() {
+    USED = {};
+    var list = (typeof S !== 'undefined' && S && S.trainees) || [];
+    list.forEach(function (t) {
+      (((t || {}).program || {}).days || []).forEach(function (d) {
+        ((d || {}).exercises || []).forEach(function (e) {
+          var n = String((e || {}).name || '').trim();
+          if (n) USED[n] = (USED[n] || 0) + 1;
+        });
+      });
+    });
+  }
 
   /* הספרייה משמשת שני מקומות: יום בתוכנית השמורה, ויום בטיוטה של
      הבונה שעוד לא הוחלה. TARGET מפריד ביניהם — בלעדיו ההוספה מהבונה
@@ -43,6 +60,7 @@
   function open(traineeId, dayIndex, target) {
     FOR = traineeId; DAY = dayIndex; TARGET = target || null;
     Q = ''; MUS = 'all'; EQ = 'all'; POS = 'end'; LIMIT = 60;
+    countUsed();
     /* אם ליום נקבע מקום אימון, הספרייה נפתחת מסוננת אליו — ביום
        במכון אגרוף לא מציעים פרפר במכונה. אפשר לבטל בלחיצה. */
     var d0 = currentDay();
@@ -65,7 +83,7 @@
       + 'מוסיף אל <b style="color:var(--tx)">' + esc(day.name || ('יום ' + (DAY + 1))) + '</b>'
       + '</div>'
       + '<div class="search" style="margin-bottom:10px"><span>⌕</span>'
-      + '<input id="ex_q" placeholder="חיפוש לפי שם, שריר או ציוד" value="' + esc(Q) + '" '
+      + '<input id="ex_q" placeholder="חיפוש: שם, שריר או ציוד — למשל חזה משקולות" value="' + esc(Q) + '" '
       + 'oninput="EBExUI.search(this.value)" autocomplete="off"></div>'
       + '<div id="ex_list">' + listHTML() + '</div>'
       + '</div><div class="mf">'
@@ -95,7 +113,17 @@
     var day = currentDay();
     if (!day) return '';
     var have = (day.exercises || []).map(function (e) { return String(e.name || '').trim(); });
-    var items = EBEx.search(Q, MUS, EQ, PLACE);
+    var mineOn = MUS === 'mine';
+    var items = EBEx.search(Q, mineOn ? 'all' : MUS, EQ, PLACE);
+    if (mineOn) {
+      items = items.filter(function (x) { return USED[x.n]; });
+      /* בלי חיפוש — מהנפוץ לנדיר; עם חיפוש נשאר סדר ההתאמה */
+      if (!String(Q).trim()) {
+        items = items.map(function (x, i) { return { x: x, i: i }; })
+          .sort(function (a, b) { return (USED[b.x.n] - USED[a.x.n]) || (a.i - b.i); })
+          .map(function (o) { return o.x; });
+      }
+    }
     /* הספירות על הצ׳יפים נספרות מתוך מה שאפשרי במקום שנבחר. אחרת
        "מכונה 41" מופיע ביום בבית ומוביל למסך ריק. */
     var pool = PLACE === 'all' ? EBEx.ALL
@@ -117,6 +145,8 @@
 
     h += '<div style="display:flex;gap:5px;overflow-x:auto;margin-bottom:9px;padding-bottom:4px;-webkit-overflow-scrolling:touch">'
       + chip('הכול', MUS === 'all', 'data-exm="all" style="flex:none"');
+    var nMine = pool.filter(function (x) { return USED[x.n]; }).length;
+    if (nMine) h += chip('⭐ שלי ' + nMine, mineOn, 'data-exm="mine" style="flex:none"');
     Object.keys(EBEx.MUSCLES).forEach(function (k) {
       if (!byM[k]) return;
       h += chip(EBEx.MUSCLES[k] + ' ' + byM[k].length, MUS === k, 'data-exm="' + k + '" style="flex:none"');
@@ -144,10 +174,15 @@
         + '<div class="row" style="gap:5px;margin-top:6px;flex-wrap:wrap">'
         + tagx(EBEx.MUSCLES[x.m]) + tagx(EBEx.EQUIP[x.e])
         + '<span class="pill" style="color:var(--or)">' + esc(x.s) + '×' + esc(x.r) + '</span>'
+        + (USED[x.n] ? '<span class="pill" style="font-size:11px;color:var(--cop)" title="כמה פעמים התרגיל מופיע בתוכניות">⭐ ' + USED[x.n] + '</span>' : '')
+        + (window.EBVideo && EBVideo.has && EBVideo.has(x.n) ? '<span class="pill" style="font-size:11px;color:var(--ok)">🎥 סרטון שלי</span>' : '')
         + '</div>'
         + (x.note ? '<div style="font-size:11.5px;color:var(--amber);margin-top:6px;line-height:1.5">'
                     + esc(x.note) + '</div>' : '')
         + '</div>'
+        /* לראות את התנועה לפני שמוסיפים — בלי לצאת מהספרייה */
+        + (window.EBAnim && EBAnim.has(x.n)
+            ? '<button class="iconbtn" data-exanim="' + x.id + '" title="הדמיה של התרגיל" aria-label="הדמיה של התרגיל" style="flex:none">🎬</button>' : '')
         + '</div>'
         /* השדות מגיעים מלאים בברירת המחדל של התרגיל. מי שרוצה
            להוסיף מהר לוחץ ומתעלם מהם; מי שרוצה לדייק — עורך כאן
@@ -227,6 +262,12 @@
 
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-exmore]')) { more(); return; }
+    var an = e.target.closest('[data-exanim]');
+    if (an) {
+      var ax = EBEx.byId(an.dataset.exanim);
+      if (ax && window.EBAnim) EBAnim.open(ax.n, { note: ax.note });
+      return;
+    }
     var a = e.target.closest('[data-exadd]');
     if (a) { add(a.dataset.exadd); return; }
     var m = e.target.closest('[data-exm]');

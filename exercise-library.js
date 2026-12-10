@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['exLibrary'] = 'v298';
+  (window.EB_MOD = window.EB_MOD || {})['exLibrary'] = 'v299';
 
   var MUSCLES = {
     chest:'חזה', back:'גב', shoulders:'כתפיים', biceps:'יד קדמית', triceps:'יד אחורית',
@@ -1085,20 +1085,67 @@
       .sort(function (a, b) { return (a.r - b.r) || (a.i - b.i); })
       .map(function (o) { return o.x; });
   }
-  /* חיפוש בשם, בהערה, בשריר ובציוד — כדי ש"מכונה" או "גב" ימצאו */
-  function search(q, muscle, equip, pl) {
-    var s = String(q || '').trim();
-    var out = EX.filter(function (x) {
-      if (muscle && muscle !== 'all' && x.m !== muscle) return false;
-      if (equip  && equip  !== 'all' && x.e !== equip)  return false;
-      if (pl && pl !== 'all' && !fitsPlace(x, pl)) return false;
-      if (!s) return true;
+  /* ══════════ חיפוש ══════════
+     המנוע ב-find.js. כאן רק מה שהספרייה יודעת על כל תרגיל מעבר לשמו:
+     איך קוראים לשריר ולציוד בשפה של חדר הכושר, ושמות נפוצים אחרים של
+     אותה תנועה. "ביספס" מוצא יד קדמית, "בנץ׳" מוצא לחיצת חזה. */
+  var M_ALIAS = {
+    chest:'פקטורל חזה', back:'לאטס גבי גב', shoulders:'כתף כתפיים דלתא דלתואיד',
+    biceps:'ביספס זרוע זרועות', triceps:'טרייספס טריצפס זרוע זרועות',
+    quads:'קוואד קוואדס ירך קדמית ירכיים רגל רגליים', hams:'ירך אחורית ירכיים רגל רגליים',
+    glutes:'ישבן גלוטס טוסיק רגל רגליים', calves:'שוק שוקיים סובך רגל רגליים',
+    core:'בטן בטניים ליבה קור core', full:'כל הגוף', cardio:'קרדיו סיבולת',
+    box:'אגרוף קרב לחימה', power:'פליאומטרי קפיצות מתפרץ', surf:'גלישה גולשים',
+    mob:'ניידות מוביליטי מוביליות', flex:'מתיחה מתיחות סטרץ'
+  };
+  var E_ALIAS = {
+    db:'משקולת משקולות דאמבל דמבל דאמבלים', bar:'מוט ברבל', machine:'מכונה מכשיר',
+    cable:'כבל כבלים פולי קרוס', bw:'משקל גוף בלי ציוד', band:'גומיה גומייה גומיות',
+    kb:'קטלבל קטלבלים', smith:'סמית', bench:'ספסל', bike:'אופניים הליכון',
+    bag:'שק', trx:'trx רצועות', ball:'כדור', water:'מים בריכה'
+  };
+  var N_ALIAS = [
+    [/כפיפת מרפק/, 'ביספס קרל curl'], [/פשיטת מרפק/, 'טרייספס פושדאון pushdown'],
+    [/לחיצת חזה/, 'בנץ פרס bench press'], [/לאנג/, 'מכרע מכרעים lunge'],
+    [/היפ ת׳רסט/, 'hip thrust גשר'], [/סקוואט/, 'כריעה squat'],
+    [/דדליפט/, 'הרמה מהרצפה deadlift'], [/^מתח|תלייה על מתח/, 'עליות מתח pull up chin up'],
+    [/שכיבות סמיכה/, 'פושאפ push up'], [/חתירה/, 'row'], [/פלאנק/, 'plank'],
+    [/מקבילים/, 'דיפס dips'], [/לחיצת כתפיים/, 'shoulder press ארנולד'],
+    [/הרחקת/, 'raise'], [/פרפר/, 'פליי fly'], [/פולי עליון/, 'פולדאון lat pulldown'],
+    [/עליות עקבים/, 'תאומים calf raise'], [/לחיצת רגליים/, 'leg press'],
+    [/פשיטת ברכיים|פשיטת ברך/, 'leg extension'], [/כפיפת ברכיים|כפיפת ברך/, 'leg curl'],
+    [/כפיפות בטן/, 'קראנץ crunch'], [/בורפי/, 'burpee'], [/סווינג/, 'swing']
+  ];
+  function describe(x) {
+    var a = (MUSCLES[x.m] || '') + ' ' + (M_ALIAS[x.m] || '') + ' ' + (EQUIP[x.e] || '') + ' ' + (E_ALIAS[x.e] || '');
+    for (var i = 0; i < N_ALIAS.length; i++) if (N_ALIAS[i][0].test(x.n)) a += ' ' + N_ALIAS[i][1];
+    return { name: x.n, alias: a, note: x.note };
+  }
+  var FIND = null;
+  /* בלי find.js (לא נטען) — החיפוש הישן, ולא מסך ריק */
+  function plain(list, s) {
+    return list.filter(function (x) {
       return x.n.indexOf(s) > -1
           || (x.note && x.note.indexOf(s) > -1)
           || (MUSCLES[x.m] || '').indexOf(s) > -1
           || (EQUIP[x.e]   || '').indexOf(s) > -1;
     });
-    return (pl && pl !== 'all') ? byPlaceOrder(out, pl) : out;
+  }
+  function search(q, muscle, equip, pl) {
+    var s = String(q || '').trim();
+    var out = EX;
+    if (s) {
+      if (!FIND && window.EBFind) FIND = window.EBFind.make(describe);
+      out = FIND ? FIND(EX, s) : plain(EX, s);
+    }
+    out = out.filter(function (x) {
+      if (muscle && muscle !== 'all' && x.m !== muscle) return false;
+      if (equip  && equip  !== 'all' && x.e !== equip)  return false;
+      if (pl && pl !== 'all' && !fitsPlace(x, pl)) return false;
+      return true;
+    });
+    /* עם חיפוש הסדר הוא סדר ההתאמה; בלי חיפוש — סדר המקום */
+    return (!s && pl && pl !== 'all') ? byPlaceOrder(out, pl) : out;
   }
 
   window.EBEx = {

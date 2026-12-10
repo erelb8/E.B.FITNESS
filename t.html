@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v298">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v298">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v299">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v299">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -770,16 +770,16 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v298">
-<link rel="stylesheet" href="theme-light.css?v=v298">
-<link rel="stylesheet" href="theme.css?v=v298">
+<link rel="stylesheet" href="ui-fx.css?v=v299">
+<link rel="stylesheet" href="theme-light.css?v=v299">
+<link rel="stylesheet" href="theme.css?v=v299">
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v298"></script>
+<script src="theme.js?v=v299"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v298" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v299" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -793,22 +793,23 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v298"></script>
-<script src="config.js?v=v298"></script>
-<script src="meal-library.js?v=v298"></script>
-<script src="exercise-library.js?v=v298"></script>
-<script src="anim.js?v=v298"></script>
-<script src="weight-plan.js?v=v298"></script>
-<script src="progress.js?v=v298"></script>
-<script src="habits.js?v=v298"></script>
-<script src="coach-bot.js?v=v298"></script>
-<script src="progress-chart.js?v=v298"></script>
-<script src="workout-log.js?v=v298"></script>
-<script src="share.js?v=v298"></script>
-<script src="targets.js?v=v298"></script>
-<script src="health.js?v=v298"></script>
-<script src="privacy.js?v=v298"></script>
-<script src="guides.js?v=v298"></script>
+<script src="vendor/supabase.js?v=v299"></script>
+<script src="config.js?v=v299"></script>
+<script src="find.js?v=v299"></script>
+<script src="meal-library.js?v=v299"></script>
+<script src="exercise-library.js?v=v299"></script>
+<script src="anim.js?v=v299"></script>
+<script src="weight-plan.js?v=v299"></script>
+<script src="progress.js?v=v299"></script>
+<script src="habits.js?v=v299"></script>
+<script src="coach-bot.js?v=v299"></script>
+<script src="progress-chart.js?v=v299"></script>
+<script src="workout-log.js?v=v299"></script>
+<script src="share.js?v=v299"></script>
+<script src="targets.js?v=v299"></script>
+<script src="health.js?v=v299"></script>
+<script src="privacy.js?v=v299"></script>
+<script src="guides.js?v=v299"></script>
 <script>
 (function () {
   'use strict';
@@ -1162,7 +1163,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
   /* התרגילים שהמתאמן בחר לעצמו. נשמרים במכשיר ובשרת, כמו הארוחות —
      המכשיר לתגובה מיידית וגם בלי רשת, השרת כדי שהמאמן יראה. */
-  let MY_EX = [], EX_OPEN = false, EX_Q = '', EX_MUS = 'all', EX_LIMIT = 60;
+  let MY_EX = [], EX_OPEN = false, EX_Q = '', EX_MUS = 'all', EX_EQ = 'all', EX_LIMIT = 60;
   /* EX_DAY: הספרייה נפתחה מתוך יום מסוים במצב עריכה. PROG_PENDING: תרגיל נוסף
      לתוכנית ועוד לא אושר בשרת — הריענון האוטומטי לא מחליף את התוכנית עד אז. */
   let EX_DAY = null, EX_DIRTY = false, PROG_PENDING = false;
@@ -1511,6 +1512,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
      כל ארוחה סגורה כברירת מחדל — 42 טבלאות פתוחות בטלפון הופכות
      את המסך לבלתי קריא. */
   let LIB_OPEN = false, LIB_Q = '', LIB_TYPE = 'all', LIB_ROW = {}, LIB_TAB = 'meals';
+  /* סינון לפי קלוריות, עתיר חלבון ומיון; ו-40 כרטיסים בכל פעם במקום כל הספרייה */
+  let LIB_KC = '', LIB_HP = false, LIB_SORT = '', LIB_LIMIT = 40;
 
   /* מחשבון הארוחה. מחליף את הצורך לצלם: בוחרים מוצרים, כותבים כמה
      גרם, ומקבלים את הערכים. נשמר במכשיר כדי ששורה שהוקלדה לא תיעלם
@@ -1548,23 +1551,15 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   }
 
   function libScreen() {
-    const q = LIB_Q.trim();
-    /* אוכל לא כשר לא ברשימה הרגילה — רק בקטגוריה שלו */
-    const only = (LIB_TYPE === 'nonkosher');
-    const items = EBLib.MEALS.filter(m => {
-      const k = EBLib.kosherOf(m);
-      if (only) { if (k === 'ok') return false; }
-      else {
-        if (k !== 'ok') return false;
-        if (LIB_TYPE !== 'all' && m.type !== LIB_TYPE) return false;
-      }
-      if (!q) return true;
-      return m.name.indexOf(q) > -1 || m.items.some(p => p[0].indexOf(q) > -1);
-    });
+    /* אוכל לא כשר לא ברשימה הרגילה — רק בקטגוריה שלו. הכללים והחיפוש
+       ב-EBLib.find, משותפים עם המסך של המאמן. */
+    const all = EBLib.find(LIB_Q, { type: LIB_TYPE, nonkosher: LIB_TYPE === 'nonkosher',
+                                    kcal: LIB_KC, hp: LIB_HP, sort: LIB_SORT });
+    const items = all.slice(0, LIB_LIMIT);
     const counts = EBLib.byType();
 
     let h = '<button class="btn ghost" style="margin-bottom:12px" onclick="__libClose()">‹ חזרה לתוכנית</button>'
-      + '<input id="lq" placeholder="חיפוש ארוחה או מרכיב" value="' + esc(LIB_Q) + '" '
+      + '<input id="lq" placeholder="חיפוש: ארוחה או מרכיבים, למשל עוף אורז" value="' + esc(LIB_Q) + '" '
       + 'oninput="__libSearch(this.value)" style="width:100%;background:var(--card);'
       + 'border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;margin-bottom:10px">'
       + '<div style="display:flex;gap:6px;margin-bottom:12px">'
@@ -1581,11 +1576,31 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     });
     const nk = EBLib.MEALS.filter(m => EBLib.kosherOf(m) !== 'ok').length;
     if (nk) h += libTag('nonkosher', 'לא כשר', nk);
-    h += '</div><div style="color:var(--mut);font-size:12.5px;margin-bottom:10px">' + (items.length === 1 ? 'ארוחה אחת' : items.length + ' ארוחות') + '</div>';
+    h += '</div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center">'
+      + libSel('libkc', 'קלוריות', [['', 'כל הקלוריות']].concat(EBLib.KCAL_LABELS), LIB_KC)
+      + libSel('libsort', 'מיון', EBLib.SORTS, LIB_SORT)
+      + '<button data-libhp style="flex:none;font-size:12.5px;padding:8px 11px;border-radius:10px;white-space:nowrap;cursor:pointer;'
+      + 'border:1px solid ' + (LIB_HP ? 'var(--or)' : 'var(--line)') + ';background:' + (LIB_HP ? 'var(--or-soft)' : 'var(--card)') + ';'
+      + 'color:' + (LIB_HP ? 'var(--or)' : 'var(--mut)') + '">💪 עתיר חלבון</button></div>'
+      + '<div style="color:var(--mut);font-size:12.5px;margin-bottom:10px">' + (all.length === 1 ? 'ארוחה אחת' : all.length + ' ארוחות')
+      + ((LIB_KC || LIB_HP || LIB_SORT) ? ' · <button data-libclear style="background:none;border:0;padding:0;font:inherit;color:var(--or);cursor:pointer;text-decoration:underline">ניקוי הסינון</button>' : '') + '</div>';
 
-    if (!items.length) h += '<div class="msg">לא נמצאה ארוחה מתאימה.</div>';
+    if (!all.length) h += '<div class="msg">לא נמצאה ארוחה מתאימה.</div>';
     items.forEach(m => h += libCard(m));
+    if (all.length > items.length) {
+      h += '<button data-libmore style="width:100%;margin-top:4px;padding:11px;border-radius:10px;'
+        + 'border:1px solid var(--line2);background:transparent;color:var(--mut);font:inherit;'
+        + 'font-size:13.5px;cursor:pointer">הצג עוד '
+        + Math.min(40, all.length - items.length) + ' (מתוך ' + all.length + ')</button>';
+    }
     return h;
+  }
+  function libSel(key, label, opts, cur) {
+    return '<select data-' + key + ' aria-label="' + esc(label) + '" style="flex:1 1 128px;min-width:0;background:var(--card);'
+      + 'border:1px solid ' + (cur ? 'var(--or)' : 'var(--line)') + ';border-radius:10px;padding:8px;font:inherit;font-size:13px;color:var(--tx)">'
+      + opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('')
+      + '</select>';
   }
 
   function libTab(k, label, n) {
@@ -1975,7 +1990,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       .filter(n => {
         const bad = EBLib.NONKOSHER.indexOf(n) > -1;
         if (onlyNk ? !bad : bad) return false;
-        return !q || n.indexOf(q) > -1;
+        return !q || (window.EBFind ? EBFind.has(n, q) : n.indexOf(q) > -1);
       })
       .sort((a, b) => a.localeCompare(b, 'he'));
     let h = '<div style="color:var(--dim);font-size:12.5px;margin-bottom:8px">'
@@ -2238,12 +2253,17 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   }
 
   function exScreen() {
-    const all = EBEx.search(EX_Q, EX_MUS, 'all');
+    const all = EBEx.search(EX_Q, EX_MUS, EX_EQ);
     const items = all.slice(0, EX_LIMIT);
-    const byM = EBEx.byMuscle();
-    let h = '<input id="exq" placeholder="חיפוש לפי שם, שריר או ציוד" value="' + esc(EX_Q) + '" '
+    const byM = EBEx.byMuscle(), byE = EBEx.byEquip();
+    let h = '<input id="exq" placeholder="חיפוש: שם, שריר או ציוד — למשל חזה משקולות" value="' + esc(EX_Q) + '" '
       + 'oninput="__exSearch(this.value)" style="width:100%;background:var(--card);'
       + 'border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;margin-bottom:10px">'
+      /* מה שיש בבית או בחדר הכושר קובע מה אפשר לעשות — סינון לפי ציוד */
+      + '<div style="display:flex;margin-bottom:10px">'
+      + libSel('exeq', 'ציוד', [['all', 'כל הציוד']].concat(Object.keys(EBEx.EQUIP).filter(k => byE[k])
+          .map(k => [k, EBEx.EQUIP[k] + ' (' + byE[k].length + ')'])), EX_EQ === 'all' ? '' : EX_EQ)
+      + '</div>'
       + '<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;-webkit-overflow-scrolling:touch">'
       + exTag('all', 'הכול', EBEx.count);
     Object.keys(EBEx.MUSCLES).forEach(k => {
@@ -2571,7 +2591,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     STATE = next;
   }
 
-  window.__exOpen   = () => { EX_Q=''; EX_MUS='all'; EX_LIMIT=60; exModal(); };
+  window.__exOpen   = () => { EX_Q=''; EX_MUS='all'; EX_EQ='all'; EX_LIMIT=60; exModal(); };
   window.__exClose  = () => { closeExModal(); };
   window.__exSearch = v => { EX_Q = v; EX_LIMIT = 60; refreshExModalBody();
                              const el = document.getElementById('exq');
@@ -2582,6 +2602,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
      החלון לפני הפתיחה, וחוזרים אליו בסגירת הספרייה. */
   let LIB_FROM = null;
   window.__libOpen   = (type) => { LIB_OPEN = true; LIB_TAB = 'meals';
+    LIB_KC = ''; LIB_HP = false; LIB_SORT = ''; LIB_LIMIT = 40;
     LIB_FROM = OPEN_CATEGORY;
     if (OPEN_CATEGORY) closeCategory();
     /* נפתחת מסוננת לתא שממנו נלחצה — מתאמן שלחץ 'הוספה לבוקר'
@@ -2596,14 +2617,26 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     window.scrollTo(0,0);
     if (DATA && LIB_FROM) { const k = LIB_FROM; LIB_FROM = null; openCategory(k); }
   };
-  window.__libSearch = v => { LIB_Q = v; screen(libScreen());
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (!t || t.tagName !== 'SELECT') return;
+    if (t.hasAttribute('data-libkc')) { LIB_KC = t.value; LIB_LIMIT = 40; screen(libScreen()); return; }
+    if (t.hasAttribute('data-libsort')) { LIB_SORT = t.value; LIB_LIMIT = 40; screen(libScreen()); return; }
+    if (t.hasAttribute('data-exeq')) { EX_EQ = t.value; EX_LIMIT = 60; refreshExModalBody(); }
+  });
+  window.__libSearch = v => { LIB_Q = v; LIB_LIMIT = 40; screen(libScreen());
                               const el = document.getElementById('lq');
                               if (el) { el.focus(); el.setSelectionRange(v.length, v.length); } };
   /* מאזין אחד במקום onclick מוטבע: הזרקת מזהה לתוך מחרוזת בתוך
      מאפיין HTML נשברת בקלות על ציטוטים, וזה בדיוק מה שקרה כאן. */
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-lt]');
-    if (t) { LIB_TYPE = t.dataset.lt; screen(libScreen()); return; }
+    if (t) { LIB_TYPE = t.dataset.lt; LIB_LIMIT = 40; screen(libScreen()); return; }
+    if (e.target.closest('[data-libmore]')) {
+      /* הגלילה נשמרת: screen() מצייר מחדש את כל המסך וקופץ לראשו */
+      const y = window.scrollY; LIB_LIMIT += 40; screen(libScreen()); window.scrollTo(0, y); return; }
+    if (e.target.closest('[data-libhp]')) { LIB_HP = !LIB_HP; LIB_LIMIT = 40; screen(libScreen()); return; }
+    if (e.target.closest('[data-libclear]')) { LIB_KC = ''; LIB_HP = false; LIB_SORT = ''; LIB_LIMIT = 40; screen(libScreen()); return; }
     var sl = e.target.closest('[data-slot]');
     if (sl) { var i = +sl.dataset.slot; SLOT = (SLOT === i ? -1 : i);
       /* בחלון התזונה מציירים את החלון עצמו. paint() מצייר רק את דף הבית,
@@ -2655,7 +2688,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
       return;
     }
     const al = e.target.closest('[data-addlib]');
-    if (al) { EX_DAY = +al.dataset.addlib; EX_Q = ''; EX_MUS = 'all'; EX_LIMIT = 60; exModal(); return; }
+    if (al) { EX_DAY = +al.dataset.addlib; EX_Q = ''; EX_MUS = 'all'; EX_EQ = 'all'; EX_LIMIT = 60; exModal(); return; }
     const af = e.target.closest('[data-addfree]');
     if (af) {
       const d = +af.dataset.addfree, day = progDays()[d];
@@ -6499,6 +6532,6 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   });
 })();
 </script>
-<script src="ui-fx.js?v=v298"></script>
+<script src="ui-fx.js?v=v299"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v298';
+  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v299';
 
   var BUCKET = 'videos';
   var MAX    = 50 * 1024 * 1024;
@@ -260,6 +260,8 @@
 
   window.EBVideo = {
     open: open, btn: btn, card: card, resolve: resolve, key: key,
+    /* האם יש סרטון כללי לתרגיל בשם הזה — לסימון בספריית התרגילים */
+    has: function (name) { return !!resolve({ name: name }, map()); },
     setGeneral: setGeneral, setOwn: setOwn, clearGeneral: clearGeneral, clearOwn: clearOwn, upload: upload,
     cur: function () { return CUR && CUR.name; }
   };
