@@ -28,7 +28,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['templates'] = 'v300';
+  (window.EB_MOD = window.EB_MOD || {})['templates'] = 'v301';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {

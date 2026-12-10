@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['libraryUi'] = 'v300';
+  (window.EB_MOD = window.EB_MOD || {})['libraryUi'] = 'v301';
 
   var Q = '', TYPE = 'all', OPEN = {}, TAB = 'meals';
   /* סינון לפי קלוריות, עתיר חלבון ומיון — 849 ארוחות אי אפשר לגלול.

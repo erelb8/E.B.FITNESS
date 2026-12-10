@@ -32,7 +32,10 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
   program: { days: [{ name: 'יום 1 · רגליים', exercises: [
     { name: 'סקוואט גבי', sets: '3', reps: '6', rest: '120' },
     { name: 'פשיטת ברכיים במכונה', sets: '3', reps: '12' },
-    { name: 'לחיצת חזה במשקולות', sets: '3', reps: '10' }] }] },
+    { name: 'לחיצת חזה במשקולות', sets: '3', reps: '10' },
+    { name: 'הליכה', sets: '1', reps: '20 דק' },
+    { name: 'מתח מתפרץ (חזה למוט)', sets: '3', reps: '5' },
+    { name: 'דדליפט', sets: '3', reps: '5' }] }] },
   meals: [], meals_self: [], exercises_self: [], files: [] };
 
 (async () => {
@@ -72,6 +75,9 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     t('62.5 → 20 + 1.25 בכל צד', JSON.stringify(await pl()) === '["20","1.25"]', JSON.stringify(await pl()));
     await p.fill('#plateW', '100'); await p.waitForTimeout(100);
     t('הקלדה מעדכנת מיד', JSON.stringify(await pl()) === '["25","15"]', JSON.stringify(await pl()));
+    await p.fill('#plateW', '62,5'); await p.waitForTimeout(100);
+    t('פסיק במקום נקודה', JSON.stringify(await pl()) === '["20","1.25"]', JSON.stringify(await pl()));
+    await p.fill('#plateW', '100'); await p.waitForTimeout(100);
     await p.click('[data-platebar="15"]'); await p.waitForTimeout(100);
     t('החלפת מוט ל-15', JSON.stringify(await pl()) === '["25","15","2.5"]', JSON.stringify(await pl()));
     t('החלון לא רחב מהטלפון', (await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1);
@@ -81,7 +87,9 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     t('נסגר', !(await p.$('#plateModal')));
 
     console.log('=== ' + W_ + ' · החלפת תרגיל ===');
-    t('כפתור החלפה בכל תרגיל מהספרייה', (await p.$$('[data-swapopen]')).length === 3);
+    t('כפתור החלפה בתרגילים מהספרייה ובשם קרוב', !!(await p.$(card(0) + ' [data-swapopen]')) && !!(await p.$(card(1) + ' [data-swapopen]')) && !!(await p.$(card(2) + ' [data-swapopen]')) && !!(await p.$(card(5) + ' [data-swapopen]')));
+    t('"הליכה" — השם לא חד-משמעי, אין כפתור החלפה', !(await p.$(card(3) + ' [data-swapopen]')));
+    t('מתח עם "מוט" בשם — בלי פלטות', !(await p.$(card(4) + ' [data-plate]')));
     await p.click(card(1) + ' [data-swapopen]'); await p.waitForSelector('#swapModal');
     const opts = await p.$$eval('#swapModal [data-swappick]', x => x.map(y => EBEx.byId(y.dataset.swappick)).map(x => ({ n: x.n, m: x.m })));
     t('עד 8 חלופות לאותו שריר', opts.length > 2 && opts.length <= 8 && opts.every(x => x.m === 'quads'), JSON.stringify(opts.slice(0, 3)));

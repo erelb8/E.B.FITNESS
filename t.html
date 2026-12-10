@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v300">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v300">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v301">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v301">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,16 +778,16 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v300">
-<link rel="stylesheet" href="theme-light.css?v=v300">
-<link rel="stylesheet" href="theme.css?v=v300">
+<link rel="stylesheet" href="ui-fx.css?v=v301">
+<link rel="stylesheet" href="theme-light.css?v=v301">
+<link rel="stylesheet" href="theme.css?v=v301">
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v300"></script>
+<script src="theme.js?v=v301"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v300" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v301" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -801,23 +801,23 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v300"></script>
-<script src="config.js?v=v300"></script>
-<script src="find.js?v=v300"></script>
-<script src="meal-library.js?v=v300"></script>
-<script src="exercise-library.js?v=v300"></script>
-<script src="anim.js?v=v300"></script>
-<script src="weight-plan.js?v=v300"></script>
-<script src="progress.js?v=v300"></script>
-<script src="habits.js?v=v300"></script>
-<script src="coach-bot.js?v=v300"></script>
-<script src="progress-chart.js?v=v300"></script>
-<script src="workout-log.js?v=v300"></script>
-<script src="share.js?v=v300"></script>
-<script src="targets.js?v=v300"></script>
-<script src="health.js?v=v300"></script>
-<script src="privacy.js?v=v300"></script>
-<script src="guides.js?v=v300"></script>
+<script src="vendor/supabase.js?v=v301"></script>
+<script src="config.js?v=v301"></script>
+<script src="find.js?v=v301"></script>
+<script src="meal-library.js?v=v301"></script>
+<script src="exercise-library.js?v=v301"></script>
+<script src="anim.js?v=v301"></script>
+<script src="weight-plan.js?v=v301"></script>
+<script src="progress.js?v=v301"></script>
+<script src="habits.js?v=v301"></script>
+<script src="coach-bot.js?v=v301"></script>
+<script src="progress-chart.js?v=v301"></script>
+<script src="workout-log.js?v=v301"></script>
+<script src="share.js?v=v301"></script>
+<script src="targets.js?v=v301"></script>
+<script src="health.js?v=v301"></script>
+<script src="privacy.js?v=v301"></script>
+<script src="guides.js?v=v301"></script>
 <script>
 (function () {
   'use strict';
@@ -5260,6 +5260,8 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   function effEx(e, st) {
     const sw = st && st.swap;
     if (!sw || !sw.name) return e;
+    /* המאמן שינה בינתיים את התרגיל בשורה הזאת — ההחלפה כבר לא שייכת לו */
+    if (sw.of && sw.of !== exKeyN(e && e.name)) return e;
     return Object.assign({}, e, { name: sw.name, note: sw.note || '', video: null, weight: '' });
   }
   function rawEx(d, i) { return (((DATA.program.days || [])[d] || {}).exercises || [])[i] || {}; }
@@ -5268,12 +5270,18 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     try {
       if (typeof EBEx === 'undefined' || !e || !e.name) return [];
       const day = progDays()[d] || {}, place = day.place || 'all';
-      const ck = exKeyN(e.name) + '|' + place + '|' + (day.exercises || []).length;
+      const ck = exKeyN(e.name) + '|' + place + '|' + (day.exercises || []).map(x => exKeyN(x.name)).join('~');
       if (SWAP_CACHE[ck]) return SWAP_CACHE[ck];
       /* תרגיל שהמאמן כתב בשם משלו ("פשיטת ברכיים במכונה") — השריר נלקח
-         מהתרגיל הכי קרוב בספרייה. בלי התאמה אין כפתור: עדיף כלום מהצעה
-         לשריר אחר. */
-      const base = exByName(e.name) || EBEx.search(e.name, 'all', 'all')[0] || null;
+         מחמשת התרגילים הכי קרובים בספרייה, ורק כשרובם מסכימים: "הליכה"
+         מוצא שוקיים, אירובי וישבן, ואז אין כפתור. עדיף כלום מהצעה לשריר אחר. */
+      let base = exByName(e.name);
+      if (!base) {
+        const top = EBEx.search(e.name, 'all', 'all').slice(0, 5), cnt = {};
+        top.forEach(x => { cnt[x.m] = (cnt[x.m] || 0) + 1; });
+        const m = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+        if (m && cnt[m] / top.length >= 0.6) base = top.find(x => x.m === m);
+      }
       if (!base) return (SWAP_CACHE[ck] = []);
       const have = {}; (day.exercises || []).forEach(x => { have[exKeyN(x.name)] = 1; });
       let pool = EBEx.search('', base.m, 'all', place).filter(x => !have[exKeyN(x.n)]);
@@ -5322,7 +5330,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
     const x = EBEx.byId(id); if (!x || !SWAP_AT) return;
     const k = SWAP_AT.d + ':' + SWAP_AT.i, st = STATE[k] = STATE[k] || {};
     /* סטים שנרשמו על התרגיל המקורי לא עוברים לחלופה — משקל אחר לגמרי */
-    st.swap = { name: x.n, note: x.note || '' };
+    st.swap = { name: x.n, note: x.note || '', of: exKeyN(rawEx(SWAP_AT.d, SWAP_AT.i).name) };
     delete st.sets; delete st.weight; delete st.reps; st.done = false;
     writeState(); queueStateSync();
     closeSwap(); refreshWorkoutBody(); bar();
@@ -5382,15 +5390,15 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
      רק בתרגילי מוט. נפתח עם המשקל של הסט הבא; המוט שנבחר נזכר במכשיר. */
   function isBarEx(e) {
     const n = String((e && e.name) || '');
-    if (/סמית|מכונ|משקולות|קטלבל/.test(n)) return false;
-    if (/מוט/.test(n)) return true;
     const x = exByName(n);
-    return !!x && x.e === 'bar';
+    if (x) return x.e === 'bar';
+    return /מוט/.test(n) && !/סמית|מכונ|משקולות|קטלבל|כבל|פולי|גומי|מתח/.test(n);
   }
   const BARS = [[20, 'מוט אולימפי 20'], [15, 'מוט 15'], [10, 'מוט קצר / EZ 10']];
   let PLATE_BAR = 20;
   try { const pb = Number(localStorage.getItem('ebfit_bar')); if (pb) PLATE_BAR = pb; } catch (er) {}
   function plateBody(total) {
+    total = String(total == null ? '' : total).replace(',', '.').trim();
     const r = EBWLog.plates(total, PLATE_BAR);
     let h = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">' + BARS.map(b =>
         '<button data-platebar="' + b[0] + '" style="font-size:12.5px;padding:7px 12px;border-radius:20px;cursor:pointer;'
@@ -6776,6 +6784,6 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   });
 })();
 </script>
-<script src="ui-fx.js?v=v300"></script>
+<script src="ui-fx.js?v=v301"></script>
 </body>
 </html>
