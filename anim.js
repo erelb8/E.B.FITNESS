@@ -4195,5 +4195,5 @@
                     /* ניתוח תנועתי לבדיקות: הטבלה, איזה מעבר קונצנטרי, איזו רגל/יד נמדדה וטווח התנועה */
                     analysis: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); if (!s || !s.an) return null;
                       return { kind: s.an[0], conc: s.conc, rows: s.an[3], ls: s.ls, as: s.as, rom: romOf(s), panel: anPanel(s, null) }; },
-                    oppAct: oppAct, analyze: analyze, view: view, VIEWS: VIEWS, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? nativeView(s) : null; } };
+                    oppAct: oppAct, analyze: analyze, view: view, VIEWS: VIEWS, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? s.view0 || nativeView(s) : null; } };
 })();
