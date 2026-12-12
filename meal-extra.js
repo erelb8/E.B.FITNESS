@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['mealExtra'] = 'v303';
+  (window.EB_MOD = window.EB_MOD || {})['mealExtra'] = 'v304';
   if (!window.EBLib) return;
   var EBLib = window.EBLib;
 
