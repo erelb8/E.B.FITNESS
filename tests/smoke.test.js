@@ -266,7 +266,7 @@ const TRAINEE_DATA = {
         if (n5 !== '12,10,9,15,10') throw new Error('EB5 days ' + n5);
         eb.days.flatMap(d => d.exercises).forEach(e => {
           if (!EBEx.ALL.some(x => x.n === e.name)) bad.push('לא בספרייה: ' + e.name);
-          if (!EBAnim.has(e.name)) bad.push('בלי הדמיה: ' + e.name);
+          if (!EBAnim.has(e.name) && !EBAnim.noDemo(e.name)) bad.push('בלי הדמיה: ' + e.name);
         });
         if (eb.days.filter(d => d.exercises.some(e => e.name === 'דדליפט קלאסי')).length !== 2) bad.push('דדליפט לא בשני הימים');
         const one = eb.days[2].exercises.find(e => e.name === 'פשיטת ברך רגל-רגל');
@@ -314,7 +314,7 @@ const TRAINEE_DATA = {
         if (!/^יום 6 · כוח מתפרץ/.test(ds[5].name) || !/^יום 8 · מבחן מקסימום/.test(ds[7].name)) throw new Error('names ' + ds[5].name);
         ds.slice(5).flatMap(d => d.exercises).forEach(e => {
           if (!EBEx.ALL.some(x => x.n === e.name)) bad.push('לא בספרייה: ' + e.name);
-          if (!EBAnim.has(e.name)) bad.push('בלי הדמיה: ' + e.name);
+          if (!EBAnim.has(e.name) && !EBAnim.noDemo(e.name)) bad.push('בלי הדמיה: ' + e.name);
         });
         if (!ds[7].exercises.every(e => /רק עם אראל/.test(e.note))) bad.push('max note');
         for (const lvl of ['מתחיל', 'מתקדם']) {

@@ -22,7 +22,9 @@ function t(name, got, want) {
 const p = n => (A.classify(n) || {}).p || null;
 
 console.log('=== כל הספרייה מכוסה ===');
-const none = X.ALL.filter(x => !A.classify(x.n, x.m, x.e)).map(x => x.n);
+/* בלי הדמיה בכוונה (אראל, דצמבר 2026): קפיצה לרוחק צוירה כקפיצה למעלה */
+const NO_DEMO = /קפיצה לרוחק/;
+const none = X.ALL.filter(x => !NO_DEMO.test(x.n) && !A.classify(x.n, x.m, x.e)).map(x => x.n);
 t('אין תרגיל בלי הדמיה', none, []);
 
 console.log('=== מלכודת "שק" ו"מתח" ===');
@@ -117,7 +119,7 @@ t('L-SIT — החזקה', pv('L-SIT'), 'dipraise:hold');
 t('ישיבה בסקוואט נמוך — החזקה בתחתית', pv('ישיבה בסקוואט נמוך'), 'squat:deep');
 t('סקוואט קיר', pv('סקוואט קיר'), 'squat:wall');
 t('חתירה בפולי — בישיבה', pv('חתירה בפולי'), 'seatedrow');
-t('חתירה בכבל יד אחת בעמידה נשארת', pv('חתירה בכבל יד אחת בעמידה'), 'row');
+t('חתירה בכבל יד אחת בעמידה — חתירה ביד אחת בעמידה עם כבל (דצמבר 2026)', pv('חתירה בכבל יד אחת בעמידה'), 'row:one');
 t('פלאנק צד', pv('פלאנק צד'), 'fsideplank');
 t('קיקבאק פשיטת מרפק', pv('קיקבאק פשיטת מרפק בהטייה'), 'kickback');
 t('לחיצת חזה במכונה נקראת לחיצת חזה', A.label('לחיצת חזה במכונה'), 'לחיצת חזה');
@@ -186,7 +188,8 @@ console.log('=== מרפק וברך לא קופצים בין פריימים ===')
    תזוזה רגילה של מפרק היא 1-8 יחידות לפריים. */
 const jumps = [], seenJ = {};
 X.ALL.forEach(x => {
-  const c = A.classify(x.n, x.m, x.e), k = c.p + '/' + c.e + '/' + (c.v || '') + (c.alt || '');
+  const c = A.classify(x.n, x.m, x.e); if (!c) return;
+  const k = c.p + '/' + c.e + '/' + (c.v || '') + (c.alt || '');
   if (seenJ[k]) return; seenJ[k] = 1;
   const s = A._build(c); let prev = null, worst = 0;
   for (let i = 0; i <= 400; i++) {
@@ -200,7 +203,8 @@ t('אין קפיצות מפרק', jumps, []);
 
 console.log('=== ניתוח תנועתי ונאמנות התנועה (דצמבר 2026) ===');
 /* כל תרגיל בספרייה מקבל ניתוח: מפרק, תנועה, מישור, שרירים, סוג עבודה */
-t('לכל תרגיל בספרייה יש ניתוח תנועתי', X.ALL.filter(x => !A.analysis(x.n)).map(x => x.n), []);
+t('לכל תרגיל בספרייה יש ניתוח תנועתי', X.ALL.filter(x => !NO_DEMO.test(x.n) && !A.analysis(x.n)).map(x => x.n), []);
+t('קפיצה לרוחק — בלי הדמיה', A.classify('קפיצה לרוחק'), null);
 /* איזה מעבר קונצנטרי — נמדד מהזוויות בפועל, לא מרשימה ידנית */
 const cf = n => A.analysis(n).conc[0];
 t('סקוואט מתחיל בירידה (אקסצנטרי)', cf('סקוואט גבי'), false);

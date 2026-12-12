@@ -3056,7 +3056,7 @@ function updateProgramDock(){ scheduleProgramAutosave(); }
 const NO_ANIM_ROWS=['למה זה בתוכנית'];        // שורות הסבר שהאירובי מוסיף — לא תרגיל
 function needsAnim(e){
   const n=String((e&&e.name)||'').trim();
-  return !!(n && window.EBAnim && NO_ANIM_ROWS.indexOf(n)<0 && !EBAnim.has(n));
+  return !!(n && window.EBAnim && NO_ANIM_ROWS.indexOf(n)<0 && !EBAnim.has(n) && !(EBAnim.noDemo && EBAnim.noDemo(n)));
 }
 function noAnimBtn(tid,di,ei,e){
   if(!needsAnim(e)) return '';
