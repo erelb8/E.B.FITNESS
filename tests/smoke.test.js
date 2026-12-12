@@ -119,7 +119,8 @@ const TRAINEE_DATA = {
       await tryM('waMsg', () => waMsg('a1'));
       await tryM('animFix', () => {
         const days = tById('a1').program.days, keep = JSON.stringify(days);
-        days[0].exercises.push({ name: 'דאמבלים לכשל', sets: '3', reps: '12', weight: '10' });
+        /* שם בלי שום הדמיה. עד דצמבר 2026 זה היה "דאמבלים לכשל" — עכשיו יש לו (כפיפת מרפקים) */
+        days[0].exercises.push({ name: 'משהו לגמרי אחר', sets: '3', reps: '12', weight: '10' });
         const ei = days[0].exercises.length - 1;
         VIEW = 'dash'; V.innerHTML = vDash();
         if (!/תרגיל אחד בלי הדמיה/.test(V.textContent)) throw new Error('no dashboard alert');
