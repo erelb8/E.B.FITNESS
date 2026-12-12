@@ -2749,8 +2749,10 @@
     else { var e2 = at(P, pts[1][0], pts[1][1]); ctx.lineTo(e2[0], e2[1]); }
     ctx.stroke(); ctx.restore();
   }
-  function drawLeg(ctx, L2, skin, shoe) {
-    group(ctx, [[outline(L2.th), skin], [outline(L2.sh), skin]]);
+  /* flat: הירך מתחילה ישר במפרק הירך — מהצד, בסקוואט, הקצה המעוגל בלט
+     מתחת לישבן כמו "משהו תלוי" (אראל, דצמבר 2026) */
+  function drawLeg(ctx, L2, skin, shoe, flat) {
+    group(ctx, [[outline(L2.th, flat ? { capA: false } : null), skin], [outline(L2.sh), skin]]);
     shade(ctx, L2.th); shade(ctx, L2.sh);
     /* ארבע ראשי: קו העדשה החיצונית והטיפה מעל הברך; תאומים: הפיצול */
     defLine(ctx, L2.th, [[0.18, 5], [0.55, 3.5], [0.9, 1.5]]);
@@ -2939,19 +2941,22 @@
     var farA = sideArm(b.sh2, b.elb2, b.wr2, tn, b.hand2), nearA = sideArm(b.sh, b.elb1, b.wr1, tn, b.hand1);
 
     var leg = FIG.legs === 'leggings';
-    drawLeg(ctx, far, SK.skinFar, SK.shoeFar);
+    drawLeg(ctx, far, SK.skinFar, SK.shoeFar, true);
     group(ctx, [[outline(far.th, { t0: 0.04, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capA: false, capB: leg }), SK.shortsFar]]
       .concat(leg ? [[outline(far.sh, { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false }), SK.shortsFar]] : []));
     drawArm(ctx, farA, SK.skinFar, SK.shirtFar); tattooInner(ctx, farA, true);
 
-    group(ctx, [[outline(T), SK.skin]]); shade(ctx, T, null, 0.2);
+    /* מהצד הגו נגמר מעט מתחת למפרק הירך, בלי "זנב" — בסקוואט הזנב העגול בלט
+       מתחת לישבן. הירכיים מכסות את מה שמתחת */
+    var TB = { t0: -0.11, capA: false };
+    group(ctx, [[outline(T, TB), SK.skin]]); shade(ctx, T, TB, 0.2);
     var shirt = { t0: FIG.top[0], t1: FIG.top[1], g: 0.9, capA: false, capB: false };
     group(ctx, [[outline(T, shirt), SK.shirt]]); shade(ctx, T, shirt, 0.15);
     if (isDark(SK.shirt)) rim(ctx, outline(T, shirt), true);
 
-    drawLeg(ctx, near, SK.skin, SK.shoe);
-    var shT = { t0: -0.19, t1: leg ? 0.14 : 0.18, g: leg ? 0.6 : 1.1, capB: false },
-        shL = { t0: -0.05, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
+    drawLeg(ctx, near, SK.skin, SK.shoe, true);
+    var shT = { t0: -0.11, t1: leg ? 0.14 : 0.18, g: leg ? 0.6 : 1.1, capA: false, capB: false },
+        shL = { t0: -0.06, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capA: false, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
     group(ctx, [[outline(T, shT), SK.shorts], [outline(near.th, shL), SK.shorts]].concat(leg ? [[outline(near.sh, shS), SK.shorts]] : []));
     shade(ctx, near.th, shL, 0.2); if (leg) shade(ctx, near.sh, shS, 0.2);
     rim(ctx, outline(near.th, shL)); if (leg) rim(ctx, outline(near.sh, shS));
