@@ -251,5 +251,17 @@ t('פלאנק גבוה — על ידיים ישרות', A.classify('פלאנק �
 
 t('סיבוב חזה בישיבה עם מקל — בישיבה, לא מתיחה בעמידה', A.classify('סיבוב חזה בישיבה עם מקל', 'mob', 'other').p, 'trotseat');
 t('סיבוב גו בישיבה בלי מקל נשאר טוויסט', A.classify('סיבוב גו בישיבה').p, 'twist');
+console.log('=== כל תרגיל מכל זווית (דצמבר 2026) ===');
+{ const bad = [], seenV = {};
+  X.ALL.forEach(x => { const c = A.classify(x.n, x.m, x.e); if (!c) return; const k = c.p + (c.v || '') + c.e; if (seenV[k]) return; seenV[k] = 1;
+    const s = A._build(c, x.n);
+    ['side', 'front', 'back', 'side2'].forEach(v => { for (let i = 0; i <= 10; i++) { const b = A._vframe(s, i / 10, v);
+      if (Object.keys(b).some(j => !b[j] || !isFinite(b[j][0]) || !isFinite(b[j][1]))) { bad.push(x.n + ' / ' + v); break; } } }); });
+  t('כל התנועות מצוירות מכל ארבע הזוויות בלי ערכים שבורים', bad, []); }
+{ const s = A._build(A.classify('סקוואט גבי'), 'סקוואט גבי'), top = A._vframe(s, 0.02, 'front'), bot = A._vframe(s, 0.5, 'front');
+  t('סקוואט מלפנים: האגן יורד והברכיים נשארות מעל כפות הרגליים', bot.hc[1] - top.hc[1] > 30 && Math.abs(bot.knee1[0] - bot.ank1[0]) < 12, true); }
+{ const s = A._build(A.classify('הרחקות צד במשקולות'), 'הרחקות צד במשקולות'), up = A._vframe(s, 0.5, 'side'), dn = A._vframe(s, 0.02, 'side');
+  t('הרחקות צד מהצד: הזרוע מתקצרת כשהיא עולה אלינו', Math.hypot(up.wr1[0] - up.sh[0], up.wr1[1] - up.sh[1]) < Math.hypot(dn.wr1[0] - dn.sh[0], dn.wr1[1] - dn.sh[1]), true); }
+
 console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);

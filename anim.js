@@ -1799,7 +1799,7 @@
     ctx.restore();
     var am = a1 + d / 2, lp = [j[0] + Math.cos(am) * (R + 15), j[1] + Math.sin(am) * (R + 15)];
     var v = Math.abs(Math.round(val));
-    labs.push({ x: lp[0] * sc + ox, y: lp[1] * sc + oy, jx: j[0] * sc + ox, jy: j[1] * sc + oy, txt: label + ' ' + v + '°', col: col });
+    labs.push({ x: lp[0] * sc + ox, y: lp[1] * Math.abs(sc) + oy, jx: j[0] * sc + ox, jy: j[1] * Math.abs(sc) + oy, txt: label + ' ' + v + '°', col: col });
   }
   function drawLabels(ctx, labs, dpr, W, H) {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2122,7 +2122,206 @@
     ctx.shadowColor = 'rgba(242,140,56,0.9)'; ctx.shadowBlur = 10; ctx.fillStyle = '#FFD2A6';
     ctx.beginPath(); ctx.arc(c[0], c[1], 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
+
+  /* ---------- מצלמה: כל תרגיל מכל זווית ----------
+     דצמבר 2026, לבקשת אראל: "את כל התרגילים מכל זווית". כל תנוחה מורמת
+     לתלת-ממד ומוקרנת מחדש: X קדימה (לאן שהדמות פונה), Y כמו במסך, Z אל
+     המצלמה של מבט הצד (= צד ימין של הדמות).
+     - תרגיל שצויר מהצד: הרגליים ברוחב האגן, הכתפיים ברוחב הכתפיים, הידיים
+       ברוחב האחיזה (מוט רחב, משקולות, ידיים על הרצפה).
+     - תרגיל שצויר מלפנים/מאחור: העומק מחושב מהקיצור — ירך שנראית קצרה
+       פונה קדימה (סקוואט), זרוע קצרה מושטת קדימה (פייס פול), גו קצר נוטה.
+     ציוד שבידיים עובר לזווית החדשה; ספסל, מושב ומוט מתח נבנים מהתנוחה. */
+  var VIEWS = ['side', 'front', 'back', 'side2'];
+  var VIEW_HE = { side: 'מהצד', front: 'מלפנים', back: 'מאחור', side2: 'מהצד השני' };
+  function nativeView(s) { return s.front ? (s.back ? 'back' : 'front') : 'side'; }
+  var GRIPZ = { plate: 40, back: 40, hand: 25, kb: 22, onedb: 4, handle: 24, cable: 24, trxhands: 24, bandfoot: 24, band: 24, bandback: 30, smallplate: 18, wheel: 6, ball: 14, goblet: 8 };
+  function lift(s, b) {
+    var J = {};
+    function P(q, x, z) { return [x == null ? q[0] : x, q[1], z]; }
+    if (!s.front) {
+      var g = GRIPZ[s.hold], onFloor = b.wr1[1] > -16 && !s.hold;
+      var gz = g != null ? g : onFloor ? 28 : SW + 3;
+      J.hc = P(b.hip, null, 0); J.sc = P(b.sh, null, 0); J.head = P(b.head, null, 0);
+      J.hipR = P(b.hip, null, HW); J.hipL = P(b.hip, null, -HW);
+      J.shR = P(b.sh, null, SW); J.shL = P(b.sh, null, -SW);
+      J.kneeR = P(b.knee1, null, HW + 1); J.ankR = P(b.ank1, null, HW); J.toeR = P(b.toe1, null, HW + 2);
+      J.kneeL = P(b.knee2, null, -HW - 1); J.ankL = P(b.ank2, null, -HW); J.toeL = P(b.toe2, null, -HW - 2);
+      J.elbR = P(b.elb1, null, (SW + gz) / 2 + 5); J.wrR = P(b.wr1, null, gz);
+      J.elbL = P(b.elb2, null, -(SW + gz) / 2 - 5); J.wrL = P(b.wr2, null, -gz);
+      return J;
+    }
+    /* מלפנים: x במסך הוא -Z (ימין המסך = שמאל הדמות); מאחור x = +Z */
+    var zs = s.back ? 1 : -1;
+    function dep(a, c, Lr) { var p2 = Math.hypot(c[0] - a[0], c[1] - a[1]); return Math.sqrt(Math.max(0, Lr * Lr - p2 * p2)); }
+    var scX = dep(b.hc, b.sc, L.torso);
+    J.hc = [0, b.hc[1], zs * b.hc[0]]; J.sc = [scX, b.sc[1], zs * b.sc[0]]; J.head = [scX + 3, b.head[1], zs * b.head[0]];
+    [[b.hip, b.knee1, b.ank1, b.toe1, b.sh, b.elb1, b.wr1, 'A'], [b.hip2, b.knee2, b.ank2, b.toe2, b.sh2, b.elb2, b.wr2, 'B']].forEach(function (q) {
+      var kx = dep(q[0], q[1], L.thigh), ax = kx - dep(q[1], q[2], L.shin);
+      var ex = scX + dep(q[4], q[5], L.uarm), wx = ex + dep(q[5], q[6], L.farm);
+      /* צד 1 של הצייר (ימין המסך): מלפנים — שמאל הדמות, מאחור — ימין */
+      var side = (q[7] === 'A') === (zs > 0) ? 'R' : 'L';
+      J['hip' + side] = [0, q[0][1], zs * q[0][0]]; J['knee' + side] = [kx, q[1][1], zs * q[1][0]];
+      J['ank' + side] = [Math.max(-6, ax), q[2][1], zs * q[2][0]]; J['toe' + side] = [Math.max(-6, ax) + 15, q[3][1], zs * q[3][0]];
+      J['sh' + side] = [scX, q[4][1], zs * q[4][0]]; J['elb' + side] = [ex, q[5][1], zs * q[5][0]]; J['wr' + side] = [wx, q[6][1], zs * q[6][0]];
+    });
+    return J;
+  }
+  /* הקרנה לזווית: מחזיר גוף באותו מבנה שהציירים של הצד / של החזית מקבלים */
+  function project(J, view) {
+    if (view === 'side' || view === 'side2') {
+      /* מהצד: הצד הקרוב למצלמה (Z חיובי; בצד השני — שלילי) הוא 1 */
+      var n = view === 'side' ? 'R' : 'L', f = view === 'side' ? 'L' : 'R';
+      function xy(q) { return [q[0], q[1]]; }
+      var dep2 = [-4, -2];
+      return { hip: xy(J.hc), hip2: [J.hc[0] + dep2[0], J.hc[1] + dep2[1]], sh: xy(J.sc), sh2: [J.sc[0] + dep2[0], J.sc[1] + dep2[1]], head: xy(J.head),
+        knee1: xy(J['knee' + n]), ank1: xy(J['ank' + n]), toe1: xy(J['toe' + n]), knee2: xy(J['knee' + f]), ank2: xy(J['ank' + f]), toe2: xy(J['toe' + f]),
+        elb1: xy(J['elb' + n]), wr1: xy(J['wr' + n]), elb2: xy(J['elb' + f]), wr2: xy(J['wr' + f]) };
+    }
+    /* מלפנים: ימין המסך = Z שלילי (שמאל הדמות) = צד 1 של הצייר. מאחור הפוך */
+    var sg = view === 'front' ? -1 : 1, a = view === 'front' ? 'L' : 'R', c = view === 'front' ? 'R' : 'L';
+    function sx(q) { return [sg * q[2], q[1]]; }
+    return { hc: sx(J.hc), sc: sx(J.sc), head: sx(J.head),
+      hip: sx(J['hip' + a]), sh: sx(J['sh' + a]), knee1: sx(J['knee' + a]), ank1: sx(J['ank' + a]), toe1: sx(J['toe' + a]), elb1: sx(J['elb' + a]), wr1: sx(J['wr' + a]),
+      hip2: sx(J['hip' + c]), sh2: sx(J['sh' + c]), knee2: sx(J['knee' + c]), ank2: sx(J['ank' + c]), toe2: sx(J['toe' + c]), elb2: sx(J['elb' + c]), wr2: sx(J['wr' + c]) };
+  }
+  function vframe(s, t, view) { return project(lift(s, frame(s, t)), view); }
+  /* תמיכה שנבנית מהתנוחה: ספסל מתחת לגב, מושב מתחת לאגן, מוט מעל הידיים */
+  function supportOf(s) {
+    if (s.__sup) return s.__sup;
+    var b = frame(s, 0.02), sup = {};
+    if (s.front) {
+      (s.props || []).forEach(function (p) { if (p.k === 'fseat' || p.k === 'fback') sup.seat = -76; if (p.k === 'fbar') sup.bar = p.y; });
+    } else {
+      var hy = b.hip[1], flat = Math.abs(b.sh[1] - b.hip[1]) < 30;
+      var onProp = (s.props || []).some(function (p) { return /bench|seat|pbench|hyper|preacher|legs|ipad/.test(p.k); });
+      if (onProp && flat && hy < -30) sup.bench = hy + 12;
+      else if (onProp && hy < -40 && hy > -100) sup.seat = hy + 10;
+      if (s.ground === false) sup.bar = Math.min(b.wr1[1], b.wr2[1]);
+      (s.props || []).forEach(function (p) { if (p.k === 'hbar' || p.k === 'dipbar') sup.bar = p.y; });
+    }
+    return (s.__sup = sup);
+  }
+  function vbounds(s, view) {
+    s.__vbb = s.__vbb || {};
+    if (s.__vbb[view]) return s.__vbb[view];
+    var xs = [], ys = [];
+    for (var k = 0; k < 24; k++) { var b = vframe(s, k / 24, view); Object.keys(b).forEach(function (j) { xs.push(b[j][0]); ys.push(b[j][1]); }); }
+    var sup = supportOf(s); if (sup.bar != null) ys.push(sup.bar - 10);
+    var minY = Math.min.apply(null, ys) - L.head - 6, maxY = s.ground === false ? Math.max.apply(null, ys) + 10 : Math.max(4, Math.max.apply(null, ys) + 6);
+    var cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, hw = Math.max(70, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2 + 30);
+    return (s.__vbb[view] = { x0: cx - hw, x1: cx + hw, y0: minY, y1: maxY });
+  }
+  function drawView(cv, s, t, fill, lite) {
+    var vw = s.view, fr = vw === 'front' || vw === 'back';
+    var ctx = cv.getContext('2d'), W = cv.width, H = cv.height, bb = vbounds(s, vw);
+    var sc = Math.min(W / (bb.x1 - bb.x0), H / (bb.y1 - bb.y0)) * 0.92;
+    if (!fill) sc = Math.min(sc, (H / 330));
+    var ox = W / 2 - (bb.x0 + bb.x1) / 2 * sc, oy = H / 2 - (bb.y0 + bb.y1) / 2 * sc;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+    studio(cv, ctx, W, H, oy, sc);
+    /* מהצד השני: אותה תמונה במראה (הדמות פונה שמאלה) */
+    function base(c2) { if (vw === 'side2') c2.setTransform(-sc, 0, 0, sc, W - ox, oy); else c2.setTransform(sc, 0, 0, sc, ox, oy); c2.lineCap = 'round'; c2.lineJoin = 'round'; }
+    base(ctx);
+    EFF = effort(s, t);
+    var nb = frame(s, t), J = lift(s, nb), b = project(J, vw === 'side2' ? 'side' : vw);
+    if (vw === 'side2') { /* במראה הצד הקרוב מתחלף */ ['knee', 'ank', 'toe', 'elb', 'wr'].forEach(function (k) { var a = b[k + '1']; b[k + '1'] = b[k + '2']; b[k + '2'] = a; }); }
+    function line(a, c2, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c2[0], c2[1]); ctx.stroke(); }
+    function rect(r, col) { ctx.fillStyle = col; ctx.fillRect(r[0], r[1], r[2], r[3]); }
+    function circ(p, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill(); }
+    function plateV(c) { rect([c[0] - 4, c[1] - 22, 8, 44], '#2A2A2F'); rect([c[0] - 3, c[1] - 21, 2, 42], '#4A4A52'); }
+    function plateS(c, r) { r = r || 22; circ(c, r, '#2A2A2F'); ctx.strokeStyle = '#4A4A52'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(c[0], c[1], r - 3.5, 0, Math.PI * 2); ctx.stroke(); circ(c, 4.5, '#B9B9C0'); }
+    if (s.ground !== false) { line([bb.x0 - 30, 4], [bb.x1 + 30, 4], C.floor, 6); floorShadow(ctx, b); }
+    var sup = supportOf(s), hc = fr ? b.hc : b.hip;
+    /* תמיכה */
+    if (sup.bar != null) line(fr ? [-86, sup.bar] : [hc[0] - 60, sup.bar], fr ? [86, sup.bar] : [hc[0] + 80, sup.bar], C.gear, 7);
+    if (sup.bench != null) {
+      if (fr) { rect([-24, sup.bench, 48, 10], C.pad); line([-16, sup.bench + 8], [-16, 0], C.gear, 6); line([16, sup.bench + 8], [16, 0], C.gear, 6); }
+      else { var xs = [b.hip[0], b.sh[0], b.head[0]], x0 = Math.min.apply(null, xs) - 20, x1 = Math.max.apply(null, xs) + 6; rect([x0, sup.bench, x1 - x0, 10], C.pad); line([x0 + 10, sup.bench], [x0 + 10, 0], C.gear, 6); line([x1 - 10, sup.bench], [x1 - 10, 0], C.gear, 6); }
+    }
+    if (sup.seat != null) {
+      if (fr) { rect([-30, sup.seat, 60, 9], C.gear); line([0, sup.seat], [0, 0], C.gear, 6); }
+      else { rect([hc[0] - 34, sup.seat, 62, 9], C.gear); line([hc[0] - 26, sup.seat], [hc[0] - 26, 0], C.gear, 6); }
+    }
+    /* ציוד ביד: הכל לפי סוג האחיזה, בכל זווית */
+    var h = s.hold, w = b.wr1, w2 = b.wr2, behind = vw === 'back';
+    var BAR = h === 'plate' || h === 'fbarlow' || h === 'fbarshort', BACKBAR = h === 'back' || h === 'fbarback';
+    var DB = h === 'hand' || h === 'hdb' || h === 'enddb' || h === 'fdbv' || h === 'onedb' || h === 'kb';
+    var CAB = h === 'cable' || h === 'xcable' || h === 'latbar' || h === 'facerope' || h === 'handle';
+    function bar(pre) {
+      if (fr) {
+        if (BAR && pre === behind) { line([w[0] + (w[0] > w2[0] ? 26 : -26), w[1]], [w2[0] + (w2[0] > w[0] ? 26 : -26), w2[1]], '#A9A9B0', 4); plateV([w[0] + (w[0] > w2[0] ? 22 : -22), w[1]]); plateV([w2[0] + (w2[0] > w[0] ? 22 : -22), w2[1]]); }
+        if (BACKBAR && pre === !behind) { var y = b.sc[1] + 4; line([-80, y], [80, y], '#A9A9B0', 4); plateV([-74, y]); plateV([74, y]); }
+      } else if (!pre) {
+        if (BAR) plateS(w, s.plateR); if (BACKBAR) plateS([b.sh[0] - 4, b.sh[1] + 2]);
+      }
+    }
+    bar(true);
+    if (CAB && !fr && h !== 'handle') {
+      var an = h === 'latbar' ? [w[0], -330] : h === 'xcable' ? [w[0] - 6, -270] : h === 'facerope' ? [w[0] + 130, b.head[1]] : s.cable ? [s.cable[0], s.cable[1]] : [w[0] + 120, w[1]];
+      line(w, an, C.eq, 2.5); circ(an, 7, C.gear);
+    }
+    if (CAB && fr && h !== 'handle' && pre_cable()) {}
+    function pre_cable() {
+      var an = h === 'latbar' ? [0, -330] : h === 'xcable' ? null : s.cable ? [0, s.cable[1]] : [0, (w[1] + w2[1]) / 2];
+      if (!an) return false;
+      if (vw === 'front') return false;
+      line(w, an, C.eq, 2.5); line(w2, an, C.eq, 2.5); circ(an, 7, C.gear); return true;
+    }
+    /* הגוף */
+    var xr = s.xray && !lite && typeof document !== 'undefined', tg = ctx;
+    if (xr) {
+      var off = cv.__off || (cv.__off = document.createElement('canvas'));
+      if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
+      tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H); base(tg);
+    }
+    if (fr) bodyFrontDraw(tg, b, s.mus || [], vw === 'back'); else bodySide(tg, b, s.mus || []);
+    if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
+    bar(false);
+    if (CAB && fr && vw === 'front' && h !== 'handle') { var an2 = h === 'latbar' ? [0, -330] : s.cable ? [0, s.cable[1]] : [0, (w[1] + w2[1]) / 2 - 10]; line(w, an2, C.eq, 2.5); line(w2, an2, C.eq, 2.5); }
+    if (DB) {
+      [w, w2].forEach(function (q) {
+        if (h === 'kb') { circ([q[0], q[1] + 12], 10, C.eq); return; }
+        if (fr) { rect([q[0] - 2.5, q[1] - 11, 5, 22], '#A9A9B0'); rect([q[0] - 8, q[1] - 15, 16, 7], '#2A2A2F'); rect([q[0] - 8, q[1] + 8, 16, 7], '#2A2A2F'); }
+        else { line([q[0] - 10, q[1]], [q[0] + 10, q[1]], '#A9A9B0', 3.2); rect([q[0] - 16, q[1] - 8, 7, 16], '#2A2A2F'); rect([q[0] + 9, q[1] - 8, 7, 16], '#2A2A2F'); }
+      });
+    }
+    if (h === 'handle') line([w[0] - 8, w[1]], [w2[0] + 8, w2[1]], '#A9A9B0', 4);
+    if (/band/.test(h || '')) { ctx.setLineDash([6, 5]); line(w, b.ank1, BAND, 3); line(w2, b.ank2, BAND, 3); ctx.setLineDash([]); }
+    if (!lite && s.res.length === 2 && !EXPL[s.p]) {
+      var key = '__trail_' + vw;
+      if (!s[key]) {
+        var pts = []; for (var j = 0; j <= 72; j++) { var q = vframe(s, j / 72, vw === 'side2' ? 'side' : vw); pts.push(BAR || DB || CAB || BACKBAR ? (BACKBAR ? (fr ? q.sc : q.sh) : [(q.wr1[0] + q.wr2[0]) / 2, (q.wr1[1] + q.wr2[1]) / 2]) : (fr ? q.hc : q.hip)); }
+        var lo = [1e9, 1e9], hi = [-1e9, -1e9]; pts.forEach(function (p) { lo = [Math.min(lo[0], p[0]), Math.min(lo[1], p[1])]; hi = [Math.max(hi[0], p[0]), Math.max(hi[1], p[1])]; });
+        s[key] = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) > 14 ? pts : [];
+      }
+      var T = s[key];
+      if (T.length) {
+        ctx.save(); ctx.globalAlpha = 0.38; ctx.strokeStyle = MC; ctx.lineWidth = 1.6; ctx.setLineDash([2.5, 4]); ctx.beginPath(); ctx.moveTo(T[0][0], T[0][1]);
+        for (var i = 1; i < T.length; i++) ctx.lineTo(T[i][0], T[i][1]); ctx.stroke(); ctx.setLineDash([]);
+        var cur = BAR || DB || CAB || BACKBAR ? (BACKBAR ? (fr ? b.sc : b.sh) : [(w[0] + w2[0]) / 2, (w[1] + w2[1]) / 2]) : hc;
+        ctx.globalAlpha = 0.95; ctx.shadowColor = 'rgba(242,140,56,0.9)'; ctx.shadowBlur = 10; ctx.fillStyle = '#FFD2A6'; ctx.beginPath(); ctx.arc(cur[0], cur[1], 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    }
+    if (xr) {
+      if (fr) skeletonFront(ctx, b); else skeletonSide(ctx, b);
+      return anState(s, t, angles(nb, s.front, s.ls, s.as));
+    }
+  }
+  /* הצד השני / מאחור של תרגיל שצויר מלפנים: אותו ציור במראה, עם הספסלים
+     והציוד המקוריים. שאר הזוויות — הקרנה מתלת-ממד (drawView) */
   function draw(cv, s, t, fill, lite) {
+    var vw = s.view, nat = nativeView(s);
+    if (!vw || vw === nat) return drawNative(cv, s, t, fill, lite, false);
+    if (nat === 'side' && vw === 'side2') return drawNative(cv, s, t, fill, lite, true);
+    if ((nat === 'front' && vw === 'back') || (nat === 'back' && vw === 'front')) {
+      var ob = s.back; s.back = vw === 'back';
+      try { return drawNative(cv, s, t, fill, lite, true); } finally { s.back = ob; }
+    }
+    LITE = !!lite; PH = t; CURP = s.p; useFig(s.fig || FIG_DEF);
+    return drawView(cv, s, t, fill, lite);
+  }
+  function drawNative(cv, s, t, fill, lite, mir) {
     LITE = !!lite; PH = t; CURP = s.p; useFig(s.fig || FIG_DEF);
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     var bb = s.bb, sc = Math.min(W / (bb.x1 - bb.x0), H / (bb.y1 - bb.y0)) * 0.92;
@@ -2130,7 +2329,8 @@
     var ox = W / 2 - (bb.x0 + bb.x1) / 2 * sc, oy = H / 2 - (bb.y0 + bb.y1) / 2 * sc;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
     studio(cv, ctx, W, H, oy, sc);
-    ctx.setTransform(sc, 0, 0, sc, ox, oy);
+    var msc = mir ? -sc : sc, mox = mir ? W - ox : ox;
+    ctx.setTransform(msc, 0, 0, sc, mox, oy);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     var b = frame(s, t), lw = 9;
     EFF = effort(s, t);
@@ -2205,7 +2405,7 @@
       var off = cv.__off || (cv.__off = document.createElement('canvas'));
       if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
       tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H);
-      tg.setTransform(sc, 0, 0, sc, ox, oy); tg.lineCap = 'round'; tg.lineJoin = 'round';
+      tg.setTransform(msc, 0, 0, sc, mox, oy); tg.lineCap = 'round'; tg.lineJoin = 'round';
     }
     if (s.front) drawFront(tg, b, s, C); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
@@ -2215,7 +2415,7 @@
       if (!xr) return;
       var dpr = W / (cv.clientWidth || W), A = angles(b, s.front, s.ls, s.as);
       if (s.front) skeletonFront(ctx, b); else skeletonSide(ctx, b);
-      anOverlay(ctx, b, s, A, sc, ox, oy, dpr, W, H);
+      anOverlay(ctx, b, s, A, msc, mox, oy, dpr, W, H);
       return anState(s, t, A);
     }
     if (s.front) { frontHolds(ctx, b, s, t, line, rect, circ, plate); return finish(); }
@@ -2390,14 +2590,20 @@
     m: { sk: Object.assign({}, SK0, { skin: '#D99B78', skinFar: '#A26C4E', shirt: '#222428', shirtFar: '#18191C',
                                       shorts: '#3A3D42', shortsFar: '#2A2C31', hair: '#1C1817', hairLine: '#3B312D',
                                       lip: '#7A4A3A', ear: '#C98A68', ink: '#1F2226', rim: 'rgba(214,220,232,.16)' }),
+         /* דצמבר 2026, לבקשת אראל: דמות שרירית יותר — כתף עגולה, דו-ראשי
+            ותלת-ראשי בולטים, אמה, ארבע ראשי ותאומים, חזה וגב רחבים ומותן צר */
          kt: Object.assign({}, KT0, {
-           uarm: [[0, 8.4, 8.4], [0.15, 8.2, 8.6], [0.42, 7.8, 7.1], [0.72, 5.9, 5.6], [1, 4.6, 4.6]],
-           farm: [[0, 5.1, 5.1], [0.2, 6, 5.5], [0.5, 4.8, 4.3], [1, 3, 3]],
-           torso: [[-0.19, 2.5, 5], [-0.12, 7, 12.5], [-0.05, 9.5, 15.5], [0, 10.5, 16.5], [0.12, 11, 14], [0.3, 11.5, 10],
-                   [0.45, 11.5, 11.5], [0.62, 14.5, 14], [0.76, 17.5, 15], [0.9, 14.5, 13.5], [1, 10, 10], [1.06, 6.5, 5.5]],
-           ftorso: [[-0.18, 16, 16], [0, 17.5, 17.5], [0.15, 15.5, 15.5], [0.38, 13.5, 13.5], [0.6, 16.5, 16.5], [0.8, 21, 21],
-                    [0.95, 24.5, 24.5], [1.02, 20.5, 20.5], [1.1, 8, 8]],
-           fuarm: [[0, 8.2, 6.8], [0.3, 8, 6.8], [0.7, 6, 5.5], [1, 4.6, 4.6]] }),
+           uarm: [[0, 10.2, 10.2], [0.12, 10.6, 10.4], [0.3, 9.2, 8.8], [0.52, 9.8, 9.4], [0.76, 7.2, 6.8], [1, 5, 5]],
+           farm: [[0, 6, 6], [0.18, 7.2, 6.4], [0.45, 6.1, 5.2], [0.8, 4.2, 3.8], [1, 3.3, 3.3]],
+           thigh: [[0, 10.8, 10.8], [0.28, 11.8, 10.6], [0.6, 10.2, 8.8], [0.88, 7.6, 6.6], [1, 6.2, 6]],
+           shin:  [[0, 6.2, 6], [0.14, 5.4, 8.4], [0.32, 5, 9.2], [0.56, 4.4, 6.2], [0.85, 3.5, 3.7], [1, 3.3, 3.3]],
+           torso: [[-0.19, 2.5, 5.5], [-0.12, 7.5, 13.5], [-0.05, 10, 16.5], [0, 11, 17.5], [0.12, 11.5, 14.5], [0.3, 11.5, 10.5],
+                   [0.45, 12, 12.5], [0.62, 15.5, 15.5], [0.76, 19.5, 16.5], [0.9, 16, 15], [1, 11, 11], [1.06, 7, 6]],
+           ftorso: [[-0.18, 16.5, 16.5], [0, 18, 18], [0.15, 15.5, 15.5], [0.38, 13.5, 13.5], [0.6, 17.5, 17.5], [0.8, 23, 23],
+                    [0.95, 27, 27], [1.02, 22, 22], [1.1, 8.5, 8.5]],
+           fuarm: [[0, 9.8, 8.2], [0.25, 9.8, 8.4], [0.5, 8.6, 7.6], [0.75, 6.6, 6], [1, 4.9, 4.9]],
+           fthigh: [[0, 11.2, 9.6], [0.3, 11.8, 9.6], [0.7, 9.2, 8], [1, 6.6, 6.2]],
+           fshin:  [[0, 6.4, 6.4], [0.25, 8.4, 7.4], [0.6, 5.4, 4.8], [1, 3.6, 3.6]] }),
          top: [0.12, 1], legs: 'shorts', hair: 'fade', beard: true, tattoo: true },
     f: { sk: Object.assign({}, SK0, { skin: '#B87A56', skinFar: '#86553A', shirt: '#F2F1ED', shirtFar: '#B4B2AC',
                                       shorts: '#3A3D45', shortsFar: '#2A2C32', hair: '#1C1817', hairLine: '#43362F', shoe: '#F3F3F1',
@@ -2405,8 +2611,8 @@
          kt: Object.assign({}, KT0, {
            thigh: [[0, 10.2, 10.4], [0.3, 10.2, 9.4], [0.65, 7.6, 7.1], [0.92, 5.4, 5.2], [1, 5, 5]],
            shin:  [[0, 5, 4.9], [0.15, 4.3, 6], [0.3, 4, 6.4], [0.55, 3.5, 4.6], [0.85, 2.9, 3], [1, 2.8, 2.8]],
-           uarm:  [[0, 7, 7], [0.15, 6.6, 6.8], [0.42, 5.8, 5.5], [0.72, 4.6, 4.4], [1, 3.7, 3.7]],
-           farm:  [[0, 3.9, 3.9], [0.2, 4.4, 4.1], [0.5, 3.7, 3.4], [1, 2.5, 2.5]],
+           uarm:  [[0, 7.8, 7.8], [0.14, 7.6, 7.6], [0.45, 6.6, 6.2], [0.74, 5, 4.8], [1, 3.9, 3.9]],
+           farm:  [[0, 4.4, 4.4], [0.2, 5, 4.6], [0.5, 4, 3.6], [1, 2.6, 2.6]],
            hand:  [[0, 2.6, 2.6], [0.35, 3.8, 3.1], [0.75, 3.4, 2.9], [1, 2.3, 2.2]],
            torso: [[-0.19, 2.5, 6.5], [-0.12, 7.5, 16], [-0.05, 10, 20], [0, 10.8, 20.5], [0.12, 10.2, 15.5], [0.3, 9.2, 8.6],
                    [0.45, 9.8, 9.6], [0.62, 12.5, 11.2], [0.74, 18, 12], [0.84, 16.2, 12], [0.92, 12.5, 11.6], [1, 9.2, 9.2], [1.06, 6, 5]],
@@ -2531,9 +2737,22 @@
     var fa = part(e, w, KT.farm, fr), hv = hand ? unit([hand[0] - w[0], hand[1] - w[1]]) : fa.v;
     return { ua: part(s, e, KT.uarm, fr), fa: fa, hd: part([w[0] - hv[0], w[1] - hv[1]], [w[0] + hv[0] * 9, w[1] + hv[1] * 9], KT.hand, fr) };
   }
+  /* קווי הפרדה בין שרירים — דקים ושקופים, זזים עם הגפה ומראים את העבודה */
+  function defLine(ctx, P, pts, a) {
+    if (LITE) return;
+    ctx.save(); ctx.globalAlpha = a || 0.2; ctx.strokeStyle = SK.line || '#000'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+    ctx.beginPath(); var q = at(P, pts[0][0], pts[0][1]); ctx.moveTo(q[0], q[1]);
+    if (pts.length === 3) { var c = at(P, pts[1][0], pts[1][1]), e = at(P, pts[2][0], pts[2][1]); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]); }
+    else { var e2 = at(P, pts[1][0], pts[1][1]); ctx.lineTo(e2[0], e2[1]); }
+    ctx.stroke(); ctx.restore();
+  }
   function drawLeg(ctx, L2, skin, shoe) {
     group(ctx, [[outline(L2.th), skin], [outline(L2.sh), skin]]);
     shade(ctx, L2.th); shade(ctx, L2.sh);
+    /* ארבע ראשי: קו העדשה החיצונית והטיפה מעל הברך; תאומים: הפיצול */
+    defLine(ctx, L2.th, [[0.18, 5], [0.55, 3.5], [0.9, 1.5]]);
+    defLine(ctx, L2.th, [[0.62, -1], [0.82, 2.5], [0.93, 4.5]], 0.16);
+    defLine(ctx, L2.sh, [[0.12, -4.5], [0.28, -3], [0.5, -1.5]], 0.18);
     var sp = outline(L2.shoe);
     group(ctx, [[sp, shoe]]);
     ctx.save(); ctx.clip(sp); ctx.fillStyle = SK.sole;
@@ -2543,6 +2762,10 @@
   function drawArm(ctx, A, skin, shirt) {
     group(ctx, [[outline(A.ua), skin], [outline(A.fa), skin], [outline(A.hd), skin]]);
     shade(ctx, A.ua); shade(ctx, A.fa);
+    /* כתף: קו הדלתואיד; זרוע: בין הדו-ראשי לתלת-ראשי; אמה: ברכיורדיאליס */
+    defLine(ctx, A.ua, [[0.06, 6.5], [0.22, 2], [0.36, -4]]);
+    defLine(ctx, A.ua, [[0.42, 0.5], [0.85, -0.5]], 0.16);
+    defLine(ctx, A.fa, [[0.06, 3.5], [0.3, 1.5], [0.6, -1]], 0.16);
   }
   function rgba(hex, a) {
     var n = parseInt(hex.slice(1), 16);
@@ -2755,7 +2978,8 @@
   /* back: מבט מאחור — אותו שלד מפרקים, בלי פנים, שרירי הגב מודגשים */
   function bodyFrontDraw(ctx, b, mus, back) {
     var tv = unit([b.sc[0] - b.hc[0], b.sc[1] - b.hc[1]]), n = [-tv[1], tv[0]], nn = [-n[0], -n[1]];
-    var T = frameOf(b.hc, tv, L.torso, n, KT.ftorso);
+    /* גו שנוטה אלינו או מאיתנו נראה קצר יותר (מצלמה מלפנים על תנועה מהצד) */
+    var T = frameOf(b.hc, tv, Math.min(L.torso, Math.max(30, Math.hypot(b.sc[0] - b.hc[0], b.sc[1] - b.hc[1]))), n, KT.ftorso);
     function leg(h, k, a, out) {
       return { th: part(h, k, KT.fthigh, out), sh: part(k, a, KT.fshin, out),
                shoe: part([a[0] - out[0] * 4.5, a[1] - out[1] * 4.5], [a[0] + out[0] * 4.5, a[1] + out[1] * 4.5], KT.fshoe, [k[0] - a[0], k[1] - a[1]]) };
@@ -3063,6 +3287,7 @@
       + 'background:transparent;color:#F2E9DD;font-size:18px;cursor:pointer">×</button></div>'
       + anToggleHtml()
       + '<canvas data-anim="' + esc(name) + '" style="width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:' + BG + '"></canvas>'
+      + camHtml()
       + '<div data-anpanel></div>'
       + musLegend(musclesFor(c))
       + (note ? '<div style="font-size:13.5px;color:#C49A6C;margin-top:10px;line-height:1.55">' + esc(note) + '</div>' : '')
@@ -3074,10 +3299,32 @@
     /* מיד ולא ב-requestAnimationFrame: בלשונית ברקע הוא לא רץ, והחלון
        נשאר ריק. mount מצייר פריים ראשון בעצמו, והלולאה ממשיכה כשנראים. */
     var item = mount(cv, name);
-    if (item) anWire(ov, item);
+    if (item) { anWire(ov, item); camWire(ov, item); }
     document.addEventListener('keydown', escKey);
     return true;
   }
+  /* ---------- כפתורי מצלמה בחלון התרגיל: מהצד, מלפנים, מאחור, מהצד השני ---------- */
+  function camHtml() {
+    var b = 'flex:1;min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid #47372A;background:transparent;color:#F2E9DD;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;';
+    return '<div data-cam role="group" aria-label="זווית מצלמה" style="display:flex;gap:4px;margin:8px 0 2px">'
+      + VIEWS.map(function (v) { return '<button type="button" data-view="' + v + '" style="' + b + '">' + (v === 'side' ? '🎥 ' : '') + VIEW_HE[v] + '</button>'; }).join('') + '</div>';
+  }
+  function setView(item, v) {
+    item.s.view = v === nativeView(item.s) ? null : v;
+    draw(item.cv, item.s, ((performance.now() - T0) / item.s.dur) % 1, false, item.lite);
+  }
+  function camWire(ov, item) {
+    var g = ov.querySelector('[data-cam]'); if (!g) return;
+    function paint() {
+      var cur = item.s.view || nativeView(item.s);
+      g.querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-view') === cur; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.style.background = on ? 'rgba(242,140,56,.16)' : 'transparent'; b.style.borderColor = on ? MC : '#47372A'; });
+    }
+    g.addEventListener('click', function (e) { var b = e.target.closest('button[data-view]'); if (!b) return; setView(item, b.getAttribute('data-view')); paint(); });
+    paint();
+  }
+  /* זווית לקנבס חי מבחוץ (תצוגה מקדימה, דף התרגיל) */
+  function view(cv, v) { var it = LIVE.filter(function (x) { return x.cv === cv; })[0]; if (!it) return false; setView(it, v); return true; }
   /* ---------- מצב ניתוח אנטומי בחלון התרגיל ----------
      כפתור מעבר בין הדמיה רגילה לניתוח: שלד מעל גוף שקוף למחצה, קשתות
      זווית על המפרקים, ובטבלה מתחת — לכל מפרק התנועה, המישור והציר, השרירים
@@ -3519,9 +3766,9 @@
   window.EBAnim = { classify: classify, mount: mount, mountAll: mountAll, has: has, noDemo: noDemo, label: label,
                     open: open, close: close, view: libView, search: search, muscle: muscle, more: more,
                     openLibrary: openLibrary, closeLibrary: closeLibrary, muscles: muscles, MUSCLES: MUS_HE, clipDelete: clipDelete, clipsPublish: clipsPublish, clipsUnpublish: clipsUnpublish, clipsLoad: clipsLoad, clipsSave: clipsSave, clips: clips, blocked: blocked, clipsPurge: clipsPurge, clipsAdd: clipsAdd, libFig: libFig, figure: function (g) { if (FIGS[g]) FIG_DEF = g; return FIG_DEF; },
-                    PATTERNS: P, _frame: frame, _build: build, _draw: draw, _near: libNear, note: noteOf,
+                    PATTERNS: P, _vframe: function (s, t, v) { return vframe(s, t, v); }, _frame: frame, _build: build, _draw: draw, _near: libNear, note: noteOf,
                     /* ניתוח תנועתי לבדיקות: הטבלה, איזה מעבר קונצנטרי, איזו רגל/יד נמדדה וטווח התנועה */
                     analysis: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); if (!s || !s.an) return null;
                       return { kind: s.an[0], conc: s.conc, rows: s.an[3], ls: s.ls, as: s.as, rom: romOf(s), panel: anPanel(s, null) }; },
-                    oppAct: oppAct, analyze: analyze };
+                    oppAct: oppAct, analyze: analyze, view: view, VIEWS: VIEWS, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? nativeView(s) : null; } };
 })();
