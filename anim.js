@@ -148,7 +148,7 @@
     var g = p.side || [];
     var k1 = ik(p.hip, p.f1, L.thigh, L.shin, p.kb, g[0]), k2 = ik(hip2, p.f2, L.thigh, L.shin, p.kb2, g[1]);
     /* ah מהצד — רק הזרוע העליונה: המרפק יוצא הצידה, מחוץ למישור התמונה */
-    var e1 = ik(sh, p.h1, L.uarm * p.ah, L.farm, p.eb, g[2]), e2 = ik(sh2, p.h2, L.uarm * p.ah, L.farm, p.eb2, g[3]);
+    var e1 = ik(sh, p.h1, L.uarm * p.ah, L.farm * p.fs, p.eb, g[2]), e2 = ik(sh2, p.h2, L.uarm * p.ah, L.farm * p.fs, p.eb2, g[3]);
     var out = {
       hip: p.hip, sh: sh, head: hd, hip2: hip2, sh2: sh2,
       knee1: k1.mid, ank1: k1.end, toe1: add(k1.end, dir(p.fa1), L.foot),
@@ -521,6 +521,16 @@
     var A = Object.assign({}, base, { h1: ['s', 60, -42], eb: 'U' }), B = Object.assign({}, base, { h1: ['s', 4, -86], eb: 'U' }),
         C = Object.assign({}, base, { h1: ['s', -80, -6], eb: 'U' });
     return seq([A, B, C, B], 5200); } };
+  /* סיבוב חזה בישיבה עם מקל: יושבים על ספסל, המקל על הכתפיים, האגן נעול
+     ורק הגו מסתובב. מהצד הסיבוב נראה כשהיד הקרובה יוצאת קדימה והרחוקה
+     נסוגה, והמקל מתארך ומתקצר. עד דצמבר 2026 צויר כמתיחה בעמידה */
+  P.trotseat = { he: 'סיבוב חזה בישיבה', fn: function () {
+    /* הזרועות פרושות לצדדים, אל הצופה — ah/fs מקצרים אותן כפי שהן נראות מהצד */
+    var base = { hip: [0, -60], torso: 2, f1: [60, 0], f2: [54, 0], kb: 'R', kb2: 'R', eb: 'D', eb2: 'D', ah: 0.35, fs: 0.5 };
+    var N = Object.assign({}, base, { h1: ['s', -6, -10], h2: ['s', -6, -10] }),
+        L = Object.assign({}, base, { h1: ['s', 18, -10], h2: ['s', -28, -10], head: 4 }),
+        R = Object.assign({}, base, { h1: ['s', -28, -10], h2: ['s', 18, -10], head: 4 });
+    var s = seq([N, L, N, R], 4800); s.hold = 'stick'; s.props = [bench(-46, -58, 70), { k: 'legs', r: [-42, -58, 62, 58] }]; return s; } };
   P.tkneel = { he: 'סיבוב חזה בכריעה', fn: function () {
     var A = quad({ h1: ['s', -16, 84], eb: 'D', h2: [0, 0] }), B = quad({ h1: ['s', 14, -84], eb: 'U', h2: [0, 0] });
     var M = quad({ h1: ['s', -84, 0], eb: 'U', h2: [0, 0] });
@@ -985,6 +995,7 @@
     [/מתיחת רחב גבי/, 'latstretch'],
     [/פתיחת ספר|סיבוב חזה בשכיבה על הצד|מתיחת שינה|פיתול עמוד שדרה בשכיבה|ברצל/, 'openbook'],
     [/סיבוב חזה בכריעה|השחלת מחט/, 'tkneel'],
+    [/סיבוב חזה בישיבה|סיבוב (חזה|גו)[^,]* עם מקל/, 'trotseat'],
     [/מתיחת המסטרינג עם גומייה בשכיבה/, 'lyingham'],
     [/מתיחת המסטרינג בישיבה|מתיחת תאומים עם גומייה בישיבה|החלקת עצב הסיאטיקה/, 'seatedham'],
     [/מתיחת פרפר|מתיחת מקרבים בישיבה|מתיחת אגן בישיבה/, 'fbutterfly'],
@@ -1226,7 +1237,7 @@
     run: ['quads', 'hams', 'calves'], walk: ['quads', 'calves', 'core'], bike: ['quads', 'calves'],
     rower: ['back', 'quads', 'biceps'], jumprope: ['calves'], box: ['shoulders', 'core'], kick: ['glutes', 'core'],
     swim: ['back', 'shoulders'], popup: ['chest', 'triceps', 'quads'], stretchham: ['hams'], stretchquad: ['quads'],
-    stretchhip: ['glutes', 'quads'], stretchup: ['chest', 'shoulders'], childpose: ['back'], circles: ['shoulders'],
+    stretchhip: ['glutes', 'quads'], stretchup: ['chest', 'shoulders'], trotseat: ['abs', 'back'], childpose: ['back'], circles: ['shoulders'],
     hipcar: ['glutes'], catcow: ['back', 'core'], roll: [], sled: ['quads', 'glutes'], ropes: ['shoulders', 'core'],
     throw: ['shoulders', 'core', 'quads'], slam: ['core', 'back'], thruster: ['quads', 'shoulders'],
     clean: ['back', 'glutes', 'quads'], snatch: ['shoulders', 'back', 'glutes'], carryover: ['shoulders', 'core'],
@@ -1328,6 +1339,7 @@
     latstretch: ['str', '', '', [['כתף', 'כפיפה מלאה', 's', 'רחב גבי, טרס גדול'], ['ירך', 'כפיפה', 's', 'המסטרינג']]],
     openbook: ['cyc', '', '', [['עמוד שדרה חזי', 'סיבוב', 't', 'אלכסוניים, זוקפי גו'], ['כתף', 'הרחקה אופקית', 't', 'חזה גדול (נמתח)']]],
     tkneel: ['cyc', '', '', [['עמוד שדרה חזי', 'סיבוב', 't', 'אלכסוניים, מעויינים']]],
+    trotseat: ['cyc', '', '', [['עמוד שדרה חזי', 'סיבוב לסירוגין', 't', 'אלכסוניים חיצוניים ופנימיים, זוקפי גו'], ['אגן', 'נעול', 't', 'עכוז, מקרבי ירך', 'i'], ['כתף', 'מחזיקה את המקל', 's', 'טרפז, מעויינים', 'i']]],
     seatedham: ['str', '', '', [['ירך', 'כפיפה (הטיה מהאגן)', 's', 'המסטרינג']]],
     lyingham: ['str', '', '', [['ירך', 'כפיפה', 's', 'המסטרינג, תאומים']]],
     wallcalf: ['str', '', '', [['קרסול', 'כפיפה גבית', 's', 'תאומים, סולאוס']]],
@@ -2006,6 +2018,11 @@
     function palm(e, q) { var v = unit([q[0] - e[0], q[1] - e[1]]); return [q[0] + v[0] * 5, q[1] + v[1] * 5]; }
     if (h === 'plate') { w = palm(b.elb1, b.wr1); w2 = palm(b.elb2, b.wr2); line([w[0] - 4, w[1]], [w2[0] + 4, w2[1]], C.eqDark, 4); plate(w, s.plateR); }
     else if (h === 'smallplate') plate(w, 11);
+    else if (h === 'stick') {
+      /* מקל באורך כפליים מהאחיזה; מהצד הוא מתקצר ככל שהוא פונה אל הצופה */
+      var mx = (w[0] + w2[0]) / 2, my = (w[1] + w2[1]) / 2;
+      line([mx + (w[0] - mx) * 1.8 - 2, my + (w[1] - my) * 1.8], [mx + (w2[0] - mx) * 1.8 + 2, my + (w2[1] - my) * 1.8], C.eq, 3.5);
+    }
     else if (h === 'back') { plate(add(b.sh, dir(s.res[0].torso - 90), 8)); }
     else if (h === 'hand') { line([w[0] - 10, w[1]], [w[0] + 10, w[1]], '#A9A9B0', 3.2);
       [[w[0] - 16, w[1] - 8], [w[0] + 8, w[1] - 8]].forEach(function (r) { rect([r[0], r[1], 8, 16], '#2A2A2F'); rect([r[0] + 1, r[1] + 1, 2, 14], '#4A4A52'); }); }

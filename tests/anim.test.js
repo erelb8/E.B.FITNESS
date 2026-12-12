@@ -245,5 +245,7 @@ t('פלאנק גבוה — על ידיים ישרות', A.classify('פלאנק �
     worst = Math.max(worst, Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI); }
   t('סיבובי ירך על ארבע: כפיפת ירך לא מעבר ל-140°', worst <= 140, true); }
 
+t('סיבוב חזה בישיבה עם מקל — בישיבה, לא מתיחה בעמידה', A.classify('סיבוב חזה בישיבה עם מקל', 'mob', 'other').p, 'trotseat');
+t('סיבוב גו בישיבה בלי מקל נשאר טוויסט', A.classify('סיבוב גו בישיבה').p, 'twist');
 console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);
