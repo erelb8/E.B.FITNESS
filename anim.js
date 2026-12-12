@@ -198,7 +198,8 @@
     if (v === 'sumo') {
       /* סומו מלפנים: עמידה רחבה, אצבעות החוצה, הברכיים נפתחות בקו הבהונות */
       var sb = { torso: 0, f1: [36, 0], f2: [-36, 0], kb: 'R', kb2: 'L', fa1: 70, fa2: 110, eb: 'D', eb2: 'D' };
-      var arm = eq === 'bar' || eq === 'smith' ? { h1: ['s', 30, -2], h2: ['s', -30, -2] } : { h1: ['s', 6, 84], h2: ['s', -6, 84] };
+      /* משקולת: גובלט מול החזה (ולא תלויה בין הרגליים) */
+      var arm = eq === 'bar' || eq === 'smith' ? { h1: ['s', 30, -2], h2: ['s', -30, -2] } : { h1: ['s', 6, 28], h2: ['s', -6, 28] };
       var SA = Object.assign({}, sb, arm, { hip: [0, -123] }), SB = Object.assign({}, sb, arm, { hip: [0, -76], th: 0.62, shy: -6 });
       var ss = front(seq([SA, SB], 3000)); ss.hold = eq === 'bar' || eq === 'smith' ? 'fbarback' : eq === 'bw' ? null : 'fdbv'; return ss;
     }
@@ -2094,15 +2095,17 @@
   var BARH = { plate: 1, hand: 1, kb: 1, onedb: 1, hdb: 1, fbarshort: 1, fdbv: 1, goblet: 1, smallplate: 1, handle: 1, cable: 1, enddb: 1, fbarlow: 1, latbar: 1, xcable: 1, facerope: 1, trxhands: 1, ball: 1, wheel: 1 };
   function trackOf(s, b) {
     if (s.hold === 'back' || s.hold === 'fbarback' || s.hold === 'bandneck') return b.sh;
-    if (s.__tk === 'w' || BARH[s.hold]) return [(b.wr1[0] + b.wr2[0]) / 2, (b.wr1[1] + b.wr2[1]) / 2];
-    return b[s.__tk || 'hip'];
+    /* יד אחת ולא האמצע בין הידיים: כשהידיים תלויות, האמצע יושב במפשעה */
+    if (s.__tk === 'w' || BARH[s.hold]) return b.wr1;
+    return b[s.__tk || 'sh'];
   }
   function trail(ctx, s, t, b) {
     if (!s.__trail) {
       /* הנקודה שזזה הכי הרבה: עם משקל — המוט/הידיים; בלי — האגן, הכתף או הקרסול */
       if (!BARH[s.hold] && s.hold !== 'back' && s.hold !== 'fbarback') {
-        var best = 'hip', bestD = 0;
-        ['hip', 'sh', 'ank1', 'wr1', 'knee1'].forEach(function (k) {
+        /* לא האגן: נקודה זוהרת וקו מקווקו במפשעה נראו כמו איבר (דצמבר 2026) */
+        var best = 'sh', bestD = 0;
+        ['sh', 'ank1', 'wr1', 'knee1'].forEach(function (k) {
           var lo = [1e9, 1e9], hi = [-1e9, -1e9];
           for (var i = 0; i < 24; i++) { var q = frame(s, i / 24)[k]; lo = [Math.min(lo[0], q[0]), Math.min(lo[1], q[1])]; hi = [Math.max(hi[0], q[0]), Math.max(hi[1], q[1])]; }
           var dd = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]); if (dd > bestD * 1.15) { bestD = dd; best = k; }
@@ -2291,7 +2294,7 @@
     if (!lite && s.res.length === 2 && !EXPL[s.p]) {
       var key = '__trail_' + vw;
       if (!s[key]) {
-        var pts = []; for (var j = 0; j <= 72; j++) { var q = vframe(s, j / 72, vw === 'side2' ? 'side' : vw); pts.push(BAR || DB || CAB || BACKBAR ? (BACKBAR ? (fr ? q.sc : q.sh) : [(q.wr1[0] + q.wr2[0]) / 2, (q.wr1[1] + q.wr2[1]) / 2]) : (fr ? q.hc : q.hip)); }
+        var pts = []; for (var j = 0; j <= 72; j++) { var q = vframe(s, j / 72, vw === 'side2' ? 'side' : vw); pts.push(BAR || DB || CAB || BACKBAR ? (BACKBAR ? (fr ? q.sc : q.sh) : q.wr1) : (fr ? q.sc : q.sh)); }
         var lo = [1e9, 1e9], hi = [-1e9, -1e9]; pts.forEach(function (p) { lo = [Math.min(lo[0], p[0]), Math.min(lo[1], p[1])]; hi = [Math.max(hi[0], p[0]), Math.max(hi[1], p[1])]; });
         s[key] = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) > 14 ? pts : [];
       }
@@ -2299,7 +2302,7 @@
       if (T.length) {
         ctx.save(); ctx.globalAlpha = 0.38; ctx.strokeStyle = MC; ctx.lineWidth = 1.6; ctx.setLineDash([2.5, 4]); ctx.beginPath(); ctx.moveTo(T[0][0], T[0][1]);
         for (var i = 1; i < T.length; i++) ctx.lineTo(T[i][0], T[i][1]); ctx.stroke(); ctx.setLineDash([]);
-        var cur = BAR || DB || CAB || BACKBAR ? (BACKBAR ? (fr ? b.sc : b.sh) : [(w[0] + w2[0]) / 2, (w[1] + w2[1]) / 2]) : hc;
+        var cur = BAR || DB || CAB || BACKBAR ? (BACKBAR ? (fr ? b.sc : b.sh) : w) : (fr ? b.sc : b.sh);
         ctx.globalAlpha = 0.95; ctx.shadowColor = 'rgba(242,140,56,0.9)'; ctx.shadowBlur = 10; ctx.fillStyle = '#FFD2A6'; ctx.beginPath(); ctx.arc(cur[0], cur[1], 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
     }
@@ -2992,7 +2995,8 @@
     var AR = arm(b.sh, b.elb1, b.wr1, n), AL = arm(b.sh2, b.elb2, b.wr2, nn);
 
     drawLeg(ctx, LL, SK.skin, SK.shoe); drawLeg(ctx, LR, SK.skin, SK.shoe);
-    group(ctx, [[outline(T), SK.skin]]);
+    /* גם הגו בצבע עור נגמר ישר במפשעה, באותו גובה כמו המכנסיים */
+    group(ctx, [[outline(T, { t0: -0.15, capA: false }), SK.skin]]);
     var leg = FIG.legs === 'leggings';
     var shirt = { t0: FIG.top[0] + 0.02, t1: 1.0, g: 0.9, capA: false, capB: false };
     group(ctx, [[outline(T, shirt), SK.shirt]]);
@@ -3000,12 +3004,14 @@
     /* קו צוואר: גופייה — מחשוף עגול; טופ ספורט — רחב ונמוך */
     var nc = at(T, 1.0, 0), fem = FIG.hair === 'pony'; ctx.beginPath(); ctx.ellipse(nc[0], nc[1], fem ? 11 : 8.5, fem ? 7.5 : 5.5, Math.atan2(n[1], n[0]), 0, Math.PI);
     ctx.fillStyle = SK.skin; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.2; ctx.stroke();
-    var shT = { t0: -0.2, t1: leg ? 0.15 : 0.2, g: leg ? 0.6 : 1.1, capB: false },
+    /* תחתית המכנסיים במפשעה ישרה (capA: false) — עם קצה מעוגל, כשהירכיים
+       מתקצרות (סקוואט מלפנים) נוצרה בליטה עגולה בין הרגליים */
+    var shT = { t0: -0.15, t1: leg ? 0.15 : 0.2, g: leg ? 0.6 : 1.1, capA: false, capB: false },
         shL = { t0: -0.02, t1: leg ? 1.04 : 0.42, g: leg ? 0.4 : 1, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
     group(ctx, [[outline(T, shT), SK.shorts], [outline(LR.th, shL), SK.shorts], [outline(LL.th, shL), SK.shorts]]
       .concat(leg ? [[outline(LR.sh, shS), SK.shorts], [outline(LL.sh, shS), SK.shorts]] : []));
     /* קו אמצע בין שתי הרגליים של המכנסיים */
-    seg(ctx, at(T, 0.06, 0), at(T, -0.17, 0), SK.line, 1.2);
+    /* בלי קו אמצע במפשעה — יחד עם ההדגשה הכתומה הוא יצר צורה לא רצויה (דצמבר 2026) */
     /* בטן חשופה (טופ ספורט): קו אמצע וקווי אלכסון עדינים — בטן מעוצבת */
     if (back && !LITE) {
       /* עמוד השדרה וקו השכמות דרך החולצה */
@@ -3035,12 +3041,13 @@
     });
     else mus.forEach(function (k, i) {
       var al = A(i);
-      if (k === 'quads') both(function (Lg) { paint(ctx, lens(Lg.th, 0, 0.14, 0.9, 0.62), al); });
-      else if (k === 'hams') both(function (Lg) { paint(ctx, lens(Lg.th, -1, 0.15, 0.85, 0.4), al * 0.7); });
+      if (k === 'quads') both(function (Lg) { paint(ctx, lens(Lg.th, 0, 0.3, 0.9, 0.6), al); });
+      else if (k === 'hams') { /* מלפנים לא רואים את ההמסטרינג — ההדגשה בצד הפנימי של הירך נראתה במפשעה */ }
       else if (k === 'calves') both(function (Lg) { paint(ctx, lens(Lg.sh, 1, 0.08, 0.56, 0.35), al); paint(ctx, lens(Lg.sh, -1, 0.08, 0.56, 0.35), al); });
-      else if (k === 'glutes') { paint(ctx, lens(T, 1, -0.16, 0.2, 0.22), al); paint(ctx, lens(T, -1, -0.16, 0.2, 0.22), al); }
+      else if (k === 'glutes') { /* מלפנים לא רואים את העכוז — בלי הדגשה באגן */ }
       else if (k === 'chest') { ell(at(T, 0.8, 9.5), 8.5, 6.2, al); ell(at(T, 0.8, -9.5), 8.5, 6.2, al); }
-      else if (k === 'core') ell(at(T, 0.36, 0), 6.5, 16, al);
+      /* בטן: שני טורי הישר הבטני בגובה הטבור ומעליו — לא אליפסה אחת צרה מעל המפשעה */
+      else if (k === 'core') { ell(at(T, 0.5, 4.2), 3.6, 9, al); ell(at(T, 0.5, -4.2), 3.6, 9, al); }
       else if (k === 'back') { paint(ctx, lens(T, 1, 0.45, 0.92, 0.22), al); paint(ctx, lens(T, -1, 0.45, 0.92, 0.22), al); }
     });
 
