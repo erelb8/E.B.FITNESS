@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v301';
+  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v302';
 
   var BUCKET = 'videos';
   var MAX    = 50 * 1024 * 1024;
@@ -190,7 +190,7 @@
     }
     if (window.EBAnim && EBAnim.has(k)) {
       h += '<div class="card" style="padding:12px;margin-top:10px;display:flex;gap:12px;align-items:center">'
-        + '<canvas data-anim="' + esc(k) + '" style="width:120px;height:120px;flex:none;border-radius:10px;background:#1C150F"></canvas>'
+        + '<canvas data-anim="' + esc(k) + '" style="width:120px;height:120px;flex:none;border-radius:10px;background:#1E1E24"></canvas>'
         + '<div style="font-size:12.5px;line-height:1.6"><b>הדמיה אוטומטית</b><br><span class="muted">'
         + (g || own ? 'מוצגת רק למתאמנים שאין להם סרטון.' : 'זה מה שהמתאמן רואה עכשיו, כל עוד אין סרטון.') + '</span></div></div>';
     }

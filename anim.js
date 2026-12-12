@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v301';
+  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v302';
 
   var L = { shin: 62, thigh: 64, torso: 78, uarm: 46, farm: 42, neck: 9, head: 15, foot: 17 };
   var ARM = L.uarm + L.farm;
@@ -1128,7 +1128,10 @@
   function muscles(name) { var c = classify(name); return c ? musclesFor(c) : []; }
 
   /* ---------- ציור ---------- */
-  var C = { body: '#F2E9DD', far: '#8A7B6C', line: '#C9B9A6', eq: '#C49A6C', eqDark: '#8E6A45', gear: '#5E4A39', pad: '#3B2E24', floor: '#47372A', water: 'rgba(90,150,190,.22)' };
+  /* דצמבר 2026: רקע פחם (#1E1E24) כמו בהדמיות וקטוריות שטוחות, וציוד
+     בגווני פלדה ניטרליים — החום הישן נבלע ברקע החדש והתחרה בשריר הכתום */
+  var BG = '#1E1E24';
+  var C = { body: '#F2E9DD', far: '#8A7B6C', line: '#C9B9A6', eq: '#AEB4BE', eqDark: '#737985', gear: '#4A4E58', pad: '#30333B', floor: '#3A3D46', water: 'rgba(90,150,190,.22)' };
   function build(c) {
     var def = P[c.p]; if (!def) return null;
     var s = def.fn(c.e, c.v);
@@ -1251,7 +1254,7 @@
   }
 
   function draw(cv, s, t, fill, lite) {
-    LITE = !!lite; useFig(s.fig || FIG_DEF);
+    LITE = !!lite; PH = t; useFig(s.fig || FIG_DEF);
     var ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
     var bb = s.bb, sc = Math.min(W / (bb.x1 - bb.x0), H / (bb.y1 - bb.y0)) * 0.92;
     if (!fill) sc = Math.min(sc, (H / 330));   // דמות לא מתנפחת בתבניות קטנות (fill — בסרטון, למלא את המסגרת)
@@ -1387,11 +1390,11 @@
 
      השריר העובד מסומן בצורת השריר עצמו — עדשה כתומה שצמודה לדופן
      הנכונה של האיבר — במקום פס על קו העצם. */
-  var MC = '#E4622F';
+  var MC = '#F28C38';
   var SK = {
-    skin: '#D9A47E', skinFar: '#9C6B4E', line: '#2B1A10',
+    skin: '#D9A47E', skinFar: '#9C6B4E', line: '#131317',
     shirt: '#EFE6D8', shirtFar: '#A99C8C', shorts: '#6E4D34', shortsFar: '#4A3324',
-    shoe: '#EDE3D6', shoeFar: '#9A8B7C', sole: '#3A2C21', hair: '#2E1E14', hairLine: '#6A4A35',
+    shoe: '#EDEDED', shoeFar: '#8E9096', sole: '#2A2B30', hair: '#2E1E14', hairLine: '#6A4A35',
     shade: 'rgba(70,32,12,.24)', lw: 1.5
   };
   var KT = {
@@ -1412,19 +1415,22 @@
              [0.95, 22, 22], [1.02, 19, 19], [1.1, 8, 8]],
     fshoe:  [[0, 3.4, 4.4], [0.5, 4.8, 4.6], [1, 3.4, 4.4]]
   };
-  /* ---------- שתי דמויות: גבר ואישה ----------
-     האישה (נובמבר 2026) לפי מאמנת שביקשה: שיער ארוך חום-בהיר עם קצוות
-     בהירים, אסוף בקוקו באימון, משקפיים דקים, שיזוף בהיר, גוף רזה ומעוצב,
-     סט אימון שחור. דמות מאוירת כללית — בלי פנים מזוהות.
-     הגבר לפי אראל: גוף V (כתפיים רחבות, מותן צר), זרועות מלאות, שיער
-     מתולתל, זקן מלא עם שפם, גופייה שחורה ומכנסיים קצרים כהים. האישה:
-     שחומה, כתפיים צרות יותר, מותן צר ואגן רחב, גפיים דקות, קוקו ארוך
-     חום, טופ ספורט שחור עם בטן חשופה וטייץ חום. רק הצבעים, הפרופילים,
-     הבגדים והשיער שונים — התנועה (IK) זהה. */
+  /* ---------- שתי דמויות קבועות: גבר ואישה ----------
+     דצמבר 2026, לפי מפרט הדמויות של אראל:
+     הגבר — אראל עצמו: עור שזוף חם #D99B78, פייד קצר בצדדים ותלתלים
+     צפופים עם נפח למעלה שנופלים מעט קדימה למצח, גבות עבות, זקן צרפתי
+     (שפם מחובר לזקן סנטר צפוף, קו לסת מוגדר וזיפים עדינים בלחיים),
+     גוף V עם כתפיים רחבות, קעקוע כהה קטן על האמה החיצונית השמאלית
+     וקעקוע כהה על הזרוע הפנימית הימנית, גופייה #222428, מכנסיים קצרים
+     #3A3D42 ונעלי ספורט.
+     האישה — מתאמנת שחומה #B87A56: שיער כהה אסוף בקוקו גבוה שנופל עם
+     הכובד ומתנדנד קלות עם הראש, טופ ספורט לבן, טייץ אפור כהה, גוף
+     אתלטי. רק הצבעים, הפרופילים, הבגדים והשיער שונים — התנועה (IK) זהה. */
   var SK0 = SK, KT0 = KT;
   var FIGS = {
-    m: { sk: Object.assign({}, SK0, { skin: '#C78B62', skinFar: '#8D5E40', shirt: '#26262A', shirtFar: '#17171A',
-                                      shorts: '#3B3B42', shortsFar: '#26262B', hair: '#1B120C', hairLine: '#3A2617' }),
+    m: { sk: Object.assign({}, SK0, { skin: '#D99B78', skinFar: '#A26C4E', shirt: '#222428', shirtFar: '#18191C',
+                                      shorts: '#3A3D42', shortsFar: '#2A2C31', hair: '#1C1817', hairLine: '#3B312D',
+                                      lip: '#7A4A3A', ear: '#C98A68', ink: '#1F2226', rim: 'rgba(214,220,232,.16)' }),
          kt: Object.assign({}, KT0, {
            uarm: [[0, 8.4, 8.4], [0.15, 8.2, 8.6], [0.42, 7.8, 7.1], [0.72, 5.9, 5.6], [1, 4.6, 4.6]],
            farm: [[0, 5.1, 5.1], [0.2, 6, 5.5], [0.5, 4.8, 4.3], [1, 3, 3]],
@@ -1433,10 +1439,10 @@
            ftorso: [[-0.18, 16, 16], [0, 17.5, 17.5], [0.15, 15.5, 15.5], [0.38, 13.5, 13.5], [0.6, 16.5, 16.5], [0.8, 21, 21],
                     [0.95, 24.5, 24.5], [1.02, 20.5, 20.5], [1.1, 8, 8]],
            fuarm: [[0, 8.2, 6.8], [0.3, 8, 6.8], [0.7, 6, 5.5], [1, 4.6, 4.6]] }),
-         top: [0.12, 1], legs: 'shorts', hair: 'curly', beard: true },
-    f: { sk: Object.assign({}, SK0, { skin: '#C99169', skinFar: '#916447', shirt: '#17171B', shirtFar: '#0F0F12',
-                                      shorts: '#202026', shortsFar: '#15151A', hair: '#6E4A30', hairLine: '#B08559', shoe: '#F3EDE6',
-                                      glasses: '#2A1E16' }),
+         top: [0.12, 1], legs: 'shorts', hair: 'fade', beard: true, tattoo: true },
+    f: { sk: Object.assign({}, SK0, { skin: '#B87A56', skinFar: '#86553A', shirt: '#F2F1ED', shirtFar: '#B4B2AC',
+                                      shorts: '#3A3D45', shortsFar: '#2A2C32', hair: '#1C1817', hairLine: '#43362F', shoe: '#F3F3F1',
+                                      lip: '#8E4A40', ear: '#A86C4B', tie: '#F28C38', rim: 'rgba(214,220,232,.16)' }),
          kt: Object.assign({}, KT0, {
            thigh: [[0, 10.2, 10.4], [0.3, 10.2, 9.4], [0.65, 7.6, 7.1], [0.92, 5.4, 5.2], [1, 5, 5]],
            shin:  [[0, 5, 4.9], [0.15, 4.3, 6], [0.3, 4, 6.4], [0.55, 3.5, 4.6], [0.85, 2.9, 3], [1, 2.8, 2.8]],
@@ -1451,9 +1457,9 @@
            fuarm:  [[0, 7, 5.8], [0.3, 6.6, 5.6], [0.7, 5, 4.5], [1, 3.8, 3.8]],
            ftorso: [[-0.18, 13.5, 13.5], [-0.06, 19, 19], [0.02, 21, 21], [0.15, 17, 17], [0.38, 11.6, 11.6], [0.6, 13.8, 13.8], [0.8, 17.5, 17.5],
                     [0.95, 18.8, 18.8], [1.02, 16, 16], [1.1, 7, 7]] }),
-         top: [0.6, 1], legs: 'leggings', hair: 'pony', beard: false, glasses: true }
+         top: [0.6, 1], legs: 'leggings', hair: 'pony', beard: false }
   };
-  var FIG = FIGS.m, FIG_DEF = 'm';
+  var FIG = FIGS.m, FIG_DEF = 'm', PH = 0;
   function useFig(g) { FIG = FIGS[g] || FIGS.m; SK = FIG.sk; KT = FIG.kt; }
   function unit(v) { var l = Math.hypot(v[0], v[1]); return l < 0.001 ? [0, 0] : [v[0] / l, v[1] / l]; }
   function ease(x) { return (1 - Math.cos(Math.PI * x)) / 2; }
@@ -1546,7 +1552,7 @@
   }
   function paint(ctx, path, alpha) {
     ctx.globalAlpha = alpha; ctx.fillStyle = MC;
-    if (!LITE) { ctx.shadowColor = 'rgba(255,120,60,0.85)'; ctx.shadowBlur = 7; }   /* השריר העובד זוהר */
+    if (!LITE) { ctx.shadowColor = 'rgba(242,140,56,0.95)'; ctx.shadowBlur = 9; }   /* השריר העובד זוהר */
     ctx.fill(path); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
   }
 
@@ -1578,68 +1584,167 @@
     group(ctx, [[outline(A.ua), skin], [outline(A.fa), skin], [outline(A.hd), skin]]);
     shade(ctx, A.ua); shade(ctx, A.fa);
   }
+  function rgba(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function poly(pts) { var p = new Path2D(); p.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]); p.closePath(); return p; }
+  /* צורה סגורה וחלקה דרך הנקודות (אמצעי קטעים כנקודות מעבר) */
+  function blob(pts) {
+    var n = pts.length, p = new Path2D(), m0 = [(pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2];
+    p.moveTo(m0[0], m0[1]);
+    for (var i = 0; i < n; i++) { var a = pts[i], c = pts[(i + 1) % n]; p.quadraticCurveTo(a[0], a[1], (a[0] + c[0]) / 2, (a[1] + c[1]) / 2); }
+    p.closePath(); return p;
+  }
+  /* קו בהיר דק סביב בגד או שיער כהים — בלעדיו הם נבלעים ברקע הכהה */
+  /* key — גם בתמונה הממוזערת (LITE): גופייה, נפח השיער והקוקו. קו אחד
+     זול; בלעדיו הגופייה הכהה נעלמת ברקע ונשארות רק הזרועות */
+  function rim(ctx, path, key) {
+    if ((LITE && !key) || !SK.rim) return;
+    ctx.strokeStyle = SK.rim; ctx.lineWidth = 1.1; ctx.lineJoin = 'round'; ctx.stroke(path);
+  }
+  /* קוקו: יוצא מאחורי הראש, נופל עם הכובד (גם כשהגוף מתכופף, תלוי או
+     הפוך) ומתנדנד קלות עם התנועה */
+  function ponytail(ctx, B, back, up, swing) {
+    /* כיוון: חצי "אחורה ולמטה" ביחס לראש, חצי כובד — כך הוא תלוי כשעומדים,
+       ושוכב לאורך העורף כשמתכופפים, ולא עובר דרך הפנים */
+    var r = unit([back[0] * 0.6 - up[0] * 0.8, back[1] * 0.6 - up[1] * 0.8]);
+    var g = unit([r[0] * 0.55, r[1] * 0.55 + 0.45]), a = Math.sin(PH * Math.PI * 2) * swing, ca = Math.cos(a), sa = Math.sin(a);
+    g = [g[0] * ca - g[1] * sa, g[0] * sa + g[1] * ca];
+    var c = [B[0] + back[0] * 4 + g[0] * 6 + up[0] * 1.5, B[1] + back[1] * 4 + g[1] * 6 + up[1] * 1.5],
+        e = [B[0] + back[0] * 3 + g[0] * 24, B[1] + back[1] * 3 + g[1] * 24];
+    var N = 14, L1 = [], L2 = [], mid = [];
+    for (var i = 0; i <= N; i++) {
+      var u = i / N, k = 1 - u;
+      var p = [k * k * B[0] + 2 * k * u * c[0] + u * u * e[0], k * k * B[1] + 2 * k * u * c[1] + u * u * e[1]];
+      var d = unit([2 * k * (c[0] - B[0]) + 2 * u * (e[0] - c[0]), 2 * k * (c[1] - B[1]) + 2 * u * (e[1] - c[1])]), nn = [-d[1], d[0]];
+      var w = 3.4 * Math.pow(k, 0.55) * (1 + 0.55 * Math.sin(Math.PI * Math.min(1, u * 1.5))) + 0.7;
+      L1.push([p[0] + nn[0] * w, p[1] + nn[1] * w]); L2.push([p[0] - nn[0] * w, p[1] - nn[1] * w]); mid.push(p);
+    }
+    var tail = blob(L1.concat(L2.reverse()));
+    rim(ctx, tail, true); group(ctx, [[tail, SK.hair]]);
+    if (!LITE) {
+      ctx.strokeStyle = SK.hairLine; ctx.lineWidth = 0.8; ctx.beginPath();
+      for (var j = 2; j < N - 2; j++) { var m = mid[j]; j === 2 ? ctx.moveTo(m[0], m[1]) : ctx.lineTo(m[0], m[1]); }
+      ctx.stroke();
+    }
+    return B;
+  }
   function headSide(ctx, H, sh) {
     var hv = unit([H[0] - sh[0], H[1] - sh[1]]), f = [-hv[1], hv[0]];
     function q(x, y) { return [H[0] + f[0] * x + hv[0] * y, H[1] + f[1] * x + hv[1] * y]; }
+    function Q(a) { return a.map(function (p) { return q(p[0], p[1]); }); }
     var neck = part(q(-2.5, -24), q(-1, -6), KT.neck, f);
-    var sk = q(-1.5, 1.5), skull = new Path2D(); skull.arc(sk[0], sk[1], 14.2, 0, Math.PI * 2);
-    if (FIG.hair === 'pony') {
-      /* קוקו: יוצא מאחורי הראש ונופל אחורה ולמטה, מאחורי הצוואר */
-      var pt = new Path2D(), a0 = q(-11, 9), c1 = q(-30, 12), e1 = q(-27, -10), c2 = q(-31, -26), e2 = q(-21, -30),
-          c3 = q(-22, -14), e3 = q(-17, -2), c4 = q(-16, 4), e4 = q(-12, 2);
-      pt.moveTo(a0[0], a0[1]); pt.quadraticCurveTo(c1[0], c1[1], e1[0], e1[1]); pt.quadraticCurveTo(c2[0], c2[1], e2[0], e2[1]);
-      pt.quadraticCurveTo(c3[0], c3[1], e3[0], e3[1]); pt.quadraticCurveTo(c4[0], c4[1], e4[0], e4[1]); pt.closePath();
-      group(ctx, [[pt, SK.hair]]);
-      if (!LITE) {   /* פרטי שיער — בתמונה ממוזערת לא נראים, ו-clip יקר בטלפון */
-      ctx.strokeStyle = SK.hairLine; ctx.lineWidth = 1.6; ctx.beginPath(); var h1 = q(-20, 2), h2 = q(-24, -16);
-      ctx.moveTo(h1[0], h1[1]); ctx.quadraticCurveTo(q(-25, -6)[0], q(-25, -6)[1], h2[0], h2[1]); ctx.stroke();
-      /* קצוות בהירים */
-      ctx.save(); ctx.clip(pt); ctx.fillStyle = SK.hairLine; ctx.globalAlpha = 0.75;
-      var lo = q(-24, -20); ctx.beginPath(); ctx.ellipse(lo[0], lo[1], 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    var sk = q(-1.5, 1.5), skull = circle(sk, 14.2);
+    var tieAt = null;
+    if (FIG.hair === 'pony') tieAt = ponytail(ctx, q(-12.4, 9.8), [-f[0], -f[1]], hv, 0.1);
+    var face = poly(Q([[-3, 9], [6, 12.5], [12, 8.5], [14.3, 3.2], [13.6, 0.6], [15.4, -2], [17, -3.6],
+      [14.6, -5.2], [14.8, -7.4], [13.8, -8.8], [14.3, -10.8], [11.5, -13.8], [4, -12.6], [-2.5, -6.5], [-5, 2]]));
+    /* הצל של הצוואר לפני הראש — אחרת הוא נצבע גם על הלסת */
+    group(ctx, [[outline(neck), SK.skin]]); shade(ctx, neck, null, 0.15);
+    group(ctx, [[skull, SK.skin], [face, SK.skin]]);
+    var ang = Math.atan2(hv[1], hv[0]);
+    if (FIG.hair === 'fade') {
+      /* פייד: שיער קצר בצדדים ובעורף שמתבהר כלפי מטה (העור נראה דרכו),
+         פאה קצרה מול האוזן */
+      ctx.save(); ctx.clip(circle(sk, 15.2));
+      var gr = ctx.createLinearGradient(q(0, 9)[0], q(0, 9)[1], q(0, -6)[0], q(0, -6)[1]);
+      gr.addColorStop(0, rgba(SK.hair, 0.95)); gr.addColorStop(0.4, rgba(SK.hair, 0.62)); gr.addColorStop(1, rgba(SK.hair, 0.2));
+      ctx.fillStyle = gr;
+      ctx.fill(poly(Q([[10.5, 9.5], [7.6, 7.4], [4.4, 6], [3.4, 2], [3.8, -2.4], [1.4, -2.6], [0.9, 2.2], [-2, 3.8], [-5.6, 2.2],
+        [-7.2, -3], [-11.4, -6.4], [-22, -6], [-22, 26], [16, 26]])));
+      ctx.restore();
+      /* נפח מתולתל למעלה, נופל מעט קדימה למצח. העורף והצדדים קצרים */
+      var top = [[13.2, 9.2], [14.6, 12], [12.8, 15.8], [8.4, 18.6], [2, 20], [-4.4, 19.6], [-9.6, 17.4], [-12.8, 13.4], [-13.6, 9.8],
+                 [-10.6, 8.4], [-4, 8.6], [3, 8.2], [9.4, 8.2]];
+      var items = [[blob(Q(top)), SK.hair]];
+      for (var th = 16; th <= 152; th += 15) {
+        var r = th * Math.PI / 180, rr = th > 140 ? 3 : 3.6;
+        items.push([circle(q(-0.2 + 13 * Math.cos(r), 10 + 9.2 * Math.sin(r)), rr), SK.hair]);
       }
+      items.push([circle(q(13.6, 10.3), 2.8), SK.hair], [circle(q(11.2, 9.2), 2.4), SK.hair]);
+      /* קו בהיר רק על קו המתאר החיצוני: קודם כל הקווים, ואז מילוי שמכסה את הפנימיים */
+      if (LITE) rim(ctx, items[0][0], true); else items.forEach(function (it) { rim(ctx, it[0]); });
+      group(ctx, items);
+      if (!LITE) {
+        ctx.strokeStyle = SK.hairLine; ctx.lineWidth = 0.8;
+        [[8.6, 14.6], [2.4, 16.6], [-4, 15.8], [-9, 12.6], [5, 11.6], [-1.6, 12.4]].forEach(function (c, i) {
+          var p = q(c[0], c[1]); ctx.beginPath(); ctx.arc(p[0], p[1], 1.5, ang + i * 1.3, ang + i * 1.3 + 3.6); ctx.stroke();
+        });
+      }
+    } else {
+      /* שיער חלק אסוף לאחור */
+      ctx.save(); ctx.clip(circle(sk, 15.6));
+      var hp = poly(Q([[10.5, 9.5], [14, 22], [-32, 22], [-32, -12], [-12, -4], [-7, 2], [1, 7.5]]));
+      ctx.fillStyle = SK.hair; ctx.fill(hp);
+      ctx.restore();
+      if (!LITE) {
+        ctx.save(); ctx.clip(hp); rim(ctx, circle(sk, 15.1)); ctx.restore();
+        ctx.strokeStyle = SK.hairLine; ctx.lineWidth = 1;
+        [[[9.6, 10.4], [2, 14.2], [-11, 10.8]], [[7.6, 8.8], [-1, 11.4], [-11.6, 9.4]]].forEach(function (L3) {
+          var a = q(L3[0][0], L3[0][1]), c = q(L3[1][0], L3[1][1]), e = q(L3[2][0], L3[2][1]);
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]); ctx.stroke();
+        });
+      }
+      if (tieAt) seg(ctx, q(-11.8, 11.6), q(-13.2, 8.6), SK.tie || SK.hair, 3.4);   /* גומייה בבסיס הקוקו */
     }
-    var face = new Path2D(), pts = [q(-3, 9), q(6, 12.5), q(12, 8.5), q(14.3, 3.2), q(13.6, 0.6), q(15.4, -2), q(17, -3.6),
-      q(14.6, -5.2), q(14.8, -7.4), q(13.8, -8.8), q(14.3, -10.8), q(11.5, -13.8), q(4, -12.6), q(-2.5, -6.5), q(-5, 2)];
-    face.moveTo(pts[0][0], pts[0][1]); pts.forEach(function (pt) { face.lineTo(pt[0], pt[1]); }); face.closePath();
-    group(ctx, [[outline(neck), SK.skin], [skull, SK.skin], [face, SK.skin]]);
-    shade(ctx, neck, null, 0.15);
-    /* שיער */
-    ctx.save(); var clip = new Path2D(); clip.arc(sk[0], sk[1], 15.6, 0, Math.PI * 2); ctx.clip(clip);
-    var hr = [q(10.5, 9.5), q(14, 22), q(-32, 22), q(-32, -12), q(-12, -6), q(-7, 2), q(1, 7.5)], hp = new Path2D();
-    hp.moveTo(hr[0][0], hr[0][1]); hr.forEach(function (pt) { hp.lineTo(pt[0], pt[1]); }); hp.closePath();
-    ctx.fillStyle = SK.hair; ctx.fill(hp); if (FIG.hair !== 'curly') { ctx.strokeStyle = SK.line; ctx.lineWidth = SK.lw; ctx.stroke(hp); }
-    ctx.restore();
-    if (FIG.hair === 'curly') {
-      /* תלתלים: עיגולים קטנים לאורך קו השיער — קו מתאר רק מבחוץ */
-      var cl = [];
-      for (var th = 35; th <= 205; th += 17) { var r = th * Math.PI / 180; cl.push(circle(q(-1.5 + 14.6 * Math.cos(r), 1.5 + 14.6 * Math.sin(r)), 3.6)); }
-      group(ctx, cl.map(function (c) { return [c, SK.hair]; }));
-    }
-    if (FIG.hair === 'pony') seg(ctx, q(-12.6, 9.6), q(-14.8, 4.8), '#1E140E', 3.2);   /* גומייה בבסיס הקוקו */
     if (FIG.beard) {
-      /* זקן מלא לאורך הלסת והסנטר, ושפם */
-      var bd = [q(-2.6, -2.5), q(2.5, -1.8), q(9, -4.2), q(13.4, -6.4), q(15.2, -8.4), q(14.8, -11.4), q(11.8, -14.6), q(4, -13.6), q(-2.9, -7.2)], bp = new Path2D();
-      bp.moveTo(bd[0][0], bd[0][1]); bd.forEach(function (pt) { bp.lineTo(pt[0], pt[1]); }); bp.closePath();
-      ctx.fillStyle = SK.hair; ctx.globalAlpha = 0.93; ctx.fill(bp); ctx.globalAlpha = 1;
-      seg(ctx, q(11.6, -5.5), q(15.6, -6), SK.hair, 2.6);
+      /* זיפים עדינים בלחי ובלסת */
+      ctx.fillStyle = rgba(SK.hair, 0.26);
+      ctx.fill(blob(Q([[3.6, -1.2], [7.4, -3.2], [11.4, -4.4], [13.4, -9], [13.4, -13.6], [11.6, -14.6], [4, -13.6], [-2.6, -7.4], [-0.8, -4.2], [1.8, -2.2]])));
+      /* קו לסת מוגדר */
+      ctx.fillStyle = rgba(SK.hair, 0.78);
+      ctx.fill(blob(Q([[-2.6, -7.2], [4, -13.6], [11.6, -14.9], [12.8, -12.6], [4.8, -11.6], [-0.4, -6.4]])));
+      /* זקן צרפתי: שפם מחובר לזקן סנטר צפוף */
+      ctx.fillStyle = SK.hair;
+      ctx.fill(blob(Q([[10.6, -6.4], [11.8, -5], [13.8, -4.8], [15.8, -5.7], [15.6, -6.9], [13.6, -6.6], [11.8, -7.5], [11.7, -8.7], [14.2, -9.1],
+        [15.2, -10.6], [14.8, -12.8], [13.1, -15.1], [10.4, -15.6], [8.6, -14], [9.4, -10.2]])));
     }
     /* אוזן, עין, גבה, פה */
-    var ear = q(-2.5, -1.5), ang = Math.atan2(hv[1], hv[0]);
+    var ear = q(-2.5, -1.5);
     ctx.beginPath(); ctx.ellipse(ear[0], ear[1], 4.6, 3, ang, 0, Math.PI * 2);
-    ctx.fillStyle = '#C08B66'; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.fillStyle = SK.ear || '#C08B66'; ctx.fill(); ctx.strokeStyle = rgba(SK.line, 0.7); ctx.lineWidth = 0.8; ctx.stroke();
+    if (!LITE) { ctx.strokeStyle = rgba('#000000', 0.25); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(ear[0], ear[1], 2.4, 1.4, ang, 0.4, 2.6); ctx.stroke(); }
     var eye = q(10.2, 1.2); ctx.fillStyle = SK.line; ctx.beginPath(); ctx.arc(eye[0], eye[1], 1.5, 0, Math.PI * 2); ctx.fill();
-    seg(ctx, q(8, 4.4), q(13.2, 4.8), SK.hair, 1.8);
-    seg(ctx, q(12.4, -8), q(14.2, -7.8), FIG.beard ? '#5A3322' : '#A8463E', FIG.beard ? 1.1 : 1.5);
+    ctx.fillStyle = SK.hair;
+    ctx.fill(FIG.beard ? blob(Q([[7.2, 3.6], [11, 4.4], [14, 4.3], [13.8, 5.7], [10.6, 6], [7.6, 5.3]]))
+                       : blob(Q([[7.8, 4], [11.2, 4.7], [13.8, 4.4], [13.6, 5.3], [10.8, 5.7], [8, 5.1]])));
+    seg(ctx, q(12.6, -7.7), q(14.4, -7.6), SK.lip || '#7A4A3A', FIG.beard ? 1.1 : 1.6);
     if (FIG.hair === 'pony') seg(ctx, q(10, 2.2), q(12.6, 2.9), SK.line, 0.9);   /* ריסים */
-    if (FIG.glasses) {
-      /* משקפיים דקים: עדשה מול העין וזרוע עד האוזן */
-      var lc = q(11.4, 1.2); ctx.strokeStyle = SK.glasses; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(lc[0], lc[1], 3.6, 3.1, ang, 0, Math.PI * 2); ctx.stroke();
-      seg(ctx, q(7.8, 1.8), q(-1.5, 0.5), SK.glasses, 1.1);
-    }
   }
   function circle(c, r) { var p = new Path2D(); p.arc(c[0], c[1], r, 0, Math.PI * 2); return p; }
   function seg(ctx, a, c, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
+
+  /* קעקועים (הגבר): חרב עם נחש לאורך האמה החיצונית השמאלית — היד
+     הקרובה במבט צד — וסימן כהה קטן על הזרוע הפנימית הימנית */
+  function tattooForearm(ctx, A) {
+    if (LITE || !FIG.tattoo) return;
+    var P = A.fa;
+    function pt(t, w) { return at(P, t, w); }
+    function ln(a, c, w) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
+    ctx.save(); ctx.globalAlpha = 0.7; ctx.strokeStyle = SK.ink; ctx.fillStyle = SK.ink; ctx.lineCap = 'round';
+    ln(pt(0.2, 0), pt(0.64, 0), 0.9);
+    ln(pt(0.64, -2.3), pt(0.64, 2.3), 1.1);
+    ln(pt(0.64, 0), pt(0.74, 0), 1.4);
+    var pm = pt(0.775, 0); ctx.beginPath(); ctx.arc(pm[0], pm[1], 0.85, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 0.75; ctx.beginPath();
+    for (var i = 0; i <= 18; i++) { var t = 0.24 + 0.36 * i / 18, p = pt(t, 1.5 * Math.sin(i / 18 * Math.PI * 3)); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+    ctx.stroke();
+    var hd = pt(0.6, 0); ctx.beginPath(); ctx.arc(hd[0], hd[1], 0.75, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function tattooInner(ctx, A, far) {
+    if (LITE || !FIG.tattoo) return;
+    var P = A.ua;
+    ctx.save(); ctx.globalAlpha = far ? 0.55 : 0.75; ctx.strokeStyle = SK.ink; ctx.lineCap = 'round'; ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    for (var i = 0; i <= 14; i++) { var t = 0.48 + 0.3 * i / 14, p = at(P, t, -1.2 + 1.3 * Math.sin(i / 14 * Math.PI * 2.5)); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+    ctx.stroke();
+    var c = at(P, 0.46, -1.4); ctx.beginPath(); ctx.arc(c[0], c[1], 1.1, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  /* בגד כהה מקבל קו בהיר דק (ראו rim) */
+  function isDark(hex) { var n = parseInt(hex.slice(1), 16); return ((n >> 16 & 255) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11) < 90; }
 
   function bodySide(ctx, b, mus) {
     var tv = unit([b.sh[0] - b.hip[0], b.sh[1] - b.hip[1]]), tn = [-tv[1], tv[0]];
@@ -1651,17 +1756,19 @@
     drawLeg(ctx, far, SK.skinFar, SK.shoeFar);
     group(ctx, [[outline(far.th, { t0: 0.04, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capA: false, capB: leg }), SK.shortsFar]]
       .concat(leg ? [[outline(far.sh, { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false }), SK.shortsFar]] : []));
-    drawArm(ctx, farA, SK.skinFar, SK.shirtFar);
+    drawArm(ctx, farA, SK.skinFar, SK.shirtFar); tattooInner(ctx, farA, true);
 
     group(ctx, [[outline(T), SK.skin]]); shade(ctx, T, null, 0.2);
     var shirt = { t0: FIG.top[0], t1: FIG.top[1], g: 0.9, capA: false, capB: false };
     group(ctx, [[outline(T, shirt), SK.shirt]]); shade(ctx, T, shirt, 0.15);
+    if (isDark(SK.shirt)) rim(ctx, outline(T, shirt), true);
 
     drawLeg(ctx, near, SK.skin, SK.shoe);
     var shT = { t0: -0.19, t1: leg ? 0.14 : 0.18, g: leg ? 0.6 : 1.1, capB: false },
         shL = { t0: -0.05, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
     group(ctx, [[outline(T, shT), SK.shorts], [outline(near.th, shL), SK.shorts]].concat(leg ? [[outline(near.sh, shS), SK.shorts]] : []));
     shade(ctx, near.th, shL, 0.2); if (leg) shade(ctx, near.sh, shS, 0.2);
+    rim(ctx, outline(near.th, shL)); if (leg) rim(ctx, outline(near.sh, shS));
 
     var A = function (i) { return i === 0 ? 0.88 : 0.48; };
     mus.forEach(function (k, i) {
@@ -1675,7 +1782,7 @@
     });
 
     headSide(ctx, b.head, b.sh);
-    drawArm(ctx, nearA, SK.skin, SK.shirt);
+    drawArm(ctx, nearA, SK.skin, SK.shirt); tattooForearm(ctx, nearA);
     mus.forEach(function (k, i) {
       if (k === 'shoulders') paint(ctx, lens(nearA.ua, 0, -0.02, 0.42, 0.9), A(i));
       else if (k === 'biceps') paint(ctx, lens(nearA.ua, 1, 0.2, 0.92, 0.55), A(i));
@@ -1703,6 +1810,7 @@
     var leg = FIG.legs === 'leggings';
     var shirt = { t0: FIG.top[0] + 0.02, t1: 1.0, g: 0.9, capA: false, capB: false };
     group(ctx, [[outline(T, shirt), SK.shirt]]);
+    if (isDark(SK.shirt)) rim(ctx, outline(T, shirt), true);
     /* קו צוואר: גופייה — מחשוף עגול; טופ ספורט — רחב ונמוך */
     var nc = at(T, 1.0, 0), fem = FIG.hair === 'pony'; ctx.beginPath(); ctx.ellipse(nc[0], nc[1], fem ? 11 : 8.5, fem ? 7.5 : 5.5, Math.atan2(n[1], n[0]), 0, Math.PI);
     ctx.fillStyle = SK.skin; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.2; ctx.stroke();
@@ -1737,6 +1845,7 @@
     var neck = part(at(T, 1.0, 0), b.head, [[0, 6.5, 6.5], [0.45, 5.6, 5.6], [1, 5.6, 5.6]], n);
     headFront(ctx, b.head, tv, n, neck);
     drawArm(ctx, AL, SK.skin, SK.shirt); drawArm(ctx, AR, SK.skin, SK.shirt);
+    tattooForearm(ctx, AR); tattooInner(ctx, AL, false);
     mus.forEach(function (k, i) {
       var al = A(i);
       [AR, AL].forEach(function (Ar) {
@@ -1748,9 +1857,12 @@
   }
   function headFront(ctx, H, hv, n, neck) {
     function q(x, y) { return [H[0] + n[0] * x + hv[0] * y, H[1] + n[1] * x + hv[1] * y]; }
+    function Q(a) { return a.map(function (p) { return q(p[0], p[1]); }); }
     var ang = Math.atan2(n[1], n[0]);
+    /* קוקו מאחורי הראש — מציץ ליד הצוואר ומתנדנד לצדדים */
+    if (FIG.hair === 'pony') ponytail(ctx, q(0, 11), [-hv[0] * 0.15 + n[0] * 0.25, -hv[1] * 0.15 + n[1] * 0.25], hv, 0.3);
     [-1, 1].forEach(function (sd) { var e = q(12.6 * sd, -1); ctx.beginPath(); ctx.ellipse(e[0], e[1], 2.8, 4.4, ang, 0, Math.PI * 2);
-      ctx.fillStyle = '#C08B66'; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.1; ctx.stroke(); });
+      ctx.fillStyle = SK.ear || '#C08B66'; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.1; ctx.stroke(); });
     var hd = new Path2D(), pts = [];
     for (var i = 0; i < 28; i++) {
       var a = i / 28 * Math.PI * 2, x = Math.cos(a) * 12.6, y = Math.sin(a) * 15;
@@ -1758,38 +1870,43 @@
       pts.push(q(x, y + 0.5));
     }
     hd.moveTo(pts[0][0], pts[0][1]); pts.forEach(function (p) { hd.lineTo(p[0], p[1]); }); hd.closePath();
-    group(ctx, [[outline(neck), SK.skin], [hd, SK.skin]]);
-    shade(ctx, neck, null, 0.6);
+    group(ctx, [[outline(neck), SK.skin]]); shade(ctx, neck, null, 0.6);
+    group(ctx, [[hd, SK.skin]]);
     ctx.save(); ctx.clip(hd);
-    var hr = FIG.hair === 'pony'
-      ? [q(-20, -14), q(-12.4, -9), q(-11.4, 3), q(-4, 8.6), q(4, 8.6), q(11.4, 3), q(12.4, -9), q(20, -14), q(20, 30), q(-20, 30)]
-      : [q(-20, 0), q(-12.2, 1), q(-10, 8), q(0, 10.2), q(10, 8), q(12.2, 1), q(20, 0), q(20, 30), q(-20, 30)], hp = new Path2D();
-    hp.moveTo(hr[0][0], hr[0][1]); hr.forEach(function (p) { hp.lineTo(p[0], p[1]); }); hp.closePath();
-    ctx.fillStyle = SK.hair; ctx.fill(hp);
+    if (FIG.hair === 'fade') {
+      /* פייד: הצדדים קצרים ושקופים למחצה, הנפח למעלה */
+      ctx.fillStyle = rgba(SK.hair, 0.5);
+      ctx.fill(poly(Q([[-20, -1], [-12.4, -1], [-10.6, 7.6], [0, 9.6], [10.6, 7.6], [12.4, -1], [20, -1], [20, 30], [-20, 30]])));
+      ctx.fillStyle = SK.hair; ctx.fill(poly(Q([[-11, 8.4], [-6, 9.4], [0, 8.6], [6, 9.4], [11, 8.4], [11.6, 30], [-11.6, 30]])));
+    } else {
+      ctx.fillStyle = SK.hair;
+      ctx.fill(poly(Q([[-20, -14], [-12.4, -9], [-11.4, 3], [-4, 8.6], [4, 8.6], [11.4, 3], [12.4, -9], [20, -14], [20, 30], [-20, 30]])));
+    }
     if (FIG.beard) {
-      var bd = [q(-12.6, -1), q(-12.8, -6), q(-8.5, -13), q(0, -15.8), q(8.5, -13), q(12.8, -6), q(12.6, -1), q(9, -5), q(4, -6.3), q(-4, -6.3), q(-9, -5)], bp = new Path2D();
-      bp.moveTo(bd[0][0], bd[0][1]); bd.forEach(function (p) { bp.lineTo(p[0], p[1]); }); bp.closePath();
-      ctx.globalAlpha = 0.93; ctx.fill(bp); ctx.globalAlpha = 1;
+      ctx.fillStyle = rgba(SK.hair, 0.26);   /* זיפים בלחיים */
+      ctx.fill(poly(Q([[-12.6, -1], [-12.8, -6], [-8.5, -13], [0, -15.8], [8.5, -13], [12.8, -6], [12.6, -1], [9, -5], [4, -6.3], [-4, -6.3], [-9, -5]])));
+      ctx.fillStyle = rgba(SK.hair, 0.75);   /* קו לסת */
+      ctx.fill(poly(Q([[-11.6, -7.6], [-8, -13.4], [0, -16], [8, -13.4], [11.6, -7.6], [7.4, -11.6], [0, -13.4], [-7.4, -11.6]])));
+      ctx.fillStyle = SK.hair;   /* זקן צרפתי: שפם וזקן סנטר */
+      ctx.fill(blob(Q([[-5.4, -5.2], [0, -4.8], [5.4, -5.2], [6, -7.2], [4.6, -11.6], [2.6, -15.4], [0, -16.4], [-2.6, -15.4], [-4.6, -11.6], [-6, -7.2]])));
     }
     ctx.restore();
-    if (FIG.hair === 'curly') {
+    if (FIG.hair === 'fade') {
       var cl = [];
-      for (var th = 15; th <= 165; th += 15) { var r = th * Math.PI / 180; cl.push(circle(q(Math.cos(r) * 12.4, Math.sin(r) * 14.2 + 1.5), 3.7)); }
-      group(ctx, cl.map(function (c) { return [c, SK.hair]; }));
+      for (var th = 20; th <= 160; th += 14) { var r = th * Math.PI / 180; cl.push([circle(q(Math.cos(r) * 11.8, Math.sin(r) * 13.4 + 3.4), th < 30 || th > 150 ? 3.1 : 3.9), SK.hair]); }
+      cl.push([circle(q(-2.6, 9), 2.7), SK.hair], [circle(q(2.8, 8.6), 2.7), SK.hair]);
+      cl.forEach(function (c) { rim(ctx, c[0]); });
+      group(ctx, cl);
+      ctx.fillStyle = SK.hair; ctx.fill(blob(Q([[-10.6, 10], [-8, 14.6], [0, 16.4], [8, 14.6], [10.6, 10], [0, 9.6]])));
     }
-    if (FIG.hair === 'pony') { var top = q(0, 14.6); group(ctx, [[circle(top, 4.2), SK.hair]]); }
+    if (FIG.hair === 'pony') { var tp = q(0, 14.2); group(ctx, [[circle(tp, 4.2), SK.hair]]); seg(ctx, q(-2.8, 12.4), q(2.8, 12.4), SK.tie || SK.hair, 2.2); }
     [-1, 1].forEach(function (sd) {
       var e = q(4.8 * sd, 0.5); ctx.fillStyle = SK.line; ctx.beginPath(); ctx.arc(e[0], e[1], 1.4, 0, Math.PI * 2); ctx.fill();
-      seg(ctx, q(2.6 * sd, 3.6), q(7.4 * sd, 4), SK.hair, 1.6);
+      seg(ctx, q(2.4 * sd, 3.9), q(7.6 * sd, 4.3), SK.hair, FIG.beard ? 2.1 : 1.6);
     });
-    seg(ctx, q(0, -1.5), q(0.9, -5.2), '#B07A58', 1.2);
-    if (FIG.glasses) {
-      ctx.strokeStyle = SK.glasses; ctx.lineWidth = 1.2;
-      [-1, 1].forEach(function (sd) { var c = q(4.9 * sd, 0.5); ctx.beginPath(); ctx.ellipse(c[0], c[1], 3.7, 3.2, ang, 0, Math.PI * 2); ctx.stroke(); });
-      seg(ctx, q(-1.3, 1), q(1.3, 1), SK.glasses, 1.1);
-    }
-    if (FIG.beard) { seg(ctx, q(-4.6, -6.6), q(4.6, -6.6), SK.hair, 2.8); seg(ctx, q(-2.6, -9.2), q(2.6, -9.2), '#5A3322', 1.2); }
-    else seg(ctx, q(-2.8, -8.8), q(2.8, -8.8), '#A8463E', 1.6);
+    seg(ctx, q(0, -1.5), q(0.9, -5.2), rgba('#000000', 0.22), 1.2);
+    if (FIG.beard) seg(ctx, q(-2.4, -7.6), q(2.4, -7.6), SK.lip || '#7A4A3A', 1.1);
+    else seg(ctx, q(-2.8, -8.8), q(2.8, -8.8), SK.lip || '#A8463E', 1.6);
   }
 
   /* ---------- לולאה אחת לכל הקנבסים ---------- */
@@ -1858,7 +1975,7 @@
       + '<div style="font-size:12px;color:#B8A898">' + esc(P[c.p].he) + (EQ_HE[c.e] ? ' · ' + esc(EQ_HE[c.e]) : '') + '</div></div>'
       + '<button aria-label="סגירה" onclick="EBAnim.close()" style="width:34px;height:34px;border-radius:50%;border:1px solid #47372A;'
       + 'background:transparent;color:#F2E9DD;font-size:18px;cursor:pointer">×</button></div>'
-      + '<canvas data-anim="' + esc(name) + '" style="width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:#1C150F"></canvas>'
+      + '<canvas data-anim="' + esc(name) + '" style="width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:' + BG + '"></canvas>'
       + musLegend(musclesFor(c))
       + (note ? '<div style="font-size:13.5px;color:#C49A6C;margin-top:10px;line-height:1.55">' + esc(note) + '</div>' : '')
       + '<div style="font-size:11.5px;color:#9A8A7C;margin-top:8px;line-height:1.5">הדמיה כללית של התנועה. את הטכניקה המדויקת שלך — המשקל, הטווח והקצב — קובע המאמן.</div>'
@@ -1910,7 +2027,7 @@
       var c = classify(x.n, x.m, x.e), mus = musclesFor(c);
       h += '<button onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(x.n) + '" style="text-align:right;cursor:pointer;'
         + 'background:var(--card,#2A2019);border:1px solid var(--line,#47372A);border-radius:12px;padding:8px;color:inherit;font:inherit">'
-        + '<canvas data-anim="' + esc(x.n) + '" style="width:100%;aspect-ratio:1/1;display:block;border-radius:9px;background:#1C150F"></canvas>'
+        + '<canvas data-anim="' + esc(x.n) + '" style="width:100%;aspect-ratio:1/1;display:block;border-radius:9px;background:' + BG + '"></canvas>'
         + '<div style="font-weight:700;font-size:13px;line-height:1.3;margin-top:7px">' + esc(x.n) + '</div>'
         + '<div style="font-size:11.5px;color:var(--mut,#9A8A7C)">' + esc(P[c.p].he) + (EQ_HE[c.e] ? ' · ' + esc(EQ_HE[c.e]) : '') + '</div>'
         + (mus.length ? '<div style="font-size:11.5px;color:' + MC + ';margin-top:2px">' + mus.slice(0, 2).map(function (k) { return esc(MUS_HE[k]); }).join(' · ') + '</div>' : '')

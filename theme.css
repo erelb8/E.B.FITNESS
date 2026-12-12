@@ -117,7 +117,7 @@ html[data-theme="light"] .thm-rem .main{color:#FFFFFF}
   display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--tx);font:inherit;font-size:14px;font-weight:700}
 .thm-fig i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--or-soft);color:var(--or)}
 .thm-fig i .ico{width:30px;height:30px}
-.thm-cv{display:block;width:96px;height:96px;border-radius:14px;background:var(--or-soft)}
+.thm-cv{display:block;width:96px;height:96px;border-radius:14px;background:#1E1E24}
 .thm-fig.on{border-color:var(--or);box-shadow:0 0 0 2px rgba(var(--or-rgb),.25)}
 .thm-fig em{position:absolute;top:8px;inset-inline-end:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--or);color:var(--ink);font-style:normal}
 .thm-fig em .ico{width:14px;height:14px}
