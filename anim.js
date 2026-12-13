@@ -2303,6 +2303,8 @@
   function build(c, name) {
     var def = P[c.p]; if (!def) return null;
     var s = def.fn(c.e, c.v);
+    /* מכונה אמיתית לתרגילי מכונה — והתנוחה שמתאימה לה */
+    s.mname = name || ''; var mk = machPose(c, s.mname, s);
     if (s.kf.length === 2 && (ECC_FIRST[c.p] || STRENGTH[c.p])) s.dur = Math.max(s.dur, 3400);
     s.res = s.kf.map(function (k) { return resolve(k.p); });
     if (s.via) s.viaRes = resolve(s.via);
@@ -2310,7 +2312,7 @@
        בתבניות שבהן ה-pref של התנוחות סתר את זה (מרפק "הפוך" ברגע
        אחד), המפרק קפץ לצד השני באמצע התנועה. */
     if (def.anat && !s.front) s.res.forEach(function (r) { r.eb = r.eb2 = '+'; r.kb = r.kb2 = '-'; });
-    s.e = c.e; s.p = c.p; s.mus = musclesFor(c);
+    s.e = c.e; s.p = c.p; s.mus = musclesFor(c); s.mach = mk; if (c.alt) s.alt = c.alt;
     /* זווית פתיחה שונה מהזווית שבה התנועה צוירה (ברז כיבוי — מאחור) */
     if (s.view0) s.view = s.view0;
     if (c.e === 'water' && s.water == null) s.water = -104;
@@ -2321,6 +2323,7 @@
     s.strong = s.res.length === 2 && !EXPL[c.p] && !!(ECC_FIRST[c.p] || STRENGTH[c.p] || (s.an && s.an[0] === 'dyn'));
     if (s.strong) s.dur = Math.max(s.dur, 3400);
     s.bb = bounds(s);
+    if (s.mach) s.bb = mExt(s, s.front ? (s.back ? 'back' : 'front') : 'side', s.bb);
     return s;
   }
   /* קצב: בתרגילי כוח הירידה (האקסצנטרית) איטית, העלייה מהירה, ועצירה
@@ -2682,6 +2685,649 @@
     }
     return (s.__p3 = o);
   }
+  /* ---------- מכונות (דצמבר 2026) ----------
+     אראל: "תסדר גם את כל המכונות — תחקור, תבדוק תמונות, תעצב את המכונה
+     לפי זה". עד עכשיו מכונה הייתה כמה קווים: כיסא וקו בפשיטת ברך, שני
+     עמודים בסמית׳, ובעליות עקבים בעמידה — מוט על הכתפיים ובלי מכונה בכלל.
+     כאן כל מכונה בנויה כמו במציאות (לפי תמונות של המכונות עצמן): מסגרת
+     פלדה, ריפוד שחור, ערימת משקולות עם מוטות מנחים, גלגלות וכבל. הכל
+     בתלת-ממד (x קדימה, y למטה, z לצד — חיובי הוא הצד הקרוב למצלמה מהצד),
+     ולכן אותה מכונה נכונה מכל זווית. החלקים הנעים נגזרים מהגוף בכל פריים:
+     הכרית צמודה לרגל, המזחלת לכפות הרגליים, המוט לידיים, והערימה עולה
+     לפי כמה שהכבל או הזרוע זזו. */
+  var MS = { steel: '#8E949F', steelD: '#5F6470', hl: 'rgba(255,255,255,.32)', pad: '#2B2D35', padL: '#5A5D68', edge: 'rgba(8,8,10,.55)', rim: '#454852', rub: '#2C2E35', plate: '#25262C', plateL: '#45474F',
+             rod: '#C8CDD5', cable: '#D9DDE3', pin: '#E0533D', base: '#3A3D46' };
+  /* חלקים: tube (צינור), pad (כרית במישור x-y שפרוסה על z0..z1), roll (גליל
+     ספוג), disc (צלחת), stack (ערימת משקולות), box, cable, pulley, grip */
+  function mT(a, b, w, o) { return Object.assign({ t: 'tube', a: a, b: b, w: w || 7 }, o || {}); }
+  function mPad(a, b, th, z0, z1, o) { return Object.assign({ t: 'pad', a: a, b: b, th: th || 9, z0: z0, z1: z1 }, o || {}); }
+  function mRoll(c, r, z0, z1, o) { return Object.assign({ t: 'roll', c: c, r: r || 7, z0: z0, z1: z1 }, o || {}); }
+  function mDisc(c, r, z, o) { return Object.assign({ t: 'disc', c: c, r: r || 20, z: z || 0 }, o || {}); }
+  function mStack(x0, x1, y0, y1, z0, z1, lift, o) { return Object.assign({ t: 'stack', x0: x0, x1: x1, y0: y0, y1: y1, z0: z0, z1: z1, lift: Math.max(0, Math.min(40, lift || 0)) }, o || {}); }
+  function mBox(x0, x1, y0, y1, z0, z1, col, o) { return Object.assign({ t: 'box', x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z0: z0, z1: z1, col: col || MS.rub }, o || {}); }
+  function mCab(a, b, o) { return Object.assign({ t: 'cable', a: a, b: b }, o || {}); }
+  function mPul(c, r, z, o) { return Object.assign({ t: 'pulley', c: c, r: r || 7, z: z || 0 }, o || {}); }
+  function mGrip(a, b, o) { return Object.assign({ t: 'grip', a: a, b: b }, o || {}); }
+  function v3(x, y, z) { return [x, y, z || 0]; }
+  function mMid(a, b, f) { f = f == null ? 0.5 : f; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * f]; }
+  function u2(a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }
+  /* עמוד מכונה עם ערימת משקולות: שני עמודים, מכסה, ערימה ומוט הרמה */
+  function mTower(x, z, top, lift, o, wide) {
+    var hw = wide || 13, out = []; o = Object.assign({ ghost: true }, o || {});
+    out.push(mT(v3(x - hw, 0, z), v3(x - hw, top, z), 8, o), mT(v3(x + hw, 0, z), v3(x + hw, top, z), 8, o), mT(v3(x - hw - 2, top, z), v3(x + hw + 2, top, z), 8, o));
+    out.push(mStack(x - hw + 5, x + hw - 5, -6, -112, z - 12, z + 12, lift, o));
+    return out;
+  }
+  function mTowerZ(x, z, top, lift, o) {
+    /* אותו עמוד כשהוא פרוס לרוחב (מבט מהצד רואים את העובי שלו) */
+    var out = []; o = Object.assign({ ghost: true }, o || {});
+    out.push(mT(v3(x, 0, z - 13), v3(x, top, z - 13), 8, o), mT(v3(x, 0, z + 13), v3(x, top, z + 13), 8, o), mT(v3(x, top, z - 15), v3(x, top, z + 15), 8, o));
+    out.push(mStack(x - 10, x + 10, -6, -112, z - 9, z + 9, lift, o));
+    return out;
+  }
+  function mBase(x0, x1, z, o) { return [mT(v3(x0, -3, z), v3(x1, -3, z), 7, o), mT(v3(x0, -3, -z), v3(x1, -3, -z), 7, o), mT(v3(x0, -3, -z), v3(x0, -3, z), 7, o), mT(v3(x1, -3, -z), v3(x1, -3, z), 7, o)]; }
+  function mPlates(c, z, r, o) { return [mDisc(c, r || 20, z, o), mDisc(c, r || 20, -z, o)]; }
+
+  /* כמה התנועה הזיזה נקודה ביחס לתנוחת המנוחה — לערימה */
+  function mRange(s, f) {
+    var J0 = mState(s).J0, k = f(J0), lo = k, hi = k;
+    mState(s).Js.forEach(function (J) { var q = f(J); if (q < lo) lo = q; if (q > hi) hi = q; });
+    return [lo, hi];
+  }
+  function mState(s) {
+    if (s.__ms) return s.__ms;
+    var Js = []; for (var i = 0; i < 12; i++) Js.push(lift(s, frame(s, i / 12)));
+    return (s.__ms = { J0: lift(s, frame(s, 0.02)), Js: Js, cache: {} });
+  }
+  function mStat(s, key, f) { var c = mState(s).cache; if (!(key in c)) c[key] = f(); return c[key]; }
+  function mAvg(s, f) { var Js = mState(s).Js, t = 0; Js.forEach(function (J) { t += f(J); }); return t / Js.length; }
+  function dist3(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)); }
+
+  /* --- המכונות עצמן. J — המפרקים בתלת-ממד ברגע הזה --- */
+  var MACH = {};
+  /* סמית׳: כלוב של ארבעה עמודים, שני מוטות מנחים, והמוט נוסע עליהם עם
+     ווים וצלחות. המוט על הכתפיים או בידיים, לפי התרגיל */
+  function smithBar(s, J) {
+    var h = s.hold;
+    if (h === 'back' || h === 'fbarback') return v3(J.sc[0] - 5, J.sc[1] + 1, 0);
+    if (h === 'hipbar') return v3(J.hc[0], J.hc[1] - 13, 0);
+    return v3((J.wrR[0] + J.wrL[0]) / 2, (J.wrR[1] + J.wrL[1]) / 2, 0);
+  }
+  MACH.smith = function (s, J) {
+    var gx = mStat(s, 'gx', function () { return mAvg(s, function (J) { return smithBar(s, J)[0]; }); }), bar = smithBar(s, J), o = [], Z = 64, top = -318;
+    var B = { back: true };
+    [gx - 54, gx + 54].forEach(function (x) { [-Z - 4, Z + 4].forEach(function (z) { o.push(mT(v3(x, -2, z), v3(x, top, z), 8, B)); }); });
+    [-Z - 4, Z + 4].forEach(function (z) { o.push(mT(v3(gx - 58, top, z), v3(gx + 58, top, z), 8, B), mT(v3(gx - 60, -3, z), v3(gx + 60, -3, z), 8, B)); });
+    [gx - 54, gx + 54].forEach(function (x) { o.push(mT(v3(x, top, -Z - 6), v3(x, top, Z + 6), 8, B), mT(v3(x, -3, -Z - 6), v3(x, -3, Z + 6), 7, B)); });
+    /* מוטות מנחים ועצירות בטיחות */
+    var lo = mStat(s, 'lo', function () { return mRange(s, function (J) { return -smithBar(s, J)[1]; })[0]; });
+    [-Z, Z].forEach(function (z) { o.push(mT(v3(gx, -6, z), v3(gx, top + 6, z), 3.5, { col: MS.rod, back: true }));
+      o.push(mBox(gx - 7, gx + 7, -lo + 30, -lo + 36, z - 5, z + 5, MS.steelD, { back: true })); });
+    if (s.hold !== null && s.hold !== undefined || s.p === 'hipthrust') {
+      o.push(mT(v3(bar[0], bar[1], -Z - 22), v3(bar[0], bar[1], Z + 22), 4, { col: '#AEB3BC', fg: true }));
+      [-Z, Z].forEach(function (z) { var sg = z > 0 ? 1 : -1; o.push(mBox(bar[0] - 6, bar[0] + 6, bar[1] - 9, bar[1] + 7, z - 3, z + 3, MS.steelD, { fg: true }));
+        o.push(mDisc(v3(bar[0], bar[1]), 20, z + sg * 12, { fg: true })); });
+    }
+    return o;
+  };
+  /* עליות עקבים בעמידה: מדרגה מתחת לכפות, עמוד עם ערימה מול המתאמן,
+     וזרוע עם שתי כריות כתף שעולה ויורדת עם הכתפיים */
+  MACH.calfstand = function (s, J) {
+    var J0 = mState(s).J0, tx = J0.sc[0] + 96, o = [], up = J0.sc[1] - J.sc[1];
+    var toe = J0.toeR[0];
+    o.push(mBox(-46, tx + 30, -4, 0, -40, 40, MS.base, { back: true }));
+    o.push(mBox(toe - 16, toe + 26, -15, -4, -30, 30, MS.rub, { back: true }), mBox(toe - 16, toe + 26, -15, -13, -30, 30, '#3A3C44', { back: true }));
+    o = o.concat(mTower(tx + 10, 0, -300, up * 1.1, { back: true }));
+    var ay = J.sc[1] - 13;
+    o.push(mBox(tx - 10, tx - 1, ay - 22, ay + 10, -16, 16, MS.steelD, { back: true }));
+    [-24, 24].forEach(function (z) { o.push(mT(v3(tx - 6, ay, z), v3(J.sc[0] - 8, ay, z), 7, { back: true })); });
+    [[6, 30], [-30, -6]].forEach(function (zz) { o.push(mPad(v3(J.sc[0] - 16, J.sc[1] - 8), v3(J.sc[0] + 14, J.sc[1] - 8), 10, zz[0], zz[1], { fg: true })); });
+    [-30, 30].forEach(function (z) { o.push(mGrip(v3(J.sc[0] + 20, J.sc[1] - 12, z), v3(J.sc[0] + 20, J.sc[1] + 6, z))); });
+    return o;
+  };
+  /* עליות עקבים בישיבה: מושב נמוך, משטח לכפות, כרית על הירכיים ליד
+     הברכיים, וזרוע מנוף עם צלחות שמסתובבת סביב ציר מאחור */
+  MACH.calfseat = function (s, J) {
+    var J0 = mState(s).J0, o = [], hip = J0.hc, toe = J0.toeR[0];
+    o = o.concat(mBase(hip[0] - 54, toe + 40, 26, { back: true }));
+    o.push(mPad(v3(hip[0] - 32, hip[1] + 12), v3(hip[0] + 24, hip[1] + 12), 10, -22, 22, { back: true }));
+    o.push(mT(v3(hip[0] - 6, hip[1] + 17, 0), v3(hip[0] - 6, -3, 0), 9, { back: true }));
+    o.push(mBox(toe - 14, toe + 12, -13, -3, -26, 26, MS.rub, { back: true }), mT(v3(toe - 2, -3, 0), v3(toe - 2, -13, 0), 6, { back: true }));
+    /* כרית הברכיים — במרחק קבוע מעל הירך, ליד הברך */
+    function padAt(Jx) { var kn = mMid(Jx.kneeR, Jx.kneeL), d = u2(Jx.hc, kn), nrm = [d[1], -d[0]]; if (nrm[1] > 0) nrm = [-nrm[0], -nrm[1]];
+      return [kn[0] - d[0] * 12 + nrm[0] * 11, kn[1] - d[1] * 12 + nrm[1] * 11]; }
+    var K = padAt(J), K0 = padAt(J0), piv = [hip[0] - 40, -34];
+    var ang = Math.atan2(K[1] - piv[1], K[0] - piv[0]) - Math.atan2(K0[1] - piv[1], K0[0] - piv[0]);
+    function rot(p) { var dx = p[0] - piv[0], dy = p[1] - piv[1], c = Math.cos(ang), sn = Math.sin(ang); return [piv[0] + dx * c - dy * sn, piv[1] + dx * sn + dy * c]; }
+    var beamEnd = rot([toe + 44, -42]), post = rot([K0[0], -42]);
+    [-30, 30].forEach(function (z) { o.push(mT(v3(piv[0], piv[1], z), v3(beamEnd[0], beamEnd[1], z), 8, { back: true })); });
+    o.push(mT(v3(post[0], post[1], 0), v3(K[0], K[1], 0), 8, { back: true }));
+    o.push(mPad(v3(K[0] - 15, K[1]), v3(K[0] + 13, K[1]), 10, -24, 24, { fg: true }));
+    o.push(mT(v3(beamEnd[0], beamEnd[1], -40), v3(beamEnd[0], beamEnd[1], 40), 5, { col: MS.rod, back: true }));
+    o = o.concat(mPlates(v3(beamEnd[0], beamEnd[1]), 34, 19, { back: true }));
+    o.push(mDisc(v3(piv[0], piv[1]), 6, 32, { back: true, col: MS.steelD }));
+    return o;
+  };
+  /* פשיטת ברך: מושב וגב, ידיות ליד האגן, זרוע שהציר שלה בגובה הברך
+     וגליל מול השוק, וערימה מאחורי הגב */
+  function mSeatBack(J0, o, zz, tilt) {
+    var hc = J0.hc, sc = J0.sc, d = u2(hc, sc), n = [-d[1], d[0]];
+    if (n[0] > 0) n = [-n[0], -n[1]];
+    var b0 = [hc[0] + n[0] * 13 + d[0] * 6, hc[1] + n[1] * 13 + d[1] * 6], b1 = [hc[0] + n[0] * 13 + d[0] * (tilt || 74), hc[1] + n[1] * 13 + d[1] * (tilt || 74)];
+    o.push(mPad(v3(b0[0], b0[1]), v3(b1[0], b1[1]), 10, -zz, zz, { back: true }));
+    return [b0, b1];
+  }
+  MACH.legext = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, K0 = J0.kneeR;
+    var seatY = hc[1] + 12;
+    o = o.concat(mBase(hc[0] - 84, K0[0] + 30, 28, { back: true }));
+    o.push(mPad(v3(hc[0] - 30, seatY), v3(K0[0] - 8, seatY), 10, -22, 22, { back: true }));
+    var bk = mSeatBack(J0, o, 21);
+    o.push(mT(v3(hc[0] - 6, seatY + 5), v3(hc[0] - 6, -3), 9, { back: true }), mT(v3(bk[0][0], bk[0][1]), v3(K0[0] - 4, seatY + 6), 6, { back: true }));
+    [-30, 30].forEach(function (z) { o.push(mT(v3(hc[0] - 14, seatY - 6, z), v3(hc[0] + 12, seatY - 6, z), 5, { back: true }), mGrip(v3(hc[0] + 8, seatY - 7, z), v3(hc[0] + 18, seatY - 7, z))); });
+    /* הזרוע: ציר בגובה הברך בצד, הגליל מול השוק מעל הקרסול */
+    var ak = J.ankR, kn = J.kneeR, sd = u2(kn, ak), fw = [sd[1], -sd[0]];
+    if (fw[0] < 0) fw = [-fw[0], -fw[1]];
+    var R = [ak[0] - sd[0] * 4 + fw[0] * 10, ak[1] - sd[1] * 4 + fw[1] * 10];
+    o.push(mDisc(v3(K0[0], K0[1]), 7, 30, { col: MS.steelD, back: true }));
+    o.push(mT(v3(K0[0], K0[1], 30), v3(R[0], R[1], 30), 7, { back: true }), mT(v3(R[0], R[1], 30), v3(R[0], R[1], 20), 6, { back: true }));
+    o.push(mRoll(R, 8, -20, 20, { fg: true }));
+    var a0 = mStat(s, 'a0', function () { return mRange(s, function (J) { return Math.atan2(J.ankR[1] - J.kneeR[1], J.ankR[0] - J.kneeR[0]); }); });
+    var ang = Math.atan2(J.ankR[1] - J.kneeR[1], J.ankR[0] - J.kneeR[0]);
+    o = o.concat(mTower(bk[1][0] - 40, 0, -260, (a0[1] - ang) * 34, { back: true }));
+    o.push(mT(v3(bk[1][0] - 26, -250), v3(bk[1][0], bk[1][1] - 6), 6, { back: true }));
+    return o;
+  };
+  /* כפיפת ברך בשכיבה: ספסל עם שיפוע באגן, ידיות מתחת לראש, ציר בגובה
+     הברך וגליל מאחורי הקרסול */
+  MACH.legcurl = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, sc = J0.sc, K0 = J0.kneeR;
+    var by = Math.max(hc[1], sc[1]) + 12;
+    o = o.concat(mBase(sc[0] - 50, K0[0] + 40, 26, { back: true }));
+    o.push(mPad(v3(sc[0] - 22, sc[1] + 18), v3(hc[0] - 10, hc[1] + 19), 10, -22, 22, { back: true }));
+    o.push(mPad(v3(hc[0] - 12, hc[1] + 17), v3(K0[0] - 10, K0[1] + 15), 10, -22, 22, { back: true }));
+    [sc[0] - 4, K0[0] - 18].forEach(function (x) { o.push(mT(v3(x, by + 4), v3(x, -3), 8, { back: true })); });
+    [-28, 28].forEach(function (z) { o.push(mT(v3(sc[0] - 26, sc[1] + 14, z), v3(sc[0] - 26, sc[1] + 30, z), 5, { back: true }), mGrip(v3(sc[0] - 30, sc[1] + 28, z), v3(sc[0] - 18, sc[1] + 28, z))); });
+    var ak = J.ankR, kn = J.kneeR, sd = u2(kn, ak), bw = [-sd[1], sd[0]];
+    if (bw[1] > 0 || (Math.abs(bw[1]) < 0.3 && bw[0] < 0)) bw = [-bw[0], -bw[1]];
+    var R = [ak[0] - sd[0] * 4 + bw[0] * 10, ak[1] - sd[1] * 4 + bw[1] * 10];
+    o.push(mDisc(v3(K0[0], K0[1]), 7, 30, { col: MS.steelD, back: true }));
+    o.push(mT(v3(K0[0], K0[1], 30), v3(R[0], R[1], 30), 7, { back: true }), mRoll(R, 8, -20, 20, { fg: true }));
+    var a0 = mStat(s, 'a0', function () { return mRange(s, function (J) { return Math.atan2(J.ankR[1] - J.kneeR[1], J.ankR[0] - J.kneeR[0]); }); });
+    var ang = Math.atan2(J.ankR[1] - J.kneeR[1], J.ankR[0] - J.kneeR[0]);
+    o = o.concat(mTower(sc[0] - 66, 0, -230, Math.abs(ang - a0[0]) * 30, { back: true }));
+    return o;
+  };
+  /* כפיפת ברך בישיבה: מושב וגב, כרית שננעלת על הירכיים ליד הברך,
+     וגליל מאחורי השוק */
+  MACH.legcurlseat = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, K0 = J0.kneeR, seatY = hc[1] + 12;
+    o = o.concat(mBase(hc[0] - 84, K0[0] + 30, 28, { back: true }));
+    o.push(mPad(v3(hc[0] - 30, seatY), v3(K0[0] - 6, seatY), 10, -22, 22, { back: true }));
+    var bk = mSeatBack(J0, o, 21);
+    o.push(mT(v3(hc[0] - 6, seatY + 5), v3(hc[0] - 6, -3), 9, { back: true }));
+    var th = [K0[0] - 26, K0[1] - 13];
+    o.push(mPad(v3(th[0] - 14, th[1]), v3(th[0] + 14, th[1]), 9, -22, 22, { fg: true }), mT(v3(th[0], th[1] - 4, 30), v3(K0[0], K0[1], 30), 6, { back: true }));
+    [-30, 30].forEach(function (z) { o.push(mGrip(v3(th[0] - 10, th[1] - 12, z), v3(th[0] + 8, th[1] - 12, z))); });
+    var ak = J.ankR, kn = J.kneeR, sd = u2(kn, ak), bw = [sd[1], -sd[0]];
+    if (bw[0] > 0) bw = [-bw[0], -bw[1]];
+    var R = [ak[0] - sd[0] * 4 + bw[0] * 10, ak[1] - sd[1] * 4 + bw[1] * 10];
+    o.push(mDisc(v3(K0[0], K0[1]), 7, 30, { col: MS.steelD, back: true }));
+    o.push(mT(v3(K0[0], K0[1], 30), v3(R[0], R[1], 30), 7, { back: true }), mRoll(R, 8, -20, 20, { fg: true }));
+    var a0 = mStat(s, 'a0', function () { return mRange(s, function (J) { return Math.atan2(J.ankR[1] - J.kneeR[1], J.ankR[0] - J.kneeR[0]); }); });
+    var ang = Math.atan2(J.ankR[1] - J.kneeR[1], J.ankR[0] - J.kneeR[0]);
+    o = o.concat(mTower(bk[1][0] - 40, 0, -260, Math.abs(ang - a0[1]) * 30, { back: true }));
+    return o;
+  };
+  /* כפיפת ברך בעמידה: עמוד מול המתאמן עם כרית לחזה ולירך, וגליל מאחורי
+     הקרסול של הרגל שעובדת */
+  MACH.legcurlstand = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, K0 = J0.kneeR, fx = hc[0] + 30;
+    o.push(mBox(hc[0] - 40, fx + 50, -4, 0, -34, 34, MS.base, { back: true }));
+    o = o.concat(mTower(fx + 46, 0, -250, Math.abs(Math.atan2(J.ankR[1] - J.kneeR[1], J.ankR[0] - J.kneeR[0]) - Math.atan2(J0.ankR[1] - J0.kneeR[1], J0.ankR[0] - J0.kneeR[0])) * 30, { back: true }));
+    o.push(mPad(v3(fx, hc[1] - 6), v3(fx, hc[1] - 40), 10, -18, 18, { back: true }), mPad(v3(K0[0] + 11, K0[1] - 22), v3(K0[0] + 11, K0[1] - 4), 9, 4, 26, { back: true }));
+    o.push(mT(v3(fx + 6, hc[1] - 20), v3(fx + 34, hc[1] - 20), 7, { back: true }), mT(v3(K0[0] + 16, K0[1] - 12), v3(fx + 34, K0[1] - 12), 6, { back: true }));
+    var ak = J.ankR, kn = J.kneeR, sd = u2(kn, ak), bw = [-sd[1], sd[0]];
+    if (bw[0] > 0) bw = [-bw[0], -bw[1]];
+    var R = [ak[0] - sd[0] * 4 + bw[0] * 10, ak[1] - sd[1] * 4 + bw[1] * 10];
+    o.push(mDisc(v3(K0[0], K0[1]), 7, 30, { col: MS.steelD, back: true }), mT(v3(K0[0], K0[1], 30), v3(R[0], R[1], 30), 7, { back: true }), mRoll(R, 8, 2, 30, { fg: true }));
+    [-24, 24].forEach(function (z) { o.push(mGrip(v3(fx + 4, hc[1] - 72, z), v3(fx + 20, hc[1] - 72, z))); });
+    return o;
+  };
+  /* לחיצת רגליים 45°: מושב נמוך וגב משופע, מזחלת על מסילות באלכסון עם
+     משטח לכפות וצלחות, ומסגרת על הרצפה */
+  MACH.legpress = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, u = [0.7071, -0.7071], v = [0.7071, 0.7071];
+    var F = mMid(J.ankR, J.ankL), c = [F[0] + u[0] * 7, F[1] + u[1] * 7];
+    var F0 = mMid(J0.ankR, J0.ankL), c0 = [F0[0] + u[0] * 7, F0[1] + u[1] * 7];
+    /* משטח הכפות מאונך למסילה, מהעקב ועד מעבר לאצבעות */
+    var pa = [c[0] + v[0] * 18, c[1] + v[1] * 18], pb = [c[0] - v[0] * 32, c[1] - v[1] * 32];
+    var ca = [pa[0] + u[0] * 20, pa[1] + u[1] * 20], cb = [pb[0] + u[0] * 20, pb[1] + u[1] * 20];
+    /* המסילות מתחת למזחלת, במקביל לתנועה */
+    var lo = mStat(s, 'lo', function () { return mRange(s, function (J) { var f = mMid(J.ankR, J.ankL); return f[0]; }); });
+    var Rp = [c0[0] + u[0] * 26 + v[0] * 22, c0[1] + u[1] * 26 + v[1] * 22];
+    var ra = [Rp[0] - u[0] * 70, Rp[1] - u[1] * 70], rb = [Rp[0] + u[0] * 120, Rp[1] + u[1] * 120];
+    o = o.concat(mBase(hc[0] - 70, rb[0] + 16, 44, { back: true }));
+    [-42, 42].forEach(function (z) {
+      o.push(mT(v3(ra[0], ra[1], z), v3(rb[0], rb[1], z), 7, { back: true }), mT(v3(rb[0], rb[1], z), v3(rb[0] + 10, -3, z), 8, { back: true }));
+      o.push(mT(v3(ra[0], ra[1], z), v3(ra[0], -3, z), 7, { back: true }), mT(v3(Rp[0] + 20, Rp[1] - 20, z), v3(Rp[0] + 40, -3, z), 7, { back: true }));
+    });
+    /* המזחלת: משטח, מסגרת מאחוריו וצלחות על הצדדים */
+    o.push(mPad(v3(pa[0], pa[1]), v3(pb[0], pb[1]), 6, -36, 36, { col: '#3A3D46', back: true }));
+    [-38, 38].forEach(function (z) { o.push(mT(v3(pa[0], pa[1], z), v3(ca[0], ca[1], z), 6, { back: true }), mT(v3(pb[0], pb[1], z), v3(cb[0], cb[1], z), 6, { back: true }), mT(v3(ca[0], ca[1], z), v3(cb[0], cb[1], z), 6, { back: true })); });
+    var hn = [c[0] + u[0] * 16 - v[0] * 4, c[1] + u[1] * 16 - v[1] * 4];
+    [-1, 1].forEach(function (sg) { o.push(mT(v3(hn[0], hn[1], sg * 38), v3(hn[0], hn[1], sg * 62), 5, { col: MS.rod, back: true }), mDisc(v3(hn[0], hn[1]), 22, sg * 50, { back: true }), mDisc(v3(hn[0], hn[1]), 22, sg * 56, { back: true })); });
+    /* מושב וגב */
+    var sc = J0.sc, d = u2(hc, sc), nb = [d[1], -d[0]]; if (nb[0] > 0) nb = [-nb[0], -nb[1]];
+    o.push(mPad(v3(hc[0] + nb[0] * 12 + d[0] * 2, hc[1] + nb[1] * 12 + d[1] * 2), v3(hc[0] + nb[0] * 12 + d[0] * 84, hc[1] + nb[1] * 12 + d[1] * 84), 10, -22, 22, { back: true }));
+    o.push(mPad(v3(hc[0] - 6, hc[1] + 12), v3(hc[0] + 32, hc[1] + 8), 10, -22, 22, { back: true }));
+    o.push(mT(v3(hc[0] + 12, hc[1] + 16), v3(hc[0] + 12, -3), 9, { back: true }));
+    var bt = [hc[0] + nb[0] * 18 + d[0] * 70, hc[1] + nb[1] * 18 + d[1] * 70]; o.push(mT(v3(bt[0], bt[1]), v3(bt[0], -3), 8, { back: true }));
+    [-30, 30].forEach(function (z) { o.push(mGrip(v3(hc[0] + 4, hc[1] - 2, z), v3(hc[0] + 20, hc[1] - 2, z))); });
+    return o;
+  };
+  /* פולי עליון: מושב, גלילים מעל הירכיים, עמוד גבוה מול המתאמן עם
+     גלגלת מעל הראש, כבל ומוט רחב עם קצוות כפופים */
+  MACH.pulldown = function (s, J) {
+    var J0 = mState(s).J0, o = [], kn = mMid(J0.kneeR, J0.kneeL), hc = J0.hc, top = -392;
+    var cx = Math.max(kn[0], hc[0] + 30) + 46;
+    var wr = mMid(J.wrR, J.wrL), pul = [hc[0] + 10, top + 12];
+    o = o.concat(mBase(hc[0] - 40, cx + 30, 30, { back: true }));
+    o.push(mPad(v3(hc[0] - 24, hc[1] + 12), v3(hc[0] + 22, hc[1] + 12), 10, -24, 24, { back: true }), mT(v3(hc[0], hc[1] + 17), v3(hc[0], -3), 9, { back: true }), mT(v3(hc[0], -40), v3(cx, -40), 7, { back: true }));
+    var ky = Math.min(J0.kneeR[1], J0.kneeL[1]) - 12;
+    o.push(mT(v3(cx, ky), v3(kn[0] - 4, ky), 6, { back: true }));
+    [[6, 30], [-30, -6]].forEach(function (zz) { o.push(mRoll([kn[0] - 6, ky], 7, zz[0], zz[1], { fg: true })); });
+    var len = dist3(v3(pul[0], pul[1]), wr), l0 = mStat(s, 'l0', function () { return mRange(s, function (J) { return dist3(v3(hc[0] + 10, top + 12), mMid(J.wrR, J.wrL)); }); });
+    o = o.concat(mTower(cx + 4, 0, top, (len - l0[0]) * 0.5, { back: true }));
+    o.push(mT(v3(cx - 6, top), v3(pul[0] - 6, top), 8, { back: true }), mPul(pul, 8, 0, { back: true }));
+    o.push(mCab(v3(pul[0], pul[1]), v3(wr[0], wr[1] - 2, 0), { fg: true }));
+    var zr = Math.max(J.wrR[2], J.wrL[2]) + 16, zl = Math.min(J.wrR[2], J.wrL[2]) - 16;
+    o.push(mT(v3(wr[0], wr[1] - 2, zl + 8), v3(wr[0], wr[1] - 2, zr - 8), 4, { col: '#AEB3BC', fg: true }), mT(v3(wr[0], wr[1] - 2, zr - 8), v3(wr[0], wr[1] + 10, zr + 2), 4, { col: '#AEB3BC', fg: true }), mT(v3(wr[0], wr[1] - 2, zl + 8), v3(wr[0], wr[1] + 10, zl - 2), 4, { col: '#AEB3BC', fg: true }));
+    return o;
+  };
+  /* חתירה בכבל בישיבה: ספסל ארוך ונמוך, משטח משופע לכפות, עמוד עם
+     גלגלת בגובה הידיים, כבל וידית V */
+  MACH.cablerow = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, toe = Math.max(J0.toeR[0], J0.toeL[0]), cx = toe + 56;
+    var wr = mMid(J.wrR, J.wrL), py = mStat(s, 'py', function () { return mAvg(s, function (J) { return (J.wrR[1] + J.wrL[1]) / 2; }); }) + 4, pul = [cx - 12, Math.min(-18, py)];
+    o.push(mPad(v3(hc[0] - 46, hc[1] + 11), v3(toe - 30, hc[1] + 11), 10, -20, 20, { back: true }));
+    o.push(mT(v3(hc[0] - 40, hc[1] + 16), v3(hc[0] - 40, -3), 8, { back: true }), mT(v3(toe - 34, hc[1] + 16), v3(toe - 34, -3), 8, { back: true }), mT(v3(hc[0] - 50, -3), v3(cx + 14, -3), 8, { back: true }));
+    o.push(mPad(v3(toe - 4, -2), v3(toe + 6, -46), 6, -26, 26, { col: MS.rub, back: true }), mT(v3(toe + 4, -6), v3(toe + 20, -30), 5, { back: true }));
+    var len = dist3(v3(pul[0], pul[1]), wr), l0 = mStat(s, 'l0', function () { return mRange(s, function (J) { return dist3(v3(pul[0], pul[1]), mMid(J.wrR, J.wrL)); }); });
+    o = o.concat(mTower(cx + 10, 0, -300, (len - l0[0]) * 0.5, { back: true }));
+    o.push(mPul(pul, 7, 0, { back: true }), mCab(v3(pul[0], pul[1]), v3(wr[0] + 6, wr[1], 0), { fg: true }));
+    o.push(mT(v3(wr[0] + 6, wr[1], 0), v3(wr[0], wr[1], J.wrR[2]), 4, { col: '#AEB3BC', fg: true }), mT(v3(wr[0] + 6, wr[1], 0), v3(wr[0], wr[1], J.wrL[2]), 4, { col: '#AEB3BC', fg: true }));
+    return o;
+  };
+  /* עמוד כבלים כללי: עמוד עם ערימה וגלגלת בגובה העיגון, כבל אל הידית */
+  function cableAnchor(s, J) {
+    var h = s.hold, w = J.wrR;
+    if (s.front) {
+      /* תבנית שצוירה מלפנים: הכבל יוצא הצידה (לרוחב), לא קדימה */
+      var sg = s.back ? -1 : 1, a1 = J[s.back ? 'ankR' : 'ankL'], w1 = J[s.back ? 'wrR' : 'wrL'];
+      if (h === 'anklecable') return v3(a1[0], -6, a1[2] + sg * 90);
+      if (h === 'cable') return v3(w1[0], -4, w1[2] + sg * 60);
+    }
+    if (h === 'facerope') return v3(w[0] + 84, J.head[1], 0);
+    if (h === 'anklecable') return s.cable ? v3(s.cable[0], s.cable[1], 0) : v3(J.ankR[0] - 90, -6, 0);
+    if (h === 'latbar') return v3(w[0], -330, 0);
+    return s.cable ? v3(s.cable[0], s.cable[1], 0) : v3(w[0] + 120, w[1], 0);
+  }
+  MACH.cable = function (s, J, name) {
+    var o = [], h = s.hold, J0 = mState(s).J0;
+    if (h === 'xcable' || h === 'hcable') {
+      /* קרוס אובר: שני עמודים משני הצדדים */
+      var lvl = /נמוך|מלמטה/.test(name) ? -22 : /אמצעי/.test(name) ? J0.sc[1] + 10 : h === 'hcable' ? J0.sc[1] - 2 : -268;
+      var tx = mStat(s, 'tx', function () { return mAvg(s, function (J) { return J.sc[0]; }); }) - (h === 'hcable' ? 0 : 8);
+      [[J.wrR, 1], [J.wrL, -1]].forEach(function (q) {
+        var z = q[1] * (h === 'hcable' ? 150 : 140), pz = z - q[1] * 12;
+        o = o.concat(mTowerZ(tx, z, -330, 18, { back: true }));
+        o.push(mBox(tx - 7, tx + 7, lvl - 8, lvl + 8, pz - 4, pz + 4, MS.steelD, { back: true }), mPul(v3(tx, lvl), 6, pz, { back: true }));
+        o.push(mCab(v3(tx, lvl, pz), q[0], {}));
+      });
+      o.push(mT(v3(tx, -330, -140), v3(tx, -330, 140), 8, { back: true }));
+      return o;
+    }
+    var A1 = s.front && !s.back ? 'L' : 'R', an = h === 'sidecable' ? null : cableAnchor(s, J), from = h === 'anklecable' ? J['ank' + A1] : s.front && h === 'cable' ? J['wr' + A1] : mMid(J.wrR, J.wrL);
+    if (h === 'sidecable') { var sg = s.back ? -1 : 1; an = v3(J.wrR[0], J.wrR[1], J.wrR[2] + sg * 130); }
+    var an0 = h === 'sidecable' ? an : cableAnchor(s, J0);
+    /* עיגון כמעט מעל הידיים (פשיטת מרפק) — העמוד עומד מול המתאמן ולא בתוכו */
+    if (!s.front && h !== 'sidecable' && h !== 'anklecable' && Math.abs(an0[0] - J0.sc[0]) < 34) { an0 = v3(J0.sc[0] + (an0[0] < J0.sc[0] - 2 ? -34 : 34), an0[1], an0[2]); an = an0; }
+    var hd = [an0[0] - from[0], an0[2] - from[2]], hl = Math.hypot(hd[0], hd[1]) || 1; hd = [hd[0] / hl, hd[1] / hl];
+    var tw = [an0[0] + hd[0] * 16, an0[2] + hd[1] * 16];
+    var len = dist3(an0, from), l0 = mStat(s, 'l0', function () { return mRange(s, function (J) { var f = h === 'anklecable' ? J['ank' + A1] : s.front && h === 'cable' ? J['wr' + A1] : mMid(J.wrR, J.wrL); return dist3(an0, f); }); });
+    var lift = (len - l0[0]) * 0.5;
+    o = o.concat(Math.abs(hd[1]) > 0.8 ? mTowerZ(tw[0], tw[1], -330, lift, { back: true }) : mTower(tw[0] + hd[0] * 4, tw[1], -330, lift, { back: true }));
+    o.push(mBox(an0[0] + hd[0] * 4 - 6, an0[0] + hd[0] * 4 + 6, an0[1] - 9, an0[1] + 9, an0[2] + hd[1] * 4 - 5, an0[2] + hd[1] * 4 + 5, MS.steelD, { back: true }));
+    o.push(mPul(v3(an0[0], an0[1]), 6, an0[2], { back: true }));
+    var rope = /חבל/.test(name) || h === 'facerope', barH = /ידית ישרה|מוט|EZ|אחיזה הפוכה/.test(name);
+    if (h === 'anklecable') o.push(mCab(an0, J['ank' + A1], {}));
+    else if (rope) { var kn = [from[0] + hd[0] * 12, from[1] + (an0[1] < from[1] ? -10 : 8), from[2] + hd[1] * 12]; o.push(mCab(an0, kn, {}), mCab(kn, J.wrR, { w: 3.2, col: '#3B3D46' }), mCab(kn, J.wrL, { w: 3.2, col: '#3B3D46' })); }
+    else if (barH) { o.push(mCab(an0, from, {}), mT(v3(J.wrR[0], J.wrR[1], J.wrR[2] + 8), v3(J.wrL[0], J.wrL[1], J.wrL[2] - 8), 4, { col: '#AEB3BC', fg: true })); }
+    else o.push(mCab(an0, mMid(J.wrR, J.wrL), {}));
+    return o;
+  };
+  /* בק אקסטנשן 45°: קורה משופעת, שתי כריות לירכיים, משטח לכפות וגליל
+     מאחורי העקבים */
+  MACH.hyper = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, kn = J0.kneeR, ak = J0.ankR, toe = J0.toeR;
+    var td = u2(hc, kn), fn = [td[1], -td[0]]; if (fn[0] < 0) fn = [-fn[0], -fn[1]];
+    var p0 = [hc[0] + td[0] * 12 + fn[0] * 12, hc[1] + td[1] * 12 + fn[1] * 12], p1 = [hc[0] + td[0] * 44 + fn[0] * 12, hc[1] + td[1] * 44 + fn[1] * 12];
+    [[4, 24], [-24, -4]].forEach(function (zz) { o.push(mPad(v3(p0[0], p0[1]), v3(p1[0], p1[1]), 10, zz[0], zz[1], { back: true })); });
+    var fp = [toe[0] + 4, toe[1] + 4], bm0 = [ak[0] - 30, -4];
+    o.push(mT(v3(bm0[0], -4), v3(p1[0] + fn[0] * 8, p1[1] + fn[1] * 8), 9, { back: true }), mT(v3(p0[0] + fn[0] * 10 + 10, p0[1] + 12), v3(p0[0] + fn[0] * 10 + 30, -3), 8, { back: true }));
+    o = o.concat(mBase(bm0[0] - 10, p0[0] + 44, 26, { back: true }));
+    o.push(mPad(v3(ak[0] - 14, toe[1] + 6), v3(toe[0] + 8, toe[1] + 2), 5, -24, 24, { col: MS.rub, back: true }));
+    var hb = [ak[0] - 8, ak[1] - 8];
+    o.push(mRoll(hb, 6.5, -20, 20, { back: true }), mT(v3(hb[0], hb[1], 22), v3(bm0[0] + 18, -6, 22), 5, { back: true }));
+    [-28, 28].forEach(function (z) { o.push(mGrip(v3(p0[0] + 18, p0[1] - 10, z), v3(p0[0] + 22, p0[1] + 6, z))); });
+    return o;
+  };
+  /* מקרבים / מרחיקים: מושב, גב משופע, כריות בצד הברכיים (מבחוץ במרחיקים,
+     מבפנים במקרבים) ומשענות לכפות */
+  MACH.hipmach = function (s, J, name) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, add = /מקרבים/.test(name), seatY = hc[1] + 12;
+    o = o.concat(mBase(hc[0] - 60, hc[0] + 80, 30, { back: true }));
+    o.push(mPad(v3(hc[0] - 26, seatY), v3(hc[0] + 30, seatY), 10, -26, 26, { back: true }), mT(v3(hc[0], seatY + 5), v3(hc[0], -3), 10, { back: true }));
+    o.push(mPad(v3(hc[0] - 22, seatY - 8), v3(hc[0] - 44, seatY - 100), 10, -24, 24, { back: true }));
+    o = o.concat(mTower(hc[0] - 74, 0, -240, Math.abs(J.kneeR[2] - J0.kneeR[2]) * 1.4, { back: true }));
+    [J.kneeR, J.kneeL].forEach(function (k, i) {
+      var sg = k[2] >= 0 ? 1 : -1, z = add ? k[2] - sg * 11 : k[2] + sg * 11, a = J.ankR && (i ? J.ankL : J.ankR);
+      o.push(mPad(v3(k[0] - 26, k[1] - 2), v3(k[0] + 6, k[1] - 2), 24, z - 4, z + 4, { fg: true }));
+      o.push(mT(v3(k[0] - 10, k[1] + 8, z), v3(hc[0] + 18, seatY + 10, z * 0.4), 6, { back: true }));
+      o.push(mT(v3(a[0] + 2, a[1] - 2, a[2] + sg * 6), v3(a[0] + 2, a[1] - 2, a[2] - sg * 12), 5, { back: true }));
+    });
+    return o;
+  };
+  /* מכונת לחיצה בישיבה (חזה / כתפיים): מושב, גב זקוף, עמוד מאחור וזרועות
+     מנוף שמסתיימות בידיות שבידיים */
+  MACH.pressmach = function (s, J, name) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, sc = J0.sc, seatY = hc[1] + 12, chest = s.alt === 'chestpress' || /חזה/.test(name);
+    o = o.concat(mBase(hc[0] - 80, hc[0] + 60, 30, { back: true }));
+    o.push(mPad(v3(hc[0] - 26, seatY), v3(hc[0] + 30, seatY), 10, -24, 24, { back: true }), mT(v3(hc[0], seatY + 5), v3(hc[0], -3), 10, { back: true }));
+    var bk = mSeatBack(J0, o, 20, 84);
+    var px = bk[1][0] - 14, py = chest ? sc[1] - 64 : sc[1] + 4;
+    var hl = mStat(s, 'hl', function () { return mRange(s, function (J) { return chest ? J.wrR[0] : -J.wrR[1]; }); });
+    o = o.concat(mTower(px - 34, 0, -290, ((chest ? J.wrR[0] : -J.wrR[1]) - hl[0]) * 0.5, { back: true }));
+    o.push(mT(v3(px - 30, py, 0), v3(px, py, 0), 8, { back: true }));
+    [J.wrR, J.wrL].forEach(function (w) {
+      var z = w[2] + (w[2] >= 0 ? 10 : -10);
+      o.push(mDisc(v3(px, py), 6, z, { col: MS.steelD, back: true }), mT(v3(px, py, z), v3(w[0], w[1] - (chest ? 12 : 0), z), 7, { back: true }));
+      o.push(chest ? mGrip(v3(w[0], w[1] - 11, w[2]), v3(w[0], w[1] + 9, w[2]), { fg: true }) : mGrip(v3(w[0] - 9, w[1], w[2]), v3(w[0] + 9, w[1], w[2]), { fg: true }));
+    });
+    return o;
+  };
+  /* פק-דק: מושב, גב, מסגרת מאחור, זרועות מציר מעל הכתפיים וידיות אנכיות */
+  MACH.pecdeck = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, sc = J0.sc, seatY = hc[1] + 12;
+    o = o.concat(mBase(hc[0] - 80, hc[0] + 50, 30, { back: true }));
+    o.push(mPad(v3(hc[0] - 26, seatY), v3(hc[0] + 28, seatY), 10, -24, 24, { back: true }), mT(v3(hc[0], seatY + 5), v3(hc[0], -3), 10, { back: true }));
+    var bk = mSeatBack(J0, o, 18, 84), py = sc[1] - 46;
+    o = o.concat(mTower(bk[1][0] - 40, 0, -300, 10, { back: true }));
+    o.push(mT(v3(bk[1][0] - 30, py), v3(sc[0] - 4, py), 8, { back: true }));
+    [J.wrR, J.wrL].forEach(function (w) {
+      o.push(mT(v3(sc[0] - 4, py, 0), v3(w[0], py, w[2]), 6, { back: true }), mT(v3(w[0], py, w[2]), v3(w[0], w[1] - 12, w[2]), 6, { back: true }), mGrip(v3(w[0], w[1] - 12, w[2]), v3(w[0], w[1] + 10, w[2]), { fg: true }));
+    });
+    return o;
+  };
+  /* הק סקוואט: מסילות משופעות מאחור, כרית גב וכריות כתף שנוסעות עם הגוף,
+     ומשטח משופע לכפות */
+  MACH.hack = function (s, J) {
+    var J0 = mState(s).J0, o = [], top = -300;
+    var bx = mStat(s, 'bx', function () { return mRange(s, function (J) { return J.hc[0]; })[0]; }) - 22;
+    o = o.concat(mBase(bx - 50, J0.toeR[0] + 40, 40, { back: true }));
+    [-34, 34].forEach(function (z) { o.push(mT(v3(bx + 8, -6, z), v3(bx - 22, top, z), 7, { back: true }), mT(v3(bx - 22, top, z), v3(bx - 60, -3, z), 7, { back: true })); });
+    var hc = J.hc, sc = J.sc, d = u2(hc, sc);
+    o.push(mPad(v3(hc[0] - 22 + d[0] * 2, hc[1] + d[1] * 2), v3(sc[0] - 20, sc[1] + 10), 10, -20, 20, { back: true }));
+    [[8, 30], [-30, -8]].forEach(function (zz) { o.push(mPad(v3(sc[0] - 14, sc[1] - 8), v3(sc[0] + 12, sc[1] - 8), 9, zz[0], zz[1], { fg: true })); });
+    [-34, 34].forEach(function (z) { o.push(mGrip(v3(sc[0] + 12, sc[1] - 4, z), v3(sc[0] + 12, sc[1] + 14, z), { fg: true })); });
+    var ak = J0.ankR, tz = J0.toeR;
+    o.push(mPad(v3(ak[0] - 22, 2 - 14), v3(tz[0] + 20, 2 - 22), 6, -40, 40, { col: MS.rub, back: true }));
+    return o;
+  };
+  /* מתח בסיוע: מסגרת גבוהה עם ידיות, ומשטח מתחת לכפות שמחובר לערימה */
+  MACH.assist = function (s, J) {
+    var J0 = mState(s).J0, o = [], top = Math.min(J0.wrR[1], J0.wrL[1]) - 16;
+    o = o.concat(mBase(-60, 60, 50, { back: true }));
+    [-50, 50].forEach(function (z) { o.push(mT(v3(-30, -3, z), v3(-30, top - 20, z), 8, { back: true })); });
+    o.push(mT(v3(-30, top - 20, -50), v3(-30, top - 20, 50), 8, { back: true }));
+    [J.wrR, J.wrL].forEach(function (w) { var sg = w[2] >= 0 ? 1 : -1; o.push(mT(v3(-30, top, sg * 50), v3(w[0], top, w[2]), 6, { back: true }), mGrip(v3(w[0], top, w[2] - 8 * sg), v3(w[0], top, w[2] + 8 * sg), { fg: true })); });
+    var a = mMid(J.ankR, J.ankL), lo = mStat(s, 'lo', function () { return mRange(s, function (J) { return -(J.ankR[1] + J.ankL[1]) / 2; }); });
+    o.push(mPad(v3(a[0] - 18, a[1] + 6), v3(a[0] + 18, a[1] + 6), 6, -22, 22, { col: MS.rub, back: true }), mT(v3(a[0] - 18, a[1] + 8), v3(-60, -40), 6, { back: true }));
+    o = o.concat(mTower(-74, 0, top - 20, (-(a[1]) - lo[0]) * 0.8, { back: true }));
+    return o;
+  };
+  /* הליכון: משטח עם חגורה, עמודים, ידיות ומסך */
+  MACH.tread = function (s, J) {
+    var o = [], cx = 110;
+    o.push(mBox(-110, cx, -12, -2, -32, 32, '#2A2C33', { back: true }), mBox(-110, cx, -13, -11, -26, 26, '#16171B', { back: true }));
+    [-34, 34].forEach(function (z) { o.push(mT(v3(cx - 6, -10, z), v3(cx + 6, -150, z), 8, { back: true }), mT(v3(cx + 4, -112, z), v3(20, -112, z), 6, { back: true })); });
+    o.push(mPad(v3(cx - 4, -160), v3(cx + 18, -152), 9, -30, 30, { col: '#2A2C33', back: true }));
+    return o;
+  };
+  /* אופני כושר: שלדה, מושב מתחת לאגן, כידון ליד הידיים וגלגל תנופה */
+  MACH.bike = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, pc = (s.mprops || s.props || []).filter(function (p) { return p.k === 'bike'; })[0], c = pc ? pc.c : [hc[0] + 30, -40];
+    var wr = mMid(J0.wrR, J0.wrL);
+    o.push(mT(v3(hc[0] - 50, -3, -30), v3(hc[0] - 50, -3, 30), 7, { back: true }), mT(v3(wr[0] + 20, -3, -30), v3(wr[0] + 20, -3, 30), 7, { back: true }), mT(v3(hc[0] - 50, -3), v3(wr[0] + 20, -3), 8, { back: true }));
+    o.push(mPad(v3(hc[0] - 14, hc[1] + 9), v3(hc[0] + 12, hc[1] + 9), 8, -10, 10, { back: true }), mT(v3(hc[0] - 4, hc[1] + 13), v3(c[0], c[1]), 9, { back: true }));
+    o.push(mT(v3(c[0], c[1]), v3(wr[0] + 6, wr[1] + 8), 9, { back: true }), mT(v3(wr[0] + 6, wr[1] + 8), v3(wr[0] + 20, -3), 8, { back: true }));
+    o.push(mT(v3(wr[0] - 6, wr[1] + 2, -24), v3(wr[0] - 6, wr[1] + 2, 24), 5, { back: true }));
+    o.push(mDisc(v3(wr[0] + 8, -30), 22, 0, { back: true, col: '#2A2C33' }), mDisc(v3(c[0], c[1]), 9, 10, { back: true, col: MS.steelD }));
+    return o;
+  };
+  /* מכונת חתירה: מסילה, מושב נע, משטח לכפות, בית גלגל התנופה וידית */
+  MACH.rower = function (s, J) {
+    var J0 = mState(s).J0, o = [], toe = Math.max(J0.toeR[0], J0.toeL[0]);
+    o.push(mT(v3(-90, -18), v3(toe + 30, -18), 8, { back: true }), mT(v3(-90, -18), v3(-90, -3), 7, { back: true }), mT(v3(toe + 20, -18), v3(toe + 34, -3), 7, { back: true }));
+    o.push(mPad(v3(J.hc[0] - 12, -26), v3(J.hc[0] + 12, -26), 7, -14, 14, { back: true }));
+    o.push(mPad(v3(toe - 6, -16), v3(toe + 4, -46), 5, -24, 24, { col: MS.rub, back: true }));
+    o.push(mDisc(v3(toe + 34, -40), 26, 0, { back: true, col: '#2A2C33' }));
+    var wr = mMid(J.wrR, J.wrL); o.push(mCab(v3(toe + 34, -40), v3(wr[0], wr[1]), { col: '#6E727C' }), mT(v3(wr[0], wr[1], -16), v3(wr[0], wr[1], 16), 5, { col: MS.rub, fg: true }));
+    return o;
+  };
+
+  /* חתירה במכונה: מושב נמוך, משטח לכפות, וזרועות מנוף מציר גבוה מקדימה
+     עד הידיות שבידיים */
+  MACH.rowmach = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, toe = Math.max(J0.toeR[0], J0.toeL[0]), px = toe + 34, py = J0.sc[1] - 30;
+    o = o.concat(mBase(hc[0] - 40, toe + 60, 28, { back: true }));
+    o.push(mPad(v3(hc[0] - 24, hc[1] + 11), v3(hc[0] + 26, hc[1] + 11), 10, -22, 22, { back: true }), mT(v3(hc[0], hc[1] + 16), v3(hc[0], -3), 9, { back: true }));
+    o.push(mPad(v3(toe - 4, -2), v3(toe + 6, -46), 6, -26, 26, { col: MS.rub, back: true }));
+    var hl = mStat(s, 'hl', function () { return mRange(s, function (J) { return -J.wrR[0]; }); });
+    o = o.concat(mTower(px + 30, 0, -280, (-J.wrR[0] - hl[0]) * 0.5, { back: true }));
+    o.push(mT(v3(px + 18, py), v3(px, py), 8, { back: true }));
+    [J.wrR, J.wrL].forEach(function (w) { var z = w[2] + (w[2] >= 0 ? 10 : -10);
+      o.push(mDisc(v3(px, py), 6, z, { col: MS.steelD, back: true }), mT(v3(px, py, z), v3(w[0] + 2, w[1] - 10, z), 7, { back: true }), mGrip(v3(w[0], w[1] - 11, w[2]), v3(w[0], w[1] + 9, w[2]), { fg: true })); });
+    return o;
+  };
+  /* כפיפה בסקוט: מושב, כרית משופעת מתחת לזרועות העליונות, ובמכונה — זרוע
+     מנוף מהמרפק עד הידית */
+  MACH.preacher = function (s, J) {
+    var J0 = mState(s).J0, o = [], hc = J0.hc, S0 = J0.shR, E0 = J0.elbR, d = u2(S0, E0), n = [-d[1], d[0]];
+    if (n[1] < 0) n = [-n[0], -n[1]];
+    var a = [S0[0] + d[0] * 12 + n[0] * 15, S0[1] + d[1] * 12 + n[1] * 15], b = [E0[0] + d[0] * 8 + n[0] * 15, E0[1] + d[1] * 8 + n[1] * 15];
+    o.push(mPad(v3(a[0], a[1]), v3(b[0], b[1]), 10, -24, 24, { back: true }));
+    var mc = mMid(v3(a[0], a[1]), v3(b[0], b[1]));
+    o.push(mT(v3(mc[0] + 6, mc[1] + 8), v3(mc[0] + 10, -3), 9, { back: true }), mT(v3(hc[0] - 30, -3), v3(mc[0] + 30, -3), 8, { back: true }));
+    o.push(mPad(v3(hc[0] - 24, hc[1] + 11), v3(hc[0] + 22, hc[1] + 11), 10, -20, 20, { back: true }), mT(v3(hc[0], hc[1] + 16), v3(hc[0], -3), 9, { back: true }));
+    if (s.mach === 'preacherm') {
+      var w = J.wrR, e0 = J0.elbR;
+      o.push(mDisc(v3(e0[0], e0[1]), 6, 30, { col: MS.steelD, back: true }), mT(v3(e0[0], e0[1], 30), v3(w[0], w[1], 30), 7, { back: true }), mT(v3(w[0], w[1], 30), v3(w[0], w[1], -30), 5, { col: MS.rub, fg: true }));
+      var a0 = mStat(s, 'a0', function () { return mRange(s, function (J) { return Math.atan2(J.wrR[1] - J.elbR[1], J.wrR[0] - J.elbR[0]); }); });
+      o = o.concat(mTower(mc[0] + 60, 0, -220, Math.abs(Math.atan2(w[1] - e0[1], w[0] - e0[0]) - a0[1]) * 26, { back: true }));
+    }
+    return o;
+  };
+  MACH.preacherm = MACH.preacher;
+  /* --- ציור: אותם חלקים לכל זווית, לפי העומק מול הגוף --- */
+  function mProj(view) {
+    var fr = view === 'front' || view === 'back';
+    return {
+      fr: fr,
+      P: function (q) { return view === 'front' ? [-(q[2] || 0), q[1]] : view === 'back' ? [(q[2] || 0), q[1]] : [q[0], q[1]]; },
+      D: function (q) { return view === 'front' ? q[0] : view === 'back' ? -q[0] : view === 'side2' ? -(q[2] || 0) : (q[2] || 0); }
+    };
+  }
+  function mDepth(p, pr) {
+    if (p.t === 'tube' || p.t === 'cable' || p.t === 'grip') return (pr.D(p.a) + pr.D(p.b)) / 2;
+    if (p.t === 'pad') return pr.fr ? pr.D([(p.a[0] + p.b[0]) / 2, 0, 0]) : pr.D([0, 0, (p.z0 + p.z1) / 2]);
+    if (p.t === 'roll') return pr.fr ? pr.D([p.c[0], 0, 0]) : pr.D([0, 0, (p.z0 + p.z1) / 2]);
+    if (p.t === 'disc' || p.t === 'pulley') return pr.D([p.c[0], p.c[1], p.z]);
+    if (p.t === 'stack' || p.t === 'box') return pr.D([(p.x0 + p.x1) / 2, 0, (p.z0 + p.z1) / 2]);
+    return 0;
+  }
+  function mDraw(ctx, s, J, view, pass, name) {
+    var f = MACH[s.mach]; if (!f) return;
+    var parts = s.__mp && s.__mpJ === J ? s.__mp : f(s, J, name || s.name || '');
+    s.__mp = parts; s.__mpJ = J;
+    var pr = mProj(view), bodyD = pr.D(J.hc), fr = pr.fr;
+    var list = parts.map(function (p) { return { p: p, d: mDepth(p, pr) }; });
+    list.sort(function (a, b) { return a.d - b.d; });
+    list.forEach(function (it) {
+      var p = it.p, front = !p.back && (p.fg ? it.d > bodyD - 6 : it.d > bodyD + (fr ? 14 : 24));
+      if ((pass === 'front') !== front) return;
+      /* מלפנים / מאחור: עמוד גבוה שעומד בין המצלמה לדמות לא מצויר — הוא היה
+         נראה "בתוך" הגוף. רואים את הדמות ואת מה שמאחוריה */
+      if (fr && p.back && it.d > bodyD + 30 && (p.ghost || p.t === 'stack' || (p.t === 'tube' && Math.abs(p.a[1] - p.b[1]) > 110))) return;
+      mPart(ctx, p, pr, it.d < bodyD - 20);
+    });
+  }
+  function mPart(ctx, p, pr, far) {
+    var P = pr.P, fr = pr.fr;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var steel = far ? MS.steelD : (p.col || MS.steel);
+    function ln(a, b, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    function rr(x, y, w, h, r, col) { r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2)); ctx.fillStyle = col; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
+    if (p.t === 'tube' || p.t === 'grip') {
+      var a = P(p.a), b = P(p.b), w = p.t === 'grip' ? 5.5 : p.w, col = p.t === 'grip' ? MS.rub : steel;
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1.5) { rr(a[0] - w / 2, a[1] - w / 2, w, w, 1.5, col); if (p.t !== 'grip') { ctx.fillStyle = MS.hl; ctx.fillRect(a[0] - w / 2, a[1] - w / 2, w, 1.4); } }
+      else {
+        if (w >= 4) ln(a, b, MS.edge, w + 2);
+        ln(a, b, col, w);
+        if (w >= 5 && p.t !== 'grip') { var d = u2(a, b), n = [d[1], -d[0]]; if (n[1] > 0) n = [-n[0], -n[1]];
+          ctx.globalAlpha = far ? 0.25 : 0.55; ln([a[0] + n[0] * w * 0.26, a[1] + n[1] * w * 0.26], [b[0] + n[0] * w * 0.26, b[1] + n[1] * w * 0.26], MS.hl, Math.max(1, w * 0.22)); ctx.globalAlpha = 1; }
+      }
+    } else if (p.t === 'cable') {
+      ln(P(p.a), P(p.b), p.col || MS.cable, p.w || 1.6);
+    } else if (p.t === 'pad') {
+      var pc = p.col || MS.pad;
+      if (fr) { var ys = [p.a[1], p.b[1]], y0 = Math.min(ys[0], ys[1]) - p.th / 2, y1 = Math.max(ys[0], ys[1]) + p.th / 2, x0 = P([0, 0, p.z0])[0], x1 = P([0, 0, p.z1])[0];
+        rr(Math.min(x0, x1) - 1, y0 - 1, Math.abs(x1 - x0) + 2, y1 - y0 + 2, 5, MS.rim); rr(Math.min(x0, x1), y0, Math.abs(x1 - x0), y1 - y0, 4, pc); ctx.fillStyle = MS.padL; ctx.fillRect(Math.min(x0, x1) + 2, y0 + 1, Math.abs(x1 - x0) - 4, 1.6); }
+      else {
+        var A = P(p.a), B = P(p.b), d2 = u2(A, B), n2 = [d2[1], -d2[0]], h2 = p.th / 2;
+        ctx.beginPath();
+        ctx.moveTo(A[0] + n2[0] * h2, A[1] + n2[1] * h2); ctx.lineTo(B[0] + n2[0] * h2, B[1] + n2[1] * h2); ctx.lineTo(B[0] - n2[0] * h2, B[1] - n2[1] * h2); ctx.lineTo(A[0] - n2[0] * h2, A[1] - n2[1] * h2); ctx.closePath();
+        ctx.strokeStyle = MS.rim; ctx.lineWidth = 5; ctx.stroke(); ctx.fillStyle = pc; ctx.strokeStyle = pc; ctx.lineWidth = 3; ctx.fill(); ctx.stroke();
+        var up = n2[1] < 0 ? n2 : [-n2[0], -n2[1]];
+        ctx.globalAlpha = 0.8; ln([A[0] + up[0] * (h2 - 1), A[1] + up[1] * (h2 - 1)], [B[0] + up[0] * (h2 - 1), B[1] + up[1] * (h2 - 1)], MS.padL, 1.4); ctx.globalAlpha = 1;
+      }
+    } else if (p.t === 'roll') {
+      if (fr) { var rx0 = P([0, 0, p.z0])[0], rx1 = P([0, 0, p.z1])[0]; rr(Math.min(rx0, rx1), p.c[1] - p.r, Math.abs(rx1 - rx0), 2 * p.r, p.r, MS.pad);
+        ctx.fillStyle = MS.padL; ctx.fillRect(Math.min(rx0, rx1) + p.r * 0.6, p.c[1] - p.r + 1.5, Math.abs(rx1 - rx0) - p.r * 1.2, 1.4); }
+      else { var c = P(p.c); ctx.fillStyle = MS.rim; ctx.beginPath(); ctx.arc(c[0], c[1], p.r + 1.2, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = MS.pad; ctx.beginPath(); ctx.arc(c[0], c[1], p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = MS.padL; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(c[0], c[1], p.r - 2, Math.PI * 1.1, Math.PI * 1.75); ctx.stroke();
+        ctx.fillStyle = steel; ctx.beginPath(); ctx.arc(c[0], c[1], 2.2, 0, Math.PI * 2); ctx.fill(); }
+    } else if (p.t === 'disc') {
+      var q = P([p.c[0], p.c[1], p.z]), col2 = p.col || MS.plate;
+      if (fr) { rr(q[0] - 3.5, q[1] - p.r, 7, 2 * p.r, 2, col2); ctx.fillStyle = MS.plateL; ctx.fillRect(q[0] - 2.5, q[1] - p.r + 2, 1.5, 2 * p.r - 4); }
+      else { ctx.fillStyle = col2; ctx.beginPath(); ctx.arc(q[0], q[1], p.r, 0, Math.PI * 2); ctx.fill();
+        if (p.r > 9) { ctx.strokeStyle = MS.plateL; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], p.r - 3, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.fillStyle = '#B9B9C0'; ctx.beginPath(); ctx.arc(q[0], q[1], Math.min(4.5, p.r * 0.3), 0, Math.PI * 2); ctx.fill(); }
+    } else if (p.t === 'pulley') {
+      var pq = P([p.c[0], p.c[1], p.z]);
+      if (fr) rr(pq[0] - 3, pq[1] - p.r, 6, 2 * p.r, 2, MS.steelD);
+      else { ctx.fillStyle = MS.steelD; ctx.beginPath(); ctx.arc(pq[0], pq[1], p.r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = MS.rod; ctx.beginPath(); ctx.arc(pq[0], pq[1], 2, 0, Math.PI * 2); ctx.fill(); }
+    } else if (p.t === 'box') {
+      var bx0 = fr ? P([0, 0, p.z0])[0] : p.x0, bx1 = fr ? P([0, 0, p.z1])[0] : p.x1;
+      rr(Math.min(bx0, bx1), p.y0, Math.abs(bx1 - bx0), p.y1 - p.y0, 2, far ? MS.steelD : p.col);
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(Math.min(bx0, bx1), p.y0, Math.abs(bx1 - bx0), Math.min(1.6, p.y1 - p.y0));
+    } else if (p.t === 'stack') {
+      var sx0 = fr ? P([0, 0, p.z0])[0] : p.x0, sx1 = fr ? P([0, 0, p.z1])[0] : p.x1, L0 = Math.min(sx0, sx1), W = Math.abs(sx1 - sx0);
+      ln([L0 + 2, p.y0], [L0 + 2, p.y1 - 12], MS.rod, 2); ln([L0 + W - 2, p.y0], [L0 + W - 2, p.y1 - 12], MS.rod, 2);
+      var n = Math.max(4, Math.floor((p.y0 - p.y1) / 7.2)), sel = 5;
+      for (var i = 0; i < n; i++) {
+        var y = p.y0 - (i + 1) * 7.2 - (i >= n - sel ? p.lift : 0);
+        rr(L0, y, W, 6, 1.5, MS.plate); ctx.fillStyle = MS.plateL; ctx.fillRect(L0 + 1, y + 0.6, W - 2, 1);
+        if (i === n - sel) { ctx.fillStyle = MS.pin; ctx.fillRect(L0 + W - 4, y + 2, 5, 2.2); }
+      }
+      var ty = p.y0 - n * 7.2 - p.lift; ln([L0 + W / 2, ty], [L0 + W / 2, ty - 22], MS.rod, 2.4);
+    }
+    ctx.restore();
+  }
+  /* איזו מכונה לכל תרגיל */
+  function machOf(c, name, s) {
+    var e = c.e, p = c.p, v = c.v || '', h = s.hold;
+    if (e === 'smith') return 'smith';
+    if (p === 'calf' && !v && e === 'machine') return 'calfstand';
+    if (p === 'calf' && v === 'seated' && e === 'machine') return 'calfseat';
+    if (p === 'legpress' || (p === 'calf' && v === 'legpress')) return 'legpress';
+    if (p === 'legext' && e === 'machine') return 'legext';
+    if (p === 'legcurl' && e === 'machine') return v === 'seated' ? 'legcurlseat' : v === 'stand' ? 'legcurlstand' : !v ? 'legcurl' : '';
+    if (p === 'pulldown' && (e === 'cable' || e === 'machine') && h === 'latbar') return 'pulldown';
+    if (p === 'pullup' && e === 'machine') return 'assist';
+    if (p === 'seatedrow' && e === 'cable') return 'cablerow';
+    if (p === 'seatedrow' && e === 'machine') return 'rowmach';
+    if (p === 'curl' && v === 'preacher') return e === 'machine' ? 'preacherm' : 'preacher';
+    if (p === 'hyper') return 'hyper';
+    if (p === 'fhipmachine' && e === 'machine') return 'hipmach';
+    if (p === 'ohp' && v === 'seated' && e === 'machine') return 'pressmach';
+    if (p === 'fly' && e === 'machine') return 'pecdeck';
+    if (p === 'fsquat' && e === 'machine' && !v) return 'hack';
+    if (s.props && s.props.some(function (q) { return q.k === 'tread'; }) && /הליכון/.test(name)) return 'tread';
+    if (s.props && s.props.some(function (q) { return q.k === 'bike'; })) return 'bike';
+    if (p === 'rower' && !/סקי/.test(name)) return 'rower';
+    if (e === 'cable' && /cable|facerope|xcable|hcable/.test(h || '')) return 'cable';
+    return '';
+  }
+  /* תנוחה שמתאימה למכונה: מדרגה בעליות עקבים, משטח בישיבה, מזחלת ב-45° */
+  function machPose(c, name, s) {
+    var m = machOf(c, name, s); if (!m) return '';
+    var kf = s.kf;
+    if (m === 'calfstand' && kf.length === 2) {
+      var hh = ['s', 16, 6];
+      kf[0].p = Object.assign({}, kf[0].p, { hip: [0, -125.8 - 5], f1: [0, -5], fa1: 66, h1: hh, eb: 'D' });
+      kf[1].p = Object.assign({}, kf[1].p, { hip: [0, -125.8 - 28], f1: [0, -28], fa1: 140, h1: hh, eb: 'D' });
+    }
+    if (m === 'calfseat' && kf.length === 2) {
+      kf[0].p = Object.assign({}, kf[0].p, { hip: [0, -74], f1: [56, -5], fa1: 68 });
+      kf[1].p = Object.assign({}, kf[1].p, { hip: [0, -74], f1: [56, -27], fa1: 140 });
+    }
+    if (m === 'legpress' && c.p === 'legpress' && kf.length === 2) {
+      var E = [93, -120], F = [58, -85];
+      kf[0].p = Object.assign({}, kf[0].p, { f1: E, fa1: -40 });
+      kf[1].p = Object.assign({}, kf[1].p, { f1: F, fa1: -40 });
+    }
+    s.mprops = s.props;
+    s.props = (s.props || []).filter(function (q) { return m === 'smith' ? q.k !== 'rails' : !/^(seat|sled|plate|bench|legs|fseat|fback|hyper|pad|tread|bike|rail|fbar|preacher)$/.test(q.k); });
+    return m;
+  }
+  /* החזקות שהמכונה כבר מציירת בעצמה (מוט, כרית, ידית, כבל) */
+  var MOWN = { smith: /^(back|fbarback|plate|fbarlow|hipbar)$/, calfstand: /^back$/, calfseat: /kneepad/, legext: /^pad$/, legcurl: /^pad$/, legcurlseat: /^pad$/, legcurlstand: /^pad$/,
+               pulldown: /latbar|cable/, cablerow: /cable|handle/, rowmach: /handle/, preacherm: /^(hand|plate|handle)$/, cable: /cable|facerope|xcable|hcable/, pressmach: /handle/, pecdeck: /handle/, assist: /^$/, hipmach: /kneepad/, rower: /.*/ };
+  /* כמה מהמכונה להכניס למסגרת: עד 80 יחידות לכל צד ו-50 למעלה, כדי
+     שהמכונה תיראה בלי שהדמות תתכווץ */
+  function mExt(s, view, bb) {
+    var f = MACH[s.mach]; if (!f) return bb;
+    var pr = mProj(view), xs = [], ys = [], parts;
+    try { parts = f(s, mState(s).J0, s.mname || ''); } catch (e) { return bb; }
+    function add(q) { var p = pr.P(q); xs.push(p[0]); ys.push(p[1]); }
+    parts.forEach(function (p) {
+      if (p.t === 'tube' || p.t === 'cable' || p.t === 'grip') { add(p.a); add(p.b); }
+      else if (p.t === 'pad') { add([p.a[0], p.a[1], p.z0]); add([p.b[0], p.b[1], p.z1]); }
+      else if (p.t === 'roll') { add([p.c[0], p.c[1], p.z0]); add([p.c[0], p.c[1], p.z1]); }
+      else if (p.t === 'disc' || p.t === 'pulley') { add([p.c[0] - p.r, p.c[1] - p.r, p.z]); add([p.c[0] + p.r, p.c[1] + p.r, p.z]); }
+      else if (p.t === 'stack' || p.t === 'box') { add([p.x0, p.y0, p.z0]); add([p.x1, p.y1, p.z1]); }
+    });
+    if (!xs.length) return bb;
+    var o = { x0: bb.x0, x1: bb.x1, y0: bb.y0, y1: bb.y1 };
+    o.x0 = Math.max(bb.x0 - 80, Math.min(bb.x0, Math.min.apply(null, xs) - 8));
+    o.x1 = Math.min(bb.x1 + 80, Math.max(bb.x1, Math.max.apply(null, xs) + 8));
+    o.y0 = Math.max(bb.y0 - 50, Math.min(bb.y0, Math.min.apply(null, ys) - 8));
+    return o;
+  }
+  function holdOf(s) { var h = s.hold; return s.mach && MOWN[s.mach] && h && MOWN[s.mach].test(h) ? null : h; }
   /* זוויות שיש בהן מה לראות: שכיבה על הצד שצוירה מלפנים, מהצד נראית
      מהראש או מהרגליים — פס צר. לתרגילים כאלה רק מלפנים ומאחור */
   function viewsOf(s) {
@@ -2696,7 +3342,9 @@
     var sup = supportOf(s); if (sup.bar != null) ys.push(sup.bar - 10);
     var minY = Math.min.apply(null, ys) - L.head - 6, maxY = s.ground === false ? Math.max.apply(null, ys) + 10 : Math.max(4, Math.max.apply(null, ys) + 6);
     var cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, hw = Math.max(70, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2 + 30);
-    return (s.__vbb[view] = { x0: cx - hw, x1: cx + hw, y0: minY, y1: maxY });
+    var vb = { x0: cx - hw, x1: cx + hw, y0: minY, y1: maxY };
+    if (s.mach) vb = mExt(s, view, vb);
+    return (s.__vbb[view] = vb);
   }
   function drawView(cv, s, t, fill, lite) {
     var vw = s.view, fr = vw === 'front' || vw === 'back';
@@ -2769,7 +3417,7 @@
       if (p.t === 'rails' || p.sup || d < bodyD - 4) drawProp(p); else P3after.push(p);
     });
     /* ציוד ביד: הכל לפי סוג האחיזה, בכל זווית */
-    var h = s.hold, w = b.wr1, w2 = b.wr2, behind = vw === 'back';
+    var h = holdOf(s), w = b.wr1, w2 = b.wr2, behind = vw === 'back';
     var BAR = h === 'plate' || h === 'fbarlow' || h === 'fbarshort', BACKBAR = h === 'back' || h === 'fbarback';
     var DB = h === 'hand' || h === 'hdb' || h === 'enddb' || h === 'fdbv' || h === 'onedb' || h === 'kb';
     var CAB = h === 'cable' || h === 'xcable' || h === 'latbar' || h === 'facerope' || h === 'handle';
@@ -2800,9 +3448,11 @@
       if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
       tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H); base(tg);
     }
+    if (s.mach) mDraw(ctx, s, J, vw, 'back');
     if (fr) bodyFrontDraw(tg, b, s.mus || [], vw === 'back'); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
     P3after.forEach(drawProp);
+    if (s.mach) mDraw(ctx, s, J, vw, 'front');
     bar(false);
     if (CAB && fr && vw === 'front' && h !== 'handle') { var an2 = h === 'latbar' ? [0, -330] : s.cable ? [0, s.cable[1]] : [0, (w[1] + w2[1]) / 2 - 10]; line(w, an2, C.eq, 2.5); line(w2, an2, C.eq, 2.5); }
     if (DB) {
@@ -2953,8 +3603,11 @@
       tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H);
       tg.setTransform(msc, 0, 0, sc, mox, oy); tg.lineCap = 'round'; tg.lineJoin = 'round';
     }
+    var mJ = s.mach ? lift(s, b) : null, mV = s.front ? (s.back ? 'back' : 'front') : 'side';
+    if (mJ) mDraw(ctx, s, mJ, mV, 'back');
     if (s.front) drawFront(tg, b, s, C); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
+    if (mJ) mDraw(ctx, s, mJ, mV, 'front');
     function finish() {
       /* מסלול רק בתנועות של שתי תנוחות (הלוך-חזור) — בקפיצות ובתנועות מורכבות הוא לולאה שמסתירה */
       if (!lite && s.res.length === 2 && !EXPL[s.p]) trail(ctx, s, t, b);
@@ -2966,7 +3619,7 @@
     }
     if (s.front) { frontHolds(ctx, b, s, t, line, rect, circ, plate); return finish(); }
 
-    var h = s.hold, w = b.hand1 || b.wr1, w2 = b.hand2 || b.wr2;
+    var h = holdOf(s), w = b.hand1 || b.wr1, w2 = b.hand2 || b.wr2;
     /* המוט במרכז כף היד ולא בשורש כף היד */
     function palm(e, q) { var v = unit([q[0] - e[0], q[1] - e[1]]); return [q[0] + v[0] * 5, q[1] + v[1] * 5]; }
     if (h === 'plate') { w = palm(b.elb1, b.wr1); w2 = palm(b.elb2, b.wr2); line([w[0] - 4, w[1]], [w2[0] + 4, w2[1]], C.eqDark, 4); plate(w, s.plateR); }
@@ -3031,7 +3684,7 @@
 
   /* ---------- דמות מלפנים ---------- */
   function drawFront(ctx, b, s, C) {
-    var fr = s.back && (s.hold === 'facerope' || s.hold === 'faceband');
+    var fr = s.back && (holdOf(s) === 'facerope' || s.hold === 'faceband');
     if (fr) {
       /* מכונת הכבלים מול המתאמן — מאחוריו מבחינתנו. החבל יוצא מהגלגלת
          בגובה הפנים אל שתי הידיים */
@@ -3042,7 +3695,7 @@
       ctx.beginPath(); ctx.moveTo(b.wr1[0], b.wr1[1]); ctx.lineTo(an[0], an[1]); ctx.lineTo(b.wr2[0], b.wr2[1]); ctx.stroke(); ctx.setLineDash([]);
     }
     /* ציוד שנמצא בין הדמות לבין הצד הרחוק — מצויר לפני הגוף */
-    var h = s.hold, W1 = b.wr1, W2 = b.wr2;
+    var h = holdOf(s), W1 = b.wr1, W2 = b.wr2;
     function fl(a, c, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
     function plateV(c) { ctx.fillStyle = '#2A2A2F'; ctx.fillRect(c[0] - 4, c[1] - 22, 8, 44); ctx.fillStyle = '#4A4A52'; ctx.fillRect(c[0] - 3, c[1] - 21, 2, 42); }
     function barAcross(y, half) { fl([-half, y], [half, y], '#A9A9B0', 4); plateV([-half + 6, y]); plateV([half - 6, y]); }
@@ -3056,7 +3709,7 @@
     if (fr) [b.wr1, b.wr2].forEach(function (q) { ctx.fillStyle = '#2A2A2F'; ctx.beginPath(); ctx.arc(q[0], q[1] + 4, 3.4, 0, Math.PI * 2); ctx.fill(); });
   }
   function frontHolds(ctx, b, s, t, line, rect, circ, plate) {
-    var h = s.hold, w = b.wr1, w2 = b.wr2;
+    var h = holdOf(s), w = b.wr1, w2 = b.wr2;
     function db(q) { rect([q[0] - 2.5, q[1] - 12, 5, 24], '#A9A9B0'); rect([q[0] - 8, q[1] - 16, 16, 8], '#2A2A2F'); rect([q[0] - 8, q[1] + 8, 16, 8], '#2A2A2F');
       rect([q[0] - 7, q[1] - 15, 14, 2], '#4A4A52'); rect([q[0] - 7, q[1] + 9, 14, 2], '#4A4A52'); }
     if (h === 'hand') { db(w); db(w2); }
