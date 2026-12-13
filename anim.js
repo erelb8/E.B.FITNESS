@@ -3259,10 +3259,21 @@
     g.addColorStop(0, 'rgba(255,236,214,' + (0.26 * d / 0.3).toFixed(3) + ')');
     g.addColorStop(0.3, 'rgba(255,236,214,0)');
     g.addColorStop(0.62, 'rgba(40,16,6,0.04)');
-    g.addColorStop(1, 'rgba(40,16,6,' + Math.min(0.42, 0.34 * d / 0.3).toFixed(3) + ')');
+    g.addColorStop(0.9, 'rgba(40,16,6,' + Math.min(0.42, 0.34 * d / 0.3).toFixed(3) + ')');
+    /* אור אחורי דק בדופן הרחוקה — כמו בצילום סטודיו, מפריד את הגוף מהרקע
+       ונותן לו עומק (דצמבר 2026) */
+    g.addColorStop(0.975, 'rgba(255,214,176,' + (0.2 * d / 0.3).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,214,176,' + (0.08 * d / 0.3).toFixed(3) + ')');
     ctx.save(); ctx.clip(outline(P, o)); ctx.fillStyle = g;
     var m = at(P, 0.5, 0), R = P.len + 40; ctx.fillRect(m[0] - R, m[1] - R, R * 2, R * 2);
     ctx.restore();
+  }
+  /* צל רך שהגפה הקרובה מטילה על מה שמאחוריה (הגו, הרגל השנייה) — בלעדיו
+     הזרוע נראית מודבקת על הגוף. הצל כלפי מטה, אז הוא נכון גם במראה */
+  function castShadow(ctx, paths) {
+    if (LITE) return;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.34)'; ctx.shadowBlur = 9; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = SK.skinFar || '#000'; paths.forEach(function (p) { ctx.fill(p); }); ctx.restore();
   }
   function bendDir(j, a, c, fb) {
     var m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], v = [j[0] - m[0], j[1] - m[1]];
@@ -3504,6 +3515,7 @@
     group(ctx, [[outline(T, shirt), SK.shirt]]); shade(ctx, T, shirt, 0.15);
     if (isDark(SK.shirt)) rim(ctx, outline(T, shirt), true);
 
+    castShadow(ctx, [outline(near.th, { capA: false }), outline(near.sh)]);
     drawLeg(ctx, near, SK.skin, SK.shoe, true);
     var shT = { t0: -0.11, t1: leg ? 0.14 : 0.18, g: leg ? 0.6 : 1.1, capA: false, capB: false },
         shL = { t0: -0.06, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capA: false, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
@@ -3523,6 +3535,7 @@
     });
 
     headSide(ctx, b.head, b.sh);
+    castShadow(ctx, [outline(nearA.ua), outline(nearA.fa), outline(nearA.hd)]);
     drawArm(ctx, nearA, SK.skin, SK.shirt); tattooForearm(ctx, nearA);
     mus.forEach(function (k, i) {
       if (k === 'shoulders') paint(ctx, lens(nearA.ua, 0, -0.02, 0.42, 0.9), A(i));
@@ -3608,6 +3621,7 @@
 
     var neck = part(at(T, 1.0, 0), b.head, [[0, 6.5, 6.5], [0.45, 5.6, 5.6], [1, 5.6, 5.6]], n);
     if (back) headBack(ctx, b.head, tv, n, neck); else headFront(ctx, b.head, tv, n, neck);
+    castShadow(ctx, [AL, AR].reduce(function (a, A2) { return a.concat([outline(A2.ua), outline(A2.fa)]); }, []));
     drawArm(ctx, AL, SK.skin, SK.shirt); drawArm(ctx, AR, SK.skin, SK.shirt);
     /* מאחור יד ימין שלו בצד ימין של המסך */
     if (back) tattooForearm(ctx, AL); else { tattooForearm(ctx, AR); tattooInner(ctx, AL, false); }
@@ -3727,7 +3741,20 @@
     var vis = LIVE.filter(function (x) { return x.vis; });
     if (vis.length > 2 && now - LAST < 30) return;
     LAST = now;
-    vis.forEach(function (x) { var st = draw(x.cv, x.s, ((now - T0) / x.s.dur) % 1, false, x.lite); if (st && x.onState) x.onState(st); });
+    vis.forEach(function (x) {
+      /* בעצירה אין מה לצייר מחדש — רק אחרי צעד, גרירה או החלפת זווית */
+      if (x.ctl && x.ctl.paused && !x.dirty) { x.ctl.last = now; return; }
+      x.dirty = false;
+      var st = draw(x.cv, x.s, tOf(x, now), false, x.lite); if (st && x.onState) x.onState(st);
+      if (x.onCtl) x.onCtl();
+    });
+  }
+  /* הזמן בתוך החזרה. קנבס רגיל — שעון משותף לכולם. בחלון התרגיל יש לו
+     שעון משלו (ctl): עצירה, הילוך איטי וצעד בין תנוחות */
+  function tOf(x, now) {
+    var c = x.ctl; if (!c) return ((now - T0) / x.s.dur) % 1;
+    if (!c.paused) c.pos += Math.max(0, Math.min(100, now - c.last)) / x.s.dur * c.speed;
+    c.last = now; return c.pos % 1;
   }
   var IO = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(function (ents) {
     ents.forEach(function (en) { LIVE.forEach(function (x) { if (x.cv === en.target) x.vis = en.isIntersecting; }); });
@@ -3835,28 +3862,233 @@
     if (c.p === 'curl' && !c.v && /פטיש/.test(name)) return 'אחיזה ניטרלית — האגודל למעלה, מרפקים צמודים לגוף';
     return DEF_NOTE[c.p + ':' + c.v] || DEF_NOTE[c.p] || '';
   }
+  /* ---------- טעויות נפוצות, להקל ולהקשות ----------
+     לכל תנועה: 2-3 טעויות שרואים הכי הרבה, דרך אחת להקל ודרך אחת
+     להקשות. מפתח p:v גובר על p. תנועה בלי שורה מקבלת שורה של המשפחה
+     שלה (מתיחה, החזקה, אירובי, מוביליטי, כוח) לפי סוג הניתוח שלה */
+  var TIPS = {
+    squat: ['ברכיים שקורסות פנימה|עקבים שמתרוממים|הגב מתעגל בתחתית', 'סקוואט לספסל או לקופסה, טווח קצר יותר', 'עצירה של 2 שניות בתחתית, או ירידה של 3 שניות'],
+    'squat:deep': ['עקבים שמתרוממים|הגב קורס קדימה', 'להחזיק משהו יציב מלפנים, או צלחת מתחת לעקבים', 'להחזיק יותר זמן ולדחוף את הברכיים החוצה עם המרפקים'],
+    'squat:wall': ['הגב עוזב את הקיר|הברכיים עוברות את הבהונות', 'לעלות קצת, זווית ברך פתוחה יותר', 'לרדת עד שהירכיים מקבילות לרצפה, או להחזיק משקולת'],
+    'squat:sissy': ['האגן נשבר אחורה במקום קו ישר מהברך לכתף|עולים מהר מדי', 'אחיזה במשהו יציב וטווח קצר', 'משקולת על החזה'],
+    fsquat: ['עקבים שמתרוממים|ברכיים שקורסות פנימה', 'משקל קל יותר וטווח קצר', 'עצירה של 2 שניות בתחתית'],
+    'fsquat:sumo': ['ברכיים שקורסות פנימה|הגב מתעגל', 'בלי משקל, טווח קצר', 'משקולת צמודה לחזה ועצירה בתחתית'],
+    deadlift: ['הגב מתעגל|המוט מתרחק מהרגליים|מושכים עם הידיים במקום לדחוף את הרצפה', 'קטלבל או מוט מוגבה, מוט משושה', 'עצירה מתחת לברך, או עמידה על צלחת (דפיסיט)'],
+    'deadlift:sumo': ['ברכיים שקורסות פנימה|האגן עולה לפני הכתפיים', 'קטלבל מוגבה על צלחות', 'עצירה של שנייה לפני הרצפה'],
+    hinge: ['הגב מתעגל|הברכיים מתכופפות והתנועה הופכת לסקוואט|המשקל מתרחק מהרגליים', 'משקל קל וטווח עד אמצע השוק', 'ירידה של 3 שניות, או רגל אחת'],
+    'hinge:single': ['האגן נפתח לצד|הגב מתעגל', 'נגיעה קלה בקיר או אחיזה בספסל', 'משקולת ביד הנגדית לרגל העמידה'],
+    'hinge:jeff': ['משקל כבד מדי|תנועה מהירה', 'בלי משקל וטווח קצר', 'משקל קל, חוליה אחרי חוליה'],
+    'hinge:pt': ['מושכים עם הידיים|הגב מתעגל', 'משקל קל יותר', 'עצירה של שנייה בעמידה'],
+    goodmorning: ['הגב מתעגל|הברכיים מתכופפות הרבה', 'בלי משקל, ידיים על החזה', 'משקל קל וירידה איטית'],
+    lunge: ['הברך הקדמית קורסת פנימה|צעד קצר מדי|הגו נופל קדימה', 'לאנג׳ במקום עם אחיזה', 'משקולות בידיים, או לאנג׳ הליכה'],
+    bulgarian: ['הברך הקדמית קורסת פנימה|דוחפים מהרגל האחורית', 'בלי משקל וטווח קצר', 'משקולות בידיים וירידה איטית'],
+    stepup: ['דוחפים מהרגל שעל הרצפה|הברך קורסת פנימה', 'מדרגה נמוכה יותר', 'ספסל גבוה יותר, משקולות בידיים'],
+    fstepside: ['דוחפים מהרגל שעל הרצפה|הברך קורסת פנימה', 'מדרגה נמוכה יותר', 'משקולות בידיים'],
+    pistol: ['העקב מתרומם|הברך קורסת פנימה', 'ישיבה לספסל, עם אחיזה', 'משקולת קלה מול החזה'],
+    fsidelunge: ['הברך קורסת פנימה|העקב מתרומם', 'טווח קצר, עם אחיזה', 'משקולת מול החזה'],
+    legpress: ['נעילת הברכיים למעלה|הגב התחתון מתרומם מהמשענת בתחתית|ברכיים שקורסות פנימה', 'משקל קל וטווח קצר יותר', 'רגל אחת, או עצירה בתחתית'],
+    legext: ['זורקים את הרגל למעלה|הישבן מתרומם מהמושב', 'משקל קל יותר', 'רגל אחת, עצירה של 2 שניות למעלה'],
+    legcurl: ['האגן מתרומם מהכרית|מקפיצים בירידה', 'משקל קל יותר', 'רגל אחת, ירידה של 3 שניות'],
+    'legcurl:ball': ['האגן נופל באמצע|תנועה מהירה', 'שתי רגליים וטווח קצר', 'רגל אחת'],
+    nordic: ['האגן נשבר ומתכופף|נופלים מהר בסוף', 'גומייה לעזרה, טווח קצר', 'ירידה איטית יותר, עד הרצפה'],
+    calf: ['טווח קצר וקפיצי|הברכיים מתכופפות כדי לדחוף', 'שתי רגליים בלי משקל', 'רגל אחת על מדרגה, עצירה של 2 שניות למעלה ולמטה'],
+    'calf:seated': ['טווח קצר|דוחפים עם הידיים על הברכיים', 'בלי משקל', 'עצירה של 2 שניות למעלה'],
+    'calf:toes': ['מתנדנדים עם הגוף|טווח קצר', 'בישיבה', 'בעמידה עם הגב לקיר'],
+    hipthrust: ['קשת בגב בשיא|דוחפים מהבהונות|הסנטר עולה לתקרה', 'גשר עכוז מהרצפה', 'רגל אחת, או עצירה של 2 שניות בשיא'],
+    bridge: ['קשת בגב בשיא|דוחפים מהבהונות', 'טווח קטן יותר', 'רגל אחת, או משקל על האגן'],
+    press: ['הישבן מתרומם מהספסל|מרפקים פתוחים ל-90 מעלות|המוט מקפץ מהחזה', 'משקולות קלות או לחיצה במכונה', 'עצירה של שנייה על החזה, ירידה של 3 שניות'],
+    'press:incline': ['שיפוע גבוה מדי שהופך את התרגיל לכתפיים|מרפקים פתוחים ל-90 מעלות', 'משקל קל יותר', 'עצירה של שנייה למטה'],
+    'press:decline': ['ירידה מהירה לצוואר|מרפקים פתוחים ל-90 מעלות', 'משקל קל יותר', 'עצירה של שנייה למטה'],
+    'press:floor': ['המרפקים נוחתים בכוח על הרצפה|השכמות לא צמודות', 'משקולות קלות', 'עצירה של שנייה כשהמרפק על הרצפה'],
+    'press:stand': ['קשת בגב|הכתפיים עולות לאוזניים', 'צעד קטן קדימה ומשקל קל', 'יד אחת בכל פעם'],
+    pushup: ['האגן נופל או עולה|מרפקים פתוחים לצדדים|הראש נופל קדימה', 'ידיים על ספסל, או על הברכיים', 'רגליים על ספסל, ירידה איטית, או עצירה ליד הרצפה'],
+    'pushup:incline': ['האגן נופל|מרפקים פתוחים לצדדים', 'משטח גבוה יותר', 'משטח נמוך יותר, עד הרצפה'],
+    'pushup:decline': ['האגן נופל|הראש נופל קדימה', 'ספסל נמוך יותר', 'ספסל גבוה יותר'],
+    'pushup:knees': ['האגן מתקפל|מרפקים פתוחים לצדדים', 'ידיים על ספסל', 'שכיבות סמיכה רגילות'],
+    'pushup:pike': ['הגב מתעגל|מרפקים פתוחים לצדדים', 'אגן נמוך יותר', 'רגליים על ספסל'],
+    'pushup:feet': ['האגן נופל|הכדור בורח לצד', 'הכדור קרוב יותר לברכיים', 'רגל אחת על הכדור'],
+    dip: ['ירידה עמוקה עם כאב בכתף|כתפיים עולות לאוזניים', 'גומייה לעזרה, או רק ירידות איטיות', 'משקל בחגורה'],
+    benchdip: ['כתפיים עולות|ירידה עמוקה מדי', 'ברכיים כפופות', 'רגליים ישרות על ספסל'],
+    hspu: ['קשת בגב|מרפקים פתוחים לצדדים', 'שכיבת סמיכה פייק', 'טווח מלא עד הרצפה'],
+    fly: ['המרפקים מתכופפים ומתיישרים|ירידה עמוקה שמושכת בכתף', 'משקל קל וטווח קצר', 'עצירה של שנייה כשהידיים נפגשות'],
+    ohp: ['קשת בגב התחתון|המוט רחוק מהפנים|הברכיים מקפיצות', 'בישיבה עם משענת, משקולות קלות', 'עצירה של שנייה למעלה וירידה איטית'],
+    'ohp:seated': ['הגב עוזב את המשענת|נעילה בכוח של המרפקים', 'משקל קל יותר', 'ירידה של 3 שניות'],
+    'ohp:kneel': ['קשת בגב|הגו נוטה לצד', 'משקל קל יותר', 'עצירה של שנייה למעלה'],
+    'ohp:z': ['נשענים אחורה|הרגליים מתכופפות', 'משקל קל, ישיבה על כרית', 'מוט במקום משקולות'],
+    fraise: ['תנופה עם הגו|כתפיים עולות לאוזניים|הרמה מעל גובה הכתף', 'משקל קל, יד אחת עם אחיזה', 'עצירה למעלה וירידה איטית'],
+    'raise:front': ['תנופה עם הגו|הרמה מעל גובה הכתף', 'משקל קל יותר', 'עצירה של שנייה למעלה'],
+    reardelt: ['תנופה|כתפיים עולות לאוזניים', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
+    facepull: ['מרפקים נמוכים|משיכה עם הגו', 'משקל קל יותר', 'עצירה בשיא עם סיבוב הידיים לאחור'],
+    fpullapart: ['כתפיים עולות|מרפקים מתכופפים', 'גומייה קלה', 'עצירה של 2 שניות בשיא'],
+    uprow: ['משיכה מעל גובה הכתף|אחיזה צרה מדי', 'משקל קל יותר', 'עצירה של שנייה למעלה'],
+    shrug: ['מגלגלים את הכתפיים|מכופפים מרפקים', 'משקל קל יותר', 'עצירה של 2 שניות למעלה'],
+    fextrot: ['המרפק עוזב את הגוף|הסיבוב מגיע מהגו', 'גומייה קלה', 'עצירה של 2 שניות בסוף'],
+    row: ['הגב מתעגל|משיכה עם תנופה|כתפיים עולות', 'משקל קל, יד אחת עם תמיכה בספסל', 'עצירה של שנייה בשיא הכיווץ'],
+    'row:chest': ['החזה עוזב את הספסל|כתפיים עולות', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
+    'row:seal': ['החזה עוזב את הספסל|כתפיים עולות', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
+    seatedrow: ['נדנוד עם הגו|כתפיים עולות', 'משקל קל יותר', 'עצירה של שנייה בבטן'],
+    invrow: ['האגן נופל|כתפיים עולות', 'גוף זקוף יותר', 'רגליים מורמות על ספסל'],
+    pulldown: ['נשענים הרבה אחורה|משיכה מאחורי הראש|כתפיים עולות', 'משקל קל יותר', 'עצירה בחזה וירידה איטית'],
+    kpulldown: ['הגו מסתובב|הכתף עולה', 'משקל קל יותר', 'עצירה של שנייה למטה'],
+    straightpull: ['המרפקים מתכופפים|הגו מתנדנד', 'משקל קל יותר', 'עצירה של שנייה ליד הירכיים'],
+    pullover: ['המרפקים מתכופפים|קשת בגב', 'משקל קל יותר', 'עצירה של שנייה במתיחה'],
+    pullup: ['תנופה עם הרגליים|חצי טווח, הסנטר לא עובר את המוט|כתפיים עולות לאוזניים', 'גומייה או מכונת סיוע, או רק ירידות איטיות', 'עצירה למעלה, ירידה של 3 שניות, או משקל בחגורה'],
+    'pullup:band': ['קופצים מלמטה|הגומייה עושה את כל העבודה', 'גומייה עבה יותר', 'גומייה דקה יותר'],
+    'pullup:scap': ['מכופפים מרפקים|תנופה', 'תלייה רגילה בלבד', 'עצירה של 2 שניות בכל כיווץ'],
+    hang: ['כתפיים עולות לאוזניים|תנופה', 'כפות הרגליים על הרצפה לעזרה', 'יותר זמן, או יד אחת'],
+    curl: ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר, יד אחת בכל פעם בישיבה', 'ירידה של 3 שניות, או עצירה של שנייה למעלה'],
+    'curl:preacher': ['מקפיצים מלמטה ביישור מלא|הכתפיים עוזבות את הכרית', 'משקל קל ועצירה לפני יישור מלא', 'ירידה איטית של 3-4 שניות'],
+    'curl:incline': ['המרפקים נדחפים קדימה|הכתפיים עוזבות את הספסל', 'שיפוע זקוף יותר', 'שיפוע נמוך יותר, יותר מתיחה'],
+    'curl:conc': ['מרימים עם הכתף|המרפק זז מהירך', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
+    'curl:spider': ['הגו מתרומם מהספסל|המרפקים זזים אחורה', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
+    'curl:trx': ['האגן נופל|המרפקים יורדים בזמן הכפיפה', 'לעמוד זקוף יותר', 'להתקרב לנקודת העיגון, גוף נמוך יותר'],
+    pushdown: ['המרפקים זזים קדימה|הגו נשען על הכבל', 'משקל קל יותר', 'יד אחת, עצירה למטה'],
+    ohext: ['מרפקים נפתחים לצדדים|קשת בגב', 'בישיבה עם משענת, משקל קל', 'עצירה של שנייה במתיחה'],
+    skull: ['מרפקים נפתחים|המשקל נופל לפנים', 'משקל קל יותר', 'ירידה של 3 שניות'],
+    kickback: ['הזרוע זזה|תנופה', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
+    wristcurl: ['האמות מתרוממות|משקל כבד מדי', 'משקל קל יותר', 'עצירה של שנייה למעלה'],
+    crunch: ['מושכים בצוואר|עולים עם תנופה', 'ידיים על החזה וטווח קצר', 'משקולת על החזה ועצירה למעלה'],
+    'crunch:situp': ['מושכים בצוואר|הרגליים מתרוממות', 'כפות הרגליים תפוסות', 'משקל על החזה'],
+    legraise: ['הגב התחתון מתרומם מהרצפה|תנופה', 'ברכיים כפופות', 'רגליים ישרות וירידה איטית'],
+    hangraise: ['תנופה|רק הירכיים עולות, האגן לא מתגלגל', 'ברכיים לחזה במקום רגליים ישרות', 'רגליים ישרות עד המוט, ירידה איטית'],
+    dipraise: ['תנופה|כתפיים עולות', 'ברכיים כפופות', 'רגליים ישרות'],
+    vup: ['תנופה|הגב קורס בתחתית', 'ברכיים כפופות', 'רגליים ישרות'],
+    rollout: ['הגב נופל ומתקמר|האגן נשאר מאחור', 'מהברכיים וטווח קצר', 'מכפות הרגליים'],
+    plank: ['האגן נופל|האגן גבוה מדי|עוצרים את הנשימה', 'על הברכיים', 'הרמת יד או רגל, או החזקה ארוכה יותר'],
+    fsideplank: ['האגן נופל|הכתף לא מעל המרפק', 'ברך תחתונה על הרצפה', 'רגל עליונה מורמת'],
+    'fsideplank:cph': ['האגן נופל|כאב בברך', 'הברך על הספסל במקום כף הרגל', 'החזקה ארוכה יותר'],
+    'fsideplank:rot': ['האגן נופל|תנועה מהירה', 'בלי משקל', 'משקולת קלה ביד'],
+    hollow: ['הגב התחתון מתרומם|הצוואר מכווץ', 'ברכיים כפופות', 'ידיים ישרות מעל הראש'],
+    deadbug: ['הגב התחתון מתרומם מהרצפה|תנועה מהירה', 'רק רגליים או רק ידיים', 'משקולת קלה ביד'],
+    birddog: ['האגן מסתובב|קשת בגב', 'רק רגל, בלי יד', 'עצירה של 3 שניות בכל צד'],
+    pallof: ['הגו מסתובב לכיוון הכבל|כתפיים עולות', 'גומייה קלה', 'עצירה ארוכה יותר עם ידיים ישרות'],
+    twist: ['הגב מתעגל|הסיבוב רק מהידיים', 'כפות הרגליים על הרצפה', 'רגליים באוויר ומשקל ביד'],
+    woodchop: ['הסיבוב רק מהידיים|הגב מתעגל', 'משקל קל יותר', 'עצירה של שנייה בסוף'],
+    superman: ['הצוואר עולה למעלה|תנועה מהירה', 'רק ידיים או רק רגליים', 'עצירה של 3 שניות למעלה'],
+    hyper: ['קשת יתר למעלה|תנועה מהירה', 'בלי משקל', 'משקל על החזה ועצירה למעלה'],
+    revhyper: ['תנופה|קשת יתר למעלה', 'בלי משקל', 'משקל קל'],
+    fhipmachine: ['זורקים את הרגליים|הגב עוזב את המשענת', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
+    flegside: ['הגו נוטה לצד|תנופה', 'אחיזה בקיר', 'גומייה חזקה יותר'],
+    fsidelie: ['האגן מתגלגל אחורה|הבהונות פונות לתקרה', 'טווח קטן יותר', 'גומייה מעל הברכיים'],
+    sidelying: ['האגן מתגלגל אחורה|תנועה מהירה', 'בלי גומייה', 'גומייה מעל הברכיים'],
+    hydrant: ['הגו נוטה לצד|תנועה מהירה', 'טווח קטן יותר', 'גומייה מעל הברכיים'],
+    kickbackleg: ['קשת בגב|תנופה', 'בלי משקל', 'עצירה של שנייה בשיא'],
+    fsidewalk: ['ברכיים קורסות פנימה|צעדים קטנים מדי', 'גומייה קלה', 'גומייה חזקה יותר, ירידה נמוכה יותר'],
+    swing: ['סקוואט במקום דחיפת אגן|מרימים עם הידיים|הגב מתעגל', 'קטלבל קל יותר', 'קטלבל כבד יותר, או יד אחת'],
+    clean: ['מושכים עם הידיים|המוט מתרחק מהגוף', 'מגובה הברכיים, משקל קל', 'מהרצפה, משקל כבד יותר'],
+    snatch: ['מושכים עם הידיים|המוט מתרחק מהגוף', 'מקל או משקל קל', 'משקל כבד יותר'],
+    thruster: ['הלחיצה מתחילה לפני שהרגליים סיימו|ברכיים קורסות פנימה', 'משקל קל יותר', 'משקל כבד יותר'],
+    jumpsquat: ['נחיתה קשה על העקבים|ברכיים קורסות פנימה בנחיתה', 'סקוואט מהיר בלי קפיצה', 'קפיצה גבוהה יותר, או משקולות קלות'],
+    boxjump: ['נחיתה קשה|ברכיים קורסות פנימה', 'קופסה נמוכה יותר', 'קופסה גבוהה יותר'],
+    fskater: ['נחיתה קשה|הברך קורסת פנימה', 'צעד לצד במקום קפיצה', 'קפיצה רחוקה יותר'],
+    burpee: ['האגן נופל בפלאנק|נחיתה קשה', 'צעדים אחורה בלי קפיצה', 'שכיבת סמיכה וקפיצה גבוהה'],
+    popup: ['נחיתה על הברכיים|ידיים לא מתחת לכתפיים', 'מהברכיים', 'מחיאת כף באוויר'],
+    slam: ['הגב מתעגל בהרמה|רק הידיים עובדות', 'כדור קל יותר', 'כדור כבד יותר'],
+    throw: ['זורקים רק מהידיים|הגב מתעגל', 'כדור קל יותר', 'כדור כבד יותר'],
+    getup: ['תנועה מהירה|העיניים לא על המשקולת', 'בלי משקל', 'משקל כבד יותר'],
+    carryover: ['קשת בגב|היד לא ישרה', 'משקל קל יותר', 'משקל כבד יותר או מרחק ארוך'],
+    sled: ['הגב מתעגל|צעדים קצרים', 'משקל קל יותר', 'משקל כבד יותר'],
+    box: ['הידיים יורדות מהפנים|כתפיים מכווצות', 'לאט ובלי שק', 'מהר יותר, סבבים ארוכים'],
+    kick: ['רגל העמידה לא מסתובבת|הידיים יורדות', 'לאט ובלי שק', 'מהר יותר'],
+    run: ['צעדים ארוכים מדי עם נחיתה על העקב|כתפיים מכווצות', 'הליכה מהירה, או קצב איטי יותר', 'אינטרוולים, או שיפוע'],
+    walk: ['הגו קורס קדימה|צעדים קטנים ומהירים מדי', 'קצב איטי יותר', 'שיפוע, התנגדות או קצב מהיר יותר'],
+    bike: ['מושב נמוך מדי|הגב קורס', 'התנגדות נמוכה', 'אינטרוולים'],
+    rower: ['הידיים מושכות לפני הרגליים|הגב מתעגל', 'קצב איטי', 'אינטרוולים'],
+    jumprope: ['קפיצה גבוהה מדי|ידיים רחבות מדי', 'קפיצות במקום בלי חבל', 'קפיצה כפולה'],
+    ropes: ['הגב מתעגל|רק הידיים עובדות', 'קצב איטי', 'אינטרוולים'],
+    swim: ['ראש גבוה מדי|עוצרים את הנשימה', 'קצב איטי', 'אינטרוולים'],
+    climber: ['האגן גבוה|הכתפיים לא מעל הידיים', 'לאט, רגל אחרי רגל', 'מהר יותר'],
+    inchworm: ['הברכיים מתכופפות הרבה|האגן נופל בפלאנק', 'ברכיים כפופות', 'שכיבת סמיכה בסוף'],
+    cobra: ['כתפיים עולות|כאב בגב', 'על האמות', 'ידיים ישרות'],
+    rolldown: ['תנועה מהירה|בלי שליטה', 'טווח קטן', 'לאט, חוליה אחרי חוליה'],
+    catcow: ['התנועה רק מהצוואר|תנועה מהירה', 'טווח קטן', 'חוליה אחרי חוליה, לאט'],
+    dislocate: ['המרפקים מתכופפים|קשת בגב', 'אחיזה רחבה יותר', 'אחיזה צרה יותר'],
+    openbook: ['הברכיים נפרדות|תנועה מהירה', 'כרית מתחת לראש', 'עצירה בקצה עם נשימה'],
+    hip9090: ['הגב קורס|מזיזים עם הידיים', 'ידיים מאחור לתמיכה', 'בלי ידיים, גו זקוף'],
+    lever: ['האגן נופל|הכתפיים קורסות', 'ברכיים כפופות לחזה', 'רגל אחת ישרה']
+  };
+  /* אותה שורה לגרסאות שלא צריכות שורה משלהן */
+  ['calf:donkey', 'calf:legpress'].forEach(function (k) { TIPS[k] = TIPS.calf; });
+  ['legcurl:seated', 'legcurl:stand'].forEach(function (k) { TIPS[k] = TIPS.legcurl; });
+  ['ohp:db', 'ohp:dbstand'].forEach(function (k) { TIPS[k] = TIPS.ohp; });
+  ['plank:fore'].forEach(function (k) { TIPS[k] = TIPS.plank; });
+  ['pullup:side'].forEach(function (k) { TIPS[k] = TIPS.pullup; });
+  ['pulldown:side'].forEach(function (k) { TIPS[k] = TIPS.pulldown; });
+  ['row:one'].forEach(function (k) { TIPS[k] = TIPS.row; });
+  ['kickbackleg:stand'].forEach(function (k) { TIPS[k] = TIPS.kickbackleg; });
+  ['fraise:seated'].forEach(function (k) { TIPS[k] = TIPS.fraise; });
+  ['reardelt:chest'].forEach(function (k) { TIPS[k] = TIPS['row:chest'].slice(0, 1).concat(TIPS.reardelt.slice(1)); });
+  ['pushdown:seated'].forEach(function (k) { TIPS[k] = TIPS.pushdown; });
+  ['walk:tread'].forEach(function (k) { TIPS[k] = TIPS.walk; });
+  ['jumpsquat:split', 'jumpsquat:tuck', 'jumpsquat:pogo', 'jumpsquat:pogo1'].forEach(function (k) { TIPS[k] = TIPS.jumpsquat; });
+  ['burpee:sprawl'].forEach(function (k) { TIPS[k] = TIPS.burpee; });
+  ['swim:back', 'swim:breast', 'swim:kick'].forEach(function (k) { TIPS[k] = TIPS.swim; });
+  ['nordic:rev'].forEach(function (k) { TIPS[k] = ['האגן נשבר ומתכופף|נשענים אחורה מהר מדי', 'טווח קצר', 'נשענים רחוק יותר אחורה']; });
+  /* שורת המשפחה — לפי סוג הניתוח */
+  var TIPS_KIND = {
+    str: ['מושכים בכוח עד כאב|עוצרים את הנשימה', 'טווח קטן יותר', 'להעמיק מעט עם כל נשיפה'],
+    iso: ['עוצרים את הנשימה|היציבה נשברת לקראת הסוף', 'החזקה קצרה יותר', 'החזקה ארוכה יותר'],
+    rel: ['מגלגלים מהר מדי|לוחצים על עצם או מפרק', 'פחות משקל על הגליל', 'יותר משקל, רגל על רגל'],
+    mob: ['תנועה מהירה וחלקית|ממשיכים כשיש כאב', 'טווח קטן יותר', 'טווח גדול ואיטי יותר'],
+    dyn: ['תנופה במקום שליטה|טווח חלקי', 'משקל קל יותר או טווח קצר', 'ירידה של 3 שניות']
+  };
+  /* תנועות מתפרצות — נשיפה בפיצוץ; כבדות — נעילת ליבה; אירובי וליבה */
+  var EXPLO = { jumpsquat: 1, boxjump: 1, clean: 1, snatch: 1, swing: 1, slam: 1, throw: 1, popup: 1, thruster: 1, fskater: 1, burpee: 1, kick: 1, box: 1 };
+  var BRACE = { squat: 1, deadlift: 1, hinge: 1, legpress: 1, press: 1, ohp: 1, hipthrust: 1, goodmorning: 1, fsquat: 1, bulgarian: 1, lunge: 1 };
+  var CARDIO = { run: 1, walk: 1, bike: 1, rower: 1, swim: 1, jumprope: 1, ropes: 1, sled: 1, box: 1, burpee: 1, climber: 1, fjack: 1 };
+  var CORE = { deadbug: 1, birddog: 1, twist: 1, crunch: 1, hollow: 1, getup: 1, tuck: 1, fsidewalk: 1, carryover: 1 };
+  /* שמות בתוך תבנית רחבה שצריכים שורה משלהם */
+  var TIPS_NAME = [[/חקלאי|נשיאת|מלצר/, ['הגו נוטה לצד או קדימה|כתפיים עולות לאוזניים', 'משקל קל יותר או מרחק קצר', 'משקל כבד יותר, או יד אחת']]];
+  function tipsOf(c, s, name) {
+    var key = c.p + (c.v ? ':' + c.v : ''), k = s && s.an ? s.an[0] : 'dyn', row = TIPS[key] || TIPS[c.p];
+    TIPS_NAME.forEach(function (x) { if (name && x[0].test(name)) row = x[1]; });
+    var fam = k === 'cyc' && !CARDIO[c.p] && !CORE[c.p] ? 'mob' : k === 'cyc' ? 'dyn' : k;
+    if (!row) row = TIPS_KIND[fam] || TIPS_KIND.dyn;
+    /* נשימה וקצב */
+    var b, sp = s && s.an;
+    if (k === 'iso') b = 'נשימה רגילה ורציפה לאורך כל ההחזקה, בלי לעצור את הנשימה.';
+    else if (k === 'str') b = 'נשיפה ארוכה ושחרור, להעמיק מעט עם כל נשיפה. 20-40 שניות בכל צד.';
+    else if (k === 'rel') b = 'נשימה איטית. על נקודה רגישה עוצרים 20-30 שניות ונושמים.';
+    else if (EXPLO[c.p]) b = 'נשיפה חזקה ברגע הפיצוץ, שאיפה בחזרה. מהיר ומתפרץ, נחיתה רכה ושקטה.';
+    else if (k === 'cyc' && CARDIO[c.p]) b = 'נשימה קצבית. בקצב קל אפשר לדבר במשפטים קצרים.';
+    else if (k === 'cyc' && CORE[c.p]) b = 'נשיפה בכל תנועה, בלי לעצור את הנשימה. איטי ומבוקר.';
+    else if (k === 'cyc') b = 'נשימה איטית ורגועה. תנועה איטית ומבוקרת, בלי כאב.';
+    else if (sp && sp[0] === 'dyn') {
+      b = BRACE[c.p] ? 'שאיפה עמוקה לבטן ונעילת הליבה לפני ה' + (ECC_FIRST[c.p] ? sp[2] : sp[1]) + ', נשיפה בסוף ה' + sp[1] + '.'
+                     : 'נשיפה ב' + sp[1] + ', שאיפה ב' + sp[2] + '.';
+      b += ' קצב: ' + sp[1] + ' בשליטה, ' + sp[2] + ' לאט, 2-3 שניות.';
+    } else b = 'נשיפה במאמץ, שאיפה בחזרה. חזרה איטית ומבוקרת.';
+    return { m: row[0].split('|'), e: row[1], h: row[2], b: b };
+  }
   function open(name, opt) {
     opt = opt || {};
     var c = classify(name); if (!c) return false;
     close();
-    var note = opt.note != null ? opt.note : noteOf(name);
+    var note = opt.note != null ? opt.note : noteOf(name), s0 = build(c, name), tp = tipsOf(c, s0, name);
     var ov = document.createElement('div');
     ov.id = 'ebAnimModal';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(10,7,5,.72);display:flex;align-items:center;justify-content:center;padding:14px';
-    ov.innerHTML = '<div role="dialog" aria-modal="true" style="width:min(430px,100%);max-height:92vh;overflow:auto;background:#241B14;'
-      + 'border:1px solid #47372A;border-radius:18px;padding:14px 14px 16px;color:#F2E9DD;font-family:inherit;direction:rtl">'
-      + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">'
+    ov.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(8,6,4,.78);display:flex;align-items:center;justify-content:center;padding:14px';
+    ov.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + esc(name) + '" style="width:min(440px,100%);max-height:92vh;overflow:auto;background:' + UI.bg + ';'
+      + 'border:1px solid ' + UI.line + ';border-radius:16px;padding:14px 14px 16px;color:' + UI.tx + ';font-family:inherit;direction:rtl">'
+      + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'
       + '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:17px;line-height:1.3">' + esc(name) + '</div>'
-      + '<div style="font-size:12px;color:#B8A898">' + esc(heOf(c)) + (EQ_HE[c.e] ? ' · ' + esc(EQ_HE[c.e]) : '') + '</div></div>'
-      + '<button aria-label="סגירה" onclick="EBAnim.close()" style="width:34px;height:34px;border-radius:50%;border:1px solid #47372A;'
-      + 'background:transparent;color:#F2E9DD;font-size:18px;cursor:pointer">×</button></div>'
+      + '<div style="font-size:12.5px;color:' + UI.mut + '">' + esc(heOf(c)) + (EQ_HE[c.e] ? ' · ' + esc(EQ_HE[c.e]) : '') + '</div></div>'
+      + '<button aria-label="סגירה" onclick="EBAnim.close()" style="width:36px;height:36px;border-radius:50%;border:1px solid ' + UI.line + ';'
+      + 'background:' + UI.panel + ';color:' + UI.tx + ';font-size:19px;line-height:1;cursor:pointer">×</button></div>'
       + anToggleHtml()
-      + '<canvas data-anim="' + esc(name) + '" style="width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:' + BG + '"></canvas>'
-      + camHtml(viewsOf(build(c, name)))
+      + '<div data-stage style="position:relative">'
+      + '<canvas data-anim="' + esc(name) + '" aria-label="הדמיה. נגיעה עוצרת וממשיכה" style="width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:' + BG + ';cursor:pointer"></canvas>'
+      + '<div data-phase style="position:absolute;top:10px;right:10px;pointer-events:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(14,11,9,.72);border:1px solid rgba(255,255,255,.08)"></div>'
+      + '<div data-rep style="position:absolute;top:10px;left:10px;pointer-events:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(14,11,9,.72);border:1px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums"></div>'
+      + '<div data-paused style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;pointer-events:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(14,11,9,.72);border:1px solid rgba(255,255,255,.08);white-space:nowrap">'
+      + ICO.pause(12, UI.tx) + '<span>עצור · נגיעה בדמות להמשך</span></div>'
+      + '</div>'
+      + ctlHtml(s0)
+      + camHtml(viewsOf(s0))
       + '<div data-anpanel></div>'
       + musLegend(musclesFor(c))
-      + (note ? '<div style="font-size:13.5px;color:#C49A6C;margin-top:10px;line-height:1.55">' + esc(note) + '</div>' : '')
-      + '<div style="font-size:11.5px;color:#9A8A7C;margin-top:8px;line-height:1.5">הדמיה כללית של התנועה. את הטכניקה המדויקת שלך — המשקל, הטווח והקצב — קובע המאמן.</div>'
+      + tipsHtml(note, tp)
+      + '<div style="font-size:11.5px;color:' + UI.dim + ';margin-top:12px;line-height:1.5">הדמיה כללית של התנועה. את הטכניקה המדויקת שלך, המשקל, הטווח והקצב, קובע המאמן.</div>'
       + '</div>';
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     document.body.appendChild(ov);
@@ -3864,26 +4096,155 @@
     /* מיד ולא ב-requestAnimationFrame: בלשונית ברקע הוא לא רץ, והחלון
        נשאר ריק. mount מצייר פריים ראשון בעצמו, והלולאה ממשיכה כשנראים. */
     var item = mount(cv, name);
-    if (item) { anWire(ov, item); camWire(ov, item); }
+    if (item) { ctlWire(ov, item); anWire(ov, item); camWire(ov, item); MITEM = item; }
     document.addEventListener('keydown', escKey);
     return true;
   }
+  /* ---------- שליטה בחלון התרגיל: עצירה, הילוך איטי, צעד בין תנוחות,
+     גרירה בתוך החזרה ומונה חזרות (דצמבר 2026) ---------- */
+  var UI = { bg: '#211913', panel: '#17110D', line: '#3B2E24', line2: '#54422F', tx: '#F5EEE5', mut: '#BCAB9A', dim: '#948473' };
+  var MITEM = null;
+  var ICO = {
+    play: function (z, c) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" fill="' + c + '"/></svg>'; },
+    pause: function (z, c) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="' + c + '"/><rect x="14" y="5" width="4" height="14" rx="1" fill="' + c + '"/></svg>'; },
+    /* כפתורי ניגון ופס הזמן לא מתהפכים בעברית — כמו בכל נגן וידאו */
+    next: function (z, c) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12l9-6z" fill="' + c + '"/><rect x="16.6" y="6" width="2.4" height="12" rx="1" fill="' + c + '"/></svg>'; },
+    prev: function (z, c) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6v12L8 12z" fill="' + c + '"/><rect x="5" y="6" width="2.4" height="12" rx="1" fill="' + c + '"/></svg>'; }
+  };
+  /* הרגעים שבהם הדמות עומדת בתנוחה — לצעד בין תנוחות ולסימונים על הפס */
+  function restTimes(s) {
+    var n = s.res.length, out = [];
+    if (!s.cyc && n === 2 && s.strong) {
+      var cF = s.conc ? s.conc[0] : !ECC_FIRST[s.p], tp = cF ? [0.08, 0.32, 0.16, 0.44] : [0.08, 0.46, 0.1, 0.36];
+      return [tp[0] / 2, tp[0] + tp[1] + tp[2] / 2];
+    }
+    for (var j = 0; j < n; j++) out.push(s.cyc ? j / n : (j + 0.06) / n);
+    return out;
+  }
+  function kindOf(s) { return s.an ? s.an[0] : s.cyc ? 'cyc' : 'dyn'; }
+  /* מה קורה עכשיו, במילה אחת ובצבע של סוג העבודה */
+  function phaseInfo(s, t) {
+    var k = kindOf(s), sp = s.an;
+    if (k === 'iso') return ['החזקה', WORK.i[1]];
+    if (k === 'str') return ['מתיחה', WORK.s[1]];
+    if (k === 'rel') return ['שחרור', WORK.r[1]];
+    if (k === 'cyc' || s.cyc) return ['תנועה רציפה', WORK.a[1]];
+    var ph = phase(s, t), moving = s.strong ? !!ph.w : !ph.h;
+    if (!moving) return ['עצירה', WORK.i[1]];
+    var cc = s.conc[ph.i];
+    return [(cc ? (sp ? sp[1] : 'מאמץ') : (sp ? sp[2] : 'חזרה')) + (cc ? ' · מאמץ' : ' · בשליטה'), cc ? WORK.c[1] : WORK.e[1]];
+  }
+  function mmss(ms) { var sec = Math.floor(ms / 1000); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+  function ctlHtml(s) {
+    var hold = s && /^(iso|str|rel)$/.test(kindOf(s)), R = s && !hold ? restTimes(s) : [], bt = 'height:40px;border-radius:10px;border:1px solid ' + UI.line + ';background:' + UI.panel + ';color:' + UI.tx + ';cursor:pointer;display:grid;place-items:center;padding:0;';
+    var sb = 'min-width:42px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:' + UI.mut + ';cursor:pointer;font:inherit;font-size:13px;font-weight:700;';
+    return '<div data-ctl dir="ltr" style="margin-top:8px">'
+      + '<div data-scrub role="slider" aria-label="מיקום בתוך החזרה" aria-valuemin="0" aria-valuemax="100" tabindex="0" style="position:relative;height:24px;cursor:pointer;touch-action:none">'
+      + '<div style="position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;background:' + UI.line + '"></div>'
+      + '<div data-fill style="position:absolute;left:0;top:10px;height:4px;border-radius:2px;background:' + MC + ';width:0"></div>'
+      + R.map(function (r) { return '<i style="position:absolute;top:7px;left:calc(' + (r * 100).toFixed(1) + '% - 1px);width:2px;height:10px;border-radius:1px;background:' + UI.line2 + '"></i>'; }).join('')
+      + '<div data-knob style="position:absolute;top:5px;left:-7px;width:14px;height:14px;border-radius:50%;background:' + UI.tx + ';box-shadow:0 1px 3px rgba(0,0,0,.5)"></div>'
+      + '</div>'
+      + '<div style="display:flex;gap:6px;align-items:center;margin-top:4px">'
+      + (hold ? '' : '<button type="button" data-act="prev" aria-label="לתנוחה הקודמת" style="' + bt + 'width:44px">' + ICO.prev(20, UI.tx) + '</button>')
+      + '<button type="button" data-act="play" aria-label="עצירה" style="' + bt + 'width:52px;background:' + MC + ';border-color:' + MC + '">' + ICO.pause(22, '#1E1E24') + '</button>'
+      + (hold ? '' : '<button type="button" data-act="next" aria-label="לתנוחה הבאה" style="' + bt + 'width:44px">' + ICO.next(20, UI.tx) + '</button>')
+      + '<div role="group" aria-label="מהירות" style="margin-left:auto;display:flex;gap:2px;padding:3px;border-radius:10px;background:' + UI.panel + ';border:1px solid ' + UI.line + '">'
+      + [['1', '1×', 'רגילה'], ['0.5', '½×', 'חצי'], ['0.25', '¼×', 'רבע']].map(function (o) { return '<button type="button" data-speed="' + o[0] + '" aria-label="מהירות ' + o[2] + '" style="' + sb + '">' + o[1] + '</button>'; }).join('')
+      + '</div></div></div>';
+  }
+  function ctlWire(ov, item) {
+    var s = item.s, R = restTimes(s), k = kindOf(s), reps = k === 'dyn' && !s.cyc;
+    item.ctl = { pos: 0, last: performance.now(), speed: 1, paused: false };
+    var ph = ov.querySelector('[data-phase]'), rp = ov.querySelector('[data-rep]'), pz = ov.querySelector('[data-paused]');
+    var sc = ov.querySelector('[data-scrub]'), fill = sc.querySelector('[data-fill]'), knob = sc.querySelector('[data-knob]');
+    var bPlay = ov.querySelector('[data-act="play"]'), last = {};
+    function setTxt(el, key, txt, col) { if (last[key] === txt + col) return; last[key] = txt + col; el.textContent = txt; if (col) el.style.color = col; }
+    item.onCtl = function () {
+      var c = item.ctl, t = c.pos % 1, inf = phaseInfo(s, t);
+      setTxt(ph, 'ph', inf[0], inf[1]);
+      setTxt(rp, 'rp', reps ? 'חזרה ' + (Math.floor(c.pos) + 1) : (k === 'iso' ? 'החזקה ' : 'זמן ') + mmss(c.pos * s.dur), UI.tx);
+      var pc = (t * 100).toFixed(2) + '%';
+      fill.style.width = pc; knob.style.left = 'calc(' + pc + ' - 7px)';
+      sc.setAttribute('aria-valuenow', Math.round(t * 100));
+    };
+    function paintPlay() {
+      var p = item.ctl.paused;
+      bPlay.innerHTML = p ? ICO.play(22, '#1E1E24') : ICO.pause(22, '#1E1E24');
+      bPlay.setAttribute('aria-label', p ? 'המשך' : 'עצירה');
+      pz.style.display = p ? 'flex' : 'none';
+    }
+    function paintSpeed() {
+      ov.querySelectorAll('[data-speed]').forEach(function (b) {
+        var on = +b.getAttribute('data-speed') === item.ctl.speed;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.style.background = on ? 'rgba(242,140,56,.18)' : 'transparent'; b.style.color = on ? MC : UI.mut;
+      });
+    }
+    function redraw() { item.dirty = true; var st = draw(item.cv, s, tOf(item, performance.now()), false, item.lite); if (st && item.onState) item.onState(st); item.onCtl(); }
+    item.toggle = function () { item.ctl.paused = !item.ctl.paused; item.ctl.last = performance.now(); paintPlay(); if (!RAF) RAF = requestAnimationFrame(tick); };
+    item.step = function (dir) {
+      var c = item.ctl, base = Math.floor(c.pos), fr = c.pos - base, i;
+      c.paused = true;
+      if (dir > 0) { for (i = 0; i < R.length && R[i] <= fr + 1e-3; i++); c.pos = i < R.length ? base + R[i] : base + 1 + R[0]; }
+      else { for (i = R.length - 1; i >= 0 && R[i] >= fr - 1e-3; i--); c.pos = i >= 0 ? base + R[i] : base > 0 ? base - 1 + R[R.length - 1] : R[0]; }
+      paintPlay(); redraw();
+    };
+    var bPrev = ov.querySelector('[data-act="prev"]'), bNext = ov.querySelector('[data-act="next"]');
+    if (bPrev) bPrev.addEventListener('click', function () { item.step(-1); });
+    if (bNext) bNext.addEventListener('click', function () { item.step(1); });
+    bPlay.addEventListener('click', item.toggle);
+    item.cv.addEventListener('click', item.toggle);
+    ov.querySelectorAll('[data-speed]').forEach(function (b) {
+      b.addEventListener('click', function () { tOf(item, performance.now()); item.ctl.speed = +b.getAttribute('data-speed'); paintSpeed(); });
+    });
+    /* גרירה על הפס — עוצרת ומזיזה את הדמות לרגע הזה בחזרה */
+    function seek(e) {
+      var r = sc.getBoundingClientRect(), f = Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width));
+      item.ctl.pos = Math.floor(item.ctl.pos) + f; item.ctl.paused = true; paintPlay(); redraw();
+    }
+    var drag = false;
+    sc.addEventListener('pointerdown', function (e) { drag = true; try { sc.setPointerCapture(e.pointerId); } catch (x) {} seek(e); });
+    sc.addEventListener('pointermove', function (e) { if (drag) seek(e); });
+    sc.addEventListener('pointerup', function () { drag = false; });
+    sc.addEventListener('pointercancel', function () { drag = false; });
+    sc.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); item.step(e.key === 'ArrowRight' ? 1 : -1); }
+    });
+    paintPlay(); paintSpeed(); item.onCtl();
+  }
+  /* ההסבר: איך מבצעים, טעויות נפוצות, נשימה וקצב, להקל ולהקשות */
+  function tipsHtml(note, tp) {
+    var h4 = 'font-size:12px;font-weight:800;color:' + UI.mut + ';margin:0 0 4px;letter-spacing:.02em';
+    var box = 'border:1px solid ' + UI.line + ';border-radius:12px;padding:10px 12px;background:' + UI.panel + ';margin-top:8px';
+    var h = '<div style="margin-top:12px">';
+    if (note) h += '<div style="' + box + '"><div style="' + h4 + '">איך מבצעים</div><div style="font-size:14px;line-height:1.55;color:' + UI.tx + '">' + esc(note) + '</div></div>';
+    if (tp) {
+      h += '<div style="' + box + '"><div style="' + h4 + '">טעויות נפוצות</div><ul style="margin:0;padding:0 18px 0 0;font-size:13.5px;line-height:1.55;color:' + UI.tx + '">'
+        + tp.m.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>'
+        + '<div style="' + box + '"><div style="' + h4 + '">נשימה וקצב</div><div style="font-size:13.5px;line-height:1.55;color:' + UI.tx + '">' + esc(tp.b) + '</div></div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+        + '<div style="' + box + '"><div style="' + h4 + '">להקל</div><div style="font-size:13px;line-height:1.5;color:' + UI.tx + '">' + esc(tp.e) + '</div></div>'
+        + '<div style="' + box + '"><div style="' + h4 + '">להקשות</div><div style="font-size:13px;line-height:1.5;color:' + UI.tx + '">' + esc(tp.h) + '</div></div></div>';
+    }
+    return h + '</div>';
+  }
   /* ---------- כפתורי מצלמה בחלון התרגיל: מהצד, מלפנים, מאחור, מהצד השני ---------- */
   function camHtml(vs) {
-    var b = 'flex:1;min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid #47372A;background:transparent;color:#F2E9DD;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;';
+    var b = 'flex:1;min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid ' + UI.line + ';background:transparent;color:' + UI.tx + ';cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;';
     return '<div data-cam role="group" aria-label="זווית מצלמה" style="display:flex;gap:4px;margin:8px 0 2px">'
       + (vs || VIEWS).map(function (v) { return '<button type="button" data-view="' + v + '" style="' + b + '">' + (v === 'side' ? '🎥 ' : '') + VIEW_HE[v] + '</button>'; }).join('') + '</div>';
   }
   function setView(item, v) {
     item.s.view = v === nativeView(item.s) ? null : v;
-    draw(item.cv, item.s, ((performance.now() - T0) / item.s.dur) % 1, false, item.lite);
+    draw(item.cv, item.s, tOf(item, performance.now()), false, item.lite);
   }
   function camWire(ov, item) {
     var g = ov.querySelector('[data-cam]'); if (!g) return;
     function paint() {
       var cur = item.s.view || nativeView(item.s);
       g.querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-view') === cur; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        b.style.background = on ? 'rgba(242,140,56,.16)' : 'transparent'; b.style.borderColor = on ? MC : '#47372A'; });
+        b.style.background = on ? 'rgba(242,140,56,.16)' : 'transparent'; b.style.borderColor = on ? MC : UI.line; });
     }
     g.addEventListener('click', function (e) { var b = e.target.closest('button[data-view]'); if (!b) return; setView(item, b.getAttribute('data-view')); paint(); });
     paint();
@@ -3900,7 +4261,7 @@
   function xrSet(v) { try { window.localStorage.setItem(XR_KEY, v ? '1' : '0'); } catch (e) {} }
   function anToggleHtml() {
     var b = 'flex:1;padding:8px 6px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:700;';
-    return '<div data-antoggle role="tablist" style="display:flex;gap:4px;padding:3px;margin:2px 0 8px;border-radius:999px;background:#1A1410;border:1px solid #47372A">'
+    return '<div data-antoggle role="tablist" style="display:flex;gap:4px;padding:3px;margin:2px 0 8px;border-radius:999px;background:' + UI.panel + ';border:1px solid ' + UI.line + '">'
       + '<button role="tab" data-xr="0" style="' + b + '">🎬 הדמיה</button>'
       + '<button role="tab" data-xr="1" style="' + b + '">🦴 ניתוח אנטומי</button></div>';
   }
@@ -3930,7 +4291,7 @@
   function romTxt(r) { function f(v) { return v < 0 ? Math.abs(v) + '° פשיטה' : v + '°'; } return f(r[0]) + ' – ' + f(r[1]); }
   function anPanel(s, st) {
     var spec = s.an;
-    if (!spec) return '<div style="font-size:12.5px;color:#B8A898;margin-top:10px">אין עדיין ניתוח מפורט לתנועה הזו.</div>';
+    if (!spec) return '<div style="font-size:12.5px;color:' + UI.mut + ';margin-top:10px">אין עדיין ניתוח מפורט לתנועה הזו.</div>';
     var k = spec[0], w = st ? st.w : 'c', rom = s.__rom || (s.__rom = romOf(s));
     var head, col;
     if (k === 'dyn') {
@@ -3942,8 +4303,8 @@
       col = WORK[k === 'iso' ? 'i' : k === 'str' ? 's' : k === 'cyc' ? 'a' : 'r'][1];
       head = '<b style="color:' + col + '">' + esc(KIND_HE[k] || '') + '</b>';
     }
-    var h = '<div style="margin-top:10px;border:1px solid #47372A;border-radius:12px;overflow:hidden">'
-      + '<div style="padding:8px 10px;font-size:13px;background:#1A1410;border-bottom:1px solid #47372A;display:flex;align-items:center;gap:8px">'
+    var h = '<div style="margin-top:10px;border:1px solid ' + UI.line + ';border-radius:12px;overflow:hidden">'
+      + '<div style="padding:8px 10px;font-size:13px;background:' + UI.panel + ';border-bottom:1px solid ' + UI.line + ';display:flex;align-items:center;gap:8px">'
       + '<i style="width:9px;height:9px;border-radius:50%;background:' + col + ';display:inline-block;flex:none"></i><span>' + head + '</span></div>';
     spec[3].forEach(function (row, i) {
       var iso = row[4] === 'i', wk, act = row[1];
@@ -3953,14 +4314,14 @@
         else { wk = w; if (w === 'e') act = oppAct(row[1]); }
       } else wk = k === 'iso' ? 'i' : k === 'str' ? 's' : k === 'cyc' ? 'a' : 'r';
       var pl = PLANE_HE[row[2]] || ['', ''], jk = jkey(row[0]), r = jk && rom[jk] && !iso && (!s.front || frontOk(jk, row)) ? rom[jk] : null;
-      h += '<div style="padding:8px 10px;font-size:12.5px;line-height:1.45' + (i ? ';border-top:1px solid #3A2D22' : '') + '">'
+      h += '<div style="padding:8px 10px;font-size:12.5px;line-height:1.45' + (i ? ';border-top:1px solid ' + UI.line + '' : '') + '">'
         + '<div style="display:flex;gap:8px;align-items:baseline">'
         + '<b style="font-size:13.5px">' + esc(row[0]) + '</b><span>' + esc(act) + '</span>'
-        + (r ? '<span style="color:#9A8A7C;font-size:11.5px">טווח ' + romTxt(r) + '</span>' : '')
+        + (r ? '<span style="color:' + UI.dim + ';font-size:11.5px">טווח ' + romTxt(r) + '</span>' : '')
         + '<span style="margin-inline-start:auto;font-size:11.5px;font-weight:700;color:' + WORK[wk][1] + ';white-space:nowrap">' + WORK[wk][0] + '</span></div>'
-        + '<div style="color:#B8A898;font-size:11.5px">' + esc(row[3]) + (pl[0] ? ' · מישור ' + pl[0] + ', ' + pl[1] : '') + '</div></div>';
+        + '<div style="color:' + UI.mut + ';font-size:11.5px">' + esc(row[3]) + (pl[0] ? ' · מישור ' + pl[0] + ', ' + pl[1] : '') + '</div></div>';
     });
-    h += '</div><div style="font-size:11px;color:#9A8A7C;margin-top:6px;line-height:1.5">קונצנטרית — השריר מתקצר תחת עומס · אקסצנטרית — מתארך תחת עומס · איזומטרית — אורך קבוע. המספרים על הדמות הם זוויות המפרק ברגע הזה.</div>';
+    h += '</div><div style="font-size:11px;color:' + UI.dim + ';margin-top:6px;line-height:1.5">קונצנטרית — השריר מתקצר תחת עומס · אקסצנטרית — מתארך תחת עומס · איזומטרית — אורך קבוע. המספרים על הדמות הם זוויות המפרק ברגע הזה.</div>';
     return h;
   }
   /* הפעלת ניתוח על קנבס חי: שלד וזוויות על הדמות, וטבלה חיה ב-el (אם יש) */
@@ -3973,7 +4334,8 @@
       if (key === last || now - lastT < 100) return;
       last = key; lastT = now; el.innerHTML = anPanel(item.s, st);
     } : null;
-    draw(item.cv, item.s, ((performance.now() - T0) / item.s.dur) % 1, false, item.lite);
+    var st0 = draw(item.cv, item.s, tOf(item, performance.now()), false, item.lite);
+    if (st0 && item.onState) item.onState(st0);
   }
   function analyze(cv, el, on) {
     var it = LIVE.filter(function (x) { return x.cv === cv; })[0];
@@ -3985,7 +4347,7 @@
       tg.querySelectorAll('button').forEach(function (b) {
         var act = (b.getAttribute('data-xr') === '1') === on;
         b.setAttribute('aria-selected', act ? 'true' : 'false');
-        b.style.background = act ? MC : 'transparent'; b.style.color = act ? '#1E1E24' : '#F2E9DD';
+        b.style.background = act ? MC : 'transparent'; b.style.color = act ? '#1E1E24' : UI.tx;
       });
     }
     function set(on) { xrSet(on); paint(on); analyzeItem(item, pn, on); }
@@ -3995,15 +4357,22 @@
   function musLegend(mus) {
     if (!mus.length) return '';
     return '<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;font-size:12.5px">'
-      + '<span style="color:#B8A898">שרירים עובדים:</span>'
+      + '<span style="color:' + UI.mut + '">שרירים עובדים:</span>'
       + mus.map(function (k, i) {
           return '<span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:50%;background:' + MC
-            + ';opacity:' + (i === 0 ? 1 : 0.5) + ';display:inline-block"></i>' + esc(MUS_NAME[k]) + (i === 0 ? ' <b style="font-weight:600;color:#B8A898">(עיקרי)</b>' : '') + '</span>';
+            + ';opacity:' + (i === 0 ? 1 : 0.5) + ';display:inline-block"></i>' + esc(MUS_NAME[k]) + (i === 0 ? ' <b style="font-weight:600;color:' + UI.mut + '">(עיקרי)</b>' : '') + '</span>';
         }).join('') + '</div>';
   }
-  function escKey(e) { if (e.key === 'Escape') { if (document.getElementById('ebAnimModal')) close(); else closeLibrary(); } }
+  function escKey(e) {
+    if (e.key === 'Escape') { if (document.getElementById('ebAnimModal')) close(); else closeLibrary(); return; }
+    /* מקלדת בחלון התרגיל: רווח עוצר וממשיך, חיצים — צעד בין תנוחות */
+    var it = MITEM; if (!it || !document.getElementById('ebAnimModal') || !it.step) return;
+    var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'BUTTON') return;
+    if (e.key === ' ') { e.preventDefault(); it.toggle(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); it.step(e.key === 'ArrowRight' ? 1 : -1); }
+  }
   function close() {
-    var m = document.getElementById('ebAnimModal'); if (m) m.remove();
+    var m = document.getElementById('ebAnimModal'); if (m) m.remove(); MITEM = null;
     document.removeEventListener('keydown', escKey);
   }
 
@@ -4331,7 +4700,7 @@
   window.EBAnim = { classify: classify, mount: mount, mountAll: mountAll, has: has, noDemo: noDemo, label: label,
                     open: open, close: close, view: libView, search: search, muscle: muscle, more: more,
                     openLibrary: openLibrary, closeLibrary: closeLibrary, muscles: muscles, MUSCLES: MUS_HE, clipDelete: clipDelete, clipsPublish: clipsPublish, clipsUnpublish: clipsUnpublish, clipsLoad: clipsLoad, clipsSave: clipsSave, clips: clips, blocked: blocked, clipsPurge: clipsPurge, clipsAdd: clipsAdd, libFig: libFig, figure: function (g) { if (FIGS[g]) FIG_DEF = g; return FIG_DEF; },
-                    PATTERNS: P, _vframe: function (s, t, v) { return vframe(s, t, v); }, _frame: frame, _build: build, _draw: draw, _near: libNear, note: noteOf,
+                    PATTERNS: P, _vframe: function (s, t, v) { return vframe(s, t, v); }, _frame: frame, _build: build, _draw: draw, _tips: function (name) { var c = classify(name); return c ? tipsOf(c, build(c, name), name) : null; }, _rest: restTimes, _near: libNear, note: noteOf,
                     /* ניתוח תנועתי לבדיקות: הטבלה, איזה מעבר קונצנטרי, איזו רגל/יד נמדדה וטווח התנועה */
                     analysis: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); if (!s || !s.an) return null;
                       return { kind: s.an[0], conc: s.conc, rows: s.an[3], ls: s.ls, as: s.as, rom: romOf(s), panel: anPanel(s, null) }; },

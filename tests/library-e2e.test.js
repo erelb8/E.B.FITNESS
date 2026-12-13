@@ -64,6 +64,36 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     const anim = await p.evaluate(() => { const a = document.querySelector('#ex_list [data-exanim]'); if (!a) return 'אין כפתור'; a.click();
       const ok = !!document.getElementById('ebAnimModal'); EBAnim.close(); return ok; });
     t('🎬 פותח הדמיה מתוך הספרייה', anim === true, anim);
+
+    console.log('=== חלון ההדמיה · שליטה והסברים ===');
+    await p.evaluate(() => { try { localStorage.setItem('ebAnimXray', '0'); } catch (e) {} EBAnim.open('כפיפת מרפקים במשקולות'); });
+    await p.waitForSelector('#ebAnimModal [data-ctl]'); await p.waitForTimeout(400);
+    const rd = () => p.evaluate(() => ({ rep: document.querySelector('[data-rep]').textContent, ph: document.querySelector('[data-phase]').textContent,
+      play: document.querySelector('[data-act="play"]').getAttribute('aria-label'), knob: document.querySelector('[data-knob]').style.left }));
+    const q0 = await rd();
+    t('מונה חזרות ושלב התנועה מוצגים', /^חזרה \d+$/.test(q0.rep) && q0.ph.length > 1, JSON.stringify(q0));
+    await p.click('[data-act="play"]'); const q1 = await rd(); await p.waitForTimeout(400); const q1b = await rd();
+    t('עצירה עוצרת את הדמות', q1.play === 'המשך' && q1.knob === q1b.knob, JSON.stringify([q1, q1b]));
+    await p.click('[data-act="next"]'); await p.waitForTimeout(80); const q2 = await rd();
+    await p.click('[data-act="next"]'); await p.waitForTimeout(80); const q3 = await rd();
+    t('צעד בין תנוחות מזיז את הדמות', q2.knob !== q1b.knob && q3.knob !== q2.knob, JSON.stringify([q2.knob, q3.knob]));
+    t('אחרי שתי תנוחות — החזרה הבאה', /חזרה 2/.test(q3.rep) || /חזרה 1/.test(q2.rep), q2.rep + ' → ' + q3.rep);
+    await p.click('[data-speed="0.25"]');
+    t('הילוך איטי נבחר', await p.$eval('[data-speed="0.25"]', x => x.getAttribute('aria-pressed')) === 'true');
+    const sb = await p.$eval('[data-scrub]', x => { const r = x.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    await p.mouse.click(sb[0] + sb[2] * 0.75, sb[1] + sb[3] / 2); await p.waitForTimeout(80);
+    const q4 = await rd();
+    t('גרירה על הפס קופצת לרגע הזה בחזרה', Math.abs(parseFloat(q4.knob.replace('calc(', '')) - 75) < 3, q4.knob);
+    const tips = await p.evaluate(() => document.getElementById('ebAnimModal').innerText);
+    t('הסברים: טעויות, נשימה, להקל ולהקשות', ['איך מבצעים', 'טעויות נפוצות', 'נשימה וקצב', 'להקל', 'להקשות'].every(w => tips.indexOf(w) > -1), tips.slice(0, 200));
+    const mw = await p.evaluate(() => { const d = document.querySelector('#ebAnimModal [role=dialog]'); return d.scrollWidth - d.clientWidth; });
+    t('חלון ההדמיה לא רחב מהטלפון', mw <= 1, mw);
+    await p.keyboard.press('Escape');
+    t('Escape סוגר', !(await p.$('#ebAnimModal')));
+    await p.evaluate(() => EBAnim.open('פלאנק')); await p.waitForSelector('#ebAnimModal [data-ctl]');
+    const pl = await p.evaluate(() => ({ prev: !!document.querySelector('[data-act="prev"]'), rep: document.querySelector('[data-rep]').textContent }));
+    t('החזקה: שעון במקום חזרות, בלי צעדים', !pl.prev && /^החזקה \d+:\d\d$/.test(pl.rep), JSON.stringify(pl));
+    await p.evaluate(() => EBAnim.close());
     const wide1 = await p.evaluate(() => { const m = document.querySelector('#ex_list'); return m.scrollWidth - m.clientWidth; });
     t('הספרייה לא רחבה מהטלפון', wide1 <= 1, wide1);
     await p.evaluate(() => closeModal());
