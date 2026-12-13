@@ -374,7 +374,7 @@
   P.legpress = { he: 'לחיצת רגליים', fn: function () {
     var A = { hip: [0, -42], torso: -58, f1: [112, -122], h1: ['h', 4, 8], kb: 'U', fa1: 30 }, B = { hip: [0, -42], torso: -58, f1: [62, -108], h1: ['h', 4, 8], kb: 'U', fa1: 30 };
     var s = seq([A, B], 2800); s.props = [{ k: 'sled' }]; return s; } };
-  P.pushup = { he: 'שכיבת סמיכה', fn: function (eq, v) {
+  P.pushup = { he: 'שכיבת סמיכה', hev: { incline: 'שכיבות סמיכה בשיפוע', decline: 'שכיבות סמיכה בשיפוע שלילי' }, fn: function (eq, v) {
     /* הגוף קו ישר מהעקבים לכתפיים, מסתובב סביב כפות הרגליים; הידיים מתחת
        לכתפיים למעלה, והחזה כמעט נוגע ברצפה למטה. קודם הברכיים התכופפו
        בתחתית והרגליים לא הגיעו לרצפה בעליונה */
@@ -386,6 +386,16 @@
     /* מהברכיים: הגוף מסתובב סביב הברך שעל הרצפה, השוקיים באוויר */
     if (v === 'knees') { A = { hip: [-60, -39], torso: 52, f1: [-150, -44], h1: [0, 0], fa1: 160, kb: 'D', eb: 'L' };
       B = { hip: [-50, -21], torso: 70, f1: [-150, -44], h1: [0, 0], fa1: 160, kb: 'D', eb: 'L' }; }
+    /* בשיפוע: הידיים על ספסל (קל יותר) / שיפוע שלילי: כפות הרגליים על ספסל.
+       עד דצמבר 2026 שתיהן צוירו כשכיבות סמיכה רגילות על הרצפה */
+    if (v === 'incline') {
+      var ic = seq([{ hip: [-48, -84], torso: 48, f1: [-142, 0], h1: [10, -48], fa1: 150, kb: 'U', eb: 'L' },
+                    { hip: [-48, -62], torso: 66, f1: [-142, 0], h1: [10, -48], fa1: 150, kb: 'U', eb: 'L' }], 2400);
+      ic.props = [bench(-14, -48, 50), { k: 'legs', r: [-10, -48, 42, 48] }]; return ic; }
+    if (v === 'decline') {
+      var dc = seq([{ hip: [-74, -73], torso: 78, f1: [-196, -48], h1: [-10, 0], fa1: 170, kb: 'U', eb: 'L' },
+                    { hip: [-70, -43], torso: 92, f1: [-196, -48], h1: [-10, 0], fa1: 170, kb: 'U', eb: 'L' }], 2400);
+      dc.props = [bench(-236, -48, 60), { k: 'legs', r: [-232, -48, 52, 48] }]; return dc; }
     /* על כדור: הידיים על הכדור (הגוף בשיפוע), או כפות הרגליים על הכדור */
     if (eq === 'ball' && !v) {
       var bh = seq([{ hip: [-48, -84], torso: 48, f1: [-142, 0], h1: [10, -50], fa1: 150, kb: 'U', eb: 'L' },
@@ -828,7 +838,7 @@
     /* בישיבה: שיכול רגליים על הרצפה, היד השנייה נשענת על הרצפה */
     if (v === 'seated') { var sl = { hip: [0, -14], f1: [24, -2], f2: [-24, -2], h2: ['s', -46, 64] };
       A = Object.assign(A, sl); B = Object.assign(B, sl, { h2: ['s', -40, 56] }); }
-    return front(seq([A, B], 3600)); } };
+    var fsb = front(seq([A, B], 3600)); if (v === 'seated') fsb.fwd = { k: 26, a: 44 }; return fsb; } };
   P.fsidewalk = { he: 'הליכה צידית עם גומייה', fn: function (eq) {
     var A = fstand({ hip: [0, -110], f1: [26, 0], f2: [-26, 0], h1: ['s', 30, 62], h2: ['s', -30, 62], eb: 'R', eb2: 'L' });
     var B = fstand({ hip: [14, -110], f1: [70, 0], f2: [-26, 0], h1: ['s', 30, 62], h2: ['s', -30, 62], eb: 'R', eb2: 'L' });
@@ -880,7 +890,7 @@
       return front(seq([S0, SR, S0, SL], 5200)); }
     var A = fstand({ hip: [0, -14], f1: [24, -2], f2: [-24, -2], kb: 'R', kb2: 'L', h1: ['s', 20, 86], h2: ['s', -20, 86] });
     var B = fstand({ hip: [0, -14], f1: [15, -4], f2: [-15, -4], kb: 'R', kb2: 'L', h1: ['s', 18, 86], h2: ['s', -18, 86] });
-    return front(seq([A, B], 3600)); } };
+    var bs = front(seq([A, B], 3600)); bs.fwd = { k: 26, a: 44 }; return bs; } };
   /* סיבוב חיצוני / פנימי: המרפק צמוד לגוף, האמה מסתובבת מהבטן החוצה.
      מהצד זה לא נראה בכלל — קודם הוצגה כאן הרחקת כתף. */
   /* סיבוב קובני ביד אחת, מלפנים: המרפק עולה הצידה לגובה הכתף (האמה
@@ -1682,6 +1692,8 @@
     if (p === 'squat' && /סומו/.test(n)) { p = 'fsquat'; v = 'sumo'; }
     if (p === 'plank' && !v && /פלאנק/.test(n) && (e !== 'ball' || /אמות/.test(n)) && (/מרפקים|אמות/.test(n) || !/גבוה|ידיים ישרות|נגיעות|כוכב|לפייק|ברצועות|משיכה|חתירה|גרירת/.test(n))) v = 'fore';
     if (p === 'pushup' && e === 'ball' && /רגליים על/.test(n)) v = 'feet';
+    if (p === 'pushup' && !v && /שיפוע שלילי|רגליים גבוה|רגליים על ספסל/.test(n)) v = 'decline';
+    else if (p === 'pushup' && !v && /בשיפוע|ידיים גבוה|ידיים על ספסל|מול קיר|על קיר/.test(n)) v = 'incline';
     if (p === 'ohp' && /לנדמיין/.test(n)) e = 'lmine';
     if (p === 'swim') v = /גב/.test(n) ? 'back' : /חזה/.test(n) ? 'breast' : /בעיטות/.test(n) ? 'kick' : v;
     if (p === 'deadlift' && /סומו/.test(n)) v = 'sumo';
@@ -2564,6 +2576,8 @@
     J.hc = [0, b.hc[1], zs * b.hc[0]]; J.sc = [scX, b.sc[1], zs * b.sc[0]]; J.head = [scX + 3, b.head[1], zs * b.head[0]];
     [[b.hip, b.knee1, b.ank1, b.toe1, b.sh, b.elb1, b.wr1, 'A'], [b.hip2, b.knee2, b.ank2, b.toe2, b.sh2, b.elb2, b.wr2, 'B']].forEach(function (q) {
       var kx = dep(q[0], q[1], L.thigh), ax = kx - dep(q[1], q[2], L.shin);
+      /* ישיבה בשיכול / פרפר: הברכיים והכפות לפני האגן, גם כשהירך נראית באורך מלא */
+      if (s.fwd) { kx += s.fwd.k; ax += s.fwd.a; }
       var ex = scX + dep(q[4], q[5], L.uarm), wx = ex + dep(q[5], q[6], L.farm);
       /* צד 1 של הצייר (ימין המסך): מלפנים — שמאל הדמות, מאחור — ימין */
       var side = (q[7] === 'A') === (zs > 0) ? 'R' : 'L';
@@ -2608,6 +2622,72 @@
     }
     return (s.__sup = sup);
   }
+
+  /* ---------- מתקנים בכל זווית (דצמבר 2026) ----------
+     "שיראו טוב מכל זווית": עד עכשיו מלפנים ומאחור הופיעו רק ספסל, מושב ומוט
+     מתח כלליים — קופסה, כדור, קיר, כרית חזה, מכונת היפר ועוד נעלמו, והדמות
+     עמדה באוויר. כל מתקן מהציור המקורי הופך כאן לגוף תלת-ממדי עם רוחב
+     (קופסה, לוח, רגליים, כדור, מוט) ומוקרן לזווית: לפני הגוף אם הוא מאחוריו,
+     אחרי הגוף אם הוא בינו לבין המצלמה */
+  function props3d(s) {
+    if (s.__p3) return s.__p3;
+    var o = [];
+    function box(x0, x1, y0, y1, z, col, a) { o.push({ t: 'box', x0: Math.min(x0, x1), x1: Math.max(x0, x1), y0: Math.min(y0, y1), y1: Math.max(y0, y1), z: z, col: col, a: a == null ? 1 : a }); }
+    function slab(a, b, w, z, col) { o.push({ t: 'slab', a: a, b: b, w: w, z: z, col: col }); }
+    function legs(x, y, z) { o.push({ t: 'legs', x: x, y: y, z: z }); }
+    function sph(x, y, r, col) { o.push({ t: 'sph', x: x, y: y, r: r, col: col }); }
+    function rodZ(x, y, z, w) { o.push({ t: 'rodz', x: x, y: y, z: z, w: w || 7 }); }
+    function rodY(x, y0, y1, w, col) { o.push({ t: 'rody', x: x, y0: y0, y1: y1, w: w, col: col }); }
+    function wall(x) { o.push({ t: 'wall', x: x }); }
+    (s.props || []).forEach(function (p) {
+      var n0 = o.length; one(p);
+      /* מתקן שהגוף נשען עליו (ספסל, מושב, כרית) — תמיד מאחורי הגוף, גם
+         כשבמציאות הוא היה מסתיר חלק ממנו: רואים את התנועה ולא את הריפוד */
+      if (/^(bench|pbench|seat|legs|hyper|preacher|ipad|fseat|fback|tread|rail|board|plate|pad|bike|sled)$/.test(p.k)) for (var i = n0; i < o.length; i++) o[i].sup = true;
+    });
+    function one(p) {
+      var k = p.k, r = p.r;
+      if (s.front) {
+        /* מתקנים שצוירו מלפנים: x במסך = רוחב (Z), העומק נקבע לפי התנוחה */
+        if (k === 'fseat') { box(-28, 26, -76, -67, 38, C.gear); legs(0, -70, 0); }
+        else if (k === 'fback') box(-34, -24, -174, -76, 24, C.pad);
+        else if (k === 'wall') wall(p.x != null && p.x > 0 ? 160 : -160);
+        return;
+      }
+      if (k === 'bench') { box(r[0], r[0] + r[2], r[1], r[1] + r[3], 17, C.pad); }
+      else if (k === 'legs') { legs(r[0] + 6, r[1], 13); legs(r[0] + r[2] - 6, r[1], 13); }
+      else if (k === 'box') box(r[0], r[0] + r[2], r[1], r[1] + r[3], 30, C.gear, 0.92);
+      else if (k === 'plate' || k === 'pad') box(r ? r[0] : -30, r ? r[0] + r[2] : 30, r ? r[1] : -150, r ? r[1] + r[3] : -140, 22, C.gear);
+      else if (k === 'seat') { var sy = p.low ? -26 : -58; box(-38, 28, sy, sy + 9, 24, C.gear); legs(-30, sy, 0); if (!p.low) slab([-36, -58], [-48, -150], 8, 22, C.gear); }
+      else if (k === 'pbench') {
+        if (p.v === 'incline') { slab([-50, -150], [10, -48], 10, 17, C.gear); slab([10, -50], [70, -50], 10, 17, C.gear); }
+        else if (p.v === 'decline') slab([-80, -40], [80, -64], 10, 17, C.gear);
+        else box(-110, 80, -56, -44, 17, C.pad);
+        legs(-80, -50, 13); legs(60, -50, 13);
+      }
+      else if (k === 'hyper') { slab([-30, -50], [10, -94], 13, 22, C.gear); legs(-8, -72, 0); box(-90, -62, -6, 2, 26, C.gear); }
+      else if (k === 'preacher') { slab([10, -128], [56, -94], 11, 24, C.pad); legs(44, -100, 0); }
+      else if (k === 'ipad') { slab(p.a, p.b, 13, 18, C.pad); legs(p.a[0] + 4, p.a[1], 0); }
+      else if (k === 'ball') sph(p.c[0], p.c[1], p.r, C.gear);
+      else if (k === 'wall') wall(p.x);
+      else if (k === 'dipbar') { rodZ(-30, p.y, 26); o.push({ t: 'dip', x: 40, y: p.y }); }
+      else if (k === 'rope') rodY(p.x, -380, -20, 6, C.eq);
+      else if (k === 'rails') { o.push({ t: 'rails' }); }
+      else if (k === 'sled') slab([-30, -20], [150, -150], 8, 34, C.gear);
+      else if (k === 'tread') { box(-90, 100, -3, 7, 34, C.gear); slab([90, 0], [110, -90], 6, 30, C.gear); }
+      else if (k === 'rail') { box(-60, 150, -14, -6, 30, C.gear); }
+      else if (k === 'bike') { slab([0, -110], p.c, 7, 4, C.gear); slab(p.c, [110, -150], 7, 4, C.gear); box(p.c[0] - 26, p.c[0] + 26, p.c[1] - 26, p.c[1] + 26, 4, C.gear); box(-10, 16, -116, -108, 12, C.gear); }
+      else if (k === 'bag') { box(126, 174, -250, -100, 24, C.gear); rodY(150, -300, -250, 4, C.gear); }
+      else if (k === 'board') box(-90, 150, 0, 8, 26, C.eq);
+    }
+    return (s.__p3 = o);
+  }
+  /* זוויות שיש בהן מה לראות: שכיבה על הצד שצוירה מלפנים, מהצד נראית
+     מהראש או מהרגליים — פס צר. לתרגילים כאלה רק מלפנים ומאחור */
+  function viewsOf(s) {
+    if (s.front && s.res.some(function (r) { return Math.abs(r.torso) >= 55; })) return ['front', 'back'];
+    return VIEWS;
+  }
   function vbounds(s, view) {
     s.__vbb = s.__vbb || {};
     if (s.__vbb[view]) return s.__vbb[view];
@@ -2637,18 +2717,57 @@
     function circ(p, r, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill(); }
     function plateV(c) { rect([c[0] - 4, c[1] - 22, 8, 44], '#2A2A2F'); rect([c[0] - 3, c[1] - 21, 2, 42], '#4A4A52'); }
     function plateS(c, r) { r = r || 22; circ(c, r, '#2A2A2F'); ctx.strokeStyle = '#4A4A52'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(c[0], c[1], r - 3.5, 0, Math.PI * 2); ctx.stroke(); circ(c, 4.5, '#B9B9C0'); }
+    if (s.water != null) { ctx.fillStyle = C.water; ctx.fillRect(bb.x0 - 40, s.water, bb.x1 - bb.x0 + 80, -s.water + 40); }
     if (s.ground !== false) { line([bb.x0 - 30, 4], [bb.x1 + 30, 4], C.floor, 6); floorShadow(ctx, b); }
     var sup = supportOf(s), hc = fr ? b.hc : b.hip;
-    /* תמיכה */
+    /* מוט מתח / מקבילים מעל הידיים */
     if (sup.bar != null) line(fr ? [-86, sup.bar] : [hc[0] - 60, sup.bar], fr ? [86, sup.bar] : [hc[0] + 80, sup.bar], C.gear, 7);
-    if (sup.bench != null) {
-      if (fr) { rect([-24, sup.bench, 48, 10], C.pad); line([-16, sup.bench + 8], [-16, 0], C.gear, 6); line([16, sup.bench + 8], [16, 0], C.gear, 6); }
-      else { var xs = [b.hip[0], b.sh[0], b.head[0]], x0 = Math.min.apply(null, xs) - 20, x1 = Math.max.apply(null, xs) + 6; rect([x0, sup.bench, x1 - x0, 10], C.pad); line([x0 + 10, sup.bench], [x0 + 10, 0], C.gear, 6); line([x1 - 10, sup.bench], [x1 - 10, 0], C.gear, 6); }
+    /* מתקנים: לפי העומק — מה שמאחורי הגוף עכשיו, מה שלפניו אחרי הגוף */
+    var P3 = props3d(s), bodyD = depthOf(J.hc);
+    function depthOf(q) { return vw === 'front' ? q[0] : vw === 'back' ? -q[0] : vw === 'side' ? q[2] : -q[2]; }
+    function scr(x, y, z) { return vw === 'front' ? [-z, y] : vw === 'back' ? [z, y] : [x, y]; }
+    function pDepth(p) {
+      if (p.t === 'box') return depthOf([(p.x0 + p.x1) / 2, 0, 0]);
+      if (p.t === 'slab') return depthOf([(p.a[0] + p.b[0]) / 2, 0, 0]);
+      if (p.t === 'wall' || p.t === 'legs' || p.t === 'rodz' || p.t === 'rody' || p.t === 'sph' || p.t === 'dip') return depthOf([p.x, 0, 0]);
+      return -1e9;
     }
-    if (sup.seat != null) {
-      if (fr) { rect([-30, sup.seat, 60, 9], C.gear); line([0, sup.seat], [0, 0], C.gear, 6); }
-      else { rect([hc[0] - 34, sup.seat, 62, 9], C.gear); line([hc[0] - 26, sup.seat], [hc[0] - 26, 0], C.gear, 6); }
+    function drawProp(p) {
+      ctx.globalAlpha = 1;
+      if (p.t === 'box') {
+        ctx.globalAlpha = p.a;
+        if (fr) { rect([-p.z, p.y0, 2 * p.z, p.y1 - p.y0], p.col); ctx.globalAlpha = 1; rect([-p.z, p.y0, 2 * p.z, 2], 'rgba(255,255,255,.06)'); }
+        else { rect([p.x0, p.y0, p.x1 - p.x0, p.y1 - p.y0], p.col); }
+        ctx.globalAlpha = 1;
+      } else if (p.t === 'slab') {
+        if (fr) { var y0 = Math.min(p.a[1], p.b[1]) - p.w / 2, y1 = Math.max(p.a[1], p.b[1]) + p.w / 2; rect([-p.z, y0, 2 * p.z, y1 - y0], p.col); }
+        else line(p.a, p.b, p.col, p.w);
+      } else if (p.t === 'legs') {
+        if (fr) { if (p.z) { line([-p.z, p.y], [-p.z, 0], C.gear, 6); line([p.z, p.y], [p.z, 0], C.gear, 6); } else line([0, p.y], [0, 0], C.gear, 6); }
+        else line([p.x, p.y], [p.x, 0], C.gear, 6);
+      } else if (p.t === 'sph') { var c = scr(p.x, p.y, 0); circ(c, p.r, p.col); }
+      else if (p.t === 'rodz') { if (fr) line([-p.z, p.y], [p.z, p.y], C.gear, p.w); else circ([p.x, p.y], p.w / 2 + 1, C.gear); }
+      else if (p.t === 'rody') { var q = scr(p.x, 0, 0); line([q[0], p.y0], [q[0], p.y1], p.col, p.w); }
+      else if (p.t === 'dip') {
+        /* מקבילים: שני מוטות לאורך הגוף, משני צדדיו */
+        if (fr) { [-26, 26].forEach(function (z) { line([z, p.y], [z, 0], C.gear, 6); circ([z, p.y], 5, C.gear); }); }
+        else { line([p.x - 70, p.y], [p.x + 10, p.y], C.gear, 7); line([p.x, p.y], [p.x, 0], C.gear, 6); }
+      } else if (p.t === 'rails') {
+        /* מסילות הסמית׳ — משני צדי המוט */
+        if (fr) { [-58, 58].forEach(function (z) { line([z, -290], [z, 0], C.gear, 5); }); } else { line([b.wr1[0] - 30, -290], [b.wr1[0] - 30, 0], C.gear, 5); line([b.wr1[0] + 30, -290], [b.wr1[0] + 30, 0], C.gear, 5); }
+      } else if (p.t === 'wall') {
+        /* קיר בין המצלמה לדמות לא מצויר — הוא היה מסתיר אותה */
+        if (fr) { ctx.globalAlpha = 0.45; rect([bb.x0 - 40, -330, bb.x1 - bb.x0 + 80, 330], C.gear); ctx.globalAlpha = 1; }
+        else line([p.x, -330], [p.x, 0], C.gear, 8);
+      }
+      ctx.globalAlpha = 1;
     }
+    var P3after = [];
+    P3.forEach(function (p) {
+      var d = pDepth(p);
+      if (p.t === 'wall' && fr && d > bodyD) return;
+      if (p.t === 'rails' || p.sup || d < bodyD - 4) drawProp(p); else P3after.push(p);
+    });
     /* ציוד ביד: הכל לפי סוג האחיזה, בכל זווית */
     var h = s.hold, w = b.wr1, w2 = b.wr2, behind = vw === 'back';
     var BAR = h === 'plate' || h === 'fbarlow' || h === 'fbarshort', BACKBAR = h === 'back' || h === 'fbarback';
@@ -2683,6 +2802,7 @@
     }
     if (fr) bodyFrontDraw(tg, b, s.mus || [], vw === 'back'); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
+    P3after.forEach(drawProp);
     bar(false);
     if (CAB && fr && vw === 'front' && h !== 'handle') { var an2 = h === 'latbar' ? [0, -330] : s.cable ? [0, s.cable[1]] : [0, (w[1] + w2[1]) / 2 - 10]; line(w, an2, C.eq, 2.5); line(w2, an2, C.eq, 2.5); }
     if (DB) {
@@ -2693,7 +2813,27 @@
       });
     }
     if (h === 'handle') line([w[0] - 8, w[1]], [w2[0] + 8, w2[1]], '#A9A9B0', 4);
-    if (/band/.test(h || '')) { ctx.setLineDash([6, 5]); line(w, b.ank1, BAND, 3); line(w2, b.ank2, BAND, 3); ctx.setLineDash([]); }
+    /* שאר הציוד בכל זווית (דצמבר 2026) — קודם נעלם בזוויות שאינן המקור */
+    var mid = [(w[0] + w2[0]) / 2, (w[1] + w2[1]) / 2], am = [(b.ank1[0] + b.ank2[0]) / 2, Math.max(b.ank1[1], b.ank2[1])];
+    function dbV(q) { rect([q[0] - 2.5, q[1] - 11, 5, 22], '#A9A9B0'); rect([q[0] - 8, q[1] - 15, 16, 7], '#2A2A2F'); rect([q[0] - 8, q[1] + 8, 16, 7], '#2A2A2F'); }
+    if (h === 'ball') circ(fr ? [mid[0], mid[1] - 6] : [w[0] + 4, w[1] - 4], 16, C.eq);
+    else if (h === 'goblet') { if (fr) dbV(mid); else { line([w[0] - 10, w[1]], [w[0] + 10, w[1]], '#A9A9B0', 3.2); rect([w[0] - 16, w[1] - 8, 7, 16], '#2A2A2F'); rect([w[0] + 9, w[1] - 8, 7, 16], '#2A2A2F'); } }
+    else if (h === 'hand1') { if (fr) dbV(w); else { line([w[0] - 10, w[1]], [w[0] + 10, w[1]], '#A9A9B0', 3.2); rect([w[0] - 16, w[1] - 8, 7, 16], '#2A2A2F'); rect([w[0] + 9, w[1] - 8, 7, 16], '#2A2A2F'); } }
+    else if (h === 'hkb') [w, w2].forEach(function (q) { circ([q[0], q[1] + 9], 9, C.eq); });
+    else if (h === 'smallplate') { if (fr) { rect([mid[0] - 3, mid[1] - 12, 6, 24], '#2A2A2F'); } else plateS(mid, 11); }
+    else if (h === 'wheel') { if (fr) { rect([mid[0] - 4, mid[1] - 10, 8, 22], '#2A2A2F'); line([mid[0] - 14, mid[1]], [mid[0] + 14, mid[1]], '#A9A9B0', 3); } else { circ([w[0], w[1] + 1], 11, '#2A2A2F'); circ([w[0], w[1] + 1], 3.2, C.eq); } }
+    else if (h === 'trxhands') { [w, w2].forEach(function (q) { line(q, fr ? [0, -330] : [q[0] + 20, -330], C.eq, 2.5); }); }
+    else if (h === 'trxfeet') { [b.ank1, b.ank2].forEach(function (q) { line(q, fr ? [0, -330] : [q[0] + 10, -330], C.eq, 2.5); }); }
+    else if (h === 'ballfeet') circ(fr ? [am[0], am[1] + 20] : [b.ank1[0] + 4, b.ank1[1] + 20], 22, C.gear);
+    else if (h === 'ballunder') circ(fr ? [mid[0], mid[1] + 24] : [w[0] + 2, w[1] + 24], 24, C.gear);
+    else if (h === 'lmine') { line(fr ? mid : w, fr ? [0, -2] : [240, -2], C.eqDark || '#A9A9B0', 4.5); if (fr) plateV(mid); else plateS(w, 14); }
+    else if (h === 'stick') { var sv = [w2[0] - w[0], w2[1] - w[1]]; line([w[0] - sv[0] * 0.4, w[1] - sv[1] * 0.4], [w2[0] + sv[0] * 0.4, w2[1] + sv[1] * 0.4], C.eq, 3.5); }
+    else if (h === 'kneepad') { if (fr) rect([Math.min(b.knee1[0], b.knee2[0]) - 12, b.knee1[1] - 16, Math.abs(b.knee1[0] - b.knee2[0]) + 24, 8], C.eq); else rect([b.knee1[0] - 16, b.knee1[1] - 16, 30, 8], C.eq); }
+    else if (h === 'pad' || h === 'footdb') { if (fr) rect([Math.min(b.ank1[0], b.ank2[0]) - 10, b.ank1[1] - 5, Math.abs(b.ank1[0] - b.ank2[0]) + 20, 10], C.eq); else circ(b.ank1, 9, C.eq); }
+    else if (h === 'hipbar') { if (fr) { var hy = b.hc[1] - 13; line([-80, hy], [80, hy], '#A9A9B0', 4); plateV([-74, hy]); plateV([74, hy]); } else plateS([b.hip[0], b.hip[1] - 13], 15); }
+    else if (h === 'band') { ctx.setLineDash([6, 5]); var ba = fr ? [0, s.cable ? s.cable[1] : w[1]] : (s.cable || [w[0] + 120, w[1]]); line(w, ba, BAND, 3); if (fr) line(w2, ba, BAND, 3); ctx.setLineDash([]); }
+    else if (h === 'bandback') { ctx.setLineDash([6, 5]); line(w, fr ? b.sh : [b.sh[0] - 30, b.sh[1]], BAND, 3); if (fr) line(w2, b.sh2, BAND, 3); ctx.setLineDash([]); }
+    else if (/band/.test(h || '')) { ctx.setLineDash([6, 5]); line(w, b.ank1, BAND, 3); line(w2, b.ank2, BAND, 3); ctx.setLineDash([]); }
     if (!lite && s.res.length === 2 && !EXPL[s.p]) {
       var key = '__trail_' + vw;
       if (!s[key]) {
@@ -3712,7 +3852,7 @@
       + 'background:transparent;color:#F2E9DD;font-size:18px;cursor:pointer">×</button></div>'
       + anToggleHtml()
       + '<canvas data-anim="' + esc(name) + '" style="width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:' + BG + '"></canvas>'
-      + camHtml()
+      + camHtml(viewsOf(build(c, name)))
       + '<div data-anpanel></div>'
       + musLegend(musclesFor(c))
       + (note ? '<div style="font-size:13.5px;color:#C49A6C;margin-top:10px;line-height:1.55">' + esc(note) + '</div>' : '')
@@ -3729,10 +3869,10 @@
     return true;
   }
   /* ---------- כפתורי מצלמה בחלון התרגיל: מהצד, מלפנים, מאחור, מהצד השני ---------- */
-  function camHtml() {
+  function camHtml(vs) {
     var b = 'flex:1;min-height:36px;padding:6px 4px;border-radius:10px;border:1px solid #47372A;background:transparent;color:#F2E9DD;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;';
     return '<div data-cam role="group" aria-label="זווית מצלמה" style="display:flex;gap:4px;margin:8px 0 2px">'
-      + VIEWS.map(function (v) { return '<button type="button" data-view="' + v + '" style="' + b + '">' + (v === 'side' ? '🎥 ' : '') + VIEW_HE[v] + '</button>'; }).join('') + '</div>';
+      + (vs || VIEWS).map(function (v) { return '<button type="button" data-view="' + v + '" style="' + b + '">' + (v === 'side' ? '🎥 ' : '') + VIEW_HE[v] + '</button>'; }).join('') + '</div>';
   }
   function setView(item, v) {
     item.s.view = v === nativeView(item.s) ? null : v;
@@ -4195,5 +4335,5 @@
                     /* ניתוח תנועתי לבדיקות: הטבלה, איזה מעבר קונצנטרי, איזו רגל/יד נמדדה וטווח התנועה */
                     analysis: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); if (!s || !s.an) return null;
                       return { kind: s.an[0], conc: s.conc, rows: s.an[3], ls: s.ls, as: s.as, rom: romOf(s), panel: anPanel(s, null) }; },
-                    oppAct: oppAct, analyze: analyze, view: view, VIEWS: VIEWS, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? s.view0 || nativeView(s) : null; } };
+                    oppAct: oppAct, analyze: analyze, view: view, VIEWS: VIEWS, views: function (name) { var c = classify(name); return c ? viewsOf(build(c, name)) : []; }, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? s.view0 || nativeView(s) : null; } };
 })();

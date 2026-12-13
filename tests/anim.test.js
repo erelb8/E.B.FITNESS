@@ -283,5 +283,17 @@ console.log('=== כל תרגיל מכל זווית (דצמבר 2026) ===');
 { const s = A._build(A.classify('הרחקות צד במשקולות'), 'הרחקות צד במשקולות'), up = A._vframe(s, 0.5, 'side'), dn = A._vframe(s, 0.02, 'side');
   t('הרחקות צד מהצד: הזרוע מתקצרת כשהיא עולה אלינו', Math.hypot(up.wr1[0] - up.sh[0], up.wr1[1] - up.sh[1]) < Math.hypot(dn.wr1[0] - dn.sh[0], dn.wr1[1] - dn.sh[1]), true); }
 
+/* ציור אמיתי (לא רק חישוב): כל צירוף של תנועה, ציוד ומתקן בספרייה, בכל
+   זווית. סקוואט בסמית׳ מלפנים נפל כאן על חריגה ונשאר ריק (דצמבר 2026) */
+{ global.Path2D = global.Path2D || function () { ['moveTo', 'lineTo', 'arc', 'closePath', 'bezierCurveTo', 'quadraticCurveTo', 'ellipse', 'rect'].forEach(f => { this[f] = () => {}; }); };
+  const noop = () => {}, mk = () => { const g = new Proxy({}, { get: (o, k) => k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'measureText' ? () => ({ width: 10 }) : (o[k] !== undefined ? o[k] : noop), set: (o, k, v) => { o[k] = v; return true; } });
+    return { width: 300, height: 300, clientWidth: 300, getContext: () => g }; };
+  const bad = [], seen = {};
+  X.ALL.forEach(x => { const c = A.classify(x.n, x.m, x.e); if (!c) return; const s0 = A._build(c, x.n); const k = c.p + (c.v || '') + (s0.hold || '') + (s0.props || []).map(p => p.k).join(); if (seen[k]) return; seen[k] = 1;
+    ['side', 'front', 'back', 'side2'].forEach(v => { try { A._draw(mk(), Object.assign({}, s0, { view: v, fig: 'm' }), 0.5, false, true); } catch (e) { bad.push(x.n + ' / ' + v + ': ' + e.message); } }); });
+  t('כל צירוף תנועה-ציוד-מתקן מצויר בכל ארבע הזוויות בלי שגיאה', bad.slice(0, 5), []);
+  t('שכיבה על הצד שצוירה מלפנים — רק מלפנים ומאחור', A.views('פלאנק צידי'), ['front', 'back']);
+  t('תרגיל בעמידה — כל ארבע הזוויות', A.views('סקוואט גבי').length, 4); }
+
 console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);
