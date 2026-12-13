@@ -2304,7 +2304,7 @@
     var def = P[c.p]; if (!def) return null;
     var s = def.fn(c.e, c.v);
     /* מכונה אמיתית לתרגילי מכונה — והתנוחה שמתאימה לה */
-    s.mname = name || ''; var mk = machPose(c, s.mname, s);
+    s.mname = name || ''; var mk = machPose(c, s.mname, s); gearPose(c, s.mname, s);
     if (s.kf.length === 2 && (ECC_FIRST[c.p] || STRENGTH[c.p])) s.dur = Math.max(s.dur, 3400);
     s.res = s.kf.map(function (k) { return resolve(k.p); });
     if (s.via) s.viaRes = resolve(s.via);
@@ -2313,6 +2313,8 @@
        אחד), המפרק קפץ לצד השני באמצע התנועה. */
     if (def.anat && !s.front) s.res.forEach(function (r) { r.eb = r.eb2 = '+'; r.kb = r.kb2 = '-'; });
     s.e = c.e; s.p = c.p; s.mus = musclesFor(c); s.mach = mk; if (c.alt) s.alt = c.alt;
+    s.gear = gearOf(c, s.mname, s);
+    if (s.gear && s.gear.bench) { s.mprops = s.mprops || s.props; s.props = (s.props || []).filter(function (q) { return q.k !== 'pbench'; }); }
     /* זווית פתיחה שונה מהזווית שבה התנועה צוירה (ברז כיבוי — מאחור) */
     if (s.view0) s.view = s.view0;
     if (c.e === 'water' && s.water == null) s.water = -104;
@@ -2323,7 +2325,7 @@
     s.strong = s.res.length === 2 && !EXPL[c.p] && !!(ECC_FIRST[c.p] || STRENGTH[c.p] || (s.an && s.an[0] === 'dyn'));
     if (s.strong) s.dur = Math.max(s.dur, 3400);
     s.bb = bounds(s);
-    if (s.mach) s.bb = mExt(s, s.front ? (s.back ? 'back' : 'front') : 'side', s.bb);
+    if (s.mach || s.gear) s.bb = mExt(s, s.front ? (s.back ? 'back' : 'front') : 'side', s.bb);
     return s;
   }
   /* קצב: בתרגילי כוח הירידה (האקסצנטרית) איטית, העלייה מהירה, ועצירה
@@ -2940,10 +2942,7 @@
     var len = dist3(v3(pul[0], pul[1]), wr), l0 = mStat(s, 'l0', function () { return mRange(s, function (J) { return dist3(v3(hc[0] + 10, top + 12), mMid(J.wrR, J.wrL)); }); });
     o = o.concat(mTower(cx + 4, 0, top, (len - l0[0]) * 0.5, { back: true }));
     o.push(mT(v3(cx - 6, top), v3(pul[0] - 6, top), 8, { back: true }), mPul(pul, 8, 0, { back: true }));
-    o.push(mCab(v3(pul[0], pul[1]), v3(wr[0], wr[1] - 2, 0), { fg: true }));
-    var zr = Math.max(J.wrR[2], J.wrL[2]) + 16, zl = Math.min(J.wrR[2], J.wrL[2]) - 16;
-    o.push(mT(v3(wr[0], wr[1] - 2, zl + 8), v3(wr[0], wr[1] - 2, zr - 8), 4, { col: '#AEB3BC', fg: true }), mT(v3(wr[0], wr[1] - 2, zr - 8), v3(wr[0], wr[1] + 10, zr + 2), 4, { col: '#AEB3BC', fg: true }), mT(v3(wr[0], wr[1] - 2, zl + 8), v3(wr[0], wr[1] + 10, zl - 2), 4, { col: '#AEB3BC', fg: true }));
-    return o;
+    return o.concat(attParts((s.gear && s.gear.att) || 'latbar', v3(pul[0], pul[1], 0), J));
   };
   /* חתירה בכבל בישיבה: ספסל ארוך ונמוך, משטח משופע לכפות, עמוד עם
      גלגלת בגובה הידיים, כבל וידית V */
@@ -2955,9 +2954,8 @@
     o.push(mPad(v3(toe - 4, -2), v3(toe + 6, -46), 6, -26, 26, { col: MS.rub, back: true }), mT(v3(toe + 4, -6), v3(toe + 20, -30), 5, { back: true }));
     var len = dist3(v3(pul[0], pul[1]), wr), l0 = mStat(s, 'l0', function () { return mRange(s, function (J) { return dist3(v3(pul[0], pul[1]), mMid(J.wrR, J.wrL)); }); });
     o = o.concat(mTower(cx + 10, 0, -300, (len - l0[0]) * 0.5, { back: true }));
-    o.push(mPul(pul, 7, 0, { back: true }), mCab(v3(pul[0], pul[1]), v3(wr[0] + 6, wr[1], 0), { fg: true }));
-    o.push(mT(v3(wr[0] + 6, wr[1], 0), v3(wr[0], wr[1], J.wrR[2]), 4, { col: '#AEB3BC', fg: true }), mT(v3(wr[0] + 6, wr[1], 0), v3(wr[0], wr[1], J.wrL[2]), 4, { col: '#AEB3BC', fg: true }));
-    return o;
+    o.push(mPul(pul, 7, 0, { back: true }));
+    return o.concat(attParts((s.gear && s.gear.att) || 'vbar', v3(pul[0], pul[1], 0), J));
   };
   /* עמוד כבלים כללי: עמוד עם ערימה וגלגלת בגובה העיגון, כבל אל הידית */
   function cableAnchor(s, J) {
@@ -2983,7 +2981,7 @@
         var z = q[1] * (h === 'hcable' ? 150 : 140), pz = z - q[1] * 12;
         o = o.concat(mTowerZ(tx, z, -330, 18, { back: true }));
         o.push(mBox(tx - 7, tx + 7, lvl - 8, lvl + 8, pz - 4, pz + 4, MS.steelD, { back: true }), mPul(v3(tx, lvl), 6, pz, { back: true }));
-        o.push(mCab(v3(tx, lvl, pz), q[0], {}));
+        var Jq = Object.create(J); Jq.__one = q[0]; o = o.concat(attParts('dhandle', v3(tx, lvl, pz), Jq));
       });
       o.push(mT(v3(tx, -330, -140), v3(tx, -330, 140), 8, { back: true }));
       return o;
@@ -3000,12 +2998,13 @@
     o = o.concat(Math.abs(hd[1]) > 0.8 ? mTowerZ(tw[0], tw[1], -330, lift, { back: true }) : mTower(tw[0] + hd[0] * 4, tw[1], -330, lift, { back: true }));
     o.push(mBox(an0[0] + hd[0] * 4 - 6, an0[0] + hd[0] * 4 + 6, an0[1] - 9, an0[1] + 9, an0[2] + hd[1] * 4 - 5, an0[2] + hd[1] * 4 + 5, MS.steelD, { back: true }));
     o.push(mPul(v3(an0[0], an0[1]), 6, an0[2], { back: true }));
-    var rope = /חבל/.test(name) || h === 'facerope', barH = /ידית ישרה|מוט|EZ|אחיזה הפוכה/.test(name);
-    if (h === 'anklecable') o.push(mCab(an0, J['ank' + A1], {}));
-    else if (rope) { var kn = [from[0] + hd[0] * 12, from[1] + (an0[1] < from[1] ? -10 : 8), from[2] + hd[1] * 12]; o.push(mCab(an0, kn, {}), mCab(kn, J.wrR, { w: 3.2, col: '#3B3D46' }), mCab(kn, J.wrL, { w: 3.2, col: '#3B3D46' })); }
-    else if (barH) { o.push(mCab(an0, from, {}), mT(v3(J.wrR[0], J.wrR[1], J.wrR[2] + 8), v3(J.wrL[0], J.wrL[1], J.wrL[2] - 8), 4, { col: '#AEB3BC', fg: true })); }
-    else o.push(mCab(an0, mMid(J.wrR, J.wrL), {}));
-    return o;
+    var att = (s.gear && s.gear.att) || 'dhandle';
+    if (h === 'anklecable') return o.concat(ankleStrap(J, A1, an0));
+    if (s.front && h === 'cable') { var J1 = Object.create(J); J1.__one = J['wr' + A1]; return o.concat(attParts('dhandle', an0, J1)); }
+    /* יד אחת: הידית ביד הקרובה בלבד */
+    if (att === 'dhandle' && /יד אחת|יד יד/.test(name)) { var J2 = Object.create(J); J2.__one = J.wrR; return o.concat(attParts('dhandle', an0, J2)); }
+    if (att === 'dhandle') { var J3 = Object.create(J); J3.__one = mMid(J.wrR, J.wrL); return o.concat(attParts('dhandle', an0, J3)); }
+    return o.concat(attParts(att, an0, J));
   };
   /* בק אקסטנשן 45°: קורה משופעת, שתי כריות לירכיים, משטח לכפות וגליל
      מאחורי העקבים */
@@ -3160,6 +3159,186 @@
     return o;
   };
   MACH.preacherm = MACH.preacher;
+  /* ---------- מוטות, ידיות וחבלים (דצמבר 2026) ----------
+     אראל: "תוסיף חבל, ידיות, מוטות, מוט איזי, מוט W, מוט רגיל, מוט דדליפט
+     גדול, מוט דדליפט קטן". עד עכשיו כל מוט היה אותו קו קצר עם צלחת, ובכבל
+     — קו אל היד. כאן כל ציוד בנוי בתלת-ממד כמו המכונות, ולכן נכון מכל זווית:
+     מוט אולימפי (2.2 מ׳, צלחות גומי 45 ס״מ), מוט קצר עם צלחות קבועות, מוט
+     EZ גלי, מוט W עם כיפופים עמוקים, מוט משושה, ובכבל — חבל עם קצוות, ידית D,
+     מוט ישר, מוט EZ ו-W לכבל, ידית V, מוט רחב עם קצוות כפופים ורצועת קרסול. */
+  var GC = { shaft: '#B7BBC3', sleeve: '#D6DAE0', knurl: '#8D919A', rope: '#3B3D46', ropeL: '#565A64', rub: '#24252B' };
+  function barOf(c, name, s) {
+    var h = s.hold;
+    if (!/^(plate|back|fbarback|fbarlow|fbarshort|hipbar|front)$/.test(h || '')) return '';
+    if (c.e !== 'bar' && !(c.e === 'db' && false)) return '';
+    if (/משושה|טראפ|hex/i.test(name)) return 'hex';
+    if (/(^|[^A-Za-z])W([^A-Za-z]|$)|דאבליו/.test(name)) return 'w';
+    if (/EZ|איזי/.test(name)) return 'ez';
+    if (/מוט קצר|מוט קבוע/.test(name) || h === 'fbarshort') return 'short';
+    return 'oly';
+  }
+  function attOf(c, name, s) {
+    var h = s.hold, p = c.p;
+    if (h === 'anklecable') return 'ankle';
+    if (h === 'xcable' || h === 'hcable' || h === 'sidecable') return 'dhandle';
+    if (/חבל/.test(name) || h === 'facerope') return 'rope';
+    if (/(^|[^A-Za-z])W([^A-Za-z]|$)/.test(name)) return 'w';
+    if (/EZ|איזי/.test(name)) return 'ez';
+    if (/ידית V|משולש|(^|[^A-Za-z])V([^A-Za-z]|$)/.test(name)) return 'vbar';
+    if (h === 'latbar') return /נייטרלית/.test(name) ? 'vbar' : 'latbar';
+    if (/ידית ישרה|מוט ישר|אחיזה הפוכה|במוט|מוט/.test(name)) return 'straight';
+    if (/יד אחת|ידית|יד יד/.test(name)) return 'dhandle';
+    if (p === 'seatedrow') return /רחבה/.test(name) ? 'latbar' : 'vbar';
+    if (p === 'pulldown') return 'vbar';
+    if (p === 'pushdown' || p === 'curl' || p === 'straightpull' || p === 'uprow' || p === 'shrug' || p === 'pullover') return /פטיש/.test(name) ? 'rope' : 'straight';
+    if (p === 'crunch' || p === 'ohext' || p === 'hinge' || p === 'facepull') return 'rope';
+    return 'dhandle';
+  }
+  /* מוט לאורך ציר z סביב נקודה C: פיר, צווארונים, שרוולים וצלחות */
+  function barParts(kind, C, o, r) {
+    var out = [], x = C[0], y = C[1], fg = Object.assign({ fg: true }, o || {});
+    function seg(z0, z1, w, col, dy0, dy1) { out.push(mT(v3(x, y + (dy0 || 0), z0), v3(x, y + (dy1 || 0), z1), w, Object.assign({ col: col }, fg))); }
+    if (kind === 'hex') return out;
+    if (kind === 'oly') {
+      seg(-66, 66, 3.2, GC.shaft); [-1, 1].forEach(function (sg) { seg(sg * 66, sg * 71, 6.5, GC.sleeve); seg(sg * 71, sg * 106, 4.4, GC.sleeve); });
+      var R = r || 21; [-1, 1].forEach(function (sg) { out.push(mDisc(v3(x, y), R, sg * 76, Object.assign({ col: '#202126' }, fg)), mDisc(v3(x, y), R, sg * 82, Object.assign({ col: '#202126' }, fg)), mDisc(v3(x, y), 6, sg * 88, Object.assign({ col: GC.knurl }, fg))); });
+    } else if (kind === 'short') {
+      seg(-46, 46, 3.4, GC.shaft); [-1, 1].forEach(function (sg) { out.push(mDisc(v3(x, y), 13, sg * 50, Object.assign({ col: '#2A2B31' }, fg)), mDisc(v3(x, y), 11, sg * 55, Object.assign({ col: '#2A2B31' }, fg)), mDisc(v3(x, y), 5, sg * 59, Object.assign({ col: GC.sleeve }, fg))); });
+    } else if (kind === 'ez' || kind === 'w') {
+      /* האזור באמצע גלי: EZ — שני כיפופים רכים, W — כיפופים עמוקים */
+      var d = kind === 'w' ? 6.5 : 3.6, zs = kind === 'w' ? [-38, -30, -20, -12, -5, 5, 12, 20, 30, 38] : [-40, -28, -18, -8, 8, 18, 28, 40];
+      var ys = kind === 'w' ? [0, d, -d, d, 0, 0, d, -d, d, 0] : [0, d, -d * 0.6, 0, 0, -d * 0.6, d, 0];
+      for (var i = 0; i < zs.length - 1; i++) seg(zs[i], zs[i + 1], 3.2, GC.shaft, ys[i], ys[i + 1]);
+      [-1, 1].forEach(function (sg) { seg(sg * 40, sg * 44, 6, GC.sleeve); seg(sg * 44, sg * 64, 4.2, GC.sleeve); out.push(mDisc(v3(x, y), 15, sg * 50, Object.assign({ col: '#202126' }, fg)), mDisc(v3(x, y), 5, sg * 56, Object.assign({ col: GC.knurl }, fg))); });
+    }
+    return out;
+  }
+  /* מוט משושה: מסגרת סביב האגן, ידיות בצדדים, שרוולים וצלחות */
+  function hexParts(J, R) {
+    var w = mMid(J.wrR, J.wrL), x = w[0], y = w[1], o = [], fg = { fg: true }, hz = Math.max(26, Math.abs(J.wrR[2] - J.wrL[2]) / 2);
+    var V = [[x + 28, hz - 12], [x, hz + 6], [x - 28, hz - 12]];
+    [-1, 1].forEach(function (sg) {
+      o.push(mT(v3(V[0][0], y, sg * V[0][1]), v3(V[1][0], y, sg * V[1][1]), 4, Object.assign({ col: GC.shaft }, fg)), mT(v3(V[1][0], y, sg * V[1][1]), v3(V[2][0], y, sg * V[2][1]), 4, Object.assign({ col: GC.shaft }, fg)));
+      o.push(mGrip(v3(x - 9, y, sg * hz), v3(x + 9, y, sg * hz), fg), mT(v3(x, y, sg * (hz + 6)), v3(x, y, sg * (hz + 48)), 4.4, Object.assign({ col: GC.sleeve }, fg)));
+      o.push(mDisc(v3(x, y), R || 21, sg * (hz + 18), Object.assign({ col: '#202126' }, fg)), mDisc(v3(x, y), R || 21, sg * (hz + 24), Object.assign({ col: '#202126' }, fg)));
+    });
+    o.push(mT(v3(V[0][0], y, -(hz - 12)), v3(V[0][0], y, hz - 12), 4, Object.assign({ col: GC.shaft }, fg)), mT(v3(V[2][0], y, -(hz - 12)), v3(V[2][0], y, hz - 12), 4, Object.assign({ col: GC.shaft }, fg)));
+    return o;
+  }
+  function barCenter(s, J) {
+    var h = s.hold;
+    if (h === 'back') return s.front ? v3(J.sc[0] - 4, J.sc[1] + 4, 0) : v3(J.sc[0] - 5, J.sc[1] + 1, 0);
+    if (h === 'fbarback') return v3(J.sc[0] - 4, J.sc[1] + 4, 0);
+    if (h === 'front') return v3(J.sc[0] + 7, J.sc[1] + 3, 0);
+    if (h === 'hipbar') return v3(J.hc[0], J.hc[1] - 13, 0);
+    var w = mMid(J.wrR, J.wrL); return v3(w[0], w[1], 0);
+  }
+  /* ידית בכבל. a — קצה הכבל, J — הידיים */
+  function attParts(kind, a, J, o) {
+    var out = [], fg = Object.assign({ fg: true }, o || {}), wr = J.wrR, wl = J.wrL, m = mMid(wr, wl);
+    function bar(c, half, wav) {
+      if (!wav) { out.push(mT(v3(c[0], c[1], c[2] - half), v3(c[0], c[1], c[2] + half), 3.6, Object.assign({ col: GC.shaft }, fg))); }
+      else { var d = wav === 'w' ? 5 : 3, zs = [-half, -half * 0.55, -half * 0.25, half * 0.25, half * 0.55, half], ys = [0, d, -d * 0.5, -d * 0.5, d, 0];
+        for (var i = 0; i < zs.length - 1; i++) out.push(mT(v3(c[0], c[1] + ys[i], c[2] + zs[i]), v3(c[0], c[1] + ys[i + 1], c[2] + zs[i + 1]), 3.4, Object.assign({ col: GC.shaft }, fg))); }
+      [-1, 1].forEach(function (sg) { out.push(mDisc(v3(c[0], c[1]), 2.6, c[2] + sg * (half + 1), Object.assign({ col: GC.rub }, fg))); });
+      out.push(mCab(a, v3(c[0], c[1], c[2]), {}), mDisc(v3(c[0], c[1] - 3), 3, c[2], Object.assign({ col: GC.sleeve }, fg)));
+    }
+    if (kind === 'rope') {
+      /* חבל: מחבר אחד, שני קצוות אל הידיים, ובכל קצה כדור גומי מתחת לכף */
+      var dv = [m[0] - a[0], m[1] - a[1], m[2] - a[2]], dl = Math.hypot(dv[0], dv[1], dv[2]) || 1, k = [m[0] - dv[0] / dl * 14, m[1] - dv[1] / dl * 14, m[2] - dv[2] / dl * 14];
+      out.push(mCab(a, k, {}), mDisc(v3(k[0], k[1]), 3.4, k[2], Object.assign({ col: GC.sleeve }, fg)));
+      [wr, wl].forEach(function (w) { out.push(mCab(k, w, { w: 4.6, col: GC.rope }), mCab(k, w, { w: 1.4, col: GC.ropeL }));
+        var e = [w[0] + (w[0] - k[0]) / (dist3(k, w) || 1) * 5, w[1] + (w[1] - k[1]) / (dist3(k, w) || 1) * 5, w[2] + (w[2] - k[2]) / (dist3(k, w) || 1) * 5];
+        out.push(mDisc(v3(e[0], e[1]), 3.6, e[2], Object.assign({ col: GC.rub }, fg))); });
+    } else if (kind === 'straight') bar(m, Math.max(18, Math.abs(wr[2] - wl[2]) / 2 + 8));
+    else if (kind === 'ez' || kind === 'w') bar(m, Math.max(18, Math.abs(wr[2] - wl[2]) / 2 + 8), kind);
+    else if (kind === 'latbar') {
+      var hz = Math.max(Math.abs(wr[2] - wl[2]) / 2 + 14, 44);
+      out.push(mT(v3(m[0], m[1], -hz + 10), v3(m[0], m[1], hz - 10), 4, Object.assign({ col: GC.shaft }, fg)));
+      [-1, 1].forEach(function (sg) { out.push(mT(v3(m[0], m[1], sg * (hz - 10)), v3(m[0], m[1] + 11, sg * hz), 4, Object.assign({ col: GC.shaft }, fg)), mGrip(v3(m[0], m[1] + 1, sg * (hz - 28)), v3(m[0], m[1] + 3, sg * (hz - 12)), fg)); });
+      out.push(mCab(a, v3(m[0], m[1], 0), {}));
+    } else if (kind === 'vbar') {
+      /* ידית V / אחיזה ניטרלית צרה: שתי ידיות מקבילות שמתחברות לכבל במשולש */
+      var ap = [m[0] + (a[0] - m[0]) * 0.18, m[1] + (a[1] - m[1]) * 0.18 - 2, 0];
+      [wr, wl].forEach(function (w) { var z = w[2] >= 0 ? Math.min(w[2], 9) : Math.max(w[2], -9);
+        out.push(mGrip(v3(w[0] - 7, w[1], z), v3(w[0] + 7, w[1], z), fg), mT(v3(w[0], w[1] - 2, z), v3(ap[0], ap[1], 0), 3.2, Object.assign({ col: GC.shaft }, fg))); });
+      out.push(mCab(a, v3(ap[0], ap[1], 0), {}));
+    } else if (kind === 'ankle') {
+      return out;
+    } else {
+      /* ידית D: משולש מתכת עם גומי לאחיזה, ביד אחת או בכל יד */
+      var hands = J.__one ? [J.__one] : [wr];
+      hands.forEach(function (w) { var top = [w[0] + (a[0] - w[0]) * 0.1, w[1] + (a[1] - w[1]) * 0.1 - 4, w[2]];
+        out.push(mGrip(v3(w[0], w[1], w[2] - 7), v3(w[0], w[1], w[2] + 7), fg), mT(v3(w[0], w[1], w[2] - 7), v3(top[0], top[1], w[2]), 2.6, Object.assign({ col: GC.shaft }, fg)), mT(v3(w[0], w[1], w[2] + 7), v3(top[0], top[1], w[2]), 2.6, Object.assign({ col: GC.shaft }, fg)));
+        out.push(mCab(a, v3(top[0], top[1], w[2]), {})); });
+    }
+    return out;
+  }
+  function ankleStrap(J, side, a) {
+    var k = J['ank' + side], fg = { fg: true };
+    return [mPad(v3(k[0] - 7, k[1] - 7), v3(k[0] + 7, k[1] - 7), 7, k[2] - 6, k[2] + 6, Object.assign({ col: '#2E3038' }, fg)), mCab(a, v3(k[0], k[1] - 7, k[2]), {})];
+  }
+  /* כן סקוואט: ארבעה עמודים, ווי J בגובה הכתפיים ומוטות בטיחות */
+  function rackParts(s, J, bench) {
+    var J0 = mState(s).J0, c0 = barCenter(s, J0), o = [], B = { back: true, ghost: true }, Z = 62;
+    var lo = mStat(s, 'rlo', function () { return mRange(s, function (J) { return -barCenter(s, J)[1]; })[0]; });
+    var hi = mStat(s, 'rhi', function () { return mRange(s, function (J) { return -barCenter(s, J)[1]; })[1]; });
+    var fx = c0[0] + (bench ? 6 : 26), bx = c0[0] - (bench ? 12 : 44), top = bench ? -Math.max(hi + 30, 90) : -260;
+    var posts = bench ? [fx] : [fx, bx];
+    posts.forEach(function (x) { [-Z - 6, Z + 6].forEach(function (z) { o.push(mT(v3(x, -3, z), v3(x, top, z), 8, B)); }); });
+    if (!bench) { [-Z - 6, Z + 6].forEach(function (z) { o.push(mT(v3(bx - 4, -3, z), v3(fx + 4, -3, z), 7, B), mT(v3(bx, top, z), v3(fx, top, z), 7, B), mT(v3(bx, -lo + 26, z), v3(fx + 8, -lo + 26, z), 5, { back: true, ghost: true, col: MS.steelD })); });
+      o.push(mT(v3(bx, top, -Z - 6), v3(bx, top, Z + 6), 7, B), mT(v3(fx, top, -Z - 6), v3(fx, top, Z + 6), 7, B)); }
+    var jy = s.p === 'ohp' ? c0[1] + 8 : -hi + 6;
+    [-Z - 6, Z + 6].forEach(function (z) { o.push(mBox(fx - 9, fx + 2, jy - 3, jy + 5, z - 4, z + 4, MS.steelD, B), mT(v3(fx - 9, jy + 2, z), v3(fx - 9, jy - 6, z), 3, B)); });
+    return o;
+  }
+  /* ספסל אמיתי: ריפוד, מסגרת ורגליים; בשיפוע — גב שעולה ומושב; ובלחיצה
+     במוט — עמודים עם ווים בראש הספסל */
+  function benchParts(s, J) {
+    var o = [], B = { back: true }, pb = (s.mprops || s.props || []).filter(function (p) { return p.k === 'pbench'; })[0];
+    if (!pb) return o;
+    if (pb.v === 'incline') {
+      o.push(mPad(v3(-52, -146), v3(10, -50), 11, -18, 18, B), mPad(v3(12, -52), v3(64, -52), 11, -18, 18, B));
+      o.push(mT(v3(-36, -100), v3(-56, -3), 8, B), mT(v3(40, -55), v3(40, -3), 8, B), mT(v3(-70, -3), v3(70, -3), 7, B), mT(v3(-70, -3, -26), v3(-70, -3, 26), 7, B), mT(v3(70, -3, -26), v3(70, -3, 26), 7, B));
+    } else if (pb.v === 'decline') {
+      o.push(mPad(v3(-82, -36), v3(82, -66), 11, -18, 18, B), mT(v3(-60, -44), v3(-60, -3), 8, B), mT(v3(60, -60), v3(60, -3), 8, B), mT(v3(-80, -3), v3(90, -3), 7, B));
+      o.push(mRoll([78, -88], 6, -18, 18, B), mRoll([92, -76], 6, -18, 18, B), mT(v3(74, -64), v3(88, -90), 5, B));
+    } else {
+      o.push(mPad(v3(-112, -50), v3(82, -50), 11, -18, 18, B), mT(v3(-84, -45), v3(-84, -3), 8, B), mT(v3(62, -45), v3(62, -3), 8, B));
+      [-84, 62].forEach(function (x) { o.push(mT(v3(x, -3, -24), v3(x, -3, 24), 7, B)); });
+    }
+    return o;
+  }
+  function gearParts(s, J) {
+    var g = s.gear; if (!g) return [];
+    var o = [];
+    if (g.bench) o = o.concat(benchParts(s, J));
+    if (g.rack) o = o.concat(rackParts(s, J, g.rack === 'bench'));
+    if (g.bar === 'hex') o = o.concat(hexParts(J, s.plateR || 21));
+    else if (g.bar) o = o.concat(barParts(g.bar, barCenter(s, J), null, g.bar === 'oly' ? (s.plateR ? Math.min(28, s.plateR) : 21) : null));
+    return o;
+  }
+  /* איזה ציוד לכל תרגיל */
+  function gearOf(c, name, s) {
+    var g = {}, bar = barOf(c, name, s);
+    if (bar) g.bar = bar;
+    var pb = (s.props || []).some(function (p) { return p.k === 'pbench'; });
+    if (pb) g.bench = 1;
+    if (c.e === 'bar' && bar === 'oly') {
+      if (pb && (c.p === 'press' || c.p === 'skull') && s.hold === 'plate' && c.p === 'press') g.rack = 'bench';
+      else if (!pb && (s.hold === 'back' || s.hold === 'front') && /^(squat|goodmorning|calf)$/.test(c.p) && !c.v) g.rack = 'squat';
+      else if (!pb && c.p === 'ohp' && (!c.v || c.v === 'stand') && s.hold === 'plate') g.rack = 'squat';
+    }
+    if (c.e === 'cable' || s.mach === 'pulldown' || s.mach === 'cablerow') g.att = attOf(c, name, s);
+    return (g.bar || g.bench || g.rack || g.att) ? g : null;
+  }
+  /* סקוואט קדמי: המוט על הכתפיים מלפנים, המרפקים גבוה קדימה */
+  function gearPose(c, name, s) {
+    if (c.p === 'squat' && c.e === 'bar' && /קדמי/.test(name) && s.kf) {
+      s.kf.forEach(function (k) { k.p = Object.assign({}, k.p, { h1: ['s', 4, 2], eb: 'U' }); });
+      s.hold = 'front';
+    }
+  }
   /* --- ציור: אותם חלקים לכל זווית, לפי העומק מול הגוף --- */
   function mProj(view) {
     var fr = view === 'front' || view === 'back';
@@ -3178,8 +3357,8 @@
     return 0;
   }
   function mDraw(ctx, s, J, view, pass, name) {
-    var f = MACH[s.mach]; if (!f) return;
-    var parts = s.__mp && s.__mpJ === J ? s.__mp : f(s, J, name || s.name || '');
+    var f = MACH[s.mach]; if (!f && !s.gear) return;
+    var parts = s.__mp && s.__mpJ === J ? s.__mp : (f ? f(s, J, s.mname || '') : []).concat(gearParts(s, J));
     s.__mp = parts; s.__mpJ = J;
     var pr = mProj(view), bodyD = pr.D(J.hc), fr = pr.fr;
     var list = parts.map(function (p) { return { p: p, d: mDepth(p, pr) }; });
@@ -3309,9 +3488,9 @@
   /* כמה מהמכונה להכניס למסגרת: עד 80 יחידות לכל צד ו-50 למעלה, כדי
      שהמכונה תיראה בלי שהדמות תתכווץ */
   function mExt(s, view, bb) {
-    var f = MACH[s.mach]; if (!f) return bb;
-    var pr = mProj(view), xs = [], ys = [], parts;
-    try { parts = f(s, mState(s).J0, s.mname || ''); } catch (e) { return bb; }
+    var f = MACH[s.mach]; if (!f && !s.gear) return bb;
+    var pr = mProj(view), xs = [], ys = [], parts, mg = f ? 80 : 34;
+    try { parts = (f ? f(s, mState(s).J0, s.mname || '') : []).concat(gearParts(s, mState(s).J0)); } catch (e) { return bb; }
     function add(q) { var p = pr.P(q); xs.push(p[0]); ys.push(p[1]); }
     parts.forEach(function (p) {
       if (p.t === 'tube' || p.t === 'cable' || p.t === 'grip') { add(p.a); add(p.b); }
@@ -3322,12 +3501,14 @@
     });
     if (!xs.length) return bb;
     var o = { x0: bb.x0, x1: bb.x1, y0: bb.y0, y1: bb.y1 };
-    o.x0 = Math.max(bb.x0 - 80, Math.min(bb.x0, Math.min.apply(null, xs) - 8));
-    o.x1 = Math.min(bb.x1 + 80, Math.max(bb.x1, Math.max.apply(null, xs) + 8));
-    o.y0 = Math.max(bb.y0 - 50, Math.min(bb.y0, Math.min.apply(null, ys) - 8));
+    o.x0 = Math.max(bb.x0 - mg, Math.min(bb.x0, Math.min.apply(null, xs) - 8));
+    o.x1 = Math.min(bb.x1 + mg, Math.max(bb.x1, Math.max.apply(null, xs) + 8));
+    o.y0 = Math.max(bb.y0 - (f ? 50 : 30), Math.min(bb.y0, Math.min.apply(null, ys) - 8));
     return o;
   }
-  function holdOf(s) { var h = s.hold; return s.mach && MOWN[s.mach] && h && MOWN[s.mach].test(h) ? null : h; }
+  function holdOf(s) { var h = s.hold;
+    if (s.gear && s.gear.bar && /^(plate|back|fbarback|fbarlow|fbarshort|hipbar|front)$/.test(h || '')) return null;
+    return s.mach && MOWN[s.mach] && h && MOWN[s.mach].test(h) ? null : h; }
   /* זוויות שיש בהן מה לראות: שכיבה על הצד שצוירה מלפנים, מהצד נראית
      מהראש או מהרגליים — פס צר. לתרגילים כאלה רק מלפנים ומאחור */
   function viewsOf(s) {
@@ -3343,7 +3524,7 @@
     var minY = Math.min.apply(null, ys) - L.head - 6, maxY = s.ground === false ? Math.max.apply(null, ys) + 10 : Math.max(4, Math.max.apply(null, ys) + 6);
     var cx = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, hw = Math.max(70, (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2 + 30);
     var vb = { x0: cx - hw, x1: cx + hw, y0: minY, y1: maxY };
-    if (s.mach) vb = mExt(s, view, vb);
+    if (s.mach || s.gear) vb = mExt(s, view, vb);
     return (s.__vbb[view] = vb);
   }
   function drawView(cv, s, t, fill, lite) {
@@ -3448,18 +3629,17 @@
       if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
       tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H); base(tg);
     }
-    if (s.mach) mDraw(ctx, s, J, vw, 'back');
+    if (s.mach || s.gear) mDraw(ctx, s, J, vw, 'back');
     if (fr) bodyFrontDraw(tg, b, s.mus || [], vw === 'back'); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
     P3after.forEach(drawProp);
-    if (s.mach) mDraw(ctx, s, J, vw, 'front');
+    if (s.mach || s.gear) mDraw(ctx, s, J, vw, 'front');
     bar(false);
     if (CAB && fr && vw === 'front' && h !== 'handle') { var an2 = h === 'latbar' ? [0, -330] : s.cable ? [0, s.cable[1]] : [0, (w[1] + w2[1]) / 2 - 10]; line(w, an2, C.eq, 2.5); line(w2, an2, C.eq, 2.5); }
     if (DB) {
       [w, w2].forEach(function (q) {
-        if (h === 'kb') { circ([q[0], q[1] + 12], 10, C.eq); return; }
-        if (fr) { rect([q[0] - 2.5, q[1] - 11, 5, 22], '#A9A9B0'); rect([q[0] - 8, q[1] - 15, 16, 7], '#2A2A2F'); rect([q[0] - 8, q[1] + 8, 16, 7], '#2A2A2F'); }
-        else { line([q[0] - 10, q[1]], [q[0] + 10, q[1]], '#A9A9B0', 3.2); rect([q[0] - 16, q[1] - 8, 7, 16], '#2A2A2F'); rect([q[0] + 9, q[1] - 8, 7, 16], '#2A2A2F'); }
+        if (h === 'kb') { kbDraw(ctx, q); return; }
+        dbDraw(ctx, q, fr);
       });
     }
     if (h === 'handle') line([w[0] - 8, w[1]], [w2[0] + 8, w2[1]], '#A9A9B0', 4);
@@ -3516,6 +3696,32 @@
     }
     LITE = !!lite; PH = t; CURP = s.p; useFig(s.fig || FIG_DEF);
     return drawView(cv, s, t, fill, lite);
+  }
+  /* משקולת יד משושה וקטלבל — בכל הזוויות (דצמבר 2026). ראש משושה עם פאות,
+     ידית כרום עם חריטה, וקטלבל עם גוף עגול, בסיס שטוח וידית קשת */
+  function rrect(ctx, x, y, w, h, r, col) { ctx.fillStyle = col; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
+  function dbDraw(ctx, q, vert) {
+    ctx.save(); ctx.lineCap = 'round';
+    var hl = vert ? [[q[0], q[1] - 10], [q[0], q[1] + 10]] : [[q[0] - 10, q[1]], [q[0] + 10, q[1]]];
+    ctx.strokeStyle = '#C3C7CF'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(hl[0][0], hl[0][1]); ctx.lineTo(hl[1][0], hl[1][1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.setLineDash([1.2, 1.4]); ctx.beginPath(); ctx.moveTo(hl[0][0], hl[0][1]); ctx.lineTo(hl[1][0], hl[1][1]); ctx.stroke(); ctx.setLineDash([]);
+    [-1, 1].forEach(function (sg) {
+      var cx = vert ? q[0] : q[0] + sg * 13, cy = vert ? q[1] + sg * 13 : q[1], w = vert ? 18 : 8.5, h = vert ? 8.5 : 18;
+      rrect(ctx, cx - w / 2 - 0.8, cy - h / 2 - 0.8, w + 1.6, h + 1.6, 2.4, 'rgba(8,8,10,.55)'); rrect(ctx, cx - w / 2, cy - h / 2, w, h, 2, '#26272D');
+      ctx.fillStyle = '#41434B';
+      if (vert) { ctx.fillRect(cx - w / 2 + 4.5, cy - h / 2 + 1, 1.3, h - 2); ctx.fillRect(cx + w / 2 - 5.8, cy - h / 2 + 1, 1.3, h - 2); }
+      else { ctx.fillRect(cx - w / 2 + 1, cy - h / 2 + 4.5, w - 2, 1.3); ctx.fillRect(cx - w / 2 + 1, cy + h / 2 - 5.8, w - 2, 1.3); }
+    });
+    ctx.restore();
+  }
+  function kbDraw(ctx, q) {
+    ctx.save(); ctx.lineCap = 'round';
+    var c = [q[0], q[1] + 15];
+    ctx.strokeStyle = '#2E3036'; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(c[0] - 8, c[1] - 6); ctx.bezierCurveTo(c[0] - 9, q[1] - 6, c[0] + 9, q[1] - 6, c[0] + 8, c[1] - 6); ctx.stroke();
+    ctx.fillStyle = 'rgba(8,8,10,.55)'; ctx.beginPath(); ctx.arc(c[0], c[1], 12.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2A2B31'; ctx.beginPath(); ctx.arc(c[0], c[1], 11.6, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(c[0] - 8, c[1] + 6, 16, 5.6);
+    ctx.strokeStyle = '#4A4C55'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(c[0], c[1], 8.5, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+    ctx.restore();
   }
   function drawNative(cv, s, t, fill, lite, mir) {
     LITE = !!lite; PH = t; CURP = s.p; useFig(s.fig || FIG_DEF);
@@ -3603,7 +3809,7 @@
       tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H);
       tg.setTransform(msc, 0, 0, sc, mox, oy); tg.lineCap = 'round'; tg.lineJoin = 'round';
     }
-    var mJ = s.mach ? lift(s, b) : null, mV = s.front ? (s.back ? 'back' : 'front') : 'side';
+    var mJ = s.mach || s.gear ? lift(s, b) : null, mV = s.front ? (s.back ? 'back' : 'front') : 'side';
     if (mJ) mDraw(ctx, s, mJ, mV, 'back');
     if (s.front) drawFront(tg, b, s, C); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
@@ -3630,9 +3836,8 @@
       line([mx + (w[0] - mx) * 1.8 - 2, my + (w[1] - my) * 1.8], [mx + (w2[0] - mx) * 1.8 + 2, my + (w2[1] - my) * 1.8], C.eq, 3.5);
     }
     else if (h === 'back') { plate(add(b.sh, dir(s.res[0].torso - 90), 8)); }
-    else if (h === 'hand') { line([w[0] - 10, w[1]], [w[0] + 10, w[1]], '#A9A9B0', 3.2);
-      [[w[0] - 16, w[1] - 8], [w[0] + 8, w[1] - 8]].forEach(function (r) { rect([r[0], r[1], 8, 16], '#2A2A2F'); rect([r[0] + 1, r[1] + 1, 2, 14], '#4A4A52'); }); }
-    else if (h === 'kb') { circ([w[0], w[1] + 14], 12, C.eq, true); line([w[0] - 6, w[1]], [w[0] + 6, w[1]], C.eq, 4); }
+    else if (h === 'hand') dbDraw(ctx, w, false);
+    else if (h === 'kb') kbDraw(ctx, w);
     else if (h === 'onedb') {
       /* משקולת אחת בשתי הידיים: הכפות מתחת לצלחת העליונה, המשקולת בהמשך האמה */
       var ov = unit([w[0] - b.elb1[0], w[1] - b.elb1[1]]), on = [-ov[1], ov[0]], c0 = [w[0] + ov[0] * 3, w[1] + ov[1] * 3], c1 = [w[0] + ov[0] * 21, w[1] + ov[1] * 21];
@@ -3710,8 +3915,7 @@
   }
   function frontHolds(ctx, b, s, t, line, rect, circ, plate) {
     var h = holdOf(s), w = b.wr1, w2 = b.wr2;
-    function db(q) { rect([q[0] - 2.5, q[1] - 12, 5, 24], '#A9A9B0'); rect([q[0] - 8, q[1] - 16, 16, 8], '#2A2A2F'); rect([q[0] - 8, q[1] + 8, 16, 8], '#2A2A2F');
-      rect([q[0] - 7, q[1] - 15, 14, 2], '#4A4A52'); rect([q[0] - 7, q[1] + 9, 14, 2], '#4A4A52'); }
+    function db(q) { dbDraw(ctx, q, true); }
     if (h === 'hand') { db(w); db(w2); }
     else if (h === 'hand1') db(w);
     else if (h === 'sidecable' || h === 'sideband') { if (h === 'sideband') ctx.setLineDash([6, 5]);
