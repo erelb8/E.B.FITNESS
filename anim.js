@@ -3629,6 +3629,7 @@
       if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
       tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H); base(tg);
     }
+    handCtx(s, b, false);
     if (s.mach || s.gear) mDraw(ctx, s, J, vw, 'back');
     if (fr) bodyFrontDraw(tg, b, s.mus || [], vw === 'back'); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
@@ -3810,6 +3811,7 @@
       tg.setTransform(msc, 0, 0, sc, mox, oy); tg.lineCap = 'round'; tg.lineJoin = 'round';
     }
     var mJ = s.mach || s.gear ? lift(s, b) : null, mV = s.front ? (s.back ? 'back' : 'front') : 'side';
+    handCtx(s, b, mir);
     if (mJ) mDraw(ctx, s, mJ, mV, 'back');
     if (s.front) drawFront(tg, b, s, C); else bodySide(tg, b, s.mus || []);
     if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
@@ -4152,11 +4154,82 @@
       shoe: part([a[0] - fv[0] * 6, a[1] - fv[1] * 6], [toe[0] + fv[0] * 2, toe[1] + fv[1] * 2], KT.shoe, [k[0] - a[0], k[1] - a[1]])
     };
   }
+  /* ---------- כפות ידיים (דצמבר 2026) ----------
+     אראל: "תקטין את הידיים קצת ותסדר אותן שייראה מציאותי". קודם כף היד
+     הייתה גוש עגול בהמשך האמה, רחב כמעט כמו השוק. עכשיו שלושה מצבים,
+     קטנים ודקים יותר, עם אגודל וקווי אצבעות:
+     אגרוף — כשאוחזים במשהו (משקולת, מוט, ידית, מתח); כף פתוחה ורפויה —
+     כשהיד חופשית (הליכה, ריצה, מתיחות); וכף שטוחה על הרצפה, האצבעות
+     קדימה — בשכיבות סמיכה ובפלאנק. */
+  var HCTX = { grip: false, fwd: 1 };
+  function hsc() { return (KT.hand && KT.hand[1] ? KT.hand[1][1] : 4.4) / 4.4; }
+  function hprof(P, k) { return P.map(function (q) { return [q[0], q[1] * k, q[2] * k]; }); }
+  var HP = {
+    fist:  [[0, 2.3, 2.2], [0.22, 3.2, 2.9], [0.55, 3.45, 3.05], [0.84, 3.15, 2.8], [1, 2.3, 2.1]],
+    open:  [[0, 2.2, 2.1], [0.26, 2.9, 2.25], [0.5, 2.75, 2.0], [0.76, 2.15, 1.6], [1, 1.25, 1.05]],
+    flat:  [[0, 3.7, 0.9], [0.3, 3.0, 0.9], [0.64, 2.3, 0.8], [0.88, 1.7, 0.7], [1, 1.1, 0.6]],
+    thumb: [[0, 1.45, 1.45], [0.6, 1.3, 1.25], [1, 0.95, 0.9]],
+    ffist: [[0, 2.5, 2.5], [0.3, 3.4, 3.4], [0.72, 3.4, 3.4], [1, 2.5, 2.5]],
+    fopen: [[0, 2.4, 2.4], [0.32, 3.1, 3.1], [0.62, 2.85, 2.85], [0.86, 2.2, 2.2], [1, 1.35, 1.35]]
+  };
+  /* האם הידיים אוחזות במשהו, ולאן "קדימה" לכף שעל הרצפה */
+  function handCtx(s, b, mir) {
+    var bar = (s.props || []).concat(s.mprops || []).some(function (p) { return /^(hbar|dipbar|fbar|rope|preacher)$/.test(p.k); });
+    HCTX.grip = !!(s.hold || s.mach || (s.gear && (s.gear.bar || s.gear.att)) || s.ground === false || bar);
+    var hd = b.head || b.sh, hp = b.hip || b.hc || [0, 0];
+    HCTX.fwd = hd && hp && hd[0] < hp[0] - 4 ? -1 : 1;
+  }
+  function rot2(v, a) { var c = Math.cos(a), sn = Math.sin(a); return [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c]; }
+  function handMode(w) { return HCTX.grip ? 'fist' : w[1] > -9 ? 'flat' : 'open'; }
+  /* כף יד מהצד: hd — הצורה (לצל ולמתאר), th — אגודל, det — קווים */
+  function sideHand(w, v, side, mode) {
+    var k = hsc(), o = { mode: mode };
+    if (mode === 'flat') {
+      var f = [HCTX.fwd, 0], wy = Math.min(w[1], -1.2);
+      o.hd = part([w[0] - f[0] * 2, wy], [w[0] + f[0] * 13 * k, wy], hprof(HP.flat, k), [0, -1]);
+      return o;
+    }
+    if (mode === 'fist') {
+      o.hd = part([w[0] - v[0] * 1.2, w[1] - v[1] * 1.2], [w[0] + v[0] * 8.8 * k, w[1] + v[1] * 8.8 * k], hprof(HP.fist, k), side);
+      return o;
+    }
+    o.hd = part([w[0] - v[0], w[1] - v[1]], [w[0] + v[0] * 12.5 * k, w[1] + v[1] * 12.5 * k], hprof(HP.open, k), side);
+    /* אגודל: יוצא מבסיס כף היד לצד הקדמי, בזווית קטנה */
+    var nf = o.hd.nf, tb = [w[0] + v[0] * 2.2 + nf[0] * 1.6, w[1] + v[1] * 2.2 + nf[1] * 1.6];
+    var ang = Math.atan2(nf[1], nf[0]) - Math.atan2(v[1], v[0]); while (ang > Math.PI) ang -= 2 * Math.PI; while (ang < -Math.PI) ang += 2 * Math.PI;
+    var td = rot2(v, ang > 0 ? 0.42 : -0.42);
+    o.th = part(tb, [tb[0] + td[0] * 6.2 * k, tb[1] + td[1] * 6.2 * k], hprof(HP.thumb, k), nf);
+    return o;
+  }
+  /* קווים דקים: אצבעות באגרוף, הפרדה בין האצבעות בכף פתוחה */
+  function handDetail(ctx, H) {
+    if (LITE || !H || !H.hd) return;
+    var P = H.hd;
+    ctx.save(); ctx.strokeStyle = SK.line || '#000'; ctx.lineCap = 'round'; ctx.lineWidth = 0.9; ctx.globalAlpha = 0.32;
+    function ln(t0, w0, t1, w1) { var a = at(P, t0, w0), c = at(P, t1, w1); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
+    var W = profAt(P.K, 0.6);
+    if (H.mode === 'fist') {
+      /* קפלי האצבעות ואגודל שעוטף מלמעלה */
+      [0.5, 0.66, 0.82].forEach(function (t) { ln(t, -W[1] * 0.85, t + 0.04, -W[1] * 0.1); });
+      ctx.globalAlpha = 0.42; ln(0.18, W[0] * 0.75, 0.62, W[0] * 0.2);
+    } else if (H.mode === 'open') {
+      [0.62, 0.7].forEach(function (t, i) { ln(t, (i ? -0.5 : 0.5) * W[0] * 0.7, 0.98, (i ? -0.4 : 0.4) * W[0] * 0.6); });
+    } else if (H.mode === 'flat') {
+      [0.5, 0.62].forEach(function (t) { ln(t, 0.2, 0.98, 0.15); });
+    }
+    ctx.restore();
+  }
+  function handPath(H) {
+    if (!H || !H.hd) return null;
+    if (!H.th) return outline(H.hd);
+    var p = new Path2D(); p.addPath(outline(H.hd)); p.addPath(outline(H.th)); return p;
+  }
   /* המרפק בולט לצד התלת-ראשי; הדו-ראשי, כף היד והאמה — לצד השני */
   function sideArm(s, e, w, tn, hand) {
     var ec = bendDir(e, s, w, [-tn[0], -tn[1]]), fr = [-ec[0], -ec[1]];
     var fa = part(e, w, KT.farm, fr), hv = hand ? unit([hand[0] - w[0], hand[1] - w[1]]) : fa.v;
-    return { ua: part(s, e, KT.uarm, fr), fa: fa, hd: part([w[0] - hv[0], w[1] - hv[1]], [w[0] + hv[0] * 9, w[1] + hv[1] * 9], KT.hand, fr) };
+    var H = sideHand(w, hv, fr, handMode(w));
+    return { ua: part(s, e, KT.uarm, fr), fa: fa, hd: H.hd, H: H };
   }
   /* קווי הפרדה בין שרירים — דקים ושקופים, זזים עם הגפה ומראים את העבודה */
   function defLine(ctx, P, pts, a) {
@@ -4183,8 +4256,9 @@
     ctx.restore();
   }
   function drawArm(ctx, A, skin, shirt) {
-    group(ctx, [[outline(A.ua), skin], [outline(A.fa), skin], [outline(A.hd), skin]]);
-    shade(ctx, A.ua); shade(ctx, A.fa);
+    var hp = A.H ? A.H.th ? [[outline(A.H.hd), skin], [outline(A.H.th), skin]] : [[outline(A.H.hd), skin]] : [[outline(A.hd), skin]];
+    group(ctx, [[outline(A.ua), skin], [outline(A.fa), skin]].concat(hp));
+    shade(ctx, A.ua); shade(ctx, A.fa); handDetail(ctx, A.H);
     /* כתף: קו הדלתואיד; זרוע: בין הדו-ראשי לתלת-ראשי; אמה: ברכיורדיאליס */
     defLine(ctx, A.ua, [[0.06, 6.5], [0.22, 2], [0.36, -4]]);
     defLine(ctx, A.ua, [[0.42, 0.5], [0.85, -0.5]], 0.16);
@@ -4392,7 +4466,7 @@
     });
 
     headSide(ctx, b.head, b.sh);
-    castShadow(ctx, [outline(nearA.ua), outline(nearA.fa), outline(nearA.hd)]);
+    castShadow(ctx, [outline(nearA.ua), outline(nearA.fa), outline(nearA.hd)].concat(nearA.H && nearA.H.th ? [outline(nearA.H.th)] : []));
     drawArm(ctx, nearA, SK.skin, SK.shirt); tattooForearm(ctx, nearA);
     mus.forEach(function (k, i) {
       if (k === 'shoulders') paint(ctx, lens(nearA.ua, 0, -0.02, 0.42, 0.9), A(i));
@@ -4413,8 +4487,15 @@
                shoe: part([a[0] - out[0] * 4.5, a[1] - out[1] * 4.5], [a[0] + out[0] * 4.5, a[1] + out[1] * 4.5], KT.fshoe, [k[0] - a[0], k[1] - a[1]]) };
     }
     function arm(s, e, w, out) {
-      var fa = part(e, w, KT.farm, out);
-      return { ua: part(s, e, KT.fuarm, out), fa: fa, hd: part([w[0] - fa.v[0], w[1] - fa.v[1]], [w[0] + fa.v[0] * 9, w[1] + fa.v[1] * 9], KT.hand, out) };
+      var fa = part(e, w, KT.farm, out), v = fa.v, k = hsc(), md = handMode(w), H = { mode: md };
+      if (md === 'fist' || md === 'flat') H.hd = part([w[0] - v[0] * 1.2, w[1] - v[1] * 1.2], [w[0] + v[0] * (md === 'flat' ? 5.5 : 8.6) * k, w[1] + v[1] * (md === 'flat' ? 5.5 : 8.6) * k], hprof(HP.ffist, k), out);
+      else {
+        H.hd = part([w[0] - v[0], w[1] - v[1]], [w[0] + v[0] * 12 * k, w[1] + v[1] * 12 * k], hprof(HP.fopen, k), out);
+        /* אגודל בצד הפנימי של כף היד (לכיוון הגוף) */
+        var inn = [-out[0], -out[1]], tb = [w[0] + v[0] * 2 + inn[0] * 2.2, w[1] + v[1] * 2 + inn[1] * 2.2], td = unit([v[0] + inn[0] * 0.55, v[1] + inn[1] * 0.55]);
+        H.th = part(tb, [tb[0] + td[0] * 5.6 * k, tb[1] + td[1] * 5.6 * k], hprof(HP.thumb, k), inn);
+      }
+      return { ua: part(s, e, KT.fuarm, out), fa: fa, hd: H.hd, H: H };
     }
     var LR = leg(b.hip, b.knee1, b.ank1, n), LL = leg(b.hip2, b.knee2, b.ank2, nn);
     var AR = arm(b.sh, b.elb1, b.wr1, n), AL = arm(b.sh2, b.elb2, b.wr2, nn);
