@@ -781,6 +781,54 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 <link rel="stylesheet" href="ui-fx.css?v=v305">
 <link rel="stylesheet" href="theme-light.css?v=v305">
 <link rel="stylesheet" href="theme.css?v=v305">
+<style id="tp-sharp">
+/* =====================================================================
+   דף המתאמן: חום חד ומט (דצמבר 2026)
+   אראל: "צבע חום כמו שיש עכשיו, פשוט יותר חד ומט, ושיהיה יותר ברור ונוח
+   לעבודה". אותו חום קפה, אבל: הבדל ברור בין הרקע לכרטיס, קו דק וברור
+   סביב כל משטח, טקסט בהיר יותר, הדגשה בקרמל במקום בז׳ חלבי, פינות מעט
+   חדות יותר — ובלי צל, בלי טשטוש ובלי זוהר. נטען אחרי theme.css וחל רק
+   על ערכת "חום" (ברירת המחדל); חום ולבן ושחור-לבן לא משתנים.
+   ===================================================================== */
+html:not([data-theme]){
+  --ink:#2A1D14; --panel:#31231A; --card:#3B2A1E; --line:#5E4532; --line2:#7A5C44;
+  --tx:#FCF8F3; --mut:#E8DCCD; --dim:#C4B09A;
+  --or:#DDA466; --or-rgb:221,164,102; --or-soft:rgba(221,164,102,.13);
+  --amber:#D9AE4A; --cop:#D9AE4A; --cop-rgb:217,174,74; --cop-soft:rgba(217,174,74,.13);
+  --ok:#E8CB9C; --warn:#D9AE4A; --bad:#EC766F;
+  --gold:#F2D6A8; --glow:transparent; --warm:#4E3A2B; --warm-2:#5E4532; --ring:transparent;
+  --hdr:#2A1D14; --nav:#2E2017; --shadow:none; --r:12px;
+}
+/* מט: בלי טשטוש מאחורי הכותרת והחלונות, בלי צללים ובלי קו זוהר */
+html:not([data-theme]) .top,html:not([data-theme]) .mobnav,html:not([data-theme]) .theme-sw,
+html:not([data-theme]) .category-modal{backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not([data-theme]) .top{background:var(--hdr);border-bottom:1px solid var(--line)}
+html:not([data-theme]) .top:after,html:not([data-theme]) .hero:before{display:none}
+html:not([data-theme]) .category-modal{background:rgba(14,10,7,.82)}
+html:not([data-theme]) .card,html:not([data-theme]) .dayc,html:not([data-theme]) .ex,html:not([data-theme]) .hero,
+html:not([data-theme]) .category-tile,html:not([data-theme]) .category-dialog,html:not([data-theme]) .daynum,
+html:not([data-theme]) .pw-c,html:not([data-theme]) .th-go,html:not([data-theme]) .overview-card{box-shadow:none!important;background-image:none!important}
+html:not([data-theme]) .dayc.today{border-color:rgba(var(--or-rgb),.6)}
+/* חד: פינות קטנות יותר וקו אחד ברור */
+html:not([data-theme]) .th-hero{border-radius:16px;border-color:var(--line2);background:var(--card)}
+html:not([data-theme]) .th-tile{border-radius:12px!important;border:1px solid var(--line)!important}
+html:not([data-theme]) .th-tile .category-icon{border-radius:10px;background:transparent;border:1px solid var(--line2)}
+html:not([data-theme]) .th-go{border-radius:12px;background:var(--or);color:#1E150D;font-weight:800}
+html:not([data-theme]) .ex{border-radius:12px!important;border-color:var(--line)}
+html:not([data-theme]) .card,html:not([data-theme]) .dayc{border-color:var(--line)}
+html:not([data-theme]) .category-dialog{border-radius:16px 16px 6px 6px;border-color:var(--line2)}
+html:not([data-theme]) .rest-btn,html:not([data-theme]) .exw{border-radius:8px}
+html:not([data-theme]) .btn{border-radius:10px}
+/* ברור: כותרות עמודות קריאות, וי שרואים לפני הלחיצה, יעד בשדה */
+.shead{font-size:12px;font-weight:700;color:var(--mut)}
+.sok{color:var(--line2)}
+.chk{color:var(--line2)}
+.srow input::placeholder{opacity:.62}
+.srole{font-size:12px}
+html:not([data-theme]) .srow input{background:var(--ink);border-color:var(--line2);border-radius:10px}
+html:not([data-theme]) .sok,html:not([data-theme]) .chk{border-radius:10px}
+html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset:2px}
+</style>
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
 <script src="theme.js?v=v305"></script>
 </head>
@@ -5481,7 +5529,7 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
   function setRows(e, i, d, st) {
     const n = EBWLog.setCount(e), roles = rolesOf(e, d);
     const legacy = !st.sets && (filled(st.weight) || filled(st.reps));
-    let h = '<div class="sets"><div class="shead"><span></span><span>ק״ג</span><span>חזרות</span><span></span></div>';
+    let h = '<div class="sets"><div class="shead"><span></span><span>ק״ג</span><span>חזרות</span><span>בוצע</span></div>';
     for (let q = 0; q < n; q++) {
       const c = (st.sets && st.sets[q]) || (legacy && q === 0 ? { w: st.weight, r: st.reps, ok: true } : {});
       const hint = setHint(e, st, q, roles), role = roles && roles[q], at = ' data-s="' + q + '" data-i="' + i + '" data-d="' + d + '"';
