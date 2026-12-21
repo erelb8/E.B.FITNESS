@@ -17,7 +17,7 @@ const iso = d => d.toISOString().slice(0, 10);
 const START = new Date('2026-08-20T09:00:00');
 const plusDays = n => new Date(START.getTime() + n * 86400000);
 const PROGRAM = { planStart: iso(START), planMonths: 2, days: [{ name: 'A', exercises: [
-  { name: 'לחיצת חזה במוט', sets: '2', reps: '8' }, { name: 'סקוואט גבי', sets: '2', reps: '6' }] }] };
+  { name: 'לחיצת חזה במוט', sets: '2', reps: '8' }, { name: 'סקוואט גבי במוט', sets: '2', reps: '6' }] }] };
 const D = { name: 'דני בדיקה', goal: 'חיטוב', health: { signedAt: '2026-08-01', answers: {} }, program: PROGRAM,
   meals: [], meals_self: [], exercises_self: [], files: [] };
 

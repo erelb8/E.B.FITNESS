@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v307';
+  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v308';
 
   var LOGS = [], WEIGH = [], PROGRAM = null, GOAL = '', HABITS = null, FOOD = null;
 
@@ -459,6 +459,7 @@
     var L = window.EBEx && window.EBEx.ALL;
     if (!L) return null;
     var n = String(name || '').trim();
+    if (window.EBEx.current) n = window.EBEx.current(n);   /* שם שלפני איחוד השמות */
     for (var i = 0; i < L.length; i++) if (L[i].n === n) return L[i];
     return null;
   }

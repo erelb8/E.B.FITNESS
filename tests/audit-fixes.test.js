@@ -36,7 +36,7 @@ t('אותה שאלה פעמיים נותנת אותה תשובה (ביטוי ע�
     const r = await p.evaluate(() => {
       if (window.EBSync) { EBSync.enabled = () => false; EBSync.schedule = () => {}; }
       const today = todayISO(), mon = today.slice(0, 7);
-      const day = n => ({ name: n, exercises: [{ name: 'סקוואט גבי', sets: '3', reps: '10' }] });
+      const day = n => ({ name: n, exercises: [{ name: 'סקוואט גבי במוט', sets: '3', reps: '10' }] });
       S.features.health = true;
       S.trainees = [
         { id: 'h1', name: 'נועה בדיקה', gender: 'נקבה', status: 'active', joined: addDays(today, -40), goal: 'חיטוב', health: { signedAt: '2026-08-01', answers: {} }, healthNote: 'רגישות בברך', program: { days: [day('יום A'), day('יום C — גב')], planStart: '2026-08-25', planMonths: 3 } },
@@ -105,7 +105,7 @@ t('אותה שאלה פעמיים נותנת אותה תשובה (ביטוי ע�
     const ex = n => ({ name: n, sets: '3', reps: '10', rest: '60' });
     const meal = (type, name) => ({ type, name, kcal: 400, protein: 30, carbs: 40, fat: 12 });
     const D = { name: 'דני בדיקה', goal: 'חיטוב', health: { signedAt: '2026-08-01', answers: {} },
-      program: { days: [{ name: 'יום A', exercises: [ex('סקוואט גבי'), ex('לחיצת חזה'), ex('חתירה')] }, { name: 'יום B', exercises: [ex('דדליפט')] }], targets: { kcal: '2100-2300', protein: 160 } },
+      program: { days: [{ name: 'יום A', exercises: [ex('סקוואט גבי במוט'), ex('לחיצת חזה'), ex('חתירה')] }, { name: 'יום B', exercises: [ex('דדליפט')] }], targets: { kcal: '2100-2300', protein: 160 } },
       meals: [meal('breakfast', 'חביתה'), meal('lunch', 'עוף ואורז'), meal('dinner', 'סלט טונה')], meals_self: [], exercises_self: [], files: [] };
     const SV = { state: { terms: { at: '2026-10-01T10:00:00.000Z', version: '3' } }, logs: [], saves: 0, logCalls: 0 };
     await p.route(/supabase\.co/, rt => { const fn = (rt.request().url().split('/rpc/')[1] || '').split('?')[0]; let body = 'null', a = {}; try { a = JSON.parse(rt.request().postData() || '{}'); } catch (e) {}

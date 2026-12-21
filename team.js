@@ -25,7 +25,7 @@
   'use strict';
 
   var W = (typeof window !== 'undefined') ? window : {};
-  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v307';
+  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v308';
 
   var DAY = 86400000;
   var WORKERS = [

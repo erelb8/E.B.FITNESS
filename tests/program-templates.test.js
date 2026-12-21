@@ -35,9 +35,9 @@ const mine = X.compose({ goal: 'mine', n: 3, place: 'gym', level: 'mid', ex: { m
 t('5 ימים', mine.days.length === 5, mine.days.map(d => d.name));
 t('אותם ימים ובאותו סדר', mine.days.every((d, i) => d.name.replace(/^יום \d+ · /, '') === EB5[i].t.replace(/^יום \d+ · /, '')), mine.days.map(d => d.name));
 t('אותם תרגילים בדיוק', mine.days.every((d, i) => JSON.stringify(d.exercises.map(e => e.name)) === JSON.stringify(EB5[i].ex.map(x => typeof x === 'string' ? x : x.n))));
-const ebDl = EB5[2].ex.find(x => x.n === 'סקוואט גבי'), myDl = mine.days[2].exercises.find(e => e.name === 'סקוואט גבי');
+const ebDl = EB5[2].ex.find(x => x.n === 'סקוואט גבי במוט'), myDl = mine.days[2].exercises.find(e => e.name === 'סקוואט גבי במוט');
 t('המרשם המפורש שלו נשמר (סקוואט 4×5-6, 180)', myDl.sets === ebDl.s && myDl.reps === ebDl.r && myDl.rest === ebDl.rest && myDl.note === ebDl.note, myDl);
-t('בידוד בלי מרשם — 3×12-15 עם 45 (כמו אצלו)', mine.days[0].exercises.find(e => e.name === 'פטישים').reps === '12-15' && mine.days[0].exercises.find(e => e.name === 'פטישים').rest === '45');
+t('בידוד בלי מרשם — 3×12-15 עם 45 (כמו אצלו)', mine.days[0].exercises.find(e => e.name === 'כפיפת מרפקים באחיזת פטיש במשקולות (פטישים)').reps === '12-15' && mine.days[0].exercises.find(e => e.name === 'כפיפת מרפקים באחיזת פטיש במשקולות (פטישים)').rest === '45');
 t('מספור רציף "יום 1 · …"', mine.days.every((d, i) => d.name.startsWith('יום ' + (i + 1) + ' · ')));
 t('כל השורות באותם שדות כמו שורה שהמאמן מקליד', mine.days.every(d => d.exercises.every(e => Object.keys(e).sort().join() === 'name,note,reps,rest,sets,weight')), mine.days[0].exercises[0]);
 
@@ -76,9 +76,9 @@ t('לכל שורה סטים וחזרות', !bad.rx.length, bad.rx.slice(0, 4));
 
 console.log('=== מקום ===');
 const home = X.compose({ goal: 'mine', n: 3, place: 'home', level: 'mid', ex: {} }, TR);
-const gob = home.days[2].exercises.find(e => e.name === 'גובלט סקוואט');
+const gob = home.days[2].exercises.find(e => e.name === 'סקוואט גובלט במשקולת');
 t('בבית: סקוואט גבי ← גובלט סקוואט', !!gob, home.days[2].exercises.map(e => e.name));
-t('והתחליף לא יורש 5-6 עם 3 דקות מנוחה', gob && gob.reps === BY['גובלט סקוואט'].r && Number(gob.rest) <= 90, gob);
+t('והתחליף לא יורש 5-6 עם 3 דקות מנוחה', gob && gob.reps === BY['סקוואט גובלט במשקולת'].r && Number(gob.rest) <= 90, gob);
 t('תחליף חד-צדדי מקבל "לכל צד/רגל"', home.days[0].exercises.some(e => e.name === 'חתירה במשקולת יד אחת' && /לכל צד/.test(e.reps)));
 t('הערה של התרגיל המקורי לא עוברת לתחליף', !home.days[0].exercises.some(e => /80% מיום הרגליים/.test(e.note)));
 const park = X.compose({ goal: 'mine', n: 3, place: 'out', level: 'mid', ex: { bw: 1 } }, TR);
@@ -89,29 +89,29 @@ t('המקום נרשם על כל יום', home.days.every(d => d.place === 'home
 console.log('=== רמה ===');
 const beg = X.compose({ goal: 'mine', n: 3, place: 'gym', level: 'beg', ex: {} }, TR);
 const begNames = beg.days.flatMap(d => d.exercises.map(e => e.name));
-t('למתחיל: בלי דדליפט קלאסי, סקוואט גבי ולחיצת חזה במוט', !begNames.some(n => ['דדליפט קלאסי', 'סקוואט גבי', 'לחיצת חזה במוט', 'חתירה במוט בהטיה'].includes(n)), begNames);
+t('למתחיל: בלי דדליפט קלאסי, סקוואט גבי ולחיצת חזה במוט', !begNames.some(n => ['דדליפט קלאסי במוט', 'סקוואט גבי במוט', 'לחיצת חזה במוט', 'חתירה במוט בהטיה'].includes(n)), begNames);
 t('למתחיל: עד 6 תרגילי משקל ביום', beg.days.every(d => d.exercises.filter(e => BY[e.name] && !/core|mob|flex|cardio/.test(BY[e.name].m) && !['bw', 'band'].includes(BY[e.name].e) && !/סווינג/.test(e.name)).length <= 6));
 t('למתחיל ביום רגליים: תרגיל ירך ולא שני תרגילי תאומים', (d => d.exercises.some(e => /דדליפט|היפר/.test(e.name)) && d.exercises.filter(e => /עליות עקבים/.test(e.name)).length <= 1)(beg.days[2]), beg.days[2].exercises.map(e => e.name));
 t('למתחיל: בלי סופרסטים', !beg.days.some(d => d.exercises.some(e => SS1.test(e.note))));
 const begPow = X.compose({ goal: 'mine', n: 3, place: 'gym', level: 'beg', ex: { power: 1 } }, TR);
-t('כוח מתפרץ למתחיל — התחליפים של אראל (בלי פאוור קלין)', !begPow.days[3].exercises.some(e => e.name === 'פאוור קלין'), begPow.days[3].exercises.map(e => e.name));
+t('כוח מתפרץ למתחיל — התחליפים של אראל (בלי פאוור קלין)', !begPow.days[3].exercises.some(e => e.name === 'פאוור קלין במוט'), begPow.days[3].exercises.map(e => e.name));
 
 console.log('=== מטרה ===');
 const heavy = X.compose({ goal: 'heavy', n: 3, place: 'gym', level: 'adv', ex: { mob: 1, power: 1 } }, TR);
 t('כבד וקצר: עד 5 תרגילי משקל ביום, כולם 6-8', heavy.days.slice(0, 3).every(d => W(d).length <= 5 && W(d).every(e => /^6-8/.test(e.reps))));
 t('כבד וקצר: התרגיל הראשון 5 סטים', heavy.days.slice(0, 3).every(d => W(d)[0].sets === '5'));
 t('כבד וקצר: יש סופרסטים', heavy.days.some(d => d.exercises.some(e => SS1.test(e.note))));
-t('כבד וקצר: סווינג לא הופך ל-6-8', !heavy.days.some(d => d.exercises.some(e => e.name === 'סווינג רוסי' && /^6-8/.test(e.reps))));
+t('כבד וקצר: סווינג לא הופך ל-6-8', !heavy.days.some(d => d.exercises.some(e => e.name === 'סווינג רוסי בקטלבל' && /^6-8/.test(e.reps))));
 const powDay = heavy.days.find(d => /כוח מתפרץ/.test(d.name)), powSrc = window.EBBuild.EB_EXTRA.power.ex;
 t('כבד וקצר: יום כוח מתפרץ במרשם שלו', powDay && powDay.exercises.every((e, i) => e.reps === String(powSrc[i].r)), powDay && powDay.exercises.map(e => e.reps));
 const mass = X.compose({ goal: 'mass', n: 3, place: 'gym', level: 'mid', ex: { mob: 1 } }, TR);
 const RXm = window.EBExUI.RX.mass;
 t('מסה: מורכבים לפי הטבלה של "התאמה למטרה"', mass.days[1].exercises.find(e => e.name === 'לחיצת חזה בשיפוע במשקולות').reps === RXm.comp[1]);
-t('מסה: בידוד לפי הטבלה', mass.days[0].exercises.find(e => e.name === 'פטישים').reps === RXm.iso[1]);
+t('מסה: בידוד לפי הטבלה', mass.days[0].exercises.find(e => e.name === 'כפיפת מרפקים באחיזת פטיש במשקולות (פטישים)').reps === RXm.iso[1]);
 t('מסה: ליבה נשארת כמו שהיא', mass.days[0].exercises.find(e => e.name === 'כפיפות בטן').reps === '15-20');
 t('מסה: מוביליטי לא נוגע', JSON.stringify(mass.days[3].exercises) === JSON.stringify(mine.days[3].exercises));
 const hm = X.compose({ goal: 'heavymod', n: 3, place: 'gym', level: 'mid', ex: {} }, TR);
-const pull = hm.days[0].exercises.find(e => e.name === 'משיכת פולי עליון'), dl = hm.days[2].exercises.find(e => e.name === 'סקוואט גבי');
+const pull = hm.days[0].exercises.find(e => e.name === 'משיכת פולי עליון'), dl = hm.days[2].exercises.find(e => e.name === 'סקוואט גבי במוט');
 t('כבד ובינוני: מכונה/כבל 6-8, מוט 8-10', pull.reps === '6-8' && dl.reps === '8-10', [pull.reps, dl.reps]);
 t('קצר: עד 6 תרגילי משקל ויש סופרסטים', (() => { const s = X.compose({ goal: 'mine', n: 3, place: 'gym', level: 'mid', ex: {}, short: 1 }, TR);
   return s.days.every(d => d.exercises.filter(e => BY[e.name] && !['bw', 'band'].includes(BY[e.name].e) && BY[e.name].m !== 'core').length <= 7) && s.days.some(d => d.exercises.some(e => SS1.test(e.note))); })());
@@ -134,11 +134,11 @@ t('אירובי שנוסף — בלי מספר', /^אירובי · /.test(addZ.n
 console.log('=== כבד וקצר / כבד ובינוני על תוכנית קיימת ===');
 const R = (name, sets, reps, rest, note) => ({ name, note: note || '', reps, rest: rest || '75', sets, weight: '' });
 const P0 = { fig: 'm', planStart: '2026-09-04', planMonths: 3, targets: { kcal: 2600 }, wplan: { dir: 'up', rate: 0.25 }, days: [
-  { name: 'יום 1 · גב', place: 'gym', exercises: [R('דדליפט קלאסי', '3', '10-12'), R('משיכת פולי עליון', '3', '10-12'), R('חתירה במוט בהטיה', '3', '10-12'),
+  { name: 'יום 1 · גב', place: 'gym', exercises: [R('דדליפט קלאסי במוט', '3', '10-12'), R('משיכת פולי עליון', '3', '10-12'), R('חתירה במוט בהטיה', '3', '10-12'),
     R('חתירה בפולי תחתון', '3', '10-12'), R('לחיצת כתפיים במשקולות', '3', '10-12'), R('הרחקות צד במשקולות', '3', '12-15', '45'),
-    R('כפיפת מרפקים במוט', '3', '12-15', '45'), R('פטישים', '3', '12-15', '45'), R('כפיפות בטן', '2', '15-20', '45'), R('הרמות רגליים בתלייה', '2', '10-15', '45')] },
-  { name: 'יום 2 · רגליים', place: 'gym', exercises: [R('סקוואט גבי', '5', '10-12'), R('דדליפט קלאסי', '3', '10-12'), R('דדליפט רומני', '3', '10-12'),
-    R('לחיצת רגליים', '5', '10-12', '75', 'במכונה בשיפוע'), R('פשיטת ברך', '4', '8-10'), R('סקוואט בולגרי', '3', '10 לכל רגל'),
+    R('כפיפת מרפקים במוט', '3', '12-15', '45'), R('כפיפת מרפקים באחיזת פטיש במשקולות (פטישים)', '3', '12-15', '45'), R('כפיפות בטן', '2', '15-20', '45'), R('הרמות רגליים בתלייה', '2', '10-15', '45')] },
+  { name: 'יום 2 · רגליים', place: 'gym', exercises: [R('סקוואט גבי במוט', '5', '10-12'), R('דדליפט קלאסי במוט', '3', '10-12'), R('דדליפט רומני במוט', '3', '10-12'),
+    R('לחיצת רגליים', '5', '10-12', '75', 'במכונה בשיפוע'), R('פשיטת ברך במכונה', '4', '8-10'), R('סקוואט בולגרי במשקולות', '3', '10 לכל רגל'),
     R('פלאנק', '3', '40 שנ׳', '45'), R('הליכון — הליכה בשיפוע', '1', '15 דק׳', '')] },
   { name: 'יום 3 · מוביליטי', place: 'gym', exercises: [R('חתול-פרה', '2', '8-10', '20')] },
   { name: 'משקל גוף ', place: 'out', exercises: [R('מקבילים לחזה', '3', 'לכשל', ''), R('סקוואטים', '5', '20', '60')] }] };
@@ -150,8 +150,8 @@ t('מוביליטי ומשקל גוף — זהים', [2, 3].every(i => JSON.stri
 const inNames = new Set(P0.days.flatMap(d => d.exercises.map(e => e.name)));
 t('אף שם לא השתנה', Q.days.every(d => d.exercises.every(e => inNames.has(e.name))));
 t('עד 5, הראשון 5 סטים, לא ארוך יותר', [0, 1].every(i => { const w = Q.days[i].exercises.filter(e => /^6-8/.test(e.reps)); return w.length <= 5 && w[0].sets === '5' && r.report[i].minAfter <= r.report[i].minBefore; }), r.report.map(x => [x.minBefore, x.minAfter]));
-t('דדליפט שכבר היה ביום 1 לא חוזר ביום 2', !Q.days[1].exercises.some(e => e.name === 'דדליפט קלאסי' && /^6-8/.test(e.reps)));
-t('"לכל רגל", פלאנק ואירובי נשמרים', (Q.days[1].exercises.find(e => e.name === 'סקוואט בולגרי') || { reps: '6-8 לכל רגל' }).reps === '6-8 לכל רגל'
+t('דדליפט שכבר היה ביום 1 לא חוזר ביום 2', !Q.days[1].exercises.some(e => e.name === 'דדליפט קלאסי במוט' && /^6-8/.test(e.reps)));
+t('"לכל רגל", פלאנק ואירובי נשמרים', (Q.days[1].exercises.find(e => e.name === 'סקוואט בולגרי במשקולות') || { reps: '6-8 לכל רגל' }).reps === '6-8 לכל רגל'
   && Q.days[1].exercises.some(e => e.name === 'פלאנק' && e.reps === '40 שנ׳') && Q.days[1].exercises.some(e => e.name === 'הליכון — הליכה בשיפוע'));
 t('הפעלה שנייה לא משנה כלום', JSON.stringify(X.heavyShort(Q, { max: 5 }).program.days) === JSON.stringify(Q.days));
 const m = X.heavyMod(P0).program;
@@ -205,7 +205,7 @@ const click = (p, sel) => p.click(sel).then(() => p.waitForTimeout(200));
     t(label + ': הסיכום מתעדכן לפני התצוגה', /יום 4 · רגליים B/.test(sum) && /אירובי ·/.test(sum), sum.slice(0, 400));
     await click(p, 'button:has-text("תצוגה מקדימה")');
     const pv = await text(p);
-    t(label + ': תצוגה — בית, חיטוב, בלי ציוד מכון', /גובלט סקוואט/.test(pv) && !/משיכת פולי עליון|לחיצת רגליים/.test(pv), pv.slice(0, 300));
+    t(label + ': תצוגה — בית, חיטוב, בלי ציוד מכון', /סקוואט גובלט/.test(pv) && !/משיכת פולי עליון|לחיצת רגליים/.test(pv), pv.slice(0, 300));
     t(label + ': שני כפתורים — להחליף או להוסיף', /להחליף את התוכנית של/.test(pv) && /להוסיף אחרי 4 הימים הקיימים/.test(pv));
     await click(p, 'button:has-text("להחליף את התוכנית של")');
     let s = await p.evaluate(() => { const x = tById('a1'); return { n: x.program.days.length, d0: x.program.days[0].name, pl: x.program.days[0].place, note: x.program.note || '',

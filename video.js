@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v307';
+  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v308';
 
   var BUCKET = 'videos';
   var MAX    = 50 * 1024 * 1024;
@@ -44,10 +44,31 @@
     return out;
   }
 
+  /* סרטון כללי לפי שם התרגיל. השמות בספרייה אוחדו (דצמבר 2026), אז
+     סרטון שהועלה ל"פטישים" מוצג גם לתרגיל בשמו החדש, ולהפך — תוכנית
+     ישנה עם השם הקודם מקבלת סרטון שהועלה לשם החדש. */
+  function byName(m, name) {
+    var k = key(name);
+    if (m[k]) return m[k];
+    var all = (window.EBEx && window.EBEx.names) ? window.EBEx.names(k) : [];
+    for (var i = 0; i < all.length; i++) if (m[all[i]]) return m[all[i]];
+    return null;
+  }
+
+  /* המפתח שתחתיו הסרטון שמור בפועל — השם עצמו, או השם שלפני / אחרי
+     האיחוד. כך מחיקה והחלפה פועלות על הסרטון שהמאמן רואה בחלון. */
+  function keyOf(m, name) {
+    var k = key(name);
+    if (m[k]) return k;
+    var all = (window.EBEx && window.EBEx.names) ? window.EBEx.names(k) : [];
+    for (var i = 0; i < all.length; i++) if (m[all[i]]) return all[i];
+    return k;
+  }
+
   /* מה המתאמן הזה רואה בתרגיל הזה: אישי קודם, אחר כך כללי */
   function resolve(e, m) {
     if (e && e.video && e.video.url) return { url: e.video.url, own: true };
-    var g = (m || {})[key(e && e.name)];
+    var g = byName(m || {}, e && e.name);
     return g && g.url ? { url: g.url, own: false } : null;
   }
 
@@ -119,7 +140,7 @@
   }
 
   async function setGeneral(name) {
-    var k = key(name); if (!k) { toast('לתרגיל אין שם'); return; }
+    var k = keyOf(map(), name); if (!k) { toast('לתרגיל אין שם'); return; }
     var f = await chooseFile(); if (!f) return;
     var v = await upload(f, 'all'); if (!v) return;
     var old = map()[k];
@@ -142,7 +163,7 @@
     refresh();
   }
   async function clearGeneral(name) {
-    var k = key(name), old = map()[k];
+    var k = keyOf(map(), name), old = map()[k];
     if (!old || !confirm('למחוק את הסרטון הכללי של "' + k + '"? הוא ייעלם אצל כל המתאמנים.')) return;
     delete map()[k];
     save();
@@ -168,7 +189,7 @@
       + 'style="width:100%;max-height:46vh;border-radius:10px;background:#000;margin:6px 0 8px"></video>';
   }
   function body() {
-    var t = tOf(CUR.tid), k = key(CUR.name), g = map()[k];
+    var t = tOf(CUR.tid), k = key(CUR.name), g = byName(map(), k);
     var own = exercisesNamed(t, k).map(function (e) { return e.video; }).filter(Boolean)[0];
     var h = '<div class="muted" style="font-size:12.5px;margin-bottom:12px">סרטון קצר, 10–20 שניות, עד 50MB. '
       + 'המתאמן רואה כפתור "▶ צפייה בביצוע" מתחת לתרגיל.</div>';

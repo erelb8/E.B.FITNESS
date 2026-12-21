@@ -12,24 +12,24 @@ let pass = 0, fail = 0;
 const t = (n, ok, i) => { ok ? pass++ : fail++; console.log((ok ? '✓ ' : '✗ ') + n + (ok ? '' : '  → ' + i)); };
 // "היום" = ראשון 11.10.2026. השבוע שעבר: 4.10–10.10. השבוע שלפניו: 27.9–3.10
 const D = { name: 'מתאמן', goal: 'כוח', health: { signedAt: '2026-10-01', answers: {} },
-  program: { days: [{ name: 'A', exercises: [{ name: 'לחיצת חזה במוט' }] }, { name: 'B', exercises: [{ name: 'סקוואט גבי' }] }, { name: 'C', exercises: [{ name: 'דדליפט קלאסי' }] }] },
+  program: { days: [{ name: 'A', exercises: [{ name: 'לחיצת חזה במוט' }] }, { name: 'B', exercises: [{ name: 'סקוואט גבי במוט' }] }, { name: 'C', exercises: [{ name: 'דדליפט קלאסי במוט' }] }] },
   meals: [], meals_self: [], exercises_self: [], files: [],
   weighins: [{ date: '2026-10-01', weight: 80.4 }, { date: '2026-10-08', weight: 79.8 }] };
 const L = (date, ex, sets) => ({ date, day_name: 'A', entries: [{ ex, done: true, setLog: sets.map(([w, r]) => ({ w, r })) }] });
 const logs = [
   L('2026-09-29', 'לחיצת חזה במוט', [[60, 8], [60, 8]]),           // השבוע שלפני: 960
   L('2026-10-05', 'לחיצת חזה במוט', [[62.5, 8], [62.5, 8]]),       // שיא: 62.5 > 60
-  L('2026-10-07', 'סקוואט גבי', [[80, 5]])                          // פעם ראשונה — לא שיא
+  L('2026-10-07', 'סקוואט גבי במוט', [[80, 5]])                          // פעם ראשונה — לא שיא
 ];
 const DM = { name: 'מתאמן', goal: 'כוח', health: { signedAt: '2026-10-01', answers: {} },
-  program: { days: [{ name: 'A', exercises: [{ name: 'לחיצת חזה במוט' }] }, { name: 'B', exercises: [{ name: 'סקוואט גבי' }] }, { name: 'C', exercises: [{ name: 'דדליפט קלאסי' }] }] },
+  program: { days: [{ name: 'A', exercises: [{ name: 'לחיצת חזה במוט' }] }, { name: 'B', exercises: [{ name: 'סקוואט גבי במוט' }] }, { name: 'C', exercises: [{ name: 'דדליפט קלאסי במוט' }] }] },
   meals: [], meals_self: [], exercises_self: [], files: [],
   weighins: [{ date: '2026-09-28', weight: 81.0 }, { date: '2026-10-12', weight: 80.2 }, { date: '2026-10-30', weight: 79.5 }] };
 const LM = (date, ex, sets) => ({ date, day_name: 'A', entries: [{ ex, done: true, setLog: sets.map(([w, r]) => ({ w, r })) }] });
 const logsM = [
   LM('2026-09-10', 'לחיצת חזה במוט', [[60, 8], [60, 8]]),
   LM('2026-10-05', 'לחיצת חזה במוט', [[62.5, 8], [62.5, 8]]), LM('2026-10-20', 'לחיצת חזה במוט', [[65, 6]]),
-  LM('2026-10-07', 'סקוואט גבי', [[80, 5]])
+  LM('2026-10-07', 'סקוואט גבי במוט', [[80, 5]])
 ];
 async function open(b, when, lg, label) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, serviceWorkers: 'block' });

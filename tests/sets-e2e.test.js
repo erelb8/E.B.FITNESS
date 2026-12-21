@@ -16,7 +16,7 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     { name: 'יום 1 · רגליים', exercises: [
       { name: 'סקוואט', sets: '5', reps: '6' },
       { name: 'לחיצת רגליים', sets: '4', reps: '10' },
-      { name: 'פשיטת ברך', sets: '3', reps: '12' },
+      { name: 'פשיטת ברך במכונה', sets: '3', reps: '12' },
       { name: 'כפיפות בטן', sets: '2', reps: '15' }] },
     { name: 'יום 4 · מוביליטי', exercises: [{ name: 'פתיחת ירך', sets: '3', reps: '10' }] }] },
   meals: [], meals_self: [], exercises_self: [], files: [] };

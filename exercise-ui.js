@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v307';
+  (window.EB_MOD = window.EB_MOD || {})['exUi'] = 'v308';
 
   var Q = '', MUS = 'all', EQ = 'all', PLACE = 'all', FOR = null, DAY = 0, TARGET = null;
 
@@ -308,7 +308,7 @@
   function dayMuscles(day) {
     var have = {}, order = [];
     (day.exercises || []).forEach(function (e) {
-      var x = EBEx.ALL.filter(function (y) { return y.n === String(e.name || '').trim(); })[0];
+      var x = EBEx.byName(e.name);
       if (x && !have[x.m]) { have[x.m] = 1; order.push(x.m); }
     });
 
@@ -353,7 +353,7 @@
     /* עדיפות למה שלא מופיע במקום אחר, ואחר כך גיוון בציוד */
     var usedEquip = {};
     day.exercises.forEach(function (e) {
-      var x = EBEx.ALL.filter(function (y) { return y.n === String(e.name || '').trim(); })[0];
+      var x = EBEx.byName(e.name);
       if (x) usedEquip[x.e] = (usedEquip[x.e] || 0) + 1;
     });
     pool.sort(function (a, b) {

@@ -19,7 +19,7 @@ const seed = () => {
   if (window.EBSync) { EBSync.enabled = () => false; EBSync.schedule = () => {}; EBSync.feedbackOn = () => true; } window.save = () => {};
   const iso = d => addDays(todayISO(), -d);
   const P = { days: [{ name: 'יום A — חזה וכתפיים', exercises: [{ name: 'לחיצת חזה במוט', sets: '4', reps: '6-8' }, { name: 'הרחקות צד במשקולות', sets: '3', reps: '12' }] },
-                     { name: 'יום B — רגליים', exercises: [{ name: 'סקוואט גבי', sets: '4', reps: '5' }] }] };
+                     { name: 'יום B — רגליים', exercises: [{ name: 'סקוואט גבי במוט', sets: '4', reps: '5' }] }] };
   const mk = (id, name, g, extra) => Object.assign({ id, name, gender: g, status: 'active', height: 170, birth: '1996-03-03', phone: '0500000000',
     program: JSON.parse(JSON.stringify(P)), meals: [], weighins: [{ date: iso(3), weight: 70 }], joined: iso(60) }, extra || {});
   S.settings.trainer = 'אראל בדיקה'; S.features.calc = true;

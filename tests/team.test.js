@@ -41,7 +41,7 @@ function state() {
         goal: 'חיטוב', pkg: { k: 'coach', price: 400 }, _token: 'x', termsAccepted: { at: 'x' },
         health: { signedAt: '2026-08-02', answers: NO, consent: { at: 'x' } },
         intake: { answers: { medical: 'SECRETMED אין' }, extra: [{ label: '', value: 'בלט דיסק גב תחתון' }] },
-        program: { targets: { kcal: 1100 }, days: [{ name: 'יום 1', exercises: [{ name: 'דדליפט קלאסי' }, { name: 'משיכת פולי עליון' }] }] },
+        program: { targets: { kcal: 1100 }, days: [{ name: 'יום 1', exercises: [{ name: 'דדליפט קלאסי במוט' }, { name: 'משיכת פולי עליון' }] }] },
         weighins: [{ date: '2026-10-01', weight: 60 }, { date: '2026-10-20', weight: 61 }, { date: '2026-11-10', weight: 62 }], notes: 'SECRETNOTE' },
       { id: 'b', name: '_דנה לוי', phone: '0501111111', status: 'active', joined: '2026-09-01', goal: ')',
         program: { days: [] } },
@@ -144,7 +144,7 @@ t('אין ממצא — תשובה ברורה', T.ask('growth', 'renew', state(),
   S4.payments.push({ id: 'p5', traineeId: 'c', date: '2026-10-01', amount: 7000, method: 'מזומן', category: 'x' });
   S4.payments.push({ id: 'p6', traineeId: 'a', date: '2026-11-05', amount: 350, method: 'ביט', category: 'x' });
   S4.trainees[0].program.targets.protein = 70;                       // 70/62 < 1.6 בחיטוב
-  S4.trainees[2].level = 'מתחיל'; S4.trainees[2].program.days[0].exercises.push({ name: 'סקוואט גבי', reps: '5' });
+  S4.trainees[2].level = 'מתחיל'; S4.trainees[2].program.days[0].exercises.push({ name: 'סקוואט גבי במוט', reps: '5' });
   S4.trainees[2].macroGoal = 'cut';                                   // מטרה "מסה", קלוריות לחיטוב
   S4.trainees[1]._token = 't'; S4.trainees[1].joined = '2026-11-01';
   S4.trainees[3].phone = '0503333333';

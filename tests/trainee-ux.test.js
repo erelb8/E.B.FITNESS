@@ -14,7 +14,7 @@ const t = (n, ok, i) => { ok ? pass++ : fail++; console.log((ok ? '✓ ' : '✗ 
 
 const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026-08-01', answers: {} },
   program: { days: [
-    { name: 'יום A', exercises: [{ name: 'סקוואט', sets: '4', reps: '6', rest: '120' }, { name: 'לחיצת רגליים', sets: '3', reps: '10', rest: '2 דק׳' }, { name: 'פשיטת ברך', sets: '3', reps: '12' }] },
+    { name: 'יום A', exercises: [{ name: 'סקוואט', sets: '4', reps: '6', rest: '120' }, { name: 'לחיצת רגליים', sets: '3', reps: '10', rest: '2 דק׳' }, { name: 'פשיטת ברך במכונה', sets: '3', reps: '12' }] },
     { name: 'יום B', exercises: [{ name: 'מתח', sets: '4', reps: '8' }] }] },
   meals: [], meals_self: [], exercises_self: [], files: [] };
 

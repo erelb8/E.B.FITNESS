@@ -269,9 +269,9 @@ const TRAINEE_DATA = {
           if (!EBEx.ALL.some(x => x.n === e.name)) bad.push('לא בספרייה: ' + e.name);
           if (!EBAnim.has(e.name) && !EBAnim.noDemo(e.name)) bad.push('בלי הדמיה: ' + e.name);
         });
-        if (eb.days.filter(d => d.exercises.some(e => e.name === 'דדליפט קלאסי')).length !== 2) bad.push('דדליפט לא בשני הימים');
-        const one = eb.days[2].exercises.find(e => e.name === 'פשיטת ברך רגל-רגל');
-        if (!one || one.reps !== '20' || !/משקל נמוך/.test(one.note)) bad.push('פשיטת ברך רגל-רגל');
+        if (eb.days.filter(d => d.exercises.some(e => e.name === 'דדליפט קלאסי במוט')).length !== 2) bad.push('דדליפט לא בשני הימים');
+        const one = eb.days[2].exercises.find(e => e.name === 'פשיטת ברך במכונה רגל-רגל');
+        if (!one || one.reps !== '20' || !/משקל נמוך/.test(one.note)) bad.push('פשיטת ברך במכונה רגל-רגל');
         if (bad.length) throw new Error(bad.slice(0, 6).join(' | '));
         EBBuild.open('a1');
         if (document.getElementById('bd_split').value !== 'EB5' || document.getElementById('bd_days').value !== '5') throw new Error('default is not EB5');
@@ -321,8 +321,8 @@ const TRAINEE_DATA = {
         for (const lvl of ['מתחיל', 'מתקדם']) {
           const m = EBBuild.build({ extra: 'max', goal: 'power', level: lvl, eq: 'gym', limits: [] }).days[0].exercises;
           const p = EBBuild.build({ extra: 'power', goal: 'power', level: lvl, eq: 'gym', limits: [] }).days[0].exercises;
-          if (lvl === 'מתחיל' && (m[0].reps !== '3' || p.some(e => e.name === 'פאוור קלין'))) bad.push('beginner gets 1RM/clean');
-          if (lvl === 'מתקדם' && (m[0].reps !== '1' || p[0].name !== 'פאוור קלין')) bad.push('advanced');
+          if (lvl === 'מתחיל' && (m[0].reps !== '3' || p.some(e => e.name === 'פאוור קלין במוט'))) bad.push('beginner gets 1RM/clean');
+          if (lvl === 'מתקדם' && (m[0].reps !== '1' || p[0].name !== 'פאוור קלין במוט')) bad.push('advanced');
         }
         if (bad.length) throw new Error(bad.slice(0, 6).join(' | '));
         t.program = JSON.parse(keep);
@@ -647,7 +647,7 @@ const TRAINEE_DATA = {
     await page.evaluate(async () => {
       await EBSync.signIn('c@x.com', 'pw');
       S.trainees = [{ id: 'a1', name: 'דנה', status: 'active', meals: [],
-                      program: { days: [{ name: 'יום A', exercises: [{ name: 'סקוואט גבי', sets: '3', reps: '8' }] }] } }];
+                      program: { days: [{ name: 'יום A', exercises: [{ name: 'סקוואט גבי במוט', sets: '3', reps: '8' }] }] } }];
       save();
     });
     t('הזהות נשמרת במכשיר בהתחברות', await page.evaluate(() => !!localStorage.getItem('ebfit_admin_user')));

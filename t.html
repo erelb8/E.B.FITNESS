@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v307">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v307">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v308">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v308">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,9 +778,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v307">
-<link rel="stylesheet" href="theme-light.css?v=v307">
-<link rel="stylesheet" href="theme.css?v=v307">
+<link rel="stylesheet" href="ui-fx.css?v=v308">
+<link rel="stylesheet" href="theme-light.css?v=v308">
+<link rel="stylesheet" href="theme.css?v=v308">
 <style id="tp-sharp">
 /* =====================================================================
    דף המתאמן: חום חד ומט (דצמבר 2026)
@@ -830,12 +830,12 @@ html:not([data-theme]) .sok,html:not([data-theme]) .chk{border-radius:10px}
 html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset:2px}
 </style>
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v307"></script>
+<script src="theme.js?v=v308"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v307" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v308" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -849,23 +849,23 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v307"></script>
-<script src="config.js?v=v307"></script>
-<script src="find.js?v=v307"></script>
-<script src="meal-library.js?v=v307"></script>
-<script src="exercise-library.js?v=v307"></script>
-<script src="anim.js?v=v307"></script>
-<script src="weight-plan.js?v=v307"></script>
-<script src="progress.js?v=v307"></script>
-<script src="habits.js?v=v307"></script>
-<script src="coach-bot.js?v=v307"></script>
-<script src="progress-chart.js?v=v307"></script>
-<script src="workout-log.js?v=v307"></script>
-<script src="share.js?v=v307"></script>
-<script src="targets.js?v=v307"></script>
-<script src="health.js?v=v307"></script>
-<script src="privacy.js?v=v307"></script>
-<script src="guides.js?v=v307"></script>
+<script src="vendor/supabase.js?v=v308"></script>
+<script src="config.js?v=v308"></script>
+<script src="find.js?v=v308"></script>
+<script src="meal-library.js?v=v308"></script>
+<script src="exercise-library.js?v=v308"></script>
+<script src="anim.js?v=v308"></script>
+<script src="weight-plan.js?v=v308"></script>
+<script src="progress.js?v=v308"></script>
+<script src="habits.js?v=v308"></script>
+<script src="coach-bot.js?v=v308"></script>
+<script src="progress-chart.js?v=v308"></script>
+<script src="workout-log.js?v=v308"></script>
+<script src="share.js?v=v308"></script>
+<script src="targets.js?v=v308"></script>
+<script src="health.js?v=v308"></script>
+<script src="privacy.js?v=v308"></script>
+<script src="guides.js?v=v308"></script>
 <script>
 (function () {
   'use strict';
@@ -2133,8 +2133,9 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   function inDay(d, name) { const k = exKeyN(name); return ((progDays()[d] || {}).exercises || []).some(e => exKeyN(e.name) === k); }
   function inProg(name) { return progDays().some((d, i) => inDay(i, name)); }
   function exByName(name) {
-    const k = exKeyN(name);
     if (typeof EBEx === 'undefined') return null;
+    /* שם שלפני איחוד השמות ("פטישים") — אותו תרגיל בספרייה */
+    const k = exKeyN(EBEx.current ? EBEx.current(name) : name);
     return EBEx.search('', 'all', 'all').find(x => exKeyN(x.n) === k) || null;
   }
   /* תרגיל מהספרייה כשורה בתוכנית. m — התאמות שהמתאמן כבר עשה ברשימה הישנה */
@@ -5105,7 +5106,10 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   function vidKey(n) { return String(n || '').replace(/\s+/g, ' ').trim(); }
   function vidOf(e) {
     if (e && e.video && e.video.url) return e.video.url;
-    const g = VIDEOS[vidKey(e && e.name)];
+    /* גם לפי השם שלפני / אחרי איחוד השמות בספרייה */
+    const k = vidKey(e && e.name);
+    let g = VIDEOS[k];
+    if (!g && typeof EBEx !== 'undefined' && EBEx.names) EBEx.names(k).some(n => (g = VIDEOS[n]));
     return g && g.url ? g.url : '';
   }
   /* מספר קבוע לכל סרטון, ולא מתאפס בציור: חלון קטגוריה שנשאר פתוח
@@ -6832,6 +6836,6 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   });
 })();
 </script>
-<script src="ui-fx.js?v=v307"></script>
+<script src="ui-fx.js?v=v308"></script>
 </body>
 </html>

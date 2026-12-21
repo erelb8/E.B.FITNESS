@@ -34,8 +34,8 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
       const day = n => ({ name: 'יום', exercises: n.map(x => ({ name: x, sets: '3', reps: '10' })) });
       S.trainees = [
         { id: 'a1', name: 'דנה בדיקה', status: 'active', meals: [],
-          program: { days: [day(['לחיצת חזה במוט', 'סקוואט גבי']), day(['סקוואט גבי', 'מתח אחיזה רחבה'])] } },
-        { id: 'b1', name: 'יוסי בדיקה', status: 'active', meals: [], program: { days: [day(['סקוואט גבי'])] } }];
+          program: { days: [day(['לחיצת חזה במוט', 'סקוואט גבי במוט']), day(['סקוואט גבי במוט', 'מתח אחיזה רחבה'])] } },
+        { id: 'b1', name: 'יוסי בדיקה', status: 'active', meals: [], program: { days: [day(['סקוואט גבי במוט'])] } }];
       VIEW = 'trainee'; ARG = 'a1'; SUBTAB = 'program'; document.getElementById('view').innerHTML = vTrainee('a1');
     });
 
@@ -59,7 +59,7 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
       return { label, names: [...document.querySelectorAll('#ex_list [data-exid]')].map(x => x.innerText.split('\n')[0]) };
     });
     t('"⭐ שלי" מציג רק מה שבתוכניות', mine && mine.names.length === 3 && /3/.test(mine.label), JSON.stringify(mine));
-    t('הנפוץ ביותר ראשון', mine && mine.names[0] === 'סקוואט גבי', mine && mine.names[0]);
+    t('הנפוץ ביותר ראשון', mine && mine.names[0] === 'סקוואט גבי במוט', mine && mine.names[0]);
     await shot(p, 'coach-ex');
     const anim = await p.evaluate(() => { const a = document.querySelector('#ex_list [data-exanim]'); if (!a) return 'אין כפתור'; a.click();
       const ok = !!document.getElementById('ebAnimModal'); EBAnim.close(); return ok; });

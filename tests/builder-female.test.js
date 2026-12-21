@@ -51,7 +51,7 @@ t('שלושה ימים',            f.days.length, 3);
 t('פיצול הנשים',           lower(f), true);
 t('אין יום ריק',           f.days.filter(d => !d.exercises.length).length, 0);
 const names = f.days.reduce((a, d) => a.concat(d.exercises.map(e => e.name)), []);
-t('תרגיל מהתבנית נבחר',    names.indexOf('היפ ת׳רסט') > -1 || names.indexOf('דדליפט רומני') > -1, true);
+t('תרגיל מהתבנית נבחר',    names.indexOf('היפ ת׳רסט במוט') > -1 || names.indexOf('דדליפט רומני במוט') > -1, true);
 
 console.log('=== מתאמן אינו מושפע ===');
 t('פיצול רגיל', lower(buildFor('m1')), false);

@@ -23,14 +23,14 @@ t('61 אי אפשר בדיוק — 60', W.plates(61, 20).left === 1 && W.plates(
 t('מוט ריק', W.plates(20, 20).list.length === 0 && W.plates(20, 20).left === 0);
 t('פחות ממשקל המוט', W.plates(10, 20) === null);
 t('הסכום תמיד מסתדר', [42.5, 77.5, 135, 182.5].every(x => { const r = W.plates(x, 20); return Math.abs(20 + 2 * r.list.reduce((a, b) => a + b, 0) + r.left - x) < 1e-6; }));
-const LG = [{ date: '2026-11-01', entries: [{ ex: 'סקוואט גבי', done: true, weight: 60, setLog: [{ w: 55, r: 8 }, { w: 70, r: 3 }] }] },
-            { date: '2026-11-20', entries: [{ ex: 'סקוואט גבי', done: true, weight: 62.5, reps: 6 }, { ex: 'אחר', done: false, weight: 200 }] }];
-t('שיא — הכבד מכל הסטים', W.bestOf(LG, 'סקוואט גבי') === 70);
+const LG = [{ date: '2026-11-01', entries: [{ ex: 'סקוואט גבי במוט', done: true, weight: 60, setLog: [{ w: 55, r: 8 }, { w: 70, r: 3 }] }] },
+            { date: '2026-11-20', entries: [{ ex: 'סקוואט גבי במוט', done: true, weight: 62.5, reps: 6 }, { ex: 'אחר', done: false, weight: 200 }] }];
+t('שיא — הכבד מכל הסטים', W.bestOf(LG, 'סקוואט גבי במוט') === 70);
 t('תרגיל שלא בוצע לא נספר', W.bestOf(LG, 'אחר') === 0);
 
 const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026-08-01', answers: {} },
   program: { days: [{ name: 'יום 1 · רגליים', exercises: [
-    { name: 'סקוואט גבי', sets: '3', reps: '6', rest: '120' },
+    { name: 'סקוואט גבי במוט', sets: '3', reps: '6', rest: '120' },
     { name: 'פשיטת ברכיים במכונה', sets: '3', reps: '12' },
     { name: 'לחיצת חזה במשקולות', sets: '3', reps: '10' },
     { name: 'הליכה', sets: '1', reps: '20 דק' },
@@ -94,7 +94,7 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     const opts = await p.$$eval('#swapModal [data-swappick]', x => x.map(y => EBEx.byId(y.dataset.swappick)).map(x => ({ n: x.n, m: x.m })));
     t('עד 8 חלופות לאותו שריר', opts.length > 2 && opts.length <= 8 && opts.every(x => x.m === 'quads'), JSON.stringify(opts.slice(0, 3)));
     t('אותה תנועה קודם', /^פשיטת בר/.test(opts[0].n), opts[0].n);
-    t('לא מציע מה שכבר ביום', opts.every(x => x.n !== 'סקוואט גבי' && x.n !== 'פשיטת ברכיים במכונה'));
+    t('לא מציע מה שכבר ביום', opts.every(x => x.n !== 'סקוואט גבי במוט' && x.n !== 'פשיטת ברכיים במכונה'));
     if (W_ === 390) await shot(p, 'swap');
     const pick = opts[0].n;
     await p.click('#swapModal [data-swappick]'); await p.waitForTimeout(300);
@@ -117,7 +117,7 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     const ent = SENT && (SENT.p_entries || SENT.entries || []);
     const e1 = ent && ent[1];
     t('לשרת יוצא התרגיל שבוצע בפועל', !!e1 && e1.ex === pick && e1.was === 'פשיטת ברכיים במכונה' && e1.done === true, JSON.stringify(SENT).slice(0, 400));
-    t('תרגיל שלא הוחלף — בלי was', !!ent && ent[0].ex === 'סקוואט גבי' && !('was' in ent[0]), JSON.stringify(ent && ent[0]));
+    t('תרגיל שלא הוחלף — בלי was', !!ent && ent[0].ex === 'סקוואט גבי במוט' && !('was' in ent[0]), JSON.stringify(ent && ent[0]));
     t('אחרי "סיימתי" ההחלפה נעלמת', !(await ST())['0:1']);
     t('אין שגיאות', !errs.length, errs.join(' | '));
     await c.close();
@@ -145,7 +145,7 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     await p.fill('#noteT', 'מוט על פין 12, רגליים ברוחב כתפיים'); await p.click('[data-note-save]'); await p.waitForTimeout(300);
     const nt = await p.$eval('.ex[data-ex="0"] .ex-mynote', x => x.innerText);
     t('נשמרת ומוצגת בכרטיס', /פין 12/.test(nt) && !(await p.$('#noteModal')), nt);
-    t('נשמרת לפי שם התרגיל', ((await ST()).xnotes || {})['סקוואט גבי'] === 'מוט על פין 12, רגליים ברוחב כתפיים');
+    t('נשמרת לפי שם התרגיל', ((await ST()).xnotes || {})['סקוואט גבי במוט'] === 'מוט על פין 12, רגליים ברוחב כתפיים');
     t('לא רחב מהטלפון', (await p.evaluate(() => { const m = document.querySelector('#categoryModal .category-dialog-body'); return m.scrollWidth - m.clientWidth; })) <= 1);
     await p.click('.ex[data-ex="1"] .ex-mynote'); await p.waitForSelector('#noteT');
     await p.click('[data-note-del]'); await p.waitForTimeout(300);

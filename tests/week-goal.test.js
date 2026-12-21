@@ -17,7 +17,7 @@ const t = (n, ok, i) => { ok ? pass++ : fail++; console.log((ok ? '✓ ' : '✗ 
 const win = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'workout-log.js'), 'utf8'))(win);
 const W = win.EBWLog;
 const ex = n => ({ name: n, sets: '3', reps: '10' });
-const P = names => ({ days: names.map(n => ({ name: n, exercises: /^אירובי/.test(n) ? [{ name: 'אירובי · הליכה', sets: '1', reps: '30 דק׳' }] : [ex('סקוואט גבי')] })) });
+const P = names => ({ days: names.map(n => ({ name: n, exercises: /^אירובי/.test(n) ? [{ name: 'אירובי · הליכה', sets: '1', reps: '30 דק׳' }] : [ex('סקוואט גבי במוט')] })) });
 const EB5 = ['יום 1 · גב, כתפיים ויד קדמית', 'יום 2 · חזה ויד אחורית', 'יום 3 · רגליים', 'יום 4 · מוביליטי', 'יום 5 · מתיחות'];
 const CYC = Array.from({ length: 13 }, (_, i) => 'מחזור ' + (1 + Math.floor(i / 4)) + ' · אימון ' + 'ABCDE'[i % 5]);
 const CARDIO7 = ['דחיפה', 'משיכה', 'רגליים', 'דחיפה', 'אירובי · אירובי בסיס — Z2', 'אירובי · אינטרוולים — Z4', 'אירובי · הליכה ארוכה — Z1–Z2', 'אירובי · אירובי בסיס — Z2', 'אירובי · אינטרוולים — Z4', 'אירובי · הליכה ארוכה', 'אירובי · אירובי בסיס — Z2'];
@@ -28,7 +28,7 @@ t('מבחן מקסימום והתאוששות לא נספרים', W.weekSessions
 t('אירובי נספר, עד 2 ימים', W.weekSessions(P(CARDIO7)).n === 6 && W.weekSessions(P(CARDIO7)).cardio === 7, JSON.stringify(W.weekSessions(P(CARDIO7))));
 t('יום שכל התרגילים בו אירובי הוא יום אירובי גם בלי השם', W.dayKind({ name: 'יום ה', exercises: [{ name: 'אירובי · ריצה', sets: '1', reps: '20 דק׳' }] }) === 'cardio');
 t('לכל היותר 7 (13 ימים בשלושה מחזורים)', W.weekSessions(P(CYC)).n === 7);
-t('יום ריק לא נספר', W.weekSessions({ days: [{ name: 'יום A', exercises: [] }, { name: 'יום B', exercises: [ex('סקוואט גבי')] }] }).n === 1);
+t('יום ריק לא נספר', W.weekSessions({ days: [{ name: 'יום A', exercises: [] }, { name: 'יום B', exercises: [ex('סקוואט גבי במוט')] }] }).n === 1);
 t('מה שנענה בשאלון קודם לתוכנית', W.weekSessions(P(CYC), '4').n === 4 && W.weekSessions(P(CYC), '4').src === 'intake');
 t('תשובה ריקה או לא הגיונית — לפי התוכנית', W.weekSessions(P(EB5), '').n === 3 && W.weekSessions(P(EB5), '40').n === 3 && W.weekSessions(P(EB5), 'כמה שאפשר').n === 3);
 t('בלי תוכנית — 0 (מי שקורא מחליט על ברירת מחדל)', W.weekSessions({ days: [] }).n === 0 && W.weekSessions(null).n === 0);
@@ -52,7 +52,7 @@ t('"עלייה במסת השריר, ולאחריה מיני־קאט להפחתת
     await p.goto(base + '/index.html'); await p.waitForTimeout(1500);
     const r = await p.evaluate(({ CARDIO7, EB5, CYC }) => {
       const ex = n => ({ name: n, sets: '3', reps: '10' });
-      const P = names => ({ days: names.map(n => ({ name: n, exercises: /^אירובי/.test(n) ? [{ name: 'אירובי · הליכה', sets: '1', reps: '30 דק׳' }] : [ex('סקוואט גבי')] })) });
+      const P = names => ({ days: names.map(n => ({ name: n, exercises: /^אירובי/.test(n) ? [{ name: 'אירובי · הליכה', sets: '1', reps: '30 דק׳' }] : [ex('סקוואט גבי במוט')] })) });
       const mk = (o) => Object.assign({ id: 'x' + Math.random(), gender: 'זכר', height: 180, birth: '1996-05-05', weighins: [{ date: '2026-11-20', weight: 80 }] }, o);
       const C = o => EBMetrics.compute(mk(o));
       const a = C({ goal: 'חיטוב', program: P(CARDIO7) }), bq = C({ goal: 'חיטוב', program: P(EB5) }), cy = C({ goal: 'חיטוב', program: P(CYC), intake: { answers: { daysPerWeek: '4' } } });
