@@ -66,8 +66,14 @@ const D = { name: 'דני בדיקה', goal: 'כוח', health: { signedAt: '2026
     t('🎬 פותח הדמיה מתוך הספרייה', anim === true, anim);
 
     console.log('=== חלון ההדמיה · שליטה והסברים ===');
-    await p.evaluate(() => { try { localStorage.setItem('ebAnimXray', '0'); } catch (e) {} EBAnim.open('כפיפת מרפקים במשקולות'); });
+    /* מכשיר שבו נשמרה פעם הבחירה "ניתוח אנטומי" — המצב ירד (24.12.2026) ולא חוזר */
+    await p.evaluate(() => { try { localStorage.setItem('ebAnimXray', '1'); } catch (e) {} EBAnim.open('כפיפת מרפקים במשקולות'); });
     await p.waitForSelector('#ebAnimModal [data-ctl]'); await p.waitForTimeout(400);
+    const an = await p.evaluate(() => { const m = document.getElementById('ebAnimModal');
+      return { tabs: m.querySelectorAll('[role="tab"], [data-xr], [data-antoggle], [data-anpanel]').length, txt: /ניתוח אנטומי|מישור |קונצנטרית|אקסצנטרית/.test(m.textContent),
+        tips: /טעויות נפוצות/.test(m.textContent), cam: m.querySelectorAll('[data-cam] button').length }; });
+    t('אין לשונית ניתוח אנטומי ואין טבלת מפרקים', an.tabs === 0 && !an.txt, JSON.stringify(an));
+    t('ההסבר וזוויות המצלמה נשארו', an.tips && an.cam >= 2, JSON.stringify(an));
     const rd = () => p.evaluate(() => ({ rep: document.querySelector('[data-rep]').textContent, ph: document.querySelector('[data-phase]').textContent,
       play: document.querySelector('[data-act="play"]').getAttribute('aria-label'), knob: document.querySelector('[data-knob]').style.left }));
     const q0 = await rd();

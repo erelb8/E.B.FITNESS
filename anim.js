@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v308';
+  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v309';
 
   var L = { shin: 62, thigh: 64, torso: 78, uarm: 46, farm: 42, neck: 9, head: 15, foot: 17 };
   var ARM = L.uarm + L.farm;
@@ -881,12 +881,14 @@
     return front(seq([A, B], 3600)); } };
   /* מתיחת פרפר מלפנים: כפות הרגליים צמודות, הברכיים נפתחות לצדדים */
   P.fbutterfly = { he: 'מתיחת פרפר', hev: { wide: 'מתיחת מקרבים בישיבה רחבה', saw: 'המסור (פילאטיס)' }, fn: function (eq, v) {
-    /* ישיבה רחבה: הרגליים ישרות לצדדים, הגו נוטה קדימה (אל הצופה — מתקצר) */
+    /* ישיבה רחבה: הרגליים ישרות לצדדים, הגו נוטה קדימה (אל הצופה — מתקצר).
+       24.12.2026: shy היה חיובי — הכתפיים עלו במקום לרדת, הגו נשאר באורכו והצוואר
+       נמתח כמו של ג׳ירפה. שלילי = קו הכתפיים יורד, כמו בסקוואט מלפנים */
     if (v === 'wide') { var W1 = fstand({ hip: [0, -14], f1: [126, -6], f2: [-126, -6], kb: 'U', kb2: 'U', fa1: 90, fa2: 90, h1: ['s', 40, 70], h2: ['s', -40, 70] });
-      return front(seq([W1, Object.assign({}, W1, { shy: 34, ah: 0.6, h1: ['s', 30, 40], h2: ['s', -30, 40] })], 3600)); }
+      return front(seq([W1, Object.assign({}, W1, { shy: -34, ah: 0.6, h1: ['s', 30, 40], h2: ['s', -30, 40] })], 3600)); }
     /* המסור: ישיבה רחבה, הידיים לצדדים; הגו מסתובב ונוטה, היד מגיעה לכף הרגל הנגדית */
     if (v === 'saw') { var S0 = fstand({ hip: [0, -14], f1: [110, -6], f2: [-110, -6], kb: 'U', kb2: 'U', h1: ['s', 108, -6], h2: ['s', -108, -6], eb: 'D', eb2: 'D' });
-      var SR = Object.assign({}, S0, { torso: -24, shy: 20, h1: ['s', -44, 64], h2: ['s', -64, -52], eb: 'D', eb2: 'U' }), SL = Object.assign({}, S0, { torso: 24, shy: 20, h1: ['s', 64, -52], h2: ['s', 44, 64], eb: 'U', eb2: 'D' });
+      var SR = Object.assign({}, S0, { torso: -24, shy: -20, h1: ['s', -44, 64], h2: ['s', -64, -52], eb: 'D', eb2: 'U' }), SL = Object.assign({}, S0, { torso: 24, shy: -20, h1: ['s', 64, -52], h2: ['s', 44, 64], eb: 'U', eb2: 'D' });
       return front(seq([S0, SR, S0, SL], 5200)); }
     var A = fstand({ hip: [0, -14], f1: [24, -2], f2: [-24, -2], kb: 'R', kb2: 'L', h1: ['s', 20, 86], h2: ['s', -20, 86] });
     var B = fstand({ hip: [0, -14], f1: [15, -4], f2: [-15, -4], kb: 'R', kb2: 'L', h1: ['s', 18, 86], h2: ['s', -18, 86] });
@@ -1749,7 +1751,11 @@
   }
   function muscles(name) { var c = classify(name); return c ? musclesFor(c) : []; }
 
-  /* ---------- ניתוח תנועתי ----------
+  /* ---------- ניתוח תנועתי (מנוע בלבד) ----------
+     24.12.2026, אראל: מצב "הניתוח האנטומי" ירד לגמרי מחלון ההדמיה — אין לשונית,
+     אין עצמות, אין קשתות זווית ואין טבלת מפרקים. הטבלה כאן נשארת כי ממנה נגזרים
+     הקצב (ירידה איטית, עלייה מהירה), התווית שמעל ההדמיה ("עלייה · מאמץ") וזוהר
+     השריר בשלב המאמץ. היא לא מוצגת למתאמן.
      לכל תבנית: סוג, שם השלב הקונצנטרי, שם השלב האקסצנטרי, ושורות:
      [מפרק, תנועה בשלב הקונצנטרי, מישור, שרירים מבצעים, 'i' = עבודה איזומטרית לאורך כל התרגיל].
      סוגים: dyn — כוח (קונצנטרי/אקסצנטרי), iso — החזקה, str — מתיחה, cyc — תנועה מחזורית, rel — שחרור.
@@ -1985,7 +1991,6 @@
     return AN[k] || AN[c.p] || null;
   }
   var JKEY = [[/^ירך/, 'hip'], [/^ברך/, 'knee'], [/^קרסול/, 'ankle'], [/^מרפק/, 'elbow'], [/^כתף/, 'shoulder'], [/^שורש כף יד/, 'wrist'], [/^עמוד שדרה/, 'trunk']];
-  var JNAME = { hip: 'ירך', knee: 'ברך', ankle: 'קרסול', elbow: 'מרפק', shoulder: 'כתף', wrist: 'שורש כף יד', trunk: 'גו' };
   function jkey(j) { for (var i = 0; i < JKEY.length; i++) if (JKEY[i][0].test(j)) return JKEY[i][1]; return null; }
   /* כיוון השינוי בזווית הנמדדת בשלב הקונצנטרי: +1 הזווית גדלה, -1 קטנה */
   function adir(a) {
@@ -2084,217 +2089,12 @@
   }
   var EXPL = { jumpsquat: 1, boxjump: 1, swing: 1, throw: 1, slam: 1, kick: 1, clean: 1, snatch: 1, popup: 1 };
 
-  /* ---------- שלד ----------
-     עצמות לפי האנטומיה, מעל דמות שקופה למחצה: אגן, עמוד שדרה עם קשתות
-     (לורדוזיס מותני, קיפוזיס חזי), צלעות ועצם החזה, שכמה ובריח, גולגולת
-     ולסת, עצם הזרוע, רדיוס ואולנה, עצם הירך, פיקה, שוקה ושוקית, וכף הרגל */
-  var BONE = '#F2ECDF', BONE_D = 'rgba(14,14,18,.6)';
-  function boneLine(ctx, a, c, w, al) {
-    ctx.globalAlpha = al == null ? 1 : al; ctx.lineCap = 'round';
-    ctx.strokeStyle = BONE_D; ctx.lineWidth = w + 1.4; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke();
-    ctx.strokeStyle = BONE; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-  function boneDot(ctx, p, r, al) {
-    ctx.globalAlpha = al == null ? 1 : al; ctx.fillStyle = BONE; ctx.strokeStyle = BONE_D; ctx.lineWidth = 0.9;
-    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
-  }
-  function bonePath(ctx, pts, close, fillA, w) {
-    var p = new Path2D(); p.moveTo(pts[0][0], pts[0][1]);
-    for (var i = 1; i < pts.length - 1; i++) p.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
-    p.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); if (close) p.closePath();
-    if (fillA) { ctx.globalAlpha = fillA; ctx.fillStyle = BONE; ctx.fill(p); ctx.globalAlpha = 1; }
-    ctx.lineJoin = 'round'; ctx.strokeStyle = BONE_D; ctx.lineWidth = (w || 1.2) + 1.2; ctx.stroke(p);
-    ctx.strokeStyle = BONE; ctx.lineWidth = w || 1.2; ctx.stroke(p);
-  }
-  function limbBones(ctx, b, s, side, al) {
-    var hp = side === 1 ? b.hip : b.hip2, kn = b['knee' + side], an = b['ank' + side], to = b['toe' + side];
-    var sh = side === 1 ? b.sh : b.sh2, el = b['elb' + side], wr = b['wr' + side], hd = b['hand' + side];
-    /* רגל */
-    var kc = bendDir(kn, hp, an, [1, 0]), pk = [-kc[1], kc[0]];
-    boneDot(ctx, hp, 3.4, al);
-    boneLine(ctx, hp, kn, 2.6, al);
-    boneDot(ctx, kn, 2.9, al);
-    boneDot(ctx, add(kn, kc, 4.6), 1.9, al);   /* פיקה */
-    boneLine(ctx, add(kn, kc, 0.8), add(an, kc, 0.6), 2.2, al);   /* שוקה */
-    boneLine(ctx, add(add(kn, kc, -1.8), pk, 0), add(an, kc, -1.6), 1.1, al);   /* שוקית */
-    var fv = unit([to[0] - an[0], to[1] - an[1]]);
-    boneDot(ctx, an, 2, al);
-    boneLine(ctx, add(an, fv, -6), add(add(an, fv, -4), [0, 1], 3), 2.4, al);   /* עקב */
-    boneLine(ctx, add(an, fv, 2), to, 1.5, al);
-    boneLine(ctx, to, add(to, fv, 4), 1.1, al);
-    /* יד */
-    boneDot(ctx, sh, 3.2, al);
-    boneLine(ctx, sh, el, 2.4, al);
-    boneDot(ctx, el, 2.5, al);
-    var fv2 = unit([wr[0] - el[0], wr[1] - el[1]]), pf = [-fv2[1], fv2[0]];
-    boneLine(ctx, add(el, pf, 1.1), add(wr, pf, 1.1), 1.5, al);
-    boneLine(ctx, add(el, pf, -1.1), add(wr, pf, -1.1), 1.3, al);
-    var hv = hd ? unit([hd[0] - wr[0], hd[1] - wr[1]]) : fv2, ph = [-hv[1], hv[0]];
-    boneDot(ctx, add(wr, hv, 1.5), 2, al);
-    [-1.4, 0, 1.4].forEach(function (o) { boneLine(ctx, add(add(wr, hv, 3), ph, o * 0.6), add(add(wr, hv, 10), ph, o), 0.8, al); });
-  }
-  function skeletonSide(ctx, b) {
-    var hc = [(b.hip[0] + b.hip2[0]) / 2, (b.hip[1] + b.hip2[1]) / 2], sc = [(b.sh[0] + b.sh2[0]) / 2, (b.sh[1] + b.sh2[1]) / 2];
-    var tv = unit([sc[0] - hc[0], sc[1] - hc[1]]), tn = [-tv[1], tv[0]], Lt = Math.hypot(sc[0] - hc[0], sc[1] - hc[1]) / 78;
-    function T(x, y) { y *= Lt; return [hc[0] + tn[0] * x + tv[0] * y, hc[1] + tn[1] * x + tv[1] * y]; }
-    limbBones(ctx, b, null, 2, 0.5);
-    /* אגן: כנף הכסל, השת והערווה */
-    bonePath(ctx, [T(-12, 9), T(-11, 16), T(-2, 20), T(7, 16), T(10, 10), T(7, 5), T(9, 0), T(8, -6), T(3, -10), T(-3, -10), T(-7, -5), T(-10, 2), T(-12, 9)], true, 0.28, 1.1);
-    boneDot(ctx, T(1, -9), 1.6);   /* שת */
-    /* עצה + עמוד שדרה עם הקשתות הטבעיות */
-    var H = b.head, hv = unit([H[0] - sc[0], H[1] - sc[1]]), f = [-hv[1], hv[0]];
-    var spine = [T(-12, 4), T(-11, 13), T(-7, 22), T(-5, 31), T(-7, 40), T(-11, 50), T(-12, 60), T(-10, 70), T(-7, 77)];
-    var neckEnd = [H[0] - hv[0] * 10 - f[0] * 3, H[1] - hv[1] * 10 - f[1] * 3];
-    spine.push([(spine[8][0] + neckEnd[0]) / 2 + f[0] * 1.5, (spine[8][1] + neckEnd[1]) / 2 + f[1] * 1.5], neckEnd);
-    /* צלעות מהחוליות החזיות לעצם החזה */
-    var st0 = T(12, 74), st1 = T(14, 46);
-    for (var r = 0; r < 9; r++) {
-      var u = r / 8, a = T(-11 + u * 2, 73 - u * 28), e = r > 6 ? T(8, 40 - (r - 6) * 4) : [st0[0] + (st1[0] - st0[0]) * u, st0[1] + (st1[1] - st0[1]) * u];
-      var m = [(a[0] + e[0]) / 2 - tv[0] * 7, (a[1] + e[1]) / 2 - tv[1] * 7];
-      ctx.globalAlpha = 0.85; bonePath(ctx, [a, m, e], false, 0, 0.8); ctx.globalAlpha = 1;
-    }
-    boneLine(ctx, st0, st1, 1.8, 0.95);   /* עצם החזה */
-    /* חוליות */
-    for (var v = 0; v < 24; v++) {
-      var g = v / 23 * (spine.length - 1), i0 = Math.floor(g), i1 = Math.min(spine.length - 1, i0 + 1), k = g - i0;
-      var p = [spine[i0][0] + (spine[i1][0] - spine[i0][0]) * k, spine[i0][1] + (spine[i1][1] - spine[i0][1]) * k];
-      var dvec = unit([spine[i1][0] - spine[i0][0], spine[i1][1] - spine[i0][1]]), nv = [-dvec[1], dvec[0]];
-      var sz = v < 5 ? 2.5 : v < 17 ? 2.1 : 1.6;
-      boneLine(ctx, add(p, nv, sz), add(p, nv, -sz), v < 5 ? 2.9 : 2.3, 1);
-      boneLine(ctx, add(p, nv, -sz), add(add(p, nv, -sz - 2.6), dvec, -1.4), 0.9, 0.9);   /* זיז שדרתי */
-    }
-    /* שכמה ובריח */
-    ctx.globalAlpha = 0.6; bonePath(ctx, [add(b.sh, tn, -3), T(-13, 76), T(-12, 54), add(b.sh, tn, -3)], true, 0.15, 0.9); ctx.globalAlpha = 1;
-    boneLine(ctx, T(11, 76), add(b.sh, tv, 3), 1.5, 0.95);
-    /* גולגולת ולסת */
-    function q(x, y) { return [H[0] + f[0] * x + hv[0] * y, H[1] + f[1] * x + hv[1] * y]; }
-    bonePath(ctx, [q(-14, 1), q(-12, 9), q(-4, 14.6), q(5, 13.6), q(11.5, 8.5), q(13, 3), q(13.4, -1), q(12.8, -5), q(9, -6), q(1, -3), q(-6, -6), q(-11, -4), q(-14, 1)], true, 0.22, 1.1);
-    boneDot(ctx, q(9.4, 1.6), 2.6, 0.5);   /* ארובת עין */
-    bonePath(ctx, [q(-1, -3), q(0, -9), q(6, -12.6), q(11.5, -13), q(13.4, -10.5), q(13, -8)], false, 0, 1.4);   /* לסת */
-    boneLine(ctx, q(9, -7.2), q(13, -7.2), 0.9, 0.8);
-    bonePath(ctx, spine, false, 0, 0.7);
-    limbBones(ctx, b, null, 1, 1);
-  }
-  function skeletonFront(ctx, b) {
-    var hc = b.hc, sc = b.sc, tv = unit([sc[0] - hc[0], sc[1] - hc[1]]), n = [-tv[1], tv[0]];
-    function T(x, y) { return [hc[0] + n[0] * x + tv[0] * y, hc[1] + n[1] * x + tv[1] * y]; }
-    limbBones(ctx, b, null, 2, 1); limbBones(ctx, b, null, 1, 1);
-    /* אגן מלפנים: שתי כנפיים, טבעת ופתח */
-    bonePath(ctx, [T(-19, 14), T(-21, 6), T(-14, -6), T(-4, -12), T(0, -10), T(4, -12), T(14, -6), T(21, 6), T(19, 14), T(8, 8), T(0, 12), T(-8, 8), T(-19, 14)], true, 0.25, 1.1);
-    /* עמוד שדרה וצלעות */
-    for (var v = 0; v < 18; v++) { var p = T(0, 10 + v * 3.9); boneLine(ctx, add(p, n, -2.2), add(p, n, 2.2), 2.4, 1); }
-    for (var r = 0; r < 8; r++) {
-      var y = 72 - r * 4.4, w = 13 + Math.sin(Math.min(1, r / 5) * Math.PI / 2) * 5;
-      [-1, 1].forEach(function (sd) { bonePath(ctx, [T(sd * 2, y), T(sd * (w + 2), y - 3), T(sd * (w - 2), y - 9), T(sd * 4, y - 12)], false, 0, 0.8); });
-    }
-    boneLine(ctx, T(0, 74), T(0, 48), 2, 1);
-    [-1, 1].forEach(function (sd) { boneLine(ctx, T(sd * 2.5, 76), T(sd * 19, 80), 1.6, 1); });   /* בריחים */
-    var H = b.head, hv = tv; function q(x, y) { return [H[0] + n[0] * x + hv[0] * y, H[1] + n[1] * x + hv[1] * y]; }
-    bonePath(ctx, [q(-11, 0), q(-11, 9), q(-5, 14.5), q(5, 14.5), q(11, 9), q(11, 0), q(8, -4), q(-8, -4), q(-11, 0)], true, 0.22, 1.1);
-    [-1, 1].forEach(function (sd) { boneDot(ctx, q(4.6 * sd, 1), 2.3, 0.5); });
-    bonePath(ctx, [q(-9, -2), q(-8, -9), q(0, -13.5), q(8, -9), q(9, -2)], false, 0, 1.3);
-    boneLine(ctx, T(0, 80), [H[0] - hv[0] * 8, H[1] - hv[1] * 8], 1.6, 1);
-  }
-
-  /* קשת גוניומטר: קו מקווקו בהמשך המקטע הקרוב, קשת עד המקטע הרחוק,
-     ומספר המעלות — מוצג רק למפרקים שבטבלת הניתוח */
-  /* גוניומטר: קו ייחוס מקווקו, קשת וזווית. התוויות נאספות ומצוירות בסוף
-     אחרי הרחקה הדדית — אחרת במתח התווית של הכתף נדרסה על ידי המרפק */
-  function gonio(ctx, j, u1, u2, val, label, sc, ox, oy, col, labs) {
-    var a1 = Math.atan2(u1[1], u1[0]), a2 = Math.atan2(u2[1], u2[0]), d = a2 - a1;
-    while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
-    var R = 13;
-    ctx.save(); ctx.globalAlpha = 0.9; ctx.strokeStyle = col; ctx.lineWidth = 1;
-    ctx.setLineDash([2.5, 2]); ctx.beginPath(); ctx.moveTo(j[0], j[1]); ctx.lineTo(j[0] + u1[0] * (R + 7), j[1] + u1[1] * (R + 7)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(j[0], j[1], R, a1, a1 + d, d < 0); ctx.stroke();
-    ctx.globalAlpha = 0.18; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(j[0], j[1]); ctx.arc(j[0], j[1], R, a1, a1 + d, d < 0); ctx.closePath(); ctx.fill();
-    ctx.restore();
-    var am = a1 + d / 2, lp = [j[0] + Math.cos(am) * (R + 15), j[1] + Math.sin(am) * (R + 15)];
-    var v = Math.abs(Math.round(val));
-    labs.push({ x: lp[0] * sc + ox, y: lp[1] * Math.abs(sc) + oy, jx: j[0] * sc + ox, jy: j[1] * Math.abs(sc) + oy, txt: label + ' ' + v + '°', col: col });
-  }
-  function drawLabels(ctx, labs, dpr, W, H) {
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.font = '600 ' + Math.round(11.5 * dpr) + 'px Heebo, system-ui, sans-serif'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var h = 17 * dpr, gap = 3 * dpr;
-    labs.forEach(function (l) { l.w = ctx.measureText(l.txt).width + 10 * dpr; });
-    /* הרחקה: זוגות חופפים נדחפים זה מזה, בעיקר לאורך הציר האנכי */
-    for (var it = 0; it < 40; it++) {
-      var moved = false;
-      for (var i = 0; i < labs.length; i++) for (var k = i + 1; k < labs.length; k++) {
-        var A = labs[i], B = labs[k], ox_ = (A.w + B.w) / 2 + gap - Math.abs(A.x - B.x), oy_ = h + gap - Math.abs(A.y - B.y);
-        if (ox_ > 0 && oy_ > 0) {
-          moved = true;
-          if (oy_ <= ox_) { var dy = (oy_ / 2 + 0.5) * (A.y <= B.y ? -1 : 1); A.y += dy; B.y -= dy; }
-          else { var dx = (ox_ / 2 + 0.5) * (A.x <= B.x ? -1 : 1); A.x += dx; B.x -= dx; }
-        }
-      }
-      labs.forEach(function (l) { l.x = Math.max(l.w / 2 + 2, Math.min(W - l.w / 2 - 2, l.x)); l.y = Math.max(h / 2 + 2, Math.min(H - h / 2 - 2, l.y)); });
-      if (!moved) break;
-    }
-    labs.forEach(function (l) {
-      ctx.globalAlpha = 0.55; ctx.strokeStyle = l.col; ctx.lineWidth = 1 * dpr;
-      var ex = l.x + Math.max(-l.w / 2, Math.min(l.w / 2, l.jx - l.x)) , ey = l.y + Math.max(-h / 2, Math.min(h / 2, l.jy - l.y));
-      if (Math.hypot(l.jx - ex, l.jy - ey) > 22 * dpr) { ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(l.jx, l.jy); ctx.stroke(); }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(14,14,18,.84)'; ctx.strokeStyle = l.col; ctx.lineWidth = 1 * dpr;
-      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(l.x - l.w / 2, l.y - h / 2, l.w, h, h / 2); else ctx.rect(l.x - l.w / 2, l.y - h / 2, l.w, h); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#F4F1EA'; ctx.fillText(l.txt, l.x, l.y + 0.5 * dpr);
-    });
-    ctx.restore();
-  }
-  /* זווית הגו מהאנך — רק בתרגילים בעמידה, בהטיה או בישיבה, שבהם היא
-     נקודת הטכניקה. בשכיבה, בפלאנק ועל ארבע המספר לא אומר כלום */
-  var TRUNK_SHOW = { squat: 1, deadlift: 1, hinge: 1, goodmorning: 1, row: 1, reardelt: 1, lunge: 1, bulgarian: 1, kickback: 1, swing: 1, thruster: 1,
-    clean: 1, snatch: 1, pistol: 1, seatedrow: 1, pulldown: 1, kpulldown: 1, stepup: 1, ohp: 1, uprow: 1, facepull: 1, woodchop: 1, pallof: 1, jumpsquat: 1, boxjump: 1,
-    stephams: 1, sled: 1, ropes: 1, box: 1, getup: 0, hyper: 1, curl: 1, raise: 1, straightpull: 1, slam: 1, throw: 1, kick: 1, hang: 0 };
-  var ACOL = { hip: '#7FD3FF', knee: '#9BE38B', ankle: '#F7D774', elbow: '#C9A2FF', shoulder: '#FF9FB2', wrist: '#F7D774', trunk: '#A9B4C8' };
   /* מלפנים או מאחור רואים רק תנועות במישור הפרונטלי (הרחקה, קירוב) ואת
      המרפק. כפיפת ברך וירך פונות אלינו — הזווית על המסך לא אמיתית */
   function frontOk(k, row) {
     if (k === 'elbow') return true;
     if (k === 'hip' || k === 'shoulder') return /^(הרחקה|קירוב)/.test(row[1]);
     return false;
-  }
-  /* גבולות אנטומיים: עמוד השדרה בדמות הוא מקטע אחד, ולכן בכפיפה עמוקה
-     (ספיידרמן) כפיפת הגב נרשמת על הירך. ערך מחוץ לטווח האנטומי לא מוצג,
-     והכתף לא מעבר ל-180° */
-  var ALIM = { hip: [-45, 150], knee: [-5, 165], ankle: [-60, 50], elbow: [-5, 160], shoulder: [-80, 190], wrist: [-85, 90], trunk: [-60, 180] };
-  function anOk(k, v) { var l = ALIM[k]; return v == null || !l || (v >= l[0] && v <= l[1]); }
-  function anOverlay(ctx, b, s, A, sc, ox, oy, dpr, W, H) {
-    var spec = s.an; if (!spec) return;
-    A = Object.assign({}, A); if (A.shoulder > 180) A.shoulder = 180;
-    var hc = s.front ? b.hc : [(b.hip[0] + b.hip2[0]) / 2, (b.hip[1] + b.hip2[1]) / 2];
-    var scn = s.front ? b.sc : [(b.sh[0] + b.sh2[0]) / 2, (b.sh[1] + b.sh2[1]) / 2];
-    var down = unit([hc[0] - scn[0], hc[1] - scn[1]]), seen = {}, labs = [];
-    /* אותה רגל ואותה יד שנמדדו בניתוח */
-    var ls = s.ls || 1, as = s.as || 1, HP = ls === 2 ? b.hip2 : b.hip, KN = b['knee' + ls], AK = b['ank' + ls], TO = b['toe' + ls];
-    var SH = as === 2 ? b.sh2 : b.sh, EL = b['elb' + as], WR = b['wr' + as], HD = b['hand' + as];
-    spec[3].forEach(function (row) {
-      var k = jkey(row[0]); if (!k || seen[k] || A[k] == null || !anOk(k, A[k]) || (s.front && !frontOk(k, row))) return; seen[k] = 1;
-      if (/\(רגל ישרה\)|\(אחורית\)|\(רגל עמידה\)|\(רגל חופשית\)/.test(row[0])) return;
-      var col = ACOL[k], U = function (a, c) { return unit([c[0] - a[0], c[1] - a[1]]); };
-      if (k === 'knee') gonio(ctx, KN, U(HP, KN), U(KN, AK), A.knee, JNAME.knee, sc, ox, oy, col, labs);
-      else if (k === 'elbow') gonio(ctx, EL, U(SH, EL), U(EL, WR), A.elbow, JNAME.elbow, sc, ox, oy, col, labs);
-      else if (k === 'hip') gonio(ctx, HP, down, U(HP, KN), A.hip, JNAME.hip, sc, ox, oy, col, labs);
-      else if (k === 'shoulder') gonio(ctx, SH, down, U(SH, EL), A.shoulder, JNAME.shoulder, sc, ox, oy, col, labs);
-      else if (k === 'ankle' && !s.front) { var sv = U(AK, KN), nf = [sv[1], -sv[0]], ft = U(AK, TO); if (nf[0] * ft[0] + nf[1] * ft[1] < 0) nf = [-nf[0], -nf[1]]; gonio(ctx, AK, nf, ft, A.ankle, JNAME.ankle, sc, ox, oy, col, labs); }
-      else if (k === 'wrist' && HD) gonio(ctx, WR, U(EL, WR), U(WR, HD), A.wrist, JNAME.wrist, sc, ox, oy, col, labs);
-      else if (k === 'trunk' && TRUNK_SHOW[s.p] && !s.front) gonio(ctx, hc, [0, -1], U(hc, scn), A.trunk, 'גו מהאנך', sc, ox, oy, col, labs);
-    });
-    drawLabels(ctx, labs, dpr, W, H);
-  }
-  /* מה קורה עכשיו: שלב, סוג העבודה והזוויות — לטבלה שמתחת להדמיה */
-  function anState(s, t, A) {
-    var spec = s.an; if (!spec) return null;
-    var k = spec[0], ph = phase(s, t), st = { k: k, ang: A };
-    if (k === 'dyn') {
-      var moving = s.strong ? !!ph.w : !ph.h;
-      st.w = !moving ? 'p' : (s.conc[ph.i] ? 'c' : 'e');
-      st.name = st.w === 'c' ? spec[1] : st.w === 'e' ? spec[2] : (s.conc[ph.i] ? 'עצירה לפני המאמץ' : 'עצירה בשיא הכיווץ');
-    }
-    return st;
   }
 
   /* ---------- ציור ---------- */
@@ -3625,16 +3425,9 @@
       line(w, an, C.eq, 2.5); line(w2, an, C.eq, 2.5); circ(an, 7, C.gear); return true;
     }
     /* הגוף */
-    var xr = s.xray && !lite && typeof document !== 'undefined', tg = ctx;
-    if (xr) {
-      var off = cv.__off || (cv.__off = document.createElement('canvas'));
-      if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
-      tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H); base(tg);
-    }
     handCtx(s, b, false);
     if (s.mach || s.gear) mDraw(ctx, s, J, vw, 'back');
-    if (fr) bodyFrontDraw(tg, b, s.mus || [], vw === 'back'); else bodySide(tg, b, s.mus || []);
-    if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
+    if (fr) bodyFrontDraw(ctx, b, s.mus || [], vw === 'back'); else bodySide(ctx, b, s.mus || []);
     P3after.forEach(drawProp);
     if (s.mach || s.gear) mDraw(ctx, s, J, vw, 'front');
     bar(false);
@@ -3681,10 +3474,6 @@
         var cur = BAR || DB || CAB || BACKBAR ? (BACKBAR ? (fr ? b.sc : b.sh) : w) : (fr ? b.sc : b.sh);
         ctx.globalAlpha = 0.95; ctx.shadowColor = 'rgba(242,140,56,0.9)'; ctx.shadowBlur = 10; ctx.fillStyle = '#FFD2A6'; ctx.beginPath(); ctx.arc(cur[0], cur[1], 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
-    }
-    if (xr) {
-      if (fr) skeletonFront(ctx, b); else skeletonSide(ctx, b);
-      return anState(s, t, angles(nb, s.front, s.ls, s.as));
     }
   }
   /* הצד השני / מאחור של תרגיל שצויר מלפנים: אותו ציור במראה, עם הספסלים
@@ -3803,29 +3592,14 @@
     /* גוף עם נפח: כל איבר הוא צורה שמצטרת לכיוון המפרק (ירך עבה וברך
        צרה, זרוע ואמה), והצד הרחוק בגוון כהה ולא שקוף — שקיפות יצרה
        חפיפות מוזרות במקום שהגפיים נחצות. */
-    /* ניתוח אנטומי: הגוף שקוף למחצה (מצויר בנפרד ומורכב בשקיפות אחידה —
-       אחרת החפיפות בין האיברים היו כהות יותר), השלד מעליו, וקשתות זווית */
-    var xr = s.xray && !lite && typeof document !== 'undefined', tg = ctx;
-    if (xr) {
-      var off = cv.__off || (cv.__off = document.createElement('canvas'));
-      if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
-      tg = off.getContext('2d'); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, W, H);
-      tg.setTransform(msc, 0, 0, sc, mox, oy); tg.lineCap = 'round'; tg.lineJoin = 'round';
-    }
     var mJ = s.mach || s.gear ? lift(s, b) : null, mV = s.front ? (s.back ? 'back' : 'front') : 'side';
     handCtx(s, b, mir);
     if (mJ) mDraw(ctx, s, mJ, mV, 'back');
-    if (s.front) drawFront(tg, b, s, C); else bodySide(tg, b, s.mus || []);
-    if (xr) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.42; ctx.drawImage(off, 0, 0); ctx.restore(); }
+    if (s.front) drawFront(ctx, b, s, C); else bodySide(ctx, b, s.mus || []);
     if (mJ) mDraw(ctx, s, mJ, mV, 'front');
     function finish() {
       /* מסלול רק בתנועות של שתי תנוחות (הלוך-חזור) — בקפיצות ובתנועות מורכבות הוא לולאה שמסתירה */
       if (!lite && s.res.length === 2 && !EXPL[s.p]) trail(ctx, s, t, b);
-      if (!xr) return;
-      var dpr = W / (cv.clientWidth || W), A = angles(b, s.front, s.ls, s.as);
-      if (s.front) skeletonFront(ctx, b); else skeletonSide(ctx, b);
-      anOverlay(ctx, b, s, A, msc, mox, oy, dpr, W, H);
-      return anState(s, t, A);
     }
     if (s.front) { frontHolds(ctx, b, s, t, line, rect, circ, plate); return finish(); }
 
@@ -3967,7 +3741,7 @@
   var SK = {
     skin: '#D9A47E', skinFar: '#9C6B4E', line: '#131317',
     shirt: '#EFE6D8', shirtFar: '#A99C8C', shorts: '#6E4D34', shortsFar: '#4A3324',
-    shoe: '#EDEDED', shoeFar: '#8E9096', sole: '#2A2B30', hair: '#2E1E14', hairLine: '#6A4A35',
+    shoe: '#EDEDED', shoeFar: '#8E9096', sole: '#2A2B30', sock: '#C9CCD3', sockFar: '#7D8087', hair: '#2E1E14', hairLine: '#6A4A35',
     shade: 'rgba(70,32,12,.24)', lw: 1.5
   };
   var KT = {
@@ -3979,14 +3753,13 @@
     torso: [[-0.19, 2.5, 5], [-0.12, 7, 12.5], [-0.05, 9.5, 16], [0, 11, 17.5], [0.12, 12, 15], [0.3, 12.5, 10.5], [0.45, 12, 11.5],
             [0.62, 14.5, 13.5], [0.76, 17, 14.5], [0.9, 14, 13], [1, 10, 10], [1.06, 6.5, 5.5]],
     neck:  [[0, 5.6, 6.4], [0.35, 4.8, 5.4], [0.7, 4.8, 5.2], [1, 4.8, 5]],
-    shoe:  [[0, 3.8, 4.6], [0.25, 6.2, 4.6], [0.5, 4.8, 4.6], [0.8, 3.6, 4.4], [1, 2.6, 3]],
+    shoe:  [[0, 5.2, 4.6], [0.09, 6.5, 4.6], [0.22, 6.6, 4.6], [0.34, 5.9, 4.6], [0.52, 4.6, 4.6], [0.74, 3.5, 4.5], [0.9, 2.9, 4.1], [1, 2.1, 3.3]],
     /* מלפנים: "קדימה" = הצד החיצוני של הגפה */
     fthigh: [[0, 10, 8.5], [0.3, 10.2, 8.5], [0.7, 8, 7.2], [1, 6.2, 5.9]],
     fshin:  [[0, 6, 6], [0.25, 7.4, 6.8], [0.6, 5, 4.6], [1, 3.4, 3.4]],
     fuarm:  [[0, 7.4, 6.2], [0.3, 7.2, 6.2], [0.7, 5.6, 5.2], [1, 4.4, 4.4]],
     ftorso: [[-0.18, 17, 17], [0, 19, 19], [0.15, 17, 17], [0.38, 14.5, 14.5], [0.6, 16.5, 16.5], [0.8, 19.5, 19.5],
-             [0.95, 22, 22], [1.02, 19, 19], [1.1, 8, 8]],
-    fshoe:  [[0, 3.4, 4.4], [0.5, 4.8, 4.6], [1, 3.4, 4.4]]
+             [0.93, 21.5, 21.5], [0.99, 21, 21], [1.03, 15, 15], [1.06, 9.6, 9.6], [1.085, 6.8, 6.8], [1.1, 5.4, 5.4]]
   };
   /* ---------- שתי דמויות קבועות: גבר ואישה ----------
      דצמבר 2026, לפי מפרט הדמויות של אראל:
@@ -4007,25 +3780,32 @@
          /* דצמבר 2026, לבקשת אראל: דמות שרירית יותר — כתף עגולה, דו-ראשי
             ותלת-ראשי בולטים, אמה, ארבע ראשי ותאומים, חזה וגב רחבים ומותן צר */
          kt: Object.assign({}, KT0, {
-           uarm: [[0, 10.2, 10.2], [0.12, 10.6, 10.4], [0.3, 9.2, 8.8], [0.52, 9.8, 9.4], [0.76, 7.2, 6.8], [1, 5, 5]],
+           uarm: [[0, 8.4, 8.6], [0.1, 10.4, 10.3], [0.2, 10.5, 10.2], [0.34, 9.2, 8.8], [0.54, 9.8, 9.4], [0.77, 7.2, 6.8], [1, 5, 5]],
            farm: [[0, 6, 6], [0.18, 7.2, 6.4], [0.45, 6.1, 5.2], [0.8, 4.2, 3.8], [1, 3.3, 3.3]],
            thigh: [[0, 10.8, 10.8], [0.28, 11.8, 10.6], [0.6, 10.2, 8.8], [0.88, 7.6, 6.6], [1, 6.2, 6]],
            shin:  [[0, 6.2, 6], [0.14, 5.4, 8.4], [0.32, 5, 9.2], [0.56, 4.4, 6.2], [0.85, 3.5, 3.7], [1, 3.3, 3.3]],
            torso: [[-0.19, 2.5, 5.5], [-0.12, 7.5, 13.5], [-0.05, 10, 16.5], [0, 11, 17.5], [0.12, 11.5, 14.5], [0.3, 11.5, 10.5],
                    [0.45, 12, 12.5], [0.62, 15.5, 15.5], [0.76, 19.5, 16.5], [0.9, 16, 15], [1, 11, 11], [1.06, 7, 6]],
-           ftorso: [[-0.18, 16.5, 16.5], [0, 18, 18], [0.15, 15.5, 15.5], [0.38, 13.5, 13.5], [0.6, 17.5, 17.5], [0.8, 23, 23],
-                    [0.95, 27, 27], [1.02, 22, 22], [1.1, 8.5, 8.5]],
-           fuarm: [[0, 9.8, 8.2], [0.25, 9.8, 8.4], [0.5, 8.6, 7.6], [0.75, 6.6, 6], [1, 4.9, 4.9]],
+           /* 24.12.2026: מלפנים — טרפז שעולה אל הצוואר (1.03–1.1), ודלתא בצד החיצוני
+              של הזרוע עם בית שחי צר, כך שהחזה שבין הזרועות רחב יותר */
+           ftorso: [[-0.18, 16.5, 16.5], [0, 18, 18], [0.15, 15.5, 15.5], [0.38, 13.8, 13.8], [0.6, 18, 18], [0.8, 23.5, 23.5],
+                    [0.93, 26, 26], [0.99, 25, 25], [1.03, 18, 18], [1.06, 11.5, 11.5], [1.085, 7.8, 7.8], [1.1, 5.8, 5.8]],
+           fuarm: [[0, 7.4, 4.2], [0.08, 10.2, 5.3], [0.17, 10.9, 5.8], [0.28, 10.2, 6.4], [0.4, 8.8, 6.9], [0.56, 9.2, 7.5], [0.78, 6.6, 6], [1, 4.9, 4.9]],
            fthigh: [[0, 11.2, 9.6], [0.3, 11.8, 9.6], [0.7, 9.2, 8], [1, 6.6, 6.2]],
            fshin:  [[0, 6.4, 6.4], [0.25, 8.4, 7.4], [0.6, 5.4, 4.8], [1, 3.6, 3.6]] }),
-         top: [0.12, 1], legs: 'shorts', hair: 'fade', beard: true, tattoo: true },
+         top: [0.12, 1], legs: 'shorts', hair: 'fade', beard: true, tattoo: true, shDrop: 2.6, shDropS: 2.4, shoeK: 1, headK: 0.94,
+         neckF: [[0, 7.6, 7.6], [0.4, 6.4, 6.4], [1, 6.2, 6.2]],
+         /* גופייה: בית שחי, כתפייה (פנימי/חיצוני), עומק המחשוף מלפנים ומאחור */
+         topC: { arm: 0.76, sx0: 10.4, sx1: 16.8, scoop: 0.9, scoopB: 0.955 },
+         /* מהצד: מאיפה הבד מתחיל להצטמצם מלפנים ומאחור, וחצי רוחב הכתפייה */
+         topS: { af: 0.84, ab: 0.89, f: 4.8, b: 5.2 } },
     f: { sk: Object.assign({}, SK0, { skin: '#B87A56', skinFar: '#86553A', shirt: '#F2F1ED', shirtFar: '#B4B2AC',
                                       shorts: '#3A3D45', shortsFar: '#2A2C32', hair: '#1C1817', hairLine: '#43362F', shoe: '#F3F3F1',
                                       lip: '#8E4A40', ear: '#A86C4B', tie: '#F28C38', rim: 'rgba(214,220,232,.16)' }),
          kt: Object.assign({}, KT0, {
            thigh: [[0, 10.2, 10.4], [0.3, 10.2, 9.4], [0.65, 7.6, 7.1], [0.92, 5.4, 5.2], [1, 5, 5]],
            shin:  [[0, 5, 4.9], [0.15, 4.3, 6], [0.3, 4, 6.4], [0.55, 3.5, 4.6], [0.85, 2.9, 3], [1, 2.8, 2.8]],
-           uarm:  [[0, 7.8, 7.8], [0.14, 7.6, 7.6], [0.45, 6.6, 6.2], [0.74, 5, 4.8], [1, 3.9, 3.9]],
+           uarm:  [[0, 6.6, 6.8], [0.1, 7.7, 7.6], [0.2, 7.6, 7.5], [0.45, 6.6, 6.2], [0.74, 5, 4.8], [1, 3.9, 3.9]],
            farm:  [[0, 4.4, 4.4], [0.2, 5, 4.6], [0.5, 4, 3.6], [1, 2.6, 2.6]],
            hand:  [[0, 2.6, 2.6], [0.35, 3.8, 3.1], [0.75, 3.4, 2.9], [1, 2.3, 2.2]],
            torso: [[-0.19, 2.5, 6.5], [-0.12, 7.5, 16], [-0.05, 10, 20], [0, 10.8, 20.5], [0.12, 10.2, 15.5], [0.3, 9.2, 8.6],
@@ -4033,10 +3813,13 @@
            neck:  [[0, 4.8, 5.4], [0.35, 4.1, 4.6], [0.7, 4.1, 4.4], [1, 4.1, 4.4]],
            fthigh: [[0, 11.4, 9.2], [0.3, 10.8, 8.6], [0.7, 7.6, 6.9], [1, 5.6, 5.3]],
            fshin:  [[0, 5.4, 5.4], [0.25, 6.4, 5.9], [0.6, 4.4, 4.1], [1, 3, 3]],
-           fuarm:  [[0, 7, 5.8], [0.3, 6.6, 5.6], [0.7, 5, 4.5], [1, 3.8, 3.8]],
+           fuarm:  [[0, 5.8, 3.6], [0.08, 7.4, 4.4], [0.18, 7.7, 4.9], [0.3, 7, 5.3], [0.5, 6.2, 5.3], [0.75, 4.9, 4.5], [1, 3.8, 3.8]],
            ftorso: [[-0.18, 13.5, 13.5], [-0.06, 19, 19], [0.02, 21, 21], [0.15, 17, 17], [0.38, 11.6, 11.6], [0.6, 13.8, 13.8], [0.8, 17.5, 17.5],
-                    [0.95, 18.8, 18.8], [1.02, 16, 16], [1.1, 7, 7]] }),
-         top: [0.6, 1], legs: 'leggings', hair: 'pony', beard: false }
+                    [0.93, 19.6, 19.6], [0.99, 20.2, 20.2], [1.03, 14, 14], [1.06, 8.8, 8.8], [1.085, 6, 6], [1.1, 4.6, 4.6]] }),
+         top: [0.6, 1], legs: 'leggings', hair: 'pony', beard: false, shDrop: 2, shDropS: 1.8, shoeK: 0.93, headK: 0.95,
+         neckF: [[0, 5.9, 5.9], [0.4, 5, 5], [1, 4.9, 4.9]],
+         topC: { arm: 0.8, sx0: 8.2, sx1: 12.6, scoop: 0.865, scoopB: 0.95 },
+         topS: { af: 0.83, ab: 0.87, f: 3.4, b: 3.8 } }
   };
   var FIG = FIGS.m, FIG_DEF = 'm', PH = 0;
   function useFig(g) { FIG = FIGS[g] || FIGS.m; SK = FIG.sk; KT = FIG.kt; }
@@ -4129,6 +3912,13 @@
     var m = at(P, 0.5, 0), R = P.len + 40; ctx.fillRect(m[0] - R, m[1] - R, R * 2, R * 2);
     ctx.restore();
   }
+  /* הצללה שנכנסת בהדרגה לאורך האיבר (שלוש מדרגות) — לבגד צמוד, שם קצה חד של
+     הצללה נראה כמו תפר: באמצע הירך של הטייץ ובברך */
+  function shadeRamp(ctx, P, t0, t1, g, k, ramp) {
+    if (LITE) return;
+    var r = ramp / 3;
+    [[t0, t0 + r, k / 3], [t0 + r, t0 + 2 * r, k * 2 / 3], [t0 + 2 * r, t1, k]].forEach(function (q) { shade(ctx, P, { t0: q[0], t1: q[1], g: g, capA: false, capB: false }, q[2]); });
+  }
   /* צל רך שהגפה הקרובה מטילה על מה שמאחוריה (הגו, הרגל השנייה) — בלעדיו
      הזרוע נראית מודבקת על הגוף. הצל כלפי מטה, אז הוא נכון גם במראה */
   function castShadow(ctx, paths) {
@@ -4150,10 +3940,12 @@
   /* ---------- מהצד ---------- */
   function sideLeg(h, k, a, toe, tn) {
     var kc = bendDir(k, h, a, tn);
-    var fv = unit([toe[0] - a[0], toe[1] - a[1]]);
+    var fv = unit([toe[0] - a[0], toe[1] - a[1]]), sk = FIG.shoeK || 1;
+    /* החרטום ממשיך מעט אחרי נקודת הבהונות — אבל לא לתוך הרצפה כשעומדים על הבהונות (פלאנק, שכיבות סמיכה) */
+    var ext = 3.5 * sk; if (fv[1] > 0.25 && toe[1] + fv[1] * ext > 4.6) ext = Math.max(0.6, (4.6 - toe[1]) / fv[1]);
     return {
       th: part(h, k, KT.thigh, kc), sh: part(k, a, KT.shin, kc),
-      shoe: part([a[0] - fv[0] * 6, a[1] - fv[1] * 6], [toe[0] + fv[0] * 2, toe[1] + fv[1] * 2], KT.shoe, [k[0] - a[0], k[1] - a[1]])
+      shoe: part([a[0] - fv[0] * 7 * sk, a[1] - fv[1] * 7 * sk], [toe[0] + fv[0] * ext, toe[1] + fv[1] * ext], KT.shoe, [k[0] - a[0], k[1] - a[1]])
     };
   }
   /* ---------- כפות ידיים (דצמבר 2026) ----------
@@ -4231,7 +4023,9 @@
     var ec = bendDir(e, s, w, [-tn[0], -tn[1]]), fr = [-ec[0], -ec[1]];
     var fa = part(e, w, KT.farm, fr), hv = hand ? unit([hand[0] - w[0], hand[1] - w[1]]) : fa.v;
     var H = sideHand(w, hv, fr, handMode(w));
-    return { ua: part(s, e, KT.uarm, fr), fa: fa, hd: H.hd, H: H };
+    /* הזרוע מתחילה מעט מתחת למפרק הכתף: קודם כיפת הכתף עלתה עד קו הלסת והצוואר נעלם */
+    var d = Math.hypot(e[0] - s[0], e[1] - s[1]), av = unit([e[0] - s[0], e[1] - s[1]]), dr = Math.min(FIG.shDropS || 0, d * 0.3);
+    return { ua: part([s[0] + av[0] * dr, s[1] + av[1] * dr], e, KT.uarm, fr), fa: fa, hd: H.hd, H: H };
   }
   /* קווי הפרדה בין שרירים — דקים ושקופים, זזים עם הגפה ומראים את העבודה */
   function defLine(ctx, P, pts, a) {
@@ -4244,26 +4038,105 @@
   }
   /* flat: הירך מתחילה ישר במפרק הירך — מהצד, בסקוואט, הקצה המעוגל בלט
      מתחת לישבן כמו "משהו תלוי" (אראל, דצמבר 2026) */
-  function drawLeg(ctx, L2, skin, shoe, flat) {
+  function drawLeg(ctx, L2, skin, shoe, flat, o) {
+    o = o || {};
     group(ctx, [[outline(L2.th, flat ? { capA: false } : null), skin], [outline(L2.sh), skin]]);
     shade(ctx, L2.th); shade(ctx, L2.sh);
-    /* ארבע ראשי: קו העדשה החיצונית והטיפה מעל הברך; תאומים: הפיצול */
-    defLine(ctx, L2.th, [[0.18, 5], [0.55, 3.5], [0.9, 1.5]]);
-    defLine(ctx, L2.th, [[0.62, -1], [0.82, 2.5], [0.93, 4.5]], 0.16);
-    defLine(ctx, L2.sh, [[0.12, -4.5], [0.28, -3], [0.5, -1.5]], 0.18);
-    var sp = outline(L2.shoe);
-    group(ctx, [[sp, shoe]]);
-    ctx.save(); ctx.clip(sp); ctx.fillStyle = SK.sole;
-    ctx.fill(outline(L2.shoe, { fn: function (t, w) { return [-(w[1] - 1.9), w[1] + 2]; } }));
+    if (!L2.fs) {
+      /* מהצד — ארבע ראשי: קו העדשה החיצונית והטיפה מעל הברך; תאומים: הפיצול */
+      defLine(ctx, L2.th, [[0.18, 5], [0.55, 3.5], [0.9, 1.5]]);
+      defLine(ctx, L2.th, [[0.62, -1], [0.82, 2.5], [0.93, 4.5]], 0.16);
+      defLine(ctx, L2.sh, [[0.12, -4.5], [0.28, -3], [0.5, -1.5]], 0.18);
+      if (!LITE) {
+        /* פיקת הברך: כיפה מוארת בקדמת הברך וקו קצר מתחתיה */
+        var kw = profAt(L2.sh.K, 0)[0], kc2 = at(L2.sh, -0.015, kw - 2.3), ka = Math.atan2(L2.sh.v[1], L2.sh.v[0]);
+        ctx.save(); ctx.beginPath(); ctx.ellipse(kc2[0], kc2[1], 3.5, 2.2, ka, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,236,214,0.13)'; ctx.fill(); ctx.restore();
+        defLine(ctx, L2.sh, [[0.045, kw - 0.9], [0.075, kw - 2.6], [0.06, kw - 4.3]], 0.13);
+      }
+    } else if (o.back) {
+      /* מאחור — הפיצול של ההמסטרינג, שני ראשי התאומים וגיד אכילס */
+      defLine(ctx, L2.th, [[0.24, 0.6], [0.56, 0.1], [0.88, -0.3]], 0.15);
+      defLine(ctx, L2.sh, [[0.07, 0.2], [0.26, 0.5], [0.46, 0.1]], 0.17);
+      defLine(ctx, L2.sh, [[0.62, 0], [0.94, 0]], 0.11);
+    } else {
+      /* מלפנים — הקו החיצוני של הארבע ראשי, הטיפה מעל הברך בצד הפנימי, וקו עצם השוק.
+         קודם צוירו כאן הקווים של מבט הצד, שנחצו כמו X על כל ירך */
+      defLine(ctx, L2.th, [[0.26, 4.2], [0.58, 2.8], [0.86, 1]], 0.16);
+      defLine(ctx, L2.th, [[0.64, -3.6], [0.8, -4.4], [0.92, -2.4]], 0.15);
+      defLine(ctx, L2.sh, [[0.1, 1.4], [0.5, 0.8], [0.92, 0.3]], 0.12);
+    }
+    if (o.cap && !LITE) {
+      /* פיקת הברך מלפנים: כיפה מוארת ושני קווי צד עדינים */
+      var k = L2.sh.a, v = L2.sh.v, c = [k[0] - v[0] * 1.2, k[1] - v[1] * 1.2], ang = Math.atan2(v[1], v[0]);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(c[0], c[1], 4.2, 3.3, ang, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,236,214,0.11)'; ctx.fill();
+      ctx.strokeStyle = rgba(SK.line, 0.14); ctx.lineWidth = 1; ctx.lineCap = 'round';
+      [[0.95, 2.2], [-2.2, -0.95]].forEach(function (r) { ctx.beginPath(); ctx.ellipse(c[0], c[1], 5.2, 4, ang, r[0], r[1]); ctx.stroke(); });
+      ctx.restore();
+    }
+    /* גרב קצרה שמציצה מעל הנעל */
+    if (!LITE) group(ctx, [[outline(L2.sh, { t0: 0.87, t1: 1, g: 0.3, capA: false, capB: false }), o.far ? SK.sockFar : SK.sock]]);
+    if (L2.fs) shoeFront(ctx, L2.fs, shoe, o.back); else shoeSide(ctx, L2.shoe, shoe);
+  }
+  /* נעל ספורט מהצד: עקב גבוה, צווארון, לשון, כיפת בהונות שעולה מעט מהרצפה,
+     סוליית ביניים בהירה וסוליה כהה, שרוכים ותפר בהונות. קודם זו הייתה טיפה
+     לבנה עם פס כהה למטה */
+  function shoeSide(ctx, P, col) {
+    var sp = outline(P, { n: LITE ? 12 : 22 });
+    group(ctx, [[sp, col]]);
+    ctx.save(); ctx.clip(sp);
+    if (!LITE) { ctx.fillStyle = 'rgba(20,22,28,0.16)'; ctx.fill(outline(P, { n: 12, fn: function (t, w) { return [-(w[1] - 3.3), w[1] + 2]; } })); }
+    ctx.fillStyle = SK.sole; ctx.fill(outline(P, { n: LITE ? 6 : 12, fn: function (t, w) { return [-(w[1] - 1.5), w[1] + 2]; } }));
+    if (!LITE) {
+      ctx.strokeStyle = 'rgba(20,22,28,0.3)'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
+      var wt = function (t) { return profAt(P.K, t)[0]; };
+      var ln = function (a, c, e) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); if (e) ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]); else ctx.lineTo(c[0], c[1]); ctx.stroke(); };
+      /* תפר כיפת הבהונות, פס הצד (מהשרוכים אל הסוליה) ולולאת העקב */
+      ln(at(P, 0.8, wt(0.8)), at(P, 0.72, 0.2), at(P, 0.78, -1.2));
+      ln(at(P, 0.4, wt(0.4) - 0.4), at(P, 0.5, 0.6), at(P, 0.47, -1.2));
+      ln(at(P, 0.055, wt(0.055) - 0.3), at(P, 0.1, 1.6), at(P, 0.06, -1.2));
+      /* שרוכים */
+      for (var i = 0; i < 3; i++) { var t = 0.47 + i * 0.085; ln(at(P, t, wt(t) - 0.5), at(P, t + 0.035, wt(t + 0.035) - 2.9)); }
+    }
     ctx.restore();
   }
-  function drawArm(ctx, A, skin, shirt) {
+  /* נעל מלפנים / מאחור. מלפנים: כיפת בהונות רחבה, לשון ושרוכים; מאחור: עקב
+     צר יותר ולולאה. קודם זו הייתה אליפסה קטנה ברוחב הקרסול */
+  function shoeFront(ctx, F, col, back) {
+    var a = F.a, o = F.o, u = F.u, k = FIG.shoeK || 1, c = back ? 0.3 : 1.1, hw = back ? 5.8 : 7;
+    function q(x, y) { return [a[0] + (o[0] * x + u[0] * y) * k, a[1] + (o[1] * x + u[1] * y) * k]; }
+    var sh = blob([q(c - hw, -4.7), q(c - hw, -4.7), q(c + hw, -4.7), q(c + hw, -4.7), q(c + hw + 0.5, -1.4), q(c + hw - 1.6, 3),
+                   q(4.5, 6), q(-4.3, 6), q(c - hw + 1.9, 3), q(c - hw - 0.3, -1.4)]);
+    group(ctx, [[sh, col]]);
+    ctx.save(); ctx.clip(sh);
+    if (!LITE) { ctx.fillStyle = 'rgba(20,22,28,0.16)'; ctx.fill(poly([q(-14, -1.5), q(14, -1.5), q(14, -9), q(-14, -9)])); }
+    ctx.fillStyle = SK.sole; ctx.fill(poly([q(-14, -3.2), q(14, -3.2), q(14, -9), q(-14, -9)]));
+    if (!LITE) {
+      ctx.strokeStyle = 'rgba(20,22,28,0.3)'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
+      var ln = function (p, m, e) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); if (e) ctx.quadraticCurveTo(m[0], m[1], e[0], e[1]); else ctx.lineTo(m[0], m[1]); ctx.stroke(); };
+      if (back) { ln(q(c, 5.4), q(c, 1.2)); ln(q(c - 3.6, 4.6), q(c, 0.4), q(c + 3.6, 4.6)); }
+      else {
+        ln(q(c - hw + 0.8, -0.6), q(c, 2.4), q(c + hw - 0.8, -0.6));           /* כיפת הבהונות */
+        ln(q(c - 2.7, 5.6), q(c - 2.2, 2)); ln(q(c + 2.7, 5.6), q(c + 2.2, 2));   /* לשון */
+        [3.1, 4.4].forEach(function (y) { ln(q(c - 2.3, y), q(c + 2.3, y)); });    /* שרוכים */
+      }
+    }
+    ctx.restore();
+  }
+  function drawArm(ctx, A, skin, shirt, fb) {
     var hp = A.H ? A.H.th ? [[outline(A.H.hd), skin], [outline(A.H.th), skin]] : [[outline(A.H.hd), skin]] : [[outline(A.hd), skin]];
     group(ctx, [[outline(A.ua), skin], [outline(A.fa), skin]].concat(hp));
     shade(ctx, A.ua); shade(ctx, A.fa); handDetail(ctx, A.H);
     /* כתף: קו הדלתואיד; זרוע: בין הדו-ראשי לתלת-ראשי; אמה: ברכיורדיאליס */
-    defLine(ctx, A.ua, [[0.06, 6.5], [0.22, 2], [0.36, -4]]);
-    defLine(ctx, A.ua, [[0.42, 0.5], [0.85, -0.5]], 0.16);
+    if (fb) {
+      /* מלפנים ומאחור שפת הדלתא יורדת מבית השחי החוצה, אל אמצע הזרוע */
+      defLine(ctx, A.ua, [[0.05, -3.2], [0.25, 0.6], [0.4, 6.4]], 0.18);
+      if (fb === 'b') { defLine(ctx, A.ua, [[0.38, 3], [0.62, 0.4]], 0.12); defLine(ctx, A.ua, [[0.38, -3.2], [0.62, 0.4]], 0.12); }
+      else defLine(ctx, A.ua, [[0.46, 0.6], [0.86, -0.2]], 0.14);
+    } else {
+      defLine(ctx, A.ua, [[0.06, 6.5], [0.22, 2], [0.36, -4]]);
+      defLine(ctx, A.ua, [[0.42, 0.5], [0.85, -0.5]], 0.16);
+    }
     defLine(ctx, A.fa, [[0.06, 3.5], [0.3, 1.5], [0.6, -1]], 0.16);
   }
   function rgba(hex, a) {
@@ -4312,19 +4185,43 @@
     }
     return B;
   }
+  /* 24.12.2026 (סבב שני): הראש קטן מעט (FIG.headK) — פרופורציות של מבוגר אתלטי, והצוואר נראה.
+     מקטינים סביב מרכז הראש; הצוואר נשאר בגודלו ומצויר מחוץ להקטנה */
+  function headScale(ctx, H) {
+    var k = FIG.headK || 1; ctx.save();
+    if (k !== 1) { ctx.translate(H[0], H[1]); ctx.scale(k, k); ctx.translate(-H[0], -H[1]); }
+  }
   function headSide(ctx, H, sh) {
-    var hv = unit([H[0] - sh[0], H[1] - sh[1]]), f = [-hv[1], hv[0]];
+    var hv = unit([H[0] - sh[0], H[1] - sh[1]]), f = [-hv[1], hv[0]], hk = FIG.headK || 1;
     function q(x, y) { return [H[0] + f[0] * x + hv[0] * y, H[1] + f[1] * x + hv[1] * y]; }
     function Q(a) { return a.map(function (p) { return q(p[0], p[1]); }); }
     var neck = part(q(-2.5, -24), q(-1, -6), KT.neck, f);
     var sk = q(-1.5, 1.5), skull = circle(sk, 14.2);
     var tieAt = null;
+    headScale(ctx, H);
     if (FIG.hair === 'pony') tieAt = ponytail(ctx, q(-12.4, 9.8), [-f[0], -f[1]], hv, 0.1);
-    var face = poly(Q([[-3, 9], [6, 12.5], [12, 8.5], [14.3, 3.2], [13.6, 0.6], [15.4, -2], [17, -3.6],
-      [14.6, -5.2], [14.8, -7.4], [13.8, -8.8], [14.3, -10.8], [11.5, -13.8], [4, -12.6], [-2.5, -6.5], [-5, 2]]));
+    ctx.restore();
+    var face = poly(Q([[-3, 9], [6, 12.5], [12, 8.5], [14.3, 3.2], [13.6, 0.6], [15.2, -1.8], [16.6, -3.1], [16.9, -3.9], [16.2, -4.7],
+      [14.6, -5.2], [14.8, -7.4], [13.8, -8.8], [14.3, -10.8], [13.6, -12.6], [11.5, -13.8], [4, -12.6], [-2.5, -6.5], [-5, 2]]));
     /* הצל של הצוואר לפני הראש — אחרת הוא נצבע גם על הלסת */
-    group(ctx, [[outline(neck), SK.skin]]); shade(ctx, neck, null, 0.15);
+    var nkP = outline(neck);
+    group(ctx, [[nkP, SK.skin]]); shade(ctx, neck, null, 0.15);
+    if (!LITE) {
+      /* הצל של הלסת על הצוואר */
+      var js = q(3.5 * hk, -14.5 * hk); ctx.save(); ctx.clip(nkP); ctx.fillStyle = 'rgba(40,16,6,0.22)';
+      ctx.beginPath(); ctx.ellipse(js[0], js[1], 11, 5.4, Math.atan2(f[1], f[0]), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    headScale(ctx, H);
     group(ctx, [[skull, SK.skin], [face, SK.skin]]);
+    if (!LITE) {
+      /* נפח לפנים: אור מקדימה וצל רך לכיוון העורף, וצל בתחתית הלסת */
+      var ga = q(15, 0), gc = q(-13, 0), gh = ctx.createLinearGradient(ga[0], ga[1], gc[0], gc[1]);
+      gh.addColorStop(0, 'rgba(255,238,220,0.12)'); gh.addColorStop(0.3, 'rgba(255,238,220,0)'); gh.addColorStop(1, 'rgba(40,16,6,0.2)');
+      ctx.save(); ctx.clip(skull); ctx.fillStyle = gh; ctx.fillRect(sk[0] - 30, sk[1] - 30, 60, 60); ctx.restore();
+      var ja = q(0, -8.5), jc = q(0, -14.2), gj = ctx.createLinearGradient(ja[0], ja[1], jc[0], jc[1]);
+      gj.addColorStop(0, 'rgba(40,16,6,0)'); gj.addColorStop(1, 'rgba(40,16,6,0.2)');
+      ctx.save(); ctx.clip(face); ctx.fillStyle = gj; ctx.fillRect(sk[0] - 30, sk[1] - 30, 60, 60); ctx.restore();
+    }
     var ang = Math.atan2(hv[1], hv[0]);
     if (FIG.hair === 'fade') {
       /* פייד: שיער קצר בצדדים ובעורף שמתבהר כלפי מטה (העור נראה דרכו),
@@ -4387,14 +4284,36 @@
     ctx.beginPath(); ctx.ellipse(ear[0], ear[1], 4.6, 3, ang, 0, Math.PI * 2);
     ctx.fillStyle = SK.ear || '#C08B66'; ctx.fill(); ctx.strokeStyle = rgba(SK.line, 0.7); ctx.lineWidth = 0.8; ctx.stroke();
     if (!LITE) { ctx.strokeStyle = rgba('#000000', 0.25); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(ear[0], ear[1], 2.4, 1.4, ang, 0.4, 2.6); ctx.stroke(); }
-    var eye = q(10.2, 1.2); ctx.fillStyle = SK.line; ctx.beginPath(); ctx.arc(eye[0], eye[1], 1.5, 0, Math.PI * 2); ctx.fill();
+    if (LITE) { var eye = q(10.2, 1.2); ctx.fillStyle = SK.line; ctx.beginPath(); ctx.arc(eye[0], eye[1], 1.5, 0, Math.PI * 2); ctx.fill(); }
+    else {
+      /* עין בפרופיל: לובן, אישון בקדמת העין וקו עפעף — קודם הייתה נקודה שחורה */
+      ctx.fillStyle = '#F1EAE0'; ctx.fill(blob(Q([[8.5, 1.05], [10.3, 2.3], [12.5, 1.6], [12.2, 0.35], [10.1, 0.05]])));
+      var ir = q(11.35, 1.15); ctx.fillStyle = FIG.eye || '#2E1C12'; ctx.beginPath(); ctx.arc(ir[0], ir[1], 1.22, 0, Math.PI * 2); ctx.fill();
+      var l0 = q(8.2, 1.2), l1 = q(10.5, 3.05), l2 = q(12.9, 1.8);
+      ctx.strokeStyle = SK.line; ctx.lineWidth = FIG.beard ? 1 : 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(l0[0], l0[1]); ctx.quadraticCurveTo(l1[0], l1[1], l2[0], l2[1]); ctx.stroke();
+      seg(ctx, q(14.1, -4.55), q(15.3, -4.75), rgba('#000000', 0.32), 0.9);   /* נחיר */
+    }
     ctx.fillStyle = SK.hair;
     ctx.fill(FIG.beard ? blob(Q([[7.2, 3.6], [11, 4.4], [14, 4.3], [13.8, 5.7], [10.6, 6], [7.6, 5.3]]))
                        : blob(Q([[7.8, 4], [11.2, 4.7], [13.8, 4.4], [13.6, 5.3], [10.8, 5.7], [8, 5.1]])));
-    seg(ctx, q(12.6, -7.7), q(14.4, -7.6), SK.lip || '#7A4A3A', FIG.beard ? 1.1 : 1.6);
-    if (FIG.hair === 'pony') seg(ctx, q(10, 2.2), q(12.6, 2.9), SK.line, 0.9);   /* ריסים */
+    if (FIG.beard || LITE) seg(ctx, q(12.6, -7.7), q(14.4, -7.6), SK.lip || '#7A4A3A', FIG.beard ? 1.1 : 1.6);
+    else {
+      /* שפתיים: עליונה ותחתונה */
+      ctx.save(); ctx.clip(face); ctx.fillStyle = SK.lip || '#8E4A40';
+      ctx.fill(blob(Q([[12.5, -7.95], [13.7, -7.3], [15.2, -7.45], [15, -8.4], [13.7, -8.8], [12.6, -8.65]])));
+      ctx.globalAlpha = 0.82; ctx.fill(blob(Q([[12.6, -8.95], [13.7, -8.9], [14.8, -9.4], [14.6, -10.5], [13, -10.2]]))); ctx.restore();
+    }
+    if (FIG.hair === 'pony') seg(ctx, q(10.2, 2.5), q(13.3, 3.1), SK.line, 0.9);   /* ריסים */
+    ctx.restore();
   }
   function circle(c, r) { var p = new Path2D(); p.arc(c[0], c[1], r, 0, Math.PI * 2); return p; }
+  /* סימני תלתלים על גוש השיער — כמו במבט הצד, כדי שהשיער לא ייראה כמו כובע חלק */
+  function curlMarks(ctx, pts, ang) {
+    if (LITE) return;
+    ctx.save(); ctx.strokeStyle = SK.hairLine; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+    pts.forEach(function (p, i) { ctx.beginPath(); ctx.arc(p[0], p[1], 1.5, ang + i * 1.3, ang + i * 1.3 + 3.6); ctx.stroke(); });
+    ctx.restore();
+  }
   function seg(ctx, a, c, col, w) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); }
 
   /* קעקועים (הגבר): חרב עם נחש לאורך האמה החיצונית השמאלית — היד
@@ -4435,7 +4354,7 @@
     var farA = sideArm(b.sh2, b.elb2, b.wr2, tn, b.hand2), nearA = sideArm(b.sh, b.elb1, b.wr1, tn, b.hand1);
 
     var leg = FIG.legs === 'leggings';
-    drawLeg(ctx, far, SK.skinFar, SK.shoeFar, true);
+    drawLeg(ctx, far, SK.skinFar, SK.shoeFar, true, { far: true });
     group(ctx, [[outline(far.th, { t0: 0.04, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capA: false, capB: leg }), SK.shortsFar]]
       .concat(leg ? [[outline(far.sh, { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false }), SK.shortsFar]] : []));
     drawArm(ctx, farA, SK.skinFar, SK.shirtFar); tattooInner(ctx, farA, true);
@@ -4444,17 +4363,32 @@
        מתחת לישבן. הירכיים מכסות את מה שמתחת */
     var TB = { t0: -0.11, capA: false };
     group(ctx, [[outline(T, TB), SK.skin]]); shade(ctx, T, TB, 0.2);
-    var shirt = { t0: FIG.top[0], t1: FIG.top[1], g: 0.9, capA: false, capB: false };
-    group(ctx, [[outline(T, shirt), SK.shirt]]); shade(ctx, T, shirt, 0.15);
-    if (isDark(SK.shirt)) rim(ctx, outline(T, shirt), true);
+    /* גופייה / טופ מהצד: מעל בית השחי הבד מצטמצם לכתפייה שעולה אל הכתף, כך שרואים עור
+       בחזה העליון ובגב העליון — קודם הבד כיסה את כל הגו עד קו ישר בגובה הכתף, כמו חולצה בלי שרוולים */
+    var sc = FIG.topS, shirt = { t0: FIG.top[0], t1: FIG.top[1], n: LITE ? 16 : 26, fn: function (t, w) {
+      var kf = t <= sc.af ? 0 : ease(Math.min(1, (t - sc.af) / (1 - sc.af))), kb = t <= sc.ab ? 0 : ease(Math.min(1, (t - sc.ab) / (1 - sc.ab)));
+      return [lerp(w[0] + 0.9, sc.f, kf), lerp(w[1] + 0.9, sc.b, kb)]; } };
+    var shirtP = outline(T, shirt);
+    group(ctx, [[shirtP, SK.shirt]]); shade(ctx, T, shirt, 0.15);
+    if (isDark(SK.shirt)) rim(ctx, shirtP, true);
 
     castShadow(ctx, [outline(near.th, { capA: false }), outline(near.sh)]);
     drawLeg(ctx, near, SK.skin, SK.shoe, true);
     var shT = { t0: -0.11, t1: leg ? 0.14 : 0.18, g: leg ? 0.6 : 1.1, capA: false, capB: false },
         shL = { t0: -0.06, t1: leg ? 1.04 : 0.45, g: leg ? 0.4 : 1, capA: false, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
-    group(ctx, [[outline(T, shT), SK.shorts], [outline(near.th, shL), SK.shorts]].concat(leg ? [[outline(near.sh, shS), SK.shorts]] : []));
-    shade(ctx, near.th, shL, 0.2); if (leg) shade(ctx, near.sh, shS, 0.2);
-    rim(ctx, outline(near.th, shL)); if (leg) rim(ctx, outline(near.sh, shS));
+    var thP = outline(near.th, shL), shP = leg ? outline(near.sh, shS) : null;
+    group(ctx, [[outline(T, shT), SK.shorts], [thP, SK.shorts]].concat(leg ? [[shP, SK.shorts]] : []));
+    if (leg) {
+      /* טייץ: קו האור רק על הצללית — קודם הוא צייר קשת על הברך, כמו מגן ברך; וההצללה בלי חפיפה בברך */
+      if (!LITE) { rim(ctx, thP); rim(ctx, shP); ctx.fillStyle = SK.shorts; ctx.fill(thP); ctx.fill(shP); }
+      shade(ctx, near.th, { t0: shL.t0, t1: 1, g: shL.g, capA: false, capB: false }, 0.2);
+      shadeRamp(ctx, near.sh, 0, 0.9, 0.4, 0.2, 0.24);
+    } else {
+      shade(ctx, near.th, shL, 0.2); rim(ctx, thP);
+      seam(ctx, near.th, shL.t1 - 0.035, shL.g, 0.2);
+    }
+    /* גומי המכנסיים */
+    if (!LITE) { ctx.save(); ctx.clip(outline(T, shT)); seam(ctx, T, shT.t1 - 0.04, shT.g + 1, 0.28); ctx.restore(); }
 
     var A = function (i) { return i === 0 ? 0.88 : 0.48; };
     mus.forEach(function (k, i) {
@@ -4479,16 +4413,60 @@
   }
 
   /* ---------- מלפנים ---------- */
+  /* 24.12.2026, אראל: "תשפר את הדמויות שוב". מלפנים ומאחור הדמות הייתה שתי
+     זרועות עבות שיוצאות מגובה הצוואר, גו צר ושטוח ביניהן וכפות רגליים קטנות.
+     עכשיו: טרפז שיורד מהצוואר אל הכתף, דלתא עגולה שיושבת נמוך מבסיס הצוואר,
+     זרוע צרה יותר בבית השחי (כך שרואים חזה רחב), גופייה עם כתפיות ופתחי שרוול,
+     עצמות בריח, קו חזה, נפח (אור במרכז הגו וצל בצדדים), גומי וסיומת במכנסיים,
+     פיקת ברך, גרב ונעל ספורט אמיתית. */
+  /* גובה שפת הגו (הטרפז) ברוחב x */
+  function topEdgeT(K, x) {
+    var lo = 0.97, hi = K[K.length - 1][0];
+    for (var i = 0; i < 12; i++) { var m = (lo + hi) / 2; if (profAt(K, m)[0] > x) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  /* בגד עליון: תפר צד עד בית השחי, פתח שרוול, כתפייה על הטרפז ומחשוף.
+     הנקודות במערכת של הגו — x לרוחב, t לאורך (0 אגן, 1 קו הכתפיים) */
+  function topPath(T, c) {
+    var K = T.K, R = [], N = 7, i, t, e = 0.9 / T.len;
+    for (i = 0; i <= N; i++) { t = c.t0 + (c.arm - c.t0) * i / N; R.push([profAt(K, t)[0] + c.g, t]); }
+    var ex = R[N][0], t1 = topEdgeT(K, c.sx1) + e, t0 = topEdgeT(K, c.sx0) + e;
+    R.unshift(R[0]);
+    R.push([c.sx1 + (ex - c.sx1) * 0.32, c.arm + (t1 - c.arm) * 0.4], [c.sx1 + 0.7, c.arm + (t1 - c.arm) * 0.78],
+           [c.sx1, t1], [c.sx1, t1], [c.sx0, t0], [c.sx0, t0],
+           [c.sx0 - 0.5, c.scoop + (t0 - c.scoop) * 0.55], [c.sx0 * 0.64, c.scoop + (t0 - c.scoop) * 0.12], [0, c.scoop]);
+    var pts = R.concat(R.slice(0, R.length - 1).reverse().map(function (q) { return [-q[0], q[1]]; }));
+    return blob(pts.map(function (q) { return at(T, q[1], q[0]); }));
+  }
+  /* נפח לגו מלפנים: אור רך במרכז וצל בשני הצדדים — כמו גליל מואר מלפנים */
+  function shadeFront(ctx, T, path, hw, k) {
+    if (LITE) return;
+    k = k || 1;
+    var w = hw || profAt(T.K, 0.85)[0] + 1, a = at(T, 0.5, -w), c = at(T, 0.5, w), g = ctx.createLinearGradient(a[0], a[1], c[0], c[1]);
+    var d1 = 'rgba(24,9,4,' + (0.36 * k).toFixed(3) + ')', d2 = 'rgba(24,9,4,' + (0.14 * k).toFixed(3) + ')';
+    g.addColorStop(0, d1); g.addColorStop(0.16, d2); g.addColorStop(0.36, 'rgba(255,238,220,0.05)');
+    g.addColorStop(0.5, 'rgba(255,238,220,0.09)'); g.addColorStop(0.64, 'rgba(255,238,220,0.05)'); g.addColorStop(0.84, d2); g.addColorStop(1, d1);
+    ctx.save(); ctx.clip(path); ctx.fillStyle = g;
+    var m = at(T, 0.5, 0), R = T.len + 40; ctx.fillRect(m[0] - R, m[1] - R, R * 2, R * 2);
+    ctx.restore();
+  }
+  /* תפר לרוחב האיבר (גומי המכנסיים, סיומת המכנס, רצועת הטופ) */
+  function seam(ctx, P, t, g, al, col) {
+    if (LITE) return;
+    var w = profAt(P.K, t);
+    ctx.save(); ctx.globalAlpha = al || 0.3; seg(ctx, at(P, t, w[0] + g - 0.4), at(P, t, -(w[1] + g - 0.4)), col || '#C9CEDA', 1); ctx.restore();
+  }
   /* back: מבט מאחור — אותו שלד מפרקים, בלי פנים, שרירי הגב מודגשים */
   function bodyFrontDraw(ctx, b, mus, back) {
     var tv = unit([b.sc[0] - b.hc[0], b.sc[1] - b.hc[1]]), n = [-tv[1], tv[0]], nn = [-n[0], -n[1]];
     /* גו שנוטה אלינו או מאיתנו נראה קצר יותר (מצלמה מלפנים על תנועה מהצד) */
     var T = frameOf(b.hc, tv, Math.min(L.torso, Math.max(30, Math.hypot(b.sc[0] - b.hc[0], b.sc[1] - b.hc[1]))), n, KT.ftorso);
-    function leg(h, k, a, out) {
-      return { th: part(h, k, KT.fthigh, out), sh: part(k, a, KT.fshin, out),
-               shoe: part([a[0] - out[0] * 4.5, a[1] - out[1] * 4.5], [a[0] + out[0] * 4.5, a[1] + out[1] * 4.5], KT.fshoe, [k[0] - a[0], k[1] - a[1]]) };
+    function legOf(h, k, a, out) {
+      /* הנעל ישרה ביחס לגו (ולא לשוק) — הסוליה נשארת שטוחה גם בעמידה רחבה */
+      var u = [-out[1], out[0]]; if (u[0] * (k[0] - a[0]) + u[1] * (k[1] - a[1]) < 0) u = [-u[0], -u[1]];
+      return { th: part(h, k, KT.fthigh, out), sh: part(k, a, KT.fshin, out), fs: { a: a, o: out, u: u } };
     }
-    function arm(s, e, w, out) {
+    function armOf(s, e, w, out, sg) {
       var fa = part(e, w, KT.farm, out), v = fa.v, k = hsc(), md = handMode(w), H = { mode: md };
       if (md === 'fist' || md === 'flat') H.hd = part([w[0] - v[0] * 1.2, w[1] - v[1] * 1.2], [w[0] + v[0] * (md === 'flat' ? 5.5 : 8.6) * k, w[1] + v[1] * (md === 'flat' ? 5.5 : 8.6) * k], hprof(HP.ffist, k), out);
       else {
@@ -4497,40 +4475,71 @@
         var inn = [-out[0], -out[1]], tb = [w[0] + v[0] * 2 + inn[0] * 2.2, w[1] + v[1] * 2 + inn[1] * 2.2], td = unit([v[0] + inn[0] * 0.55, v[1] + inn[1] * 0.55]);
         H.th = part(tb, [tb[0] + td[0] * 5.6 * k, tb[1] + td[1] * 5.6 * k], hprof(HP.thumb, k), inn);
       }
-      return { ua: part(s, e, KT.fuarm, out), fa: fa, hd: H.hd, H: H };
+      /* הדלתא בצד החיצוני של הזרוע, והיא מסתובבת יחד איתה: כשהזרוע תלויה —
+         הצידה; כשהיא מורמת לצד — למעלה; מעל הראש — לכיוון הצוואר. הזרוע מתחילה
+         מעט מתחת למפרק, כך שהכתף נמוכה מבסיס הצוואר ולא "כותפת" מעליו */
+      var d = Math.hypot(e[0] - s[0], e[1] - s[1]), av = unit([e[0] - s[0], e[1] - s[1]]), dr = Math.min(FIG.shDrop || 0, d * 0.3);
+      var ua = part([s[0] + av[0] * dr, s[1] + av[1] * dr], e, KT.fuarm, d < 1 ? out : [av[1] * sg, -av[0] * sg]);
+      return { ua: ua, fa: fa, hd: H.hd, H: H, ls: ua.nf[0] * out[0] + ua.nf[1] * out[1] >= 0 ? 1 : -1 };
     }
-    var LR = leg(b.hip, b.knee1, b.ank1, n), LL = leg(b.hip2, b.knee2, b.ank2, nn);
-    var AR = arm(b.sh, b.elb1, b.wr1, n), AL = arm(b.sh2, b.elb2, b.wr2, nn);
+    var LR = legOf(b.hip, b.knee1, b.ank1, n), LL = legOf(b.hip2, b.knee2, b.ank2, nn);
+    var AR = armOf(b.sh, b.elb1, b.wr1, n, 1), AL = armOf(b.sh2, b.elb2, b.wr2, nn, -1);
+    var leg = FIG.legs === 'leggings', lo = { back: back, cap: !leg && !back };
 
-    drawLeg(ctx, LL, SK.skin, SK.shoe); drawLeg(ctx, LR, SK.skin, SK.shoe);
-    /* גם הגו בצבע עור נגמר ישר במפשעה, באותו גובה כמו המכנסיים */
-    group(ctx, [[outline(T, { t0: -0.15, capA: false }), SK.skin]]);
-    var leg = FIG.legs === 'leggings';
-    var shirt = { t0: FIG.top[0] + 0.02, t1: 1.0, g: 0.9, capA: false, capB: false };
-    group(ctx, [[outline(T, shirt), SK.shirt]]);
-    if (isDark(SK.shirt)) rim(ctx, outline(T, shirt), true);
-    /* קו צוואר: גופייה — מחשוף עגול; טופ ספורט — רחב ונמוך */
-    var nc = at(T, 1.0, 0), fem = FIG.hair === 'pony'; ctx.beginPath(); ctx.ellipse(nc[0], nc[1], fem ? 11 : 8.5, fem ? 7.5 : 5.5, Math.atan2(n[1], n[0]), 0, Math.PI);
-    ctx.fillStyle = SK.skin; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.2; ctx.stroke();
+    drawLeg(ctx, LL, SK.skin, SK.shoe, false, lo); drawLeg(ctx, LR, SK.skin, SK.shoe, false, lo);
+    /* הגו בצבע עור: נגמר ישר במפשעה, ולמעלה — הטרפז שעולה אל הצוואר */
+    var TB = { t0: -0.15, capA: false, capB: false, n: LITE ? 22 : 34 }, torsoP = outline(T, TB);
+    group(ctx, [[torsoP, SK.skin]]);
+    if (!back && !LITE) {
+      /* עצמות הבריח */
+      ctx.save(); ctx.globalAlpha = 0.2; ctx.strokeStyle = SK.line; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+      [-1, 1].forEach(function (sd) { var a = at(T, 1.008, 3 * sd), c = at(T, 0.994, 10 * sd), e = at(T, 1.016, 17.5 * sd); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]); ctx.stroke(); });
+      ctx.restore();
+    }
+    var tc = FIG.topC, t0s = FIG.top[0] + 0.02;
+    var sp = topPath(T, { t0: t0s, g: 0.9, arm: tc.arm, sx0: tc.sx0, sx1: tc.sx1, scoop: back ? tc.scoopB : tc.scoop });
+    group(ctx, [[sp, SK.shirt]]);
+    if (isDark(SK.shirt)) rim(ctx, sp, true);
     /* תחתית המכנסיים במפשעה ישרה (capA: false) — עם קצה מעוגל, כשהירכיים
        מתקצרות (סקוואט מלפנים) נוצרה בליטה עגולה בין הרגליים */
     var shT = { t0: -0.15, t1: leg ? 0.15 : 0.2, g: leg ? 0.6 : 1.1, capA: false, capB: false },
         shL = { t0: -0.02, t1: leg ? 1.04 : 0.42, g: leg ? 0.4 : 1, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
     group(ctx, [[outline(T, shT), SK.shorts], [outline(LR.th, shL), SK.shorts], [outline(LL.th, shL), SK.shorts]]
       .concat(leg ? [[outline(LR.sh, shS), SK.shorts], [outline(LL.sh, shS), SK.shorts]] : []));
-    /* קו אמצע בין שתי הרגליים של המכנסיים */
+    if (!LITE) {
+      /* בלי הצללה על המכנסיים באזור האגן — כל כתם בהיר או כהה שם נראה לא טוב. בטייץ: רק מאמצע הירך ומטה */
+      [LR, LL].forEach(function (Lg) {
+        if (leg) {
+          shadeRamp(ctx, Lg.th, 0.22, 1, 0.4, 0.15, 0.36); shadeRamp(ctx, Lg.sh, 0, 0.9, 0.4, 0.15, 0.24);
+        }
+        /* התפרים רק כשהאיבר נראה באורכו: כשהירך או הגו פונים אל הצופה ומתקצרים, הקו יורד אל אזור האגן */
+        else if (Lg.th.len > L.thigh * 0.72) seam(ctx, Lg.th, shL.t1 - 0.035, shL.g, 0.2);
+      });
+      if (T.len > L.torso * 0.8) seam(ctx, T, shT.t1 - 0.045, shT.g, 0.3);
+    }
     /* בלי קו אמצע במפשעה — יחד עם ההדגשה הכתומה הוא יצר צורה לא רצויה (דצמבר 2026) */
-    /* בטן חשופה (טופ ספורט): קו אמצע וקווי אלכסון עדינים — בטן מעוצבת */
+    if (!LITE) shadeFront(ctx, T, outline(T, { t0: shT.t1, capA: false, capB: false, n: 28 }));
     if (back && !LITE) {
       /* עמוד השדרה וקו השכמות דרך החולצה */
       ctx.globalAlpha = 0.3; seg(ctx, at(T, 0.95, 0), at(T, 0.2, 0), SK.line, 1.3);
       [-1, 1].forEach(function (sd) { seg(ctx, at(T, 0.86, 4 * sd), at(T, 0.66, 9 * sd), SK.line, 1.1); });
       ctx.globalAlpha = 1;
-    } else if (FIG.top[0] > 0.3 && !LITE) {
-      ctx.globalAlpha = 0.35;
-      seg(ctx, at(T, 0.24, 0), at(T, 0.56, 0), SK.skinFar, 1.4);
-      [-1, 1].forEach(function (sd) { seg(ctx, at(T, 0.2, 6.5 * sd), at(T, 0.4, 8.2 * sd), SK.skinFar, 1.2); });
-      ctx.globalAlpha = 1;
+    } else if (!LITE) {
+      if (FIG.top[0] > 0.3) {
+        /* בטן חשופה (טופ ספורט): קו אמצע וקווי אלכסון עדינים — בטן מעוצבת; ורצועת הגומי של הטופ */
+        ctx.globalAlpha = 0.35;
+        seg(ctx, at(T, 0.24, 0), at(T, 0.56, 0), SK.skinFar, 1.4);
+        [-1, 1].forEach(function (sd) { seg(ctx, at(T, 0.2, 6.5 * sd), at(T, 0.4, 8.2 * sd), SK.skinFar, 1.2); });
+        ctx.globalAlpha = 1;
+        if (T.len > L.torso * 0.8) { var nv = at(T, 0.27, 0); ctx.save(); ctx.globalAlpha = 0.34; ctx.fillStyle = SK.skinFar; ctx.beginPath(); ctx.ellipse(nv[0], nv[1], 1, 1.5, Math.atan2(n[1], n[0]), 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+        seam(ctx, T, t0s + 0.04, 0.9, 0.2, '#000000');
+      } else {
+        /* קו החזה מתחת לגופייה: קפל אור עדין מתחת לכל שריר חזה, וקו אמצע */
+        ctx.save(); ctx.clip(sp); ctx.strokeStyle = isDark(SK.shirt) ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.1)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+        [-1, 1].forEach(function (sd) { var a = at(T, 0.705, 1.6 * sd), c = at(T, 0.64, 11 * sd), e = at(T, 0.745, 20.5 * sd); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], e[0], e[1]); ctx.stroke(); });
+        var m0 = at(T, 0.725, 0), m1 = at(T, 0.83, 0); ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.lineTo(m1[0], m1[1]); ctx.stroke();
+        ctx.restore();
+      }
     }
 
     var A = function (i) { return i === 0 ? 0.88 : 0.48; };
@@ -4559,10 +4568,10 @@
       else if (k === 'back') { paint(ctx, lens(T, 1, 0.45, 0.92, 0.22), al); paint(ctx, lens(T, -1, 0.45, 0.92, 0.22), al); }
     });
 
-    var neck = part(at(T, 1.0, 0), b.head, [[0, 6.5, 6.5], [0.45, 5.6, 5.6], [1, 5.6, 5.6]], n);
+    var neck = part(at(T, 1.0, 0), b.head, FIG.neckF || [[0, 6.5, 6.5], [0.45, 5.6, 5.6], [1, 5.6, 5.6]], n);
     if (back) headBack(ctx, b.head, tv, n, neck); else headFront(ctx, b.head, tv, n, neck);
     castShadow(ctx, [AL, AR].reduce(function (a, A2) { return a.concat([outline(A2.ua), outline(A2.fa)]); }, []));
-    drawArm(ctx, AL, SK.skin, SK.shirt); drawArm(ctx, AR, SK.skin, SK.shirt);
+    drawArm(ctx, AL, SK.skin, SK.shirt, back ? 'b' : 'f'); drawArm(ctx, AR, SK.skin, SK.shirt, back ? 'b' : 'f');
     /* מאחור יד ימין שלו בצד ימין של המסך */
     if (back) tattooForearm(ctx, AL); else { tattooForearm(ctx, AR); tattooInner(ctx, AL, false); }
     mus.forEach(function (k, i) {
@@ -4570,8 +4579,21 @@
       [AR, AL].forEach(function (Ar) {
         if (k === 'shoulders') paint(ctx, lens(Ar.ua, 0, -0.02, 0.42, 0.9), al);
         else if (k === 'biceps' && !back) paint(ctx, lens(Ar.ua, 0, 0.24, 0.9, 0.5), al);
-        else if (k === 'triceps') paint(ctx, lens(Ar.ua, back ? 0 : 1, 0.15, 0.9, back ? 0.6 : 0.45), al);
+        else if (k === 'triceps') paint(ctx, lens(Ar.ua, back ? 0 : Ar.ls, 0.15, 0.9, back ? 0.6 : 0.45), al);
       });
+    });
+  }
+  /* צוואר מלפנים / מאחור: בלי קו בבסיס — שם הוא נבלע בטרפז; רק שני קווי הצד */
+  function neckFB(ctx, neck, front) {
+    var o = { t0: -0.02, capA: false, capB: false };
+    var np = outline(neck, o);
+    ctx.fillStyle = SK.skin; ctx.fill(np); shadeFront(ctx, neck, np, profAt(neck.K, 0.5)[0] + 0.6);
+    if (LITE) return;
+    [1, -1].forEach(function (sd) {
+      var w0 = profAt(neck.K, 0.3), w1 = profAt(neck.K, 0.85);
+      seg(ctx, at(neck, 0.3, sd > 0 ? w0[0] : -w0[1]), at(neck, 0.85, sd > 0 ? w1[0] : -w1[1]), SK.line, SK.lw);
+      /* שריר הצוואר: מהלסת אל שקע הצוואר */
+      if (front) { ctx.save(); ctx.globalAlpha = 0.13; seg(ctx, at(neck, 0.52, sd * (w0[0] - 1.1)), at(neck, 0.07, sd * 1.7), SK.line, 1); ctx.restore(); }
     });
   }
   /* ראש מאחור: שיער, אוזניים, עורף. אראל — פייד: קצר ובהיר בצדדים ובעורף,
@@ -4580,7 +4602,8 @@
     function q(x, y) { return [H[0] + n[0] * x + hv[0] * y, H[1] + n[1] * x + hv[1] * y]; }
     function Q(a) { return a.map(function (p) { return q(p[0], p[1]); }); }
     var ang = Math.atan2(n[1], n[0]);
-    group(ctx, [[outline(neck), SK.skin]]); shade(ctx, neck, null, 0.6);
+    neckFB(ctx, neck);
+    headScale(ctx, H);
     [-1, 1].forEach(function (sd) { var e = q(12.6 * sd, -1); ctx.beginPath(); ctx.ellipse(e[0], e[1], 2.8, 4.4, ang, 0, Math.PI * 2);
       ctx.fillStyle = SK.ear || '#C08B66'; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.1; ctx.stroke(); });
     var hd = new Path2D(), pts = [];
@@ -4593,7 +4616,12 @@
     group(ctx, [[hd, SK.skin]]);
     ctx.save(); ctx.clip(hd);
     if (FIG.hair === 'fade') {
-      ctx.fillStyle = rgba(SK.hair, 0.5); ctx.fill(poly(Q([[-20, -9], [20, -9], [20, 30], [-20, 30]])));
+      /* פייד מאחור: שיער מלא למעלה שמתבהר בהדרגה אל העורף, עם קו עורף מעוגל.
+         קודם היה כאן מלבן חום אחיד עם קצה ישר — נראה כמו פנים ריקות */
+      var g0 = q(0, 3), g1 = q(0, -13), gr = ctx.createLinearGradient(g0[0], g0[1], g1[0], g1[1]);
+      gr.addColorStop(0, rgba(SK.hair, 0.98)); gr.addColorStop(0.36, rgba(SK.hair, 0.9)); gr.addColorStop(0.62, rgba(SK.hair, 0.72));
+      gr.addColorStop(0.84, rgba(SK.hair, 0.42)); gr.addColorStop(1, rgba(SK.hair, 0.14));
+      ctx.fillStyle = gr; ctx.fill(blob(Q([[-20, 30], [20, 30], [20, -6], [11, -9.5], [5, -12.4], [0, -13.2], [-5, -12.4], [-11, -9.5], [-20, -6]])));
       ctx.fillStyle = SK.hair; ctx.fill(poly(Q([[-11.6, 6], [-6, 7.6], [0, 7], [6, 7.6], [11.6, 6], [12, 30], [-12, 30]])));
     } else {
       ctx.fillStyle = SK.hair; ctx.fill(poly(Q([[-20, -16], [20, -16], [20, 30], [-20, 30]])));
@@ -4606,6 +4634,7 @@
       cl.push([circle(q(-4, 8), 3), SK.hair], [circle(q(4, 8.4), 3), SK.hair], [circle(q(0, 11), 3), SK.hair]);
       cl.forEach(function (c) { rim(ctx, c[0]); });
       group(ctx, cl);
+      curlMarks(ctx, Q([[-7, 11.6], [-2.4, 13.6], [2.6, 13.8], [7, 11.8], [-4.4, 8.6], [4.6, 9], [0, 10.4], [0, 6.2]]), ang);
     }
     if (FIG.hair === 'pony') {
       /* הקוקו נאסף גבוה ויורד על העורף והגב */
@@ -4613,15 +4642,19 @@
       ponytail(ctx, tp, [-hv[0], -hv[1]], hv, 0.12);
       group(ctx, [[circle(tp, 4.4), SK.hair]]); seg(ctx, q(-3, 6.4), q(3, 6.4), SK.tie || SK.hair, 2.4);
     }
+    ctx.restore();
   }
   function headFront(ctx, H, hv, n, neck) {
     function q(x, y) { return [H[0] + n[0] * x + hv[0] * y, H[1] + n[1] * x + hv[1] * y]; }
     function Q(a) { return a.map(function (p) { return q(p[0], p[1]); }); }
-    var ang = Math.atan2(n[1], n[0]);
+    var ang = Math.atan2(n[1], n[0]), hk = FIG.headK || 1;
+    headScale(ctx, H);
     /* קוקו מאחורי הראש — מציץ ליד הצוואר ומתנדנד לצדדים */
     if (FIG.hair === 'pony') ponytail(ctx, q(0, 11), [-hv[0] * 0.15 + n[0] * 0.25, -hv[1] * 0.15 + n[1] * 0.25], hv, 0.3);
     [-1, 1].forEach(function (sd) { var e = q(12.6 * sd, -1); ctx.beginPath(); ctx.ellipse(e[0], e[1], 2.8, 4.4, ang, 0, Math.PI * 2);
-      ctx.fillStyle = SK.ear || '#C08B66'; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.1; ctx.stroke(); });
+      ctx.fillStyle = SK.ear || '#C08B66'; ctx.fill(); ctx.strokeStyle = SK.line; ctx.lineWidth = 1.1; ctx.stroke();
+      if (!LITE) { ctx.strokeStyle = rgba('#000000', 0.22); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(e[0], e[1], 1.3, 2.6, ang, 0.5, 2.7); ctx.stroke(); } });
+    ctx.restore();
     var hd = new Path2D(), pts = [];
     for (var i = 0; i < 28; i++) {
       var a = i / 28 * Math.PI * 2, x = Math.cos(a) * 12.6, y = Math.sin(a) * 15;
@@ -4629,8 +4662,16 @@
       pts.push(q(x, y + 0.5));
     }
     hd.moveTo(pts[0][0], pts[0][1]); pts.forEach(function (p) { hd.lineTo(p[0], p[1]); }); hd.closePath();
-    group(ctx, [[outline(neck), SK.skin]]); shade(ctx, neck, null, 0.6);
+    neckFB(ctx, neck, true);
+    if (!LITE) {
+      /* הצל של הסנטר על הצוואר */
+      ctx.save(); ctx.clip(outline(neck, { t0: -0.02, capA: false, capB: false }));
+      var cs = q(0, -13.5 * hk); ctx.fillStyle = 'rgba(40,16,6,0.24)'; ctx.beginPath(); ctx.ellipse(cs[0], cs[1], 10, 6.2, ang, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    headScale(ctx, H);
     group(ctx, [[hd, SK.skin]]);
+    /* נפח לפנים: אור במרכז וצל רך בצדדים */
+    shadeFront(ctx, { a: H, v: hv, len: 1, nf: n, K: null }, hd, 13.6, 0.6);
     ctx.save(); ctx.clip(hd);
     if (FIG.hair === 'fade') {
       /* פייד: הצדדים קצרים ושקופים למחצה, הנפח למעלה */
@@ -4657,15 +4698,50 @@
       cl.forEach(function (c) { rim(ctx, c[0]); });
       group(ctx, cl);
       ctx.fillStyle = SK.hair; ctx.fill(blob(Q([[-10.6, 10], [-8, 14.6], [0, 16.4], [8, 14.6], [10.6, 10], [0, 9.6]])));
+      curlMarks(ctx, Q([[-7.2, 12.4], [-2.6, 14.2], [2.4, 14.6], [7, 12.6], [-4.6, 10.6], [4.6, 10.8], [0, 11.6]]), ang);
+    }
+    if (FIG.hair !== 'fade' && !LITE) {
+      /* קווי שיער משוך לאחור, מהמצח אל הקוקו */
+      ctx.save(); ctx.strokeStyle = SK.hairLine; ctx.lineWidth = 0.9; ctx.lineCap = 'round'; ctx.globalAlpha = 0.8;
+      [[-9.6, 4.6, -6.4, 11.4, -1.6, 13.2], [9.6, 4.6, 6.4, 11.4, 1.6, 13.2], [-5.2, 8.4, -3.2, 11.6, -0.8, 12.6], [5.2, 8.4, 3.2, 11.6, 0.8, 12.6]].forEach(function (L3) {
+        var a0 = q(L3[0], L3[1]), c0 = q(L3[2], L3[3]), e0 = q(L3[4], L3[5]); ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.quadraticCurveTo(c0[0], c0[1], e0[0], e0[1]); ctx.stroke(); });
+      ctx.restore();
     }
     if (FIG.hair === 'pony') { var tp = q(0, 14.2); group(ctx, [[circle(tp, 4.2), SK.hair]]); seg(ctx, q(-2.8, 12.4), q(2.8, 12.4), SK.tie || SK.hair, 2.2); }
+    var bw = FIG.beard ? 2 : 1.5;
+    if (LITE) {
+      [-1, 1].forEach(function (sd) {
+        var e = q(4.8 * sd, 0.5); ctx.fillStyle = SK.line; ctx.beginPath(); ctx.arc(e[0], e[1], 1.4, 0, Math.PI * 2); ctx.fill();
+        seg(ctx, q(2.5 * sd, 4.35), q(7.5 * sd, 4.15), SK.hair, bw);
+      });
+      if (FIG.beard) seg(ctx, q(-2.4, -7.6), q(2.4, -7.6), SK.lip || '#7A4A3A', 1.1);
+      else seg(ctx, q(-2.8, -8.8), q(2.8, -8.8), SK.lip || '#A8463E', 1.6);
+      ctx.restore(); return;
+    }
+    /* פנים: עיניים עם לובן, אישון ועפעף, גבות מקושתות, אף ושפתיים — קודם היו נקודות וקווים ישרים */
+    ctx.lineCap = 'round';
     [-1, 1].forEach(function (sd) {
-      var e = q(4.8 * sd, 0.5); ctx.fillStyle = SK.line; ctx.beginPath(); ctx.arc(e[0], e[1], 1.4, 0, Math.PI * 2); ctx.fill();
-      seg(ctx, q(2.4 * sd, 3.9), q(7.6 * sd, 4.3), SK.hair, FIG.beard ? 2.1 : 1.6);
+      var e = q(4.8 * sd, 0.5);
+      ctx.beginPath(); ctx.ellipse(e[0], e[1], 2.45, 1.3, ang, 0, Math.PI * 2); ctx.fillStyle = '#F1EAE0'; ctx.fill();
+      var ir = q(4.68 * sd, 0.55); ctx.fillStyle = FIG.eye || '#2E1C12'; ctx.beginPath(); ctx.arc(ir[0], ir[1], 1.27, 0, Math.PI * 2); ctx.fill();
+      var a = q(2.25 * sd, 0.7), c = q(4.9 * sd, 2.65), z = q(7.45 * sd, 0.9);
+      ctx.strokeStyle = SK.line; ctx.lineWidth = FIG.beard ? 1 : 1.25; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(c[0], c[1], z[0], z[1]); ctx.stroke();
+      var b0 = q(2.2 * sd, 3.95), b1 = q(5.3 * sd, 5.4), b2 = q(7.9 * sd, 4);
+      ctx.strokeStyle = SK.hair; ctx.lineWidth = bw; ctx.beginPath(); ctx.moveTo(b0[0], b0[1]); ctx.quadraticCurveTo(b1[0], b1[1], b2[0], b2[1]); ctx.stroke();
     });
-    seg(ctx, q(0, -1.5), q(0.9, -5.2), rgba('#000000', 0.22), 1.2);
+    /* אף: צל עדין לאורך הגשר וקצה האף (אצל הגבר גבוה יותר — מעל השפם) */
+    var ny = FIG.beard ? 1.5 : 0;
+    seg(ctx, q(1.1, 0.2), q(1.5, -3.2 + ny * 0.6), rgba('#000000', 0.13), 1.1);
+    var n0 = q(-1.7, -4.4 + ny), n1 = q(0, -6.2 + ny), n2 = q(1.7, -4.4 + ny);
+    ctx.strokeStyle = rgba('#000000', 0.3); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(n0[0], n0[1]); ctx.quadraticCurveTo(n1[0], n1[1], n2[0], n2[1]); ctx.stroke();
     if (FIG.beard) seg(ctx, q(-2.4, -7.6), q(2.4, -7.6), SK.lip || '#7A4A3A', 1.1);
-    else seg(ctx, q(-2.8, -8.8), q(2.8, -8.8), SK.lip || '#A8463E', 1.6);
+    else {
+      ctx.fillStyle = SK.lip || '#A8463E';
+      ctx.fill(blob(Q([[-3.1, -8.5], [-1.3, -7.7], [0, -8.05], [1.3, -7.7], [3.1, -8.5], [0, -8.95]])));
+      ctx.globalAlpha = 0.82; ctx.fill(blob(Q([[-2.7, -8.9], [0, -9], [2.7, -8.9], [1.5, -10.3], [-1.5, -10.3]]))); ctx.globalAlpha = 1;
+      seg(ctx, q(-3, -8.75), q(3, -8.75), rgba('#000000', 0.32), 0.8);
+    }
+    ctx.restore();
   }
 
   /* ---------- לולאה אחת לכל הקנבסים ---------- */
@@ -4685,7 +4761,7 @@
       /* בעצירה אין מה לצייר מחדש — רק אחרי צעד, גרירה או החלפת זווית */
       if (x.ctl && x.ctl.paused && !x.dirty) { x.ctl.last = now; return; }
       x.dirty = false;
-      var st = draw(x.cv, x.s, tOf(x, now), false, x.lite); if (st && x.onState) x.onState(st);
+      draw(x.cv, x.s, tOf(x, now), false, x.lite);
       if (x.onCtl) x.onCtl();
     });
   }
@@ -5015,7 +5091,6 @@
       + '<div style="font-size:12.5px;color:' + UI.mut + '">' + esc(heOf(c)) + (EQ_HE[c.e] ? ' · ' + esc(EQ_HE[c.e]) : '') + '</div></div>'
       + '<button aria-label="סגירה" onclick="EBAnim.close()" style="width:36px;height:36px;border-radius:50%;border:1px solid ' + UI.line + ';'
       + 'background:' + UI.panel + ';color:' + UI.tx + ';font-size:19px;line-height:1;cursor:pointer">×</button></div>'
-      + anToggleHtml()
       + '<div data-stage style="position:relative">'
       + '<canvas data-anim="' + esc(name) + '" aria-label="הדמיה. נגיעה עוצרת וממשיכה" style="width:100%;aspect-ratio:1/1;display:block;border-radius:12px;background:' + BG + ';cursor:pointer"></canvas>'
       + '<div data-phase style="position:absolute;top:10px;right:10px;pointer-events:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(14,11,9,.72);border:1px solid rgba(255,255,255,.08)"></div>'
@@ -5025,7 +5100,6 @@
       + '</div>'
       + ctlHtml(s0)
       + camHtml(viewsOf(s0))
-      + '<div data-anpanel></div>'
       + musLegend(musclesFor(c))
       + tipsHtml(note, tp)
       + '<div style="font-size:11.5px;color:' + UI.dim + ';margin-top:12px;line-height:1.5">הדמיה כללית של התנועה. את הטכניקה המדויקת שלך, המשקל, הטווח והקצב, קובע המאמן.</div>'
@@ -5036,7 +5110,7 @@
     /* מיד ולא ב-requestAnimationFrame: בלשונית ברקע הוא לא רץ, והחלון
        נשאר ריק. mount מצייר פריים ראשון בעצמו, והלולאה ממשיכה כשנראים. */
     var item = mount(cv, name);
-    if (item) { ctlWire(ov, item); anWire(ov, item); camWire(ov, item); MITEM = item; }
+    if (item) { ctlWire(ov, item); camWire(ov, item); MITEM = item; }
     document.addEventListener('keydown', escKey);
     return true;
   }
@@ -5044,6 +5118,8 @@
      גרירה בתוך החזרה ומונה חזרות (דצמבר 2026) ---------- */
   var UI = { bg: '#211913', panel: '#17110D', line: '#3B2E24', line2: '#54422F', tx: '#F5EEE5', mut: '#BCAB9A', dim: '#948473' };
   var MITEM = null;
+  /* הבחירה הישנה "ניתוח" שנשמרה במכשיר — המצב ירד, מנקים */
+  try { window.localStorage.removeItem('ebAnimXray'); } catch (e) {}
   var ICO = {
     play: function (z, c) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z" fill="' + c + '"/></svg>'; },
     pause: function (z, c) { return '<svg width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="' + c + '"/><rect x="14" y="5" width="4" height="14" rx="1" fill="' + c + '"/></svg>'; },
@@ -5065,14 +5141,14 @@
   /* מה קורה עכשיו, במילה אחת ובצבע של סוג העבודה */
   function phaseInfo(s, t) {
     var k = kindOf(s), sp = s.an;
-    if (k === 'iso') return ['החזקה', WORK.i[1]];
-    if (k === 'str') return ['מתיחה', WORK.s[1]];
-    if (k === 'rel') return ['שחרור', WORK.r[1]];
-    if (k === 'cyc' || s.cyc) return ['תנועה רציפה', WORK.a[1]];
+    if (k === 'iso') return ['החזקה', PHCOL.i];
+    if (k === 'str') return ['מתיחה', PHCOL.s];
+    if (k === 'rel') return ['שחרור', PHCOL.r];
+    if (k === 'cyc' || s.cyc) return ['תנועה רציפה', PHCOL.a];
     var ph = phase(s, t), moving = s.strong ? !!ph.w : !ph.h;
-    if (!moving) return ['עצירה', WORK.i[1]];
+    if (!moving) return ['עצירה', PHCOL.i];
     var cc = s.conc[ph.i];
-    return [(cc ? (sp ? sp[1] : 'מאמץ') : (sp ? sp[2] : 'חזרה')) + (cc ? ' · מאמץ' : ' · בשליטה'), cc ? WORK.c[1] : WORK.e[1]];
+    return [(cc ? (sp ? sp[1] : 'מאמץ') : (sp ? sp[2] : 'חזרה')) + (cc ? ' · מאמץ' : ' · בשליטה'), cc ? PHCOL.c : PHCOL.e];
   }
   function mmss(ms) { var sec = Math.floor(ms / 1000); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
   function ctlHtml(s) {
@@ -5121,7 +5197,7 @@
         b.style.background = on ? 'rgba(242,140,56,.18)' : 'transparent'; b.style.color = on ? MC : UI.mut;
       });
     }
-    function redraw() { item.dirty = true; var st = draw(item.cv, s, tOf(item, performance.now()), false, item.lite); if (st && item.onState) item.onState(st); item.onCtl(); }
+    function redraw() { item.dirty = true; draw(item.cv, s, tOf(item, performance.now()), false, item.lite); item.onCtl(); }
     item.toggle = function () { item.ctl.paused = !item.ctl.paused; item.ctl.last = performance.now(); paintPlay(); if (!RAF) RAF = requestAnimationFrame(tick); };
     item.step = function (dir) {
       var c = item.ctl, base = Math.floor(c.pos), fr = c.pos - base, i;
@@ -5191,109 +5267,8 @@
   }
   /* זווית לקנבס חי מבחוץ (תצוגה מקדימה, דף התרגיל) */
   function view(cv, v) { var it = LIVE.filter(function (x) { return x.cv === cv; })[0]; if (!it) return false; setView(it, v); return true; }
-  /* ---------- מצב ניתוח אנטומי בחלון התרגיל ----------
-     כפתור מעבר בין הדמיה רגילה לניתוח: שלד מעל גוף שקוף למחצה, קשתות
-     זווית על המפרקים, ובטבלה מתחת — לכל מפרק התנועה, המישור והציר, השרירים
-     והעבודה (קונצנטרית / אקסצנטרית / איזומטרית), מתעדכן לפי שלב התנועה.
-     הבחירה נשמרת במכשיר (אם אפשר) */
-  var XR_KEY = 'ebAnimXray';
-  function xrGet() { try { return window.localStorage.getItem(XR_KEY) === '1'; } catch (e) { return false; } }
-  function xrSet(v) { try { window.localStorage.setItem(XR_KEY, v ? '1' : '0'); } catch (e) {} }
-  function anToggleHtml() {
-    var b = 'flex:1;padding:8px 6px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:700;';
-    return '<div data-antoggle role="tablist" style="display:flex;gap:4px;padding:3px;margin:2px 0 8px;border-radius:999px;background:' + UI.panel + ';border:1px solid ' + UI.line + '">'
-      + '<button role="tab" data-xr="0" style="' + b + '">🎬 הדמיה</button>'
-      + '<button role="tab" data-xr="1" style="' + b + '">🦴 ניתוח אנטומי</button></div>';
-  }
-  var PLANE_HE = { s: ['סגיטלי', 'ציר רוחבי'], f: ['פרונטלי', 'ציר קדמי-אחורי'], t: ['טרנסברסלי', 'ציר אורך'] };
-  var WORK = { c: ['קונצנטרית', '#F28C38'], e: ['אקסצנטרית', '#7FC4FF'], i: ['איזומטרית', '#B9B2A8'], s: ['מתיחה', '#C9A2FF'], a: ['לסירוגין', '#9BE38B'], r: ['שחרור', '#F7D774'] };
-  var KIND_HE = { iso: 'החזקה איזומטרית — אורך השריר קבוע', str: 'מתיחה — השרירים בטבלה נמתחים', cyc: 'תנועה מחזורית — כיווץ ומתיחה לסירוגין', rel: 'שחרור רקמות עם גליל או כדור' };
-  /* התנועה ההפוכה — בשלב האקסצנטרי אותם שרירים עובדים בזמן שהמפרק נע לכיוון ההפוך */
-  var OPPW = [['הרחקה אופקית', 'קירוב אופקי'], ['כפיפה פלנטרית', 'כפיפה גבית'], ['כלפי מעלה', 'כלפי מטה'], ['פשיטה', 'כפיפה'], ['הרחקה', 'קירוב'], ['נסיגה', 'הקדמה'], ['הורדה', 'הרמה'], ['חיצוני', 'פנימי']];
-  var OPPM = {}, OPPRE;
-  OPPW.forEach(function (p) { OPPM[p[0]] = p[1]; OPPM[p[1]] = p[0]; });
-  OPPRE = new RegExp(Object.keys(OPPM).sort(function (a, b) { return b.length - a.length; }).join('|'), 'g');
-  function oppAct(a) { var r = a.replace(OPPRE, function (m) { return OPPM[m]; }); return r === a ? 'חזרה מ' + a : r; }
-  /* טווח התנועה בין התנוחות — רק במפרקים שנמדדים בפועל */
-  function romOf(s) {
-    if (!s.res || !s.an) return {};
-    var out = {}, vals = s.res.map(function (r) { return angles(body(r, s.front), s.front, s.ls, s.as); });
-    ['hip', 'knee', 'ankle', 'elbow', 'shoulder', 'wrist', 'trunk'].forEach(function (k) {
-      var v = vals.map(function (a) { return a[k]; }).filter(function (x) { return x != null; });
-      if (v.length < 2) return;
-      var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
-      if (k === 'shoulder') hi = Math.min(hi, 180);
-      if (hi - lo >= 8 && anOk(k, lo) && anOk(k, hi)) out[k] = [Math.round(lo), Math.round(hi)];
-    });
-    return out;
-  }
-  /* ערך שלילי בזווית עם סימן = פשיטה (מאחורי קו הגו) */
-  function romTxt(r) { function f(v) { return v < 0 ? Math.abs(v) + '° פשיטה' : v + '°'; } return f(r[0]) + ' – ' + f(r[1]); }
-  function anPanel(s, st) {
-    var spec = s.an;
-    if (!spec) return '<div style="font-size:12.5px;color:' + UI.mut + ';margin-top:10px">אין עדיין ניתוח מפורט לתנועה הזו.</div>';
-    var k = spec[0], w = st ? st.w : 'c', rom = s.__rom || (s.__rom = romOf(s));
-    var head, col;
-    if (k === 'dyn') {
-      var nm = w === 'c' ? spec[1] : w === 'e' ? spec[2] : (st && st.name) || 'עצירה';
-      var wk = w === 'c' ? 'c' : w === 'e' ? 'e' : 'i';
-      col = WORK[wk][1];
-      head = '<b style="color:' + col + '">' + esc(nm) + '</b> · עבודה ' + WORK[wk][0];
-    } else {
-      col = WORK[k === 'iso' ? 'i' : k === 'str' ? 's' : k === 'cyc' ? 'a' : 'r'][1];
-      head = '<b style="color:' + col + '">' + esc(KIND_HE[k] || '') + '</b>';
-    }
-    var h = '<div style="margin-top:10px;border:1px solid ' + UI.line + ';border-radius:12px;overflow:hidden">'
-      + '<div style="padding:8px 10px;font-size:13px;background:' + UI.panel + ';border-bottom:1px solid ' + UI.line + ';display:flex;align-items:center;gap:8px">'
-      + '<i style="width:9px;height:9px;border-radius:50%;background:' + col + ';display:inline-block;flex:none"></i><span>' + head + '</span></div>';
-    spec[3].forEach(function (row, i) {
-      var iso = row[4] === 'i', wk, act = row[1];
-      if (k === 'dyn') {
-        if (iso) wk = 'i';
-        else if (!w || w === 'p') { wk = 'i'; act = 'החזקה במקום'; }
-        else { wk = w; if (w === 'e') act = oppAct(row[1]); }
-      } else wk = k === 'iso' ? 'i' : k === 'str' ? 's' : k === 'cyc' ? 'a' : 'r';
-      var pl = PLANE_HE[row[2]] || ['', ''], jk = jkey(row[0]), r = jk && rom[jk] && !iso && (!s.front || frontOk(jk, row)) ? rom[jk] : null;
-      h += '<div style="padding:8px 10px;font-size:12.5px;line-height:1.45' + (i ? ';border-top:1px solid ' + UI.line + '' : '') + '">'
-        + '<div style="display:flex;gap:8px;align-items:baseline">'
-        + '<b style="font-size:13.5px">' + esc(row[0]) + '</b><span>' + esc(act) + '</span>'
-        + (r ? '<span style="color:' + UI.dim + ';font-size:11.5px">טווח ' + romTxt(r) + '</span>' : '')
-        + '<span style="margin-inline-start:auto;font-size:11.5px;font-weight:700;color:' + WORK[wk][1] + ';white-space:nowrap">' + WORK[wk][0] + '</span></div>'
-        + '<div style="color:' + UI.mut + ';font-size:11.5px">' + esc(row[3]) + (pl[0] ? ' · מישור ' + pl[0] + ', ' + pl[1] : '') + '</div></div>';
-    });
-    h += '</div><div style="font-size:11px;color:' + UI.dim + ';margin-top:6px;line-height:1.5">קונצנטרית — השריר מתקצר תחת עומס · אקסצנטרית — מתארך תחת עומס · איזומטרית — אורך קבוע. המספרים על הדמות הם זוויות המפרק ברגע הזה.</div>';
-    return h;
-  }
-  /* הפעלת ניתוח על קנבס חי: שלד וזוויות על הדמות, וטבלה חיה ב-el (אם יש) */
-  function analyzeItem(item, el, on) {
-    var last = '', lastT = 0;
-    item.s.xray = !!on;
-    if (el) el.innerHTML = on ? anPanel(item.s, null) : '';
-    item.onState = on && el ? function (st) {
-      var now = performance.now(), key = st.k + (st.w || '') + (st.name || '');
-      if (key === last || now - lastT < 100) return;
-      last = key; lastT = now; el.innerHTML = anPanel(item.s, st);
-    } : null;
-    var st0 = draw(item.cv, item.s, tOf(item, performance.now()), false, item.lite);
-    if (st0 && item.onState) item.onState(st0);
-  }
-  function analyze(cv, el, on) {
-    var it = LIVE.filter(function (x) { return x.cv === cv; })[0];
-    if (!it) return false; analyzeItem(it, el, on); return true;
-  }
-  function anWire(ov, item) {
-    var tg = ov.querySelector('[data-antoggle]'), pn = ov.querySelector('[data-anpanel]');
-    function paint(on) {
-      tg.querySelectorAll('button').forEach(function (b) {
-        var act = (b.getAttribute('data-xr') === '1') === on;
-        b.setAttribute('aria-selected', act ? 'true' : 'false');
-        b.style.background = act ? MC : 'transparent'; b.style.color = act ? '#1E1E24' : UI.tx;
-      });
-    }
-    function set(on) { xrSet(on); paint(on); analyzeItem(item, pn, on); }
-    tg.addEventListener('click', function (e) { var b = e.target.closest('button[data-xr]'); if (b) set(b.getAttribute('data-xr') === '1'); });
-    set(xrGet());
-  }
+  /* צבע התווית שמעל ההדמיה לפי מה שקורה עכשיו: מאמץ, חזרה בשליטה, החזקה, מתיחה, תנועה רציפה, שחרור */
+  var PHCOL = { c: '#F28C38', e: '#7FC4FF', i: '#B9B2A8', s: '#C9A2FF', a: '#9BE38B', r: '#F7D774' };
   function musLegend(mus) {
     if (!mus.length) return '';
     return '<div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;font-size:12.5px">'
@@ -5641,8 +5616,8 @@
                     open: open, close: close, view: libView, search: search, muscle: muscle, more: more,
                     openLibrary: openLibrary, closeLibrary: closeLibrary, muscles: muscles, MUSCLES: MUS_HE, clipDelete: clipDelete, clipsPublish: clipsPublish, clipsUnpublish: clipsUnpublish, clipsLoad: clipsLoad, clipsSave: clipsSave, clips: clips, blocked: blocked, clipsPurge: clipsPurge, clipsAdd: clipsAdd, libFig: libFig, figure: function (g) { if (FIGS[g]) FIG_DEF = g; return FIG_DEF; },
                     PATTERNS: P, _vframe: function (s, t, v) { return vframe(s, t, v); }, _frame: frame, _build: build, _draw: draw, _tips: function (name) { var c = classify(name); return c ? tipsOf(c, build(c, name), name) : null; }, _rest: restTimes, _near: libNear, note: noteOf,
-                    /* ניתוח תנועתי לבדיקות: הטבלה, איזה מעבר קונצנטרי, איזו רגל/יד נמדדה וטווח התנועה */
+                    /* מנוע התנועה, לבדיקות: סוג התנועה, איזה מעבר הוא המאמץ, ואיזו רגל/יד נמדדה */
                     analysis: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); if (!s || !s.an) return null;
-                      return { kind: s.an[0], conc: s.conc, rows: s.an[3], ls: s.ls, as: s.as, rom: romOf(s), panel: anPanel(s, null) }; },
-                    oppAct: oppAct, analyze: analyze, view: view, VIEWS: VIEWS, views: function (name) { var c = classify(name); return c ? viewsOf(build(c, name)) : []; }, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? s.view0 || nativeView(s) : null; } };
+                      return { kind: s.an[0], conc: s.conc, rows: s.an[3], ls: s.ls, as: s.as }; },
+                    view: view, VIEWS: VIEWS, views: function (name) { var c = classify(name); return c ? viewsOf(build(c, name)) : []; }, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? s.view0 || nativeView(s) : null; } };
 })();

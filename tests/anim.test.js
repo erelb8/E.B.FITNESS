@@ -221,9 +221,9 @@ X.ALL.forEach(x => {
 });
 t('אין קפיצות מפרק', jumps, []);
 
-console.log('=== ניתוח תנועתי ונאמנות התנועה (דצמבר 2026) ===');
-/* כל תרגיל בספרייה מקבל ניתוח: מפרק, תנועה, מישור, שרירים, סוג עבודה */
-t('לכל תרגיל בספרייה יש ניתוח תנועתי', X.ALL.filter(x => !NO_DEMO.test(x.n) && !A.analysis(x.n)).map(x => x.n), []);
+console.log('=== מנוע התנועה ונאמנות התנועה (דצמבר 2026) ===');
+/* לכל תרגיל בספרייה מוגדרים סוג התנועה ושלב המאמץ — מהם נגזרים הקצב, התווית שמעל ההדמיה וזוהר השריר */
+t('לכל תרגיל בספרייה מוגדר סוג התנועה', X.ALL.filter(x => !NO_DEMO.test(x.n) && !A.analysis(x.n)).map(x => x.n), []);
 t('קפיצה לרוחק — בלי הדמיה', A.classify('קפיצה לרוחק'), null);
 /* איזה מעבר קונצנטרי — נמדד מהזוויות בפועל, לא מרשימה ידנית */
 const cf = n => A.analysis(n).conc[0];
@@ -239,8 +239,11 @@ t('כפיפת מרפקים מתחילה בכפיפה', cf('כפיפת מרפקי
 t('כפיפת אמות הפוכה — פשיטה קונצנטרית', cf('כפיפת שורש כף יד הפוכה במוט (כפיפת אמות הפוכה)'), true);
 t('חתירה הפוכה מתחילה במשיכה', cf('חתירה הפוכה (אוסטרלי)'), true);
 t('סופרמן מתחיל בהרמה', cf('סופרמן'), true);
-t('התנועה ההפוכה בשלב האקסצנטרי', [A.oppAct('פשיטה'), A.oppAct('קירוב אופקי'), A.oppAct('כפיפה פלנטרית'), A.oppAct('נסיגה')], ['כפיפה', 'הרחקה אופקית', 'כפיפה גבית', 'הקדמה']);
-t('הטבלה מסבירה את סוג העבודה', /קונצנטרית/.test(A.analysis('סקוואט גבי במוט').panel) && /מישור סגיטלי/.test(A.analysis('סקוואט גבי במוט').panel), true);
+/* 24.12.2026, אראל: "תוריד את המצב האנטומי לגמרי מההדמיות" — אין לשונית ניתוח, אין שלד,
+   אין קשתות זווית ואין טבלת מפרקים. נשארים ההדמיה הרגילה, ההסבר והסרטון */
+{ const src = fs.readFileSync(__dirname + '/../anim.js', 'utf8');
+  t('אין מצב ניתוח אנטומי בקוד', ['ניתוח אנטומי', 'xray', 'skeletonSide', 'anPanel', 'data-antoggle', 'גוניומטר: קו'].filter(k => src.indexOf(k) >= 0), []);
+  t('אין פונקציות ניתוח בממשק', [typeof A.analyze, typeof A.oppAct, 'panel' in A.analysis('סקוואט גבי במוט'), 'rom' in A.analysis('סקוואט גבי במוט')], ['undefined', 'undefined', false, false]); }
 
 const flex = (a, j, c) => { const u = [j[0] - a[0], j[1] - a[1]], v = [c[0] - j[0], c[1] - j[1]];
   return Math.round(Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI); };
@@ -349,6 +352,30 @@ console.log('=== מוטות, ידיות וחבלים (דצמבר 2026) ===');
   ['כפיפת מרפקים במוט W', 'פשיטת מרפק בשכיבה במוט W (צרפתי)', 'כפיפת מרפקים במוט W בסקוט', 'כפיפת מרפקים במוט קצר', 'דדליפט רומני במוט קצר', 'כפיפת מרפקים בכבל עם מוט EZ',
    'פשיטת מרפק בפולי עם מוט EZ', 'פשיטת מרפק בפולי עם ידית V', 'משיכת פולי עליון עם ידית V', 'חתירה בפולי תחתון אחיזה רחבה'].forEach(n => {
     const x = X.ALL.find(y => y.n === n); t('בספרייה עם הדמיה: ' + n, !!(x && A.classify(x.n, x.m, x.e)), true); }); }
+
+console.log('=== הדמויות: כתפיים, גופייה, נעליים (24.12.2026) ===');
+/* אראל: "תשפר את הדמויות שוב". הבדיקות כאן שומרות על מה שתוקן: ציור מלא (לא ממוזער) של שתי
+   הדמויות בכל זווית בלי שגיאה, ושתי מתיחות שבהן הכתפיים עלו במקום לרדת והצוואר נמתח */
+{ const noop = () => {}, calls = {}, mk = () => { const g = new Proxy({}, { get: (o, k) => k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'measureText' ? () => ({ width: 10 })
+      : (o[k] !== undefined ? o[k] : (...a) => { calls[k] = (calls[k] || 0) + 1; if (k === 'ellipse' && (!(a[2] >= 0) || !(a[3] >= 0))) throw new Error('ellipse radius ' + a[2] + ',' + a[3]); if (k === 'arc' && !(a[2] >= 0)) throw new Error('arc radius ' + a[2]); }),
+      set: (o, k, v) => { o[k] = v; return true; } });
+    return { width: 600, height: 600, clientWidth: 300, getContext: () => g }; };
+  const bad = [], seen = {};
+  X.ALL.forEach(x => { const c = A.classify(x.n, x.m, x.e); if (!c) return; const s0 = A._build(c, x.n); const k = c.p + (c.v || '') + (s0.hold || ''); if (seen[k]) return; seen[k] = 1;
+    ['m', 'f'].forEach(g => [null, 'side', 'front', 'back', 'side2'].forEach(v => [0.04, 0.5].forEach(tt => {
+      try { A._draw(mk(), Object.assign({}, s0, { view: v, fig: g }), tt, false, false); } catch (e) { bad.push(x.n + ' / ' + g + ' / ' + v + ': ' + e.message); } }))); });
+  t('ציור מלא של הגבר ושל האישה, בכל תנועה ובכל זווית, בלי שגיאה ובלי רדיוס שלילי', bad.slice(0, 5), []);
+  t('הציור המלא באמת רץ (אלפי צורות)', calls.fill > 5000 && calls.stroke > 2000, true); }
+{ const n = 'מתיחת מקרבים בישיבה רחבה', s = A._build(A.classify(n), n), a = A._frame(s, 0.02), b = A._frame(s, 0.5);
+  t('ישיבה רחבה: בכפיפה קדימה קו הכתפיים והראש יורדים (לא צוואר ארוך)', b.sc[1] > a.sc[1] + 20 && b.head[1] > a.head[1] + 20, true);
+  t('ישיבה רחבה: הידיים מגיעות אל הרצפה', b.wr1[1] > -30, true); }
+{ const n = 'המסור (פילאטיס)', s = A._build(A.classify(n), n), a = A._frame(s, 0.02), b = A._frame(s, 0.3);
+  t('המסור: בהטיה הגו מתקצר ולא מתארך', Math.hypot(b.sc[0] - b.hc[0], b.sc[1] - b.hc[1]) < Math.hypot(a.sc[0] - a.hc[0], a.sc[1] - a.hc[1]), true); }
+/* אורך הצוואר על המסך: המרחק מקו הכתפיים לראש לא גדל באף תנועה שמצוירת מלפנים */
+{ const long = [], seen = {};
+  X.ALL.forEach(x => { const c = A.classify(x.n, x.m, x.e); if (!c) return; const k = c.p + (c.v || ''); if (seen[k]) return; seen[k] = 1; const s = A._build(c, x.n); if (!s.front) return;
+    for (let i = 0; i <= 20; i++) { const b = A._frame(s, i / 20), d = Math.hypot(b.sc[0] - b.hc[0], b.sc[1] - b.hc[1]); if (d > 78 + 16) { long.push(x.n + ' (' + Math.round(d) + ')'); break; } } });
+  t('מלפנים: קו הכתפיים לא מתרחק מהאגן מעבר לאורך הגו (חוץ מהרמת כתפיים)', long, []); }
 
 console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);
