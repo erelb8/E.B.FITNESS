@@ -155,6 +155,13 @@ const TRAINEE_DATA = {
         if (t.program.planMonths !== 6) throw new Error('months not on plan');
         VIEW = 'money'; V.innerHTML = vMoney();
         if (!/מי שילם ב/.test(V.textContent) || !/יוסי בדיקה/.test(V.textContent)) throw new Error('no month card');
+        /* דצמבר 2026: ההכנסות במסך התשלומים סגורות עד שלוחצים, ונסגרות שוב ביציאה מהמסך */
+        if (PAY_INC || V.querySelector('.pay-inc-b') || /הכנסות החודש|סה״כ הכנסות|נגבה /.test(V.textContent)) throw new Error('income shown before the tap');
+        if (!V.querySelector('.pay-inc-h')) throw new Error('no income row');
+        PAY_INC = true; V.innerHTML = vMoney();
+        if (V.querySelectorAll('.pay-inc-b .stat').length !== 4 || !/הכנסות החודש/.test(V.textContent) || !/הכנסות ב־6 חודשים/.test(V.textContent) || !/נגבה /.test(V.textContent)) throw new Error('income did not open');
+        VIEW = 'dash'; window.render(); if (PAY_INC) throw new Error('income stays open after leaving the screen');
+        VIEW = 'money'; V.innerHTML = vMoney();
         if (!unpaidThisMonth().some(o => o.t.id === 'b1')) throw new Error('should be unpaid');
         payToggle('b1');
         const pay = S.payments.find(x => x.traineeId === 'b1' && x.date.slice(0, 7) === mon);
@@ -177,7 +184,11 @@ const TRAINEE_DATA = {
       await tryM('dashPro', () => {
         VIEW = 'dash'; V.innerHTML = vDash();
         if (!/דופק העסק/.test(V.textContent)) throw new Error('no pulse card');
-        if (V.querySelectorAll('.kpi-spark').length !== 4) throw new Error('sparks ' + V.querySelectorAll('.kpi-spark').length);
+        if (V.querySelectorAll('.kpi-spark').length !== 3) throw new Error('sparks ' + V.querySelectorAll('.kpi-spark').length);
+        /* דצמבר 2026: ההכנסות ירדו ממסך הפתיחה — לא במספרים למעלה ולא ב"דופק העסק" */
+        if (V.querySelectorAll('.dkpis > .kpi').length !== 3) throw new Error('kpis ' + V.querySelectorAll('.dkpis > .kpi').length);
+        const top = V.querySelector('.dkpis').textContent + V.querySelector('.pulse').textContent;
+        if (/הכנסות|₪/.test(top)) throw new Error('income on the opening screen: ' + top.match(/.{0,20}(הכנסות|₪).{0,20}/)[0]);
         if (V.querySelectorAll('.pulse-ring').length !== 3) throw new Error('rings');
         const se = dashSeries();
         if (se.wo.length !== 8 || se.inc.length !== 6) throw new Error('series');
@@ -204,6 +215,7 @@ const TRAINEE_DATA = {
           if (!V.querySelector('.dhero .theme-sw svg') || V.querySelectorAll('.dhero .dh-acts .btn').length !== 2) throw new Error('hero');
           const tiles = V.querySelectorAll('.dtiles > .dtile'), small = V.querySelectorAll('.dtiles > .dtile:not(.wide)');
           if (tiles.length < 4 || !tiles[0].classList.contains('wide')) throw new Error('tiles ' + tiles.length);
+          if (/הכנסות|₪/.test(tiles[0].textContent) || !/ביצוע התוכנית/.test(tiles[0].textContent)) throw new Error('wide tile: ' + tiles[0].textContent);
           if (small.length % 2 && !small[small.length - 1].classList.contains('span')) throw new Error('odd tile left alone');
           if (V.querySelector('.dpanel')) throw new Error('panel open by default');
           DASH.tile = 'week'; V.innerHTML = vDash();
