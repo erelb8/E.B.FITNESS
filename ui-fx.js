@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['fx'] = 'v309';
+  (window.EB_MOD = window.EB_MOD || {})['fx'] = 'v310';
 
   var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.getElementById('view') || document.getElementById('wrap');

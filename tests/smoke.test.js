@@ -177,8 +177,16 @@ const TRAINEE_DATA = {
       await tryM('dashPro', () => {
         VIEW = 'dash'; V.innerHTML = vDash();
         if (!/דופק העסק/.test(V.textContent)) throw new Error('no pulse card');
-        if (V.querySelectorAll('.kpi-spark').length !== 4) throw new Error('sparks ' + V.querySelectorAll('.kpi-spark').length);
+        if (V.querySelectorAll('.kpi-spark').length !== 3) throw new Error('sparks ' + V.querySelectorAll('.kpi-spark').length);
         if (V.querySelectorAll('.pulse-ring').length !== 3) throw new Error('rings');
+        /* בלי הכנסות במסך הפתיחה (אראל, דצמבר 2026): לא המשבצת, ולא סכום בטבעת הגבייה.
+           הסכומים נשארים במסך התשלומים */
+        if (/הכנסות החודש/.test(V.textContent)) throw new Error('revenue card on the home screen');
+        if (/₪/.test(V.querySelector('.dkpis').textContent + V.querySelector('.pulse-grid').textContent)) throw new Error('money amount in the home numbers');
+        if (!/שילמו/.test(V.querySelector('.pulse-grid').textContent)) throw new Error('collection ring lost its count');
+        V.innerHTML = vMoney();
+        if (!/הכנסות החודש/.test(V.textContent)) throw new Error('revenue missing from the payments screen');
+        V.innerHTML = vDash();
         const se = dashSeries();
         if (se.wo.length !== 8 || se.inc.length !== 6) throw new Error('series');
         for (const k of ['renew', 'ended', 'risk', 'ck']) { dashList(k); if (!document.querySelector('.mh')) throw new Error('list ' + k); closeModal(); }
@@ -202,10 +210,16 @@ const TRAINEE_DATA = {
           if (EMOJI.test(V.innerHTML)) throw new Error('emoji in phone dashboard: ' + V.innerHTML.match(EMOJI)[0]);
           if (/NaN|undefined/.test(V.innerHTML)) throw new Error('NaN/undefined in phone dashboard html');
           if (!V.querySelector('.dhero .theme-sw svg') || V.querySelectorAll('.dhero .dh-acts .btn').length !== 2) throw new Error('hero');
-          const tiles = V.querySelectorAll('.dtiles > .dtile'), small = V.querySelectorAll('.dtiles > .dtile:not(.wide)');
-          if (tiles.length < 4 || !tiles[0].classList.contains('wide')) throw new Error('tiles ' + tiles.length);
-          if (small.length % 2 && !small[small.length - 1].classList.contains('span')) throw new Error('odd tile left alone');
+          const tiles = V.querySelectorAll('.dtiles > .dtile');
+          if (tiles.length < 4) throw new Error('tiles ' + tiles.length);
+          if (tiles.length % 2 && !tiles[tiles.length - 1].classList.contains('span')) throw new Error('odd tile left alone');
           if (V.querySelector('.dpanel')) throw new Error('panel open by default');
+          /* אריח ההכנסות ירד: על האריחים אין סכום, והאריח הראשון פותח את המספרים ודופק העסק בלי הכנסות */
+          if (/הכנסות|₪/.test(V.querySelector('.dtiles').textContent)) throw new Error('money on the phone tiles');
+          if (!/דופק העסק/.test(tiles[0].textContent)) throw new Error('first tile is not the pulse tile');
+          DASH.tile = 'stats'; V.innerHTML = vDash();
+          if (V.querySelectorAll('.dpanel .kpi').length !== 3 || !V.querySelector('.dpanel .pulse-ring')) throw new Error('pulse tile did not open');
+          if (/הכנסות החודש/.test(V.textContent)) throw new Error('revenue card in the phone pulse panel');
           DASH.tile = 'week'; V.innerHTML = vDash();
           if (!V.querySelector('.dpanel .wk-row') || !V.querySelector('.dtile.on')) throw new Error('week tile did not open');
           DASH.tile = '';

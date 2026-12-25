@@ -19,9 +19,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BAUER POWER">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v309">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v309">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v309">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v310">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v310">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v310">
 <meta name="format-detection" content="telephone=no">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -267,6 +267,10 @@ main{flex:1;min-width:0;padding:22px 24px 90px}
 .page-head .dh-sum.warn::before{width:6px;height:6px;box-shadow:0 0 0 3px rgba(217,96,90,.18);margin-inline-end:7px}
 
 .dkpis{gap:16px;margin-bottom:16px}
+/* שלוש משבצות (ההכנסות עברו למסך התשלומים): שלוש עמודות במחשב ובטאבלט;
+   בטלפון — שתיים בשורה והשלישית נמתחת, כדי שלא יישאר חור לידה */
+.dkpis.k3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:600px){ .dkpis.k3{grid-template-columns:repeat(2,1fr)} .dkpis.k3 > :last-child{grid-column:1/-1} }
 .dash .kpi{padding:16px 16px 0;min-height:140px}
 .kpi .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-bottom:10px}
 .dash .kpi .lbl{order:0;margin:0;font-size:13px;font-weight:500}
@@ -618,8 +622,8 @@ tbody tr:hover{background:var(--panel)}
   .mobnav button.on i{background:var(--or-soft)}
   .modal{max-width:100%}
 }
-/* טלפון: ארבעת המספרים בלוח הבקרה תפסו מסך שלם (אייקון, גרף קטן,
-   ריווח גדול). כאן הם שורה קומפקטית של 2×2 — המספר והשינוי, בלי קישוט */
+/* טלפון: המספרים בלוח הבקרה תפסו מסך שלם (אייקון, גרף קטן, ריווח גדול).
+   כאן הם קומפקטיים — שניים בשורה והשלישי מתחתם; המספר והשינוי, בלי קישוט */
 @media(max-width:600px){
   .dash .card{padding:16px}
   .dash .kpi{padding:12px;min-height:0}
@@ -694,17 +698,6 @@ tbody tr:hover{background:var(--panel)}
 .dtile.span{grid-column:1/-1;min-height:0}
 .dtile.span .dt-mini{height:34px}
 .dtile.span .dt-x{min-height:34px}
-/* האריח הרחב — הכנסות החודש: סכום, פס גבייה, ושישה חודשים בגרף קטן */
-.dtile.wide{grid-column:1/-1;min-height:0;gap:10px;padding:14px}
-.dtile.wide .dt-top{justify-content:flex-start;gap:10px}
-.dtile.wide .dt-t{flex:1;min-width:0}
-.dt-spark{flex:none;width:96px;height:34px;display:block}
-.dt-spark .kpi-spark{width:100%;height:100%;margin:0}
-.dt-big{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-.dt-big .dt-n{font-size:31px}
-.dt-big .dt-s{font-size:12.5px}
-.dtile.wide .dt-bar{flex:none;height:6px}
-.dt-foot{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--dim)}
 /* האריח שנפתח */
 .dpanel{scroll-margin-top:70px;display:flex;flex-direction:column;gap:12px;margin-top:2px}
 .dp-head{display:flex;align-items:center;gap:10px}
@@ -736,15 +729,15 @@ tbody tr:hover{background:var(--panel)}
   .rep-sub{flex-basis:100%;margin-inline-start:106px;min-width:0}
 }
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v309">
-<link rel="stylesheet" href="theme-light.css?v=v309">
-<link rel="stylesheet" href="theme.css?v=v309">
+<link rel="stylesheet" href="ui-fx.css?v=v310">
+<link rel="stylesheet" href="theme-light.css?v=v310">
+<link rel="stylesheet" href="theme.css?v=v310">
 <!-- ערכת הצבע (חום מט / חום ולבן / שחור ולבן) — לפני הציור הראשון, כדי שלא יהבהב -->
-<script src="theme.js?v=v309"></script>
+<script src="theme.js?v=v310"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v309" alt="" width="30" height="30"><span class="brand-word" dir="ltr">BAUER<span class="dot"></span>POWER</span> <small id="brandSub">ניהול מתאמנים</small></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v310" alt="" width="30" height="30"><span class="brand-word" dir="ltr">BAUER<span class="dot"></span>POWER</span> <small id="brandSub">ניהול מתאמנים</small></div>
   <div class="spacer"></div>
   <button class="syncpill s-off" id="syncPill" onclick="go('settings')" title="מצב סנכרון">מקומי בלבד</button>
   <span class="now" id="topDate"></span>
@@ -764,8 +757,8 @@ tbody tr:hover{background:var(--panel)}
 <div id="toast"></div>
 
 <!-- ספריית Supabase מקומית (לא מ-CDN) כדי שהאפליקציה תעבוד גם בלי רשת -->
-<script src="vendor/supabase.js?v=v309"></script>
-<script src="config.js?v=v309"></script>
+<script src="vendor/supabase.js?v=v310"></script>
+<script src="config.js?v=v310"></script>
 
 <script>
 /* =======================================================================
@@ -800,7 +793,7 @@ function age(b){ if(!b) return null; const d=new Date(b), t=new Date(); let a=t.
 
 /* ---------------- אחסון ---------------- */
 const KEY='ebfit_v1';
-const EB_VERSION='v309';   // חייב להתאים ל-VERSION ב-sw.js
+const EB_VERSION='v310';   // חייב להתאים ל-VERSION ב-sw.js
 window.EB_APP_VER=EB_VERSION;   // נשלח בכל שורה — השרת דוחה גרסאות ישנות (sync.js)
 let mem=null, canStore=true;
 function load(){
@@ -2010,7 +2003,8 @@ function lastActivity(x){
    לוח בקרה מתקדם: מגמות, מדדים ודופק העסק
    ---------------------------------------------------------------------
    שורת המספרים העליונה מראה גם לאן הם הולכים: לכל משבצת גרף קטן של
-   8 השבועות האחרונים (בהכנסות — 6 חודשים) וחץ מול התקופה הקודמת.
+   8 השבועות האחרונים וחץ מול התקופה הקודמת. משבצת "הכנסות החודש" ירדה
+   מכאן בדצמבר 2026 (אראל: רק במסך התשלומים) — נשארו שלוש משבצות פעילות.
    מתחתיה שלושה מדדים בטבעת — ביצוע התוכנית, גבייה ומעורבות — ושורת
    סימנים שלוחצים עליהם ומקבלים את השמות: מי מסיים בקרוב, מי בסיכון.
 
@@ -2136,7 +2130,8 @@ function dashPulse(se){
     +'<span class="dch-meta">7 הימים האחרונים · '+HE_MON_FULL[new Date().getMonth()]+'</span></div>'
     +'<div class="pulse-grid">'
     +ring(planned?done/planned*100:0,'ביצוע התוכנית',done+' מתוך '+planned+' אימונים מתוכננים')
-    +ring(me.expect?inMon/me.expect*100:(me.due?me.paid/me.due*100:0),'גבייה',me.expect?moneyTxt(inMon)+' מתוך '+moneyTxt(me.expect):me.paid+' מתוך '+me.due+' שילמו',"go('money')")
+    /* הטבעת נשארת באחוזים ובמספר המשלמים; הסכום עצמו רק במסך התשלומים, שאליו היא מובילה */
+    +ring(me.expect?inMon/me.expect*100:(me.due?me.paid/me.due*100:0),'גבייה',me.paid+' מתוך '+me.due+' שילמו',"go('money')")
     +ring(se.n?se.act[0]/se.n*100:0,'מעורבות',se.act[0]+' מתוך '+se.n+' התאמנו או נשקלו')
     +'</div>'
     +'<div class="pulse-chips">'
@@ -2156,8 +2151,6 @@ function vDash(){
              + S.sessions.filter(s=>s.date>=wkStart&&s.date<=t&&s.status==='done').length;
   const wkWeigh=act.reduce((n,x)=>n+(x.weighins||[]).filter(w=>w&&w.date>=wkStart).length,0);
   const mon=t.slice(0,7);
-  const pays=S.payments.filter(p=>(p.date||'').slice(0,7)===mon);
-  const income=pays.reduce((a,p)=>a+Number(p.amount||0),0);
   const hr=new Date().getHours();
   const hello = hr<5?'לילה טוב':hr<12?'בוקר טוב':hr<17?'צהריים טובים':hr<21?'ערב טוב':'לילה טוב';
   const firstName=esc((S.settings.trainer||'מאמן').split(' ')[0]);
@@ -2166,14 +2159,15 @@ function vDash(){
      אראל: "למה הכל באפליקציה בטלפון ארוך... תעשה בועה שאני לוחץ ונפתח
      כל עמודה בנפרד" (נובמבר 2026). במחשב — שתי עמודות, הכול פרוס. */
   const PHONE=dashPhone();
-  const se=dashSeries(), meK=monthExpect(mon);
+  const se=dashSeries();
 
-  const kpis='<div class="grid g4 dkpis">'
+  /* בלי הכנסות במסך הפתיחה. אראל: "איפה שרשום הכנסות החודש, תמחק את זה
+     מהמסך פתיחה... תשאיר את זה רק איפה של התשלומים" (דצמבר 2026). הסכומים
+     נשארים במסך התשלומים בלבד — כאן שלוש משבצות של פעילות. */
+  const kpis='<div class="grid g4 dkpis k3">'
    + kpi('פעילים השבוע', se.tr[0], 'מתוך '+se.n, ICO.users, se.tr, deltaChip(se.tr[0],se.tr[1],'משבוע שעבר'))
    + kpi('אימונים השבוע', wkDone, '', ICO.check, se.wo, deltaChip(se.wo[0],se.wo[1],'משבוע שעבר'))
    + kpi('שקילות השבוע', wkWeigh, '', ICO.scale, se.wg, deltaChip(se.wg[0],se.wg[1],'משבוע שעבר'))
-   + kpi('הכנסות החודש', money(income), meK.expect?'מתוך '+moneyTxt(meK.expect)+' צפוי':heN(pays.length,'תשלום אחד','תשלומים')+'', ICO.shekel, se.inc,
-         se.inc[1]?'<span class="kpi-delta flat">חודש שעבר '+moneyTxt(se.inc[1])+'</span>':'')
    + '</div>';
   const pulse=dashPulse(se), gfix=genderFixCard(), ck=dashCheckins(), unp=dashUnpaid();
   const np = PHONE ? (()=>{ const o=DASH.npOpen; DASH.npOpen=true; const r=dashNoPlan(); DASH.npOpen=o; return r; })() : dashNoPlan();
@@ -2308,15 +2302,11 @@ function vDash(){
   const evToday=evs.filter(e=>String(e.day).slice(0,10)===t).length;
   const ckAct=S.trainees.filter(x=>x.status==='active'), ckDone=ckAct.filter(x=>ckOf(x,mon)).length, ckBad=ckAct.filter(x=>ckFlag(ckOf(x,mon))).length;
   const next=today.find(s=>s.status==='scheduled')||today[0];
-  /* האריח הרחב: הסכום, כמה ממנו נגבה מתוך הצפוי, וששת החודשים האחרונים */
-  const pctIn=meK.expect?Math.min(1,income/meK.expect):null;
-  const statsTile='<span class="dt-top"><span class="dt-ic">'+ICO.shekel+'</span><span class="dt-t">הכנסות החודש</span><span class="dt-spark">'+sparkSVG(se.inc)+'</span></span>'
-    +'<span class="dt-big"><span class="dt-n">'+money(income)+'</span><span class="dt-s">'+(meK.expect?'מתוך '+money(meK.expect)+' צפוי':heN(pays.length,'תשלום אחד','תשלומים')+'')+'</span></span>'
-    +(pctIn!=null?bar(pctIn):'')
-    +'<span class="dt-foot"><span>'+(pctIn!=null?Math.round(pctIn*100)+'% נגבה':HE_MON_FULL[new Date().getMonth()])+'</span>'
-    +'<span>'+(se.inc[1]?'חודש שעבר '+money(se.inc[1]):(wkDone===1?'אימון אחד השבוע':wkDone+' אימונים השבוע'))+'</span></span>';
+  /* האריח הרחב היה "הכנסות החודש" — הסכום, פס הגבייה וגרף ההכנסות. אראל ביקש
+     להוריד את ההכנסות ממסך הפתיחה (דצמבר 2026), אז הוא נשאר הכניסה למספרים
+     של השבוע ולדופק העסק, בלי אף סכום: כותרת וחץ, כמו "מחשבון" */
   const tiles=[
-    {k:'stats', ic:'shekel', t:'הכנסות החודש', wide:true, raw:statsTile, html:kpis+pulse},
+    {k:'stats', ic:'pulse', t:'דופק העסק', b:'', html:kpis+pulse},
     today.length && {k:'today', ic:'cal', t:'האימונים של היום', b:today.length, html:todayCard,
       x:(next&&next.time?'<span class="dt-s">הבא ב-'+esc(next.time)+'</span>':'')+avs(today.map(s=>tById(s.traineeId)).filter(Boolean))},
     {k:'week',  ic:'flame', t:'פעילים השבוע', b:frac(se.tr[0],se.n), html:week, x:bar(se.n?se.tr[0]/se.n:0)},
@@ -2331,13 +2321,13 @@ function vDash(){
   ].filter(Boolean);
   if(DASH.tile && !tiles.some(x=>x.k===DASH.tile)) DASH.tile='';
   /* מספר אי-זוגי של אריחים קטנים משאיר את האחרון לבד עם חור לצידו — הוא נמתח על השורה */
-  const small=tiles.filter(x=>!x.wide); if(small.length%2) small[small.length-1].span=true;
+  if(tiles.length%2) tiles[tiles.length-1].span=true;
   /* אריח: אייקון ומספר למעלה, כותרת, ושורה חזותית למטה (פס התקדמות,
      ראשי תיבות או עמודות קטנות) — אותו מבנה לכולם */
-  const tileHtml=x=>'<button class="dtile'+(DASH.tile===x.k?' on':'')+(x.warn&&x.b?' warn':'')+(x.wide?' wide':'')+(x.span?' span':'')+'" onclick="dashTile(\''+x.k+'\')">'
-      +(x.raw || ('<span class="dt-top"><span class="dt-ic">'+ICO[x.ic]+'</span>'
+  const tileHtml=x=>'<button class="dtile'+(DASH.tile===x.k?' on':'')+(x.warn&&x.b?' warn':'')+(x.span?' span':'')+'" onclick="dashTile(\''+x.k+'\')">'
+      +'<span class="dt-top"><span class="dt-ic">'+ICO[x.ic]+'</span>'
         +(x.b!==''&&x.b!=null?'<span class="dt-n">'+x.b+'</span>':'<span class="dt-n dt-go">'+ICO.chev+'</span>')+'</span>'
-        +'<span class="dt-t">'+x.t+'</span>'+(x.x?'<span class="dt-x">'+x.x+'</span>':'')))
+        +'<span class="dt-t">'+x.t+'</span>'+(x.x?'<span class="dt-x">'+x.x+'</span>':'')
       +'</button>';
   /* כרטיס פתיחה: תאריך וכפתור הצבע, ברכה, משפט אחד על היום ושתי הפעולות.
      המספרים עצמם על האריחים — לא פעמיים */
@@ -5215,46 +5205,46 @@ if (location.protocol === 'file:') {
 }
 </script>
 
-<script src="health.js?v=v309"></script>
-<script src="privacy.js?v=v309"></script>
-<script src="backup.js?v=v309"></script>
-<script src="reorder.js?v=v309"></script>
-<script src="access.js?v=v309"></script>
-<script src="analysis.js?v=v309"></script>
-<script src="reports.js?v=v309"></script>
-<script src="business.js?v=v309"></script>
-<script src="team.js?v=v309"></script>
-<script src="intake.js?v=v309"></script>
-<script src="files.js?v=v309"></script>
-<script src="builder.js?v=v309"></script>
-<script src="import-program.js?v=v309"></script>
-<script src="program-templates.js?v=v309"></script>
-<script src="workout-log.js?v=v309"></script>
-<script src="tracking.js?v=v309"></script>
-<script src="metrics.js?v=v309"></script>
-<script src="targets.js?v=v309"></script>
-<script src="weight-plan.js?v=v309"></script>
-<script src="find.js?v=v309"></script>
-<script src="meal-library.js?v=v309"></script>
+<script src="health.js?v=v310"></script>
+<script src="privacy.js?v=v310"></script>
+<script src="backup.js?v=v310"></script>
+<script src="reorder.js?v=v310"></script>
+<script src="access.js?v=v310"></script>
+<script src="analysis.js?v=v310"></script>
+<script src="reports.js?v=v310"></script>
+<script src="business.js?v=v310"></script>
+<script src="team.js?v=v310"></script>
+<script src="intake.js?v=v310"></script>
+<script src="files.js?v=v310"></script>
+<script src="builder.js?v=v310"></script>
+<script src="import-program.js?v=v310"></script>
+<script src="program-templates.js?v=v310"></script>
+<script src="workout-log.js?v=v310"></script>
+<script src="tracking.js?v=v310"></script>
+<script src="metrics.js?v=v310"></script>
+<script src="targets.js?v=v310"></script>
+<script src="weight-plan.js?v=v310"></script>
+<script src="find.js?v=v310"></script>
+<script src="meal-library.js?v=v310"></script>
 <!-- חלקים של המאמן בלבד (תאילנדי, פירות). לא נטען ב-t.html בכוונה. -->
-<script src="meal-extra.js?v=v309"></script>
-<script src="progress-chart.js?v=v309"></script>
-<script src="notes.js?v=v309"></script>
-<script src="notes-ui.js?v=v309"></script>
-<script src="guides.js?v=v309"></script>
-<script src="library-ui.js?v=v309"></script>
-<script src="menu-auto.js?v=v309"></script>
-<script src="period-card.js?v=v309"></script>
-<script src="ui-fx.js?v=v309"></script>
-<script src="export-plan.js?v=v309"></script>
-<script src="cardio.js?v=v309"></script>
-<script src="cardio-ui.js?v=v309"></script>
-<script src="exercise-library.js?v=v309"></script>
-<script src="exercise-ui.js?v=v309"></script>
-<script src="video.js?v=v309"></script>
-<script src="anim.js?v=v309"></script>
-<script src="meals.js?v=v309"></script>
-<script src="sync.js?v=v309"></script>
+<script src="meal-extra.js?v=v310"></script>
+<script src="progress-chart.js?v=v310"></script>
+<script src="notes.js?v=v310"></script>
+<script src="notes-ui.js?v=v310"></script>
+<script src="guides.js?v=v310"></script>
+<script src="library-ui.js?v=v310"></script>
+<script src="menu-auto.js?v=v310"></script>
+<script src="period-card.js?v=v310"></script>
+<script src="ui-fx.js?v=v310"></script>
+<script src="export-plan.js?v=v310"></script>
+<script src="cardio.js?v=v310"></script>
+<script src="cardio-ui.js?v=v310"></script>
+<script src="exercise-library.js?v=v310"></script>
+<script src="exercise-ui.js?v=v310"></script>
+<script src="video.js?v=v310"></script>
+<script src="anim.js?v=v310"></script>
+<script src="meals.js?v=v310"></script>
+<script src="sync.js?v=v310"></script>
 <script>
 /* =================== חיבור הסנכרון לאפליקציה =================== */
 
