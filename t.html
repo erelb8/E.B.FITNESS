@@ -1299,6 +1299,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       if (!data || !data.length) {
         try {
           if (CACHE) localStorage.removeItem(CACHE);
+          localStorage.removeItem('eb_food_draft');
           if (localStorage.getItem('ebfit_t_token') === TOKEN) localStorage.removeItem('ebfit_t_token');
         } catch (e) {}
         DATA = null;
@@ -1488,6 +1489,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     try {
       localStorage.removeItem('ebfit_t_token');
       if (CACHE) localStorage.removeItem(CACHE);
+      localStorage.removeItem('eb_food_draft');
     } catch (e) {}
     if (REFRESH_TIMER) { clearInterval(REFRESH_TIMER); REFRESH_TIMER = null; }
     TOKEN = ''; DATA = null;

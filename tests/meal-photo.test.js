@@ -92,8 +92,8 @@ const mp = p => p.locator('[data-mp]'), today = p => p.evaluate(() => { const k 
       t('חצי מהאורז — הסכום יורד והמקלדת נשארת', /428 קק״ל/.test(await tot()) && await g.evaluate(e => e === document.activeElement), await tot());
       await p.click('[aria-label^="להוריד סלט"]');
       t('הורדת פריט', /378 קק״ל/.test(await tot()), await tot());
-      await p.fill('[placeholder^="למשל"]', 'כף שמן זית'); await p.click('text=חישוב מחדש');
-      await p.waitForFunction(() => /כף שמן/.test((document.querySelector('[placeholder^="למשל"]') || {}).value || ''));
+      await p.fill('[data-mp] [placeholder^="למשל"]', 'כף שמן זית'); await p.click('text=חישוב מחדש');
+      await p.waitForFunction(() => /כף שמן/.test((document.querySelector('[data-mp] [placeholder^="למשל"]') || {}).value || ''));
       t('חישוב מחדש שולח את ההערה ואת התיקונים', calls.length === 2 && calls[1].hint === 'כף שמן זית' && calls[1].image === calls[0].image && calls[1].known.length === 2 && calls[1].known[0].grams === 100 && calls[1].removed.join() === 'סלט ירקות', calls[1] && [calls[1].known, calls[1].removed]);
       t('הגרמים שתוקנו נשארים ומה שהורד לא חוזר', /378 קק״ל/.test(await tot()) && !/סלט ירקות/.test(await mp(p).innerHTML()), await tot());
       me.fn = () => 'cut'; await p.click('text=חישוב מחדש'); await p.waitForSelector('[data-mp] [role=alert]');
