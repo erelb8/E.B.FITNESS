@@ -20,6 +20,8 @@ function t(name, got, want) {
   if (!ok) console.log('FAIL  ' + name + '\n      got=' + JSON.stringify(got) + '  want=' + JSON.stringify(want));
 }
 const p = n => (A.classify(n) || {}).p || null;
+/* זרועות בתלת־ממד נושאות גם z — מודדים את האורך האמיתי ולא את ההיטל על המסך */
+const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] || 0) - (b[2] || 0));
 
 console.log('=== כל הספרייה מכוסה ===');
 /* בלי הדמיה בכוונה (אראל, דצמבר 2026): קפיצה לרוחק צוירה כקפיצה למעלה */
@@ -89,7 +91,7 @@ t('סופרמן — הכתף לא מתחת לרצפה', [0, 0.25, 0.5, 0.75].eve
 t('פייס פול — המרפק לא מעל הראש', [...Array(40).keys()].map(i => i / 40).every(x => { const b = fr('פייס פול בכבל', x); return b.elb1[1] > b.head[1] - 15; }), true);  // 15 — רדיוס הראש: לא מעל קודקוד הראש
 /* מתיחות: היד מגיעה לרגל */
 const hq = fr('מתיחת ארבע ראשי בעמידה', 0.5);
-t('מתיחת ארבע ראשי — היד אוחזת בכף הרגל', Math.hypot(hq.wr2[0] - hq.ank2[0], hq.wr2[1] - hq.ank2[1]) < 10, true);
+t('מתיחת ארבע ראשי — היד אוחזת בכף הרגל', Math.hypot(hq.wr1[0] - hq.ank1[0], hq.wr1[1] - hq.ank1[1]) < 10, true);  // הרגל הנמתחת היא הקרובה לצופה
 
 console.log('=== שמות שהוקלדו ביד בתוכניות אמיתיות ===');
 t('כפיפות ברך (ך סופית)', p('כפיפות ברך במכונה'), 'legcurl');
@@ -184,6 +186,60 @@ console.log('=== רגליים, קפיצות, עכוז ואירובי — תרג�
   t('סווינג: בתחתית הקטלבל מאחורי הברכיים, בין הרגליים', ['סווינג רוסי בקטלבל', 'סווינג אמריקאי בקטלבל', 'סווינג יד אחת בקטלבל', 'סווינג קטלבל יד מחליפה'].every(n => { const b = at(n, 0); return b.wr1[0] < b.knee1[0] - 25 && b.wr1[1] < b.knee1[1]; }), true);
   t('דדליפט קטלבל מתחיל מהרצפה', ['דדליפט קטלבל', 'דדליפט סומו בקטלבל', 'דדליפט סומו במשקולת'].every(n => at(n, 0).wr1[1] > -32), true);
   t('ריצת שאטל: יד נוגעת בקו בכל סיבוב', [[0.2, 0.5], [0.7, 1]].every(([a, b]) => Q.some(q => q > a && q < b && at('ריצת שאטל', q).wr1[1] > -8)), true); }
+console.log('=== ניידות, מתיחות, שחרור וגלישה: לכל תרגיל התנועה שלו (30.12.2026) ===');
+/* 41 תרגילים בספרייה ועוד 9 שאראל צילם קיבלו בדיוק אותה הדמיה כמו תרגיל אחר: לוחם 2,
+   ספליט וחצי ספליט כלאנג׳ נמוך, צפרדע כתנוחת הילד, שורש כף יד כחתול-פרה, ברצל כפתיחת ספר */
+[['לוחם 2', 'stretchhip:warrior'], ['ספליט קדמי', 'stretchhip:split'], ['מתיחת ירך בכריעה חצי ספליט', 'stretchhip:halfsplit'],
+ ['מעבר מלאנג׳ להמסטרינג עם הושטת ידיים', 'stretchhip:flow'], ['מתיחת כופפי ירך בלאנג׳ נמוך', 'stretchhip'], ['פתיחת ירך בכריעה על ברך', 'stretchhip'],
+ ['מתיחת צפרדע', 'childpose:frog'], ['תנוחת הילד', 'childpose'], ['מוביליות שורש כף יד על הרצפה', 'catcow:wrist'], ['חתול-פרה', 'catcow'],
+ ['סיבוב שכמות מבוקר (CAR)', 'circles:scap'], ['סיבוב כתף מבוקר (CAR)', 'circles'], ['סיבוב כתפיים עם מקל', 'dislocate:stick'], ['הילו בקטלבל (halo)', 'halo'],
+ ['90-90 סיבובי אגן', 'hip9090'], ['מגבי שמשה לירכיים', 'hip9090'], ['קופסה נשימתית 90-90', 'hip9090:breath'], ['הרמת רגל אחורית ב-90-90', 'hip9090:rear'], ['90-90 עם סיבוב גוף', 'hip9090:rot'],
+ ['סיבוב ירך בעמידה', 'hipcar'], ['ברך-מרפק בעמידה (חימום)', 'hipcar:elbow'], ['צעידת ירך מעל משוכות', 'hipcar:hurdle'],
+ ['פתיחת ספר', 'openbook'], ['סיבוב חזה בשכיבה על הצד', 'openbook'], ['פיתול עמוד שדרה בשכיבה', 'openbook:twist'], ['ברצל', 'openbook:brettzel'],
+ ['מתיחת צוואר צידית', 'neck'], ['מתיחת צוואר קדימה', 'neck:fwd'], ['סיבוב צוואר מבוקר (CAR)', 'neck:car'], ['מתיחת טרפז עליון', 'neck:trap'],
+ ['מתיחת שוק על קיר', 'wallcalf'], ['מתיחת סוליאוס', 'wallcalf:soleus'], ['מתיחת שוקיים בכריעה', 'wallcalf:squat'], ['מתיחת שוק על לבנה', 'wallcalf:brick'],
+ ['סיבוב חזה בכריעה', 'tkneel'], ['השחלת מחט', 'tkneel:needle'], ['מתיחת רחב גבי בכריעה (ידיים על ספסל)', 'latstretch:kneel'],
+ ['מתיחת חזה בפתח דלת', 'doorchest'], ['מתיחת חזה על קיר', 'doorchest:wall'], ['מתיחת חזה על הכדור', 'doorchest:ball'], ['גלגול כדור לחזה', 'doorchest:roll'],
+ ['מתיחת כתף צולבת', 'fcrossarm'], ['מתיחת כתף אחורית על הקיר', 'fcrossarm:wall'], ['מתיחת אמות', 'forearm'], ['מתיחת יד קדמית על קיר', 'forearm:wall'],
+ ['מתיחת עכוז בשכיבה (ספרה 4)', 'figure4'], ['מתיחת פיריפורמיס בישיבה', 'figure4:seated'], ['מתיחת פרפר', 'fbutterfly'], ['מתיחת אגן בישיבה מוצלבת', 'fbutterfly:cross'],
+ ['מתיחת ארבע ראשי עם גומייה', 'stretchquad:band'], ['מתיחת תאומים עם גומייה בישיבה', 'seatedham:band'], ['החלקת עצב הסיאטיקה', 'seatedham:floss'],
+ ['מתיחת שרשרת אחורית בעמידה', 'stephams:fold'], ['התקפלות בעמידה עם אצבעות על לבנה', 'stephams:brick'], ['פרונציה וסופינציה עם פטיש', 'wristcar:hammer'],
+ ['מתיחת רצועת ה-IT', 'itstretch'], ['מתיחת מותניים בעמידה', 'fsidebend'], ['שילוב אצבעות והושטה קדימה', 'stretchup:reach'], ['שילוב אצבעות והושטה קדימה ולמעלה', 'stretchup:reachup'],
+ ['גלגול גליל לגב עליון', 'rollback'], ['פשיטת חזה על גליל', 'rollback:ext'], ['גלגול גליל לרחב גבי', 'rollback:lat'], ['גלגול גליל לארבע ראשי', 'rollquad'], ['גלגול גליל ל-IT', 'rollquad:it'], ['גלגול גליל למקרבים', 'rollquad:add'],
+ ['פופ-אפ מתפרץ', 'popup'], ['פופ-אפ עם מחיאת כף', 'popup:clap'], ['ברפי פופ-אפ', 'popup:burpee'], ['פופ-אפ על כדור פיזיו', 'popup:ball'],
+ ['עמידה על רגל אחת עם ידיים מאחורי הגב', 'onelegstand'], ['סקוואט עמוק לכריעה על הברכיים וחזרה', 'squatkneel'], ['קפיצה מהברכיים לסקוואט', 'kneeljump']].forEach(([n, w]) => {
+  t(n, pv(n), w); t(n + ' — יש הסבר, שריר וטעויות', !!(A.note(n) && A.muscles(n).length && A._tips(n).m.length), true); });
+/* כל גרסה בשמה: גפה מצוירת לא ארוכה מהאמיתית, אף מפרק לא מתחת לרצפה, ובלי קפיצות */
+{ const bad = [], fam = 'circles halo dislocate hipcar hip9090 quadhip neck openbook tkneel catcow childpose pigeon inchworm legswing stretchham stretchquad stretchhip stretchup seatedham stephams wallcalf figure4 fbutterfly fcrossarm forearm latstretch doorchest ohtri rollback rollquad rollglute rollcalf rollfoot popup itstretch onelegstand squatkneel kneeljump'.split(' ');
+  fam.forEach(k => [null].concat(Object.keys(A.PATTERNS[k].hev || {})).forEach(v => { const s = A._build({ p: k, v: v, e: 'bw' }); let prev = null;
+    for (let i = 0; i <= 400; i++) { const b = A._frame(s, i / 400), id = k + ':' + v + ' ';
+      [['hip', 'knee1', 64], ['knee1', 'ank1', 62], ['hip2', 'knee2', 64], ['knee2', 'ank2', 62], ['sh', 'elb1', 46], ['elb1', 'wr1', 42], ['sh2', 'elb2', 46], ['elb2', 'wr2', 42]].forEach(([a, c, l]) => { if (!(d(b[a], b[c]) < l + 0.5)) bad.push(id + a + '-' + c); });
+      ['hip', 'knee1', 'knee2', 'ank1', 'ank2', 'elb1', 'elb2', 'wr1', 'wr2'].forEach(j => { if (b[j][1] > 9) bad.push(id + j + ' מתחת לרצפה'); if (prev && d(b[j], prev[j]) > 14) bad.push(id + j + ' קפץ'); });
+      prev = b; } }));
+  t('ניידות ומתיחות, כל גרסה: גפיים לא נמתחות, לא נכנסות לרצפה ולא קופצות', [...new Set(bad)], []); }
+/* התנוחה עצמה */
+{ const kn = (b, i) => { const h = i === 1 ? b.hip : b.hip2, k = b['knee' + i], a = b['ank' + i], u = [h[0] - k[0], h[1] - k[1]], v = [a[0] - k[0], a[1] - k[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)))) * 180 / Math.PI; };
+  let b = fr('לוחם 2', 0.5); t('לוחם 2: רגל אחת כפופה, השנייה ישרה והזרועות פרושות', kn(b, 1) < 130 && kn(b, 2) > 165 && Math.abs(b.wr1[1] - b.sh[1]) < 6 && Math.abs(b.wr2[1] - b.sh2[1]) < 6, true);
+  b = fr('ספליט קדמי', 0.5); t('ספליט: שתי הרגליים ישרות והאגן קרוב לרצפה', kn(b, 1) > 160 && kn(b, 2) > 160 && b.hip[1] > -30, true);
+  b = fr('מתיחת ירך בכריעה חצי ספליט', 0.5); t('חצי ספליט: הרגל הקדמית ישרה והאגן מעל הברך האחורית', kn(b, 1) > 165 && Math.abs(b.hip2[0] - b.knee2[0]) < 14, true);
+  b = fr('מתיחת שוק על קיר', 0.5); const so = fr('מתיחת סוליאוס', 0.5); t('שוק על קיר בברך ישרה, סוליאוס בברך כפופה', kn(b, 1) > 165 && kn(so, 1) < 155, true);
+  t('קרסול יציב: בכל מתיחות השוק העקב לא זז', ['מתיחת שוק על קיר', 'מתיחת סוליאוס', 'מתיחת שוקיים בכריעה', 'מתיחת שוק על לבנה'].filter(n => d(fr(n, 0.02).ank1, fr(n, 0.5).ank1) > 1.5), []);
+  const pr = fr('פופ-אפ מתפרץ', 0), st = fr('פופ-אפ מתפרץ', 0.55); t('פופ-אפ: מתחיל על הבטן (החזה לרצפה) ונגמר בעמידת גלישה', pr.sh[1] > -26 && pr.sh[0] > pr.hip[0] && st.sh[1] < -150 && st.ank2[0] - st.ank1[0] > 60, true);
+  t('פופ-אפ: שתי הרגליים נוחתות יחד', (() => { let l1 = 0, l2 = 0; for (let i = 60; i < 220; i++) { const q = fr('פופ-אפ מתפרץ', i / 400); if (q.ank1[1] < -6) l1 = i; if (q.ank2[1] < -6) l2 = i; } return Math.abs(l1 - l2) <= 6; })(), true);
+  const cl = fr('פופ-אפ עם מחיאת כף', 0.32); t('מחיאת כף: הכפות נפגשות מול החזה כשהרגליים עוד באוויר', d(cl.wr1, cl.wr2) < 8 && cl.wr1[1] < -80 && cl.ank1[1] < -15 && cl.ank2[1] < -15, true);
+  /* ביקורת 30.12.2026 — פגמים שנמצאו בעין אחרי שהבדיקות עברו */
+  const all = (n, f) => { for (let i = 0; i <= 200; i++) if (!f(fr(n, i / 200), i / 200)) return i / 200; return true; };
+  t('היד התומכת נשארת על הרצפה בסיבוב חזה בכריעה ובהשחלת מחט', ['סיבוב חזה בכריעה', 'השחלת מחט'].map(n => all(n, q => q.wr2[1] > -12)), [true, true]);
+  t('פופ-אפ: אף ברך לא נוגעת בגלשן בדרך לעמידה', ['פופ-אפ מתפרץ', 'פופ-אפ עם מחיאת כף'].map(n => all(n, (q, u) => u < 0.17 || u > 0.78 || (q.knee1[1] < -14 && q.knee2[1] < -14))), [true, true]);
+  const el = b => { const u = [b.sh[0] - b.elb1[0], b.sh[1] - b.elb1[1]], v = [b.wr1[0] - b.elb1[0], b.wr1[1] - b.elb1[1]]; return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)))) * 180 / Math.PI; };
+  t('רחב גבי על קיר: הזרועות ישרות והכפות לא זזות על הקיר', all('מתיחת רחב גבי על קיר', q => el(q) > 145 && d(q.wr1, fr('מתיחת רחב גבי על קיר', 0).wr1) < 5), true);
+  t('חתול-פרה: הזרועות ישרות כל הזמן', all('חתול-פרה', q => el(q) > 160), true);
+  const mid = q => q.bow[1] - (q.sh[1] + q.hip[1]) / 2;
+  t('חתול-פרה: הגב מתעגל אל התקרה ואז שוקע', mid(fr('חתול-פרה', 0)) < -12 && mid(fr('חתול-פרה', 0.5)) > 7, true);
+  const r0 = fr('הרמת רגל אחורית ב-90-90', 0), r1 = fr('הרמת רגל אחורית ב-90-90', 0.5); t('90-90 אחורית: כף הרגל עולה והברך נשארת על הרצפה', r0.ank1[1] - r1.ank1[1] > 20 && d(r0.knee1, r1.knee1) < 5 && r1.knee1[1] > -8, true);
+  b = fr('לאנג׳ ספיידרמן', 0.5); t('ספיידרמן: הרגל האחורית ישרה, הידיים לפני כף הרגל הקדמית', kn(b, 2) > 160 && b.wr1[0] - b.ank1[0] > 30 && b.toe2[1] < 4, true);
+  b = fr('מתיחת ארבע ראשי בשכיבה על הצד', 0.5); t('ארבע ראשי על הצד: הירך בקו הגוף והיד אוחזת בכף הרגל', Math.abs(b.knee1[1] - b.hip[1]) < 8 && d(b.wr1, b.ank1) < 10, true);
+  t('ברך שעל הרצפה לא שוקעת לתוכה, גם באמצע התנועה', ['מתיחת כופפי ירך בלאנג׳ נמוך', 'מתיחת ארבע ראשי עם גומייה', 'פתיחת ספר', 'קפיצה מהברכיים לסקוואט', 'לאנג׳ ספיידרמן', 'מתיחת ירך בכריעה חצי ספליט', 'תנוחת הילד'].filter(n => all(n, q => q.knee1[1] < 2.5 && q.knee2[1] < 2.5) !== true), []); }
 
 console.log('=== שרירים עובדים ===');
 const mus = n => A.muscles(n);
@@ -197,23 +253,21 @@ t('לכל תרגיל (חוץ מגליל) יש שריר', noMus, []);
 
 console.log('=== אורכי גפיים קבועים, אין NaN ===');
 const L = { thigh: 64, shin: 62, uarm: 46, farm: 42 };
-/* זרועות בתלת־ממד נושאות גם z — מודדים את האורך האמיתי ולא את ההיטל על המסך */
-const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] || 0) - (b[2] || 0));
 let worst = { err: 0 }, nan = [];
 const eqs = ['bw', 'bar', 'db', 'kb', 'cable', 'band', 'machine', 'smith', 'trx', 'ball', 'water', 'other'];
 Object.keys(A.PATTERNS).forEach(k => {
   eqs.forEach(e => {
     let s; try { s = A._build({ p: k, e: e }); } catch (er) { nan.push(k + '/' + e + ': ' + er.message); return; }
-    /* th / ah — קיצור פרספקטיבה במבט מלפנים (ירך או זרוע שמכוונות
-       אל המצלמה). שם האורך המצויר קצר בכוונה. */
-    const shortLeg = s.res.some(r => r.th < 1 || r.tl < 1), shortArm = s.res.some(r => r.ah < 1 || r.fs < 1 || r.au2 < 1 || r.fs2 < 1);
+    /* th / tl / th2 / ss / ah — קיצור פרספקטיבה (ירך, שוק או זרוע שמכוונות
+       אל המצלמה). שם האורך המצויר קצר בכוונה — אבל לעולם לא ארוך מהאמיתי. */
+    const shortLeg = s.res.some(r => r.th < 1 || r.tl < 1 || r.th2 < 1), shortShin = s.res.some(r => r.ss1 < 1 || r.ss2 < 1), shortArm = s.res.some(r => r.ah < 1 || r.fs < 1 || r.au2 < 1 || r.fs2 < 1 || r.au1 < 1 || r.fs1 < 1);
     for (let i = 0; i < 20; i++) {
       const b = A._frame(s, i / 20);
       if (Object.keys(b).some(j => !isFinite(b[j][0]) || !isFinite(b[j][1]))) { nan.push(k + '/' + e); break; }
       [['hip', 'knee1', 'thigh'], ['knee1', 'ank1', 'shin'], ['hip2', 'knee2', 'thigh'], ['knee2', 'ank2', 'shin'],
        ['sh', 'elb1', 'uarm'], ['elb1', 'wr1', 'farm'], ['sh2', 'elb2', 'uarm'], ['elb2', 'wr2', 'farm']].forEach(([a, c, l]) => {
-        if ((shortLeg && l === 'thigh') || (shortArm && (l === 'uarm' || l === 'farm'))) return;
-        const err = Math.abs(d(b[a], b[c]) - L[l]);
+        const sh = (shortLeg && l === 'thigh') || (shortShin && l === 'shin') || (shortArm && (l === 'uarm' || l === 'farm'));
+        const err = sh ? Math.max(0, d(b[a], b[c]) - L[l]) : Math.abs(d(b[a], b[c]) - L[l]);
         if (err > worst.err) worst = { err: err, at: k + '/' + e + ' ' + a + '-' + c };
       });
     }
@@ -293,7 +347,7 @@ console.log('=== דחיפה, זרועות ואגרוף — לכל תרגיל ה�
  ['פטישים לכשל', 'curl:hammer'], ['פטישים-דאמבלים', 'curl:hammer']]
   .forEach(([n, w]) => t(n, pv(n), w));
 /* מה שלא אמור היה להשתנות */
-[['שכיבות סמיכה בקצב איטי', 'pushup'], ['פרפר בכבלים בגובה חזה', 'fly'], ['לחיצת חזה במשקולות', 'press'], ['כפיפת מרפקים במשקולות', 'curl'], ['סיבוב חיצוני בכבל', 'fextrot'], ['חתירה במשקולות', 'row'], ['מתח אחיזה צרה', 'pullup:side'], ['סיבוב לנדמיין', 'woodchop'], ['הרחקת רגל לאחור', 'sidelying']]
+[['שכיבות סמיכה בקצב איטי', 'pushup'], ['פרפר בכבלים בגובה חזה', 'fly'], ['לחיצת חזה במשקולות', 'press'], ['כפיפת מרפקים במשקולות', 'curl'], ['סיבוב חיצוני בכבל', 'fextrot'], ['חתירה במשקולות', 'row'], ['מתח אחיזה צרה', 'pullup:side'], ['הרחקת רגל לאחור', 'sidelying']]
   .forEach(([n, w]) => t(n + ' — בלי שינוי', pv(n), w));
 { const B = n => A._build(A.classify(n), n), at = (n, u) => A._frame(B(n), u);
   /* סיבוב פנימי: מתחילים מבחוץ ומסיימים לפני הבטן; חיצוני — הפוך. קודם שניהם היו אותה תנועה */
@@ -362,8 +416,9 @@ t('פלאנק גבוה — על ידיים ישרות', A.classify('פלאנק �
 { const s = A._build(A.classify('סיבובי ירך על ארבע')); let worst = 0;
   for (let i = 0; i <= 200; i++) { const b = A._frame(s, i / 200), sc = [(b.sh[0] + b.sh2[0]) / 2, (b.sh[1] + b.sh2[1]) / 2], hc = [(b.hip[0] + b.hip2[0]) / 2, (b.hip[1] + b.hip2[1]) / 2];
     /* כפיפת ירך = הזווית בין "הגו כלפי מטה" (מהכתף לאגן) לבין הירך */
-    const u = [hc[0] - sc[0], hc[1] - sc[1]], v = [b.knee2[0] - b.hip2[0], b.knee2[1] - b.hip2[1]];
-    worst = Math.max(worst, Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI); }
+    const u = [hc[0] - sc[0], hc[1] - sc[1]];
+    [[b.knee1, b.hip], [b.knee2, b.hip2]].forEach(([kn, hp]) => { const v = [kn[0] - hp[0], kn[1] - hp[1]];
+      worst = Math.max(worst, Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI); }); }
   t('סיבובי ירך על ארבע: כפיפת ירך לא מעבר ל-140°', worst <= 140, true); }
 
 t('סיבוב חזה בישיבה עם מקל — בישיבה, לא מתיחה בעמידה', A.classify('סיבוב חזה בישיבה עם מקל', 'mob', 'other').p, 'trotseat');
@@ -487,9 +542,9 @@ console.log('=== גב, בטן, ליבה והרמות אולימפיות — כל
  ['הרמת אגן הפוכה', 'legraise:hiplift'], ['כפיפות בטן הפוכות', 'legraise:rev'], ['בטן לאגרוף — סקיסורס', 'legraise:scissor'], ['בעיטות רפרוף', 'legraise:flutter'], ['דגל דרקון', 'legraise:dflag'], ['פמוט (candlestick)', 'legraise:candle'],
  ['וודצ׳ופר בכבל', 'woodchop'], ['וודצ׳ופר בכבל מלמטה למעלה', 'woodchop:up'], ['סיבוב לנדמיין', 'woodchop:lmine'], ['הדף גומייה סיבובי מתפרץ', 'woodchop:rotpress'], ['סיבוב מתפרץ ברצועות', 'woodchop:trx'],
  ['פאלוף פרס בכבל בכריעה', 'pallof:kneel'], ['דחיפת מים קדימה', 'pallof:water'], ['דד באג עם משקולת', 'deadbug:wt'], ['שחיינים בשכיבה על הבטן', 'superman:swimmers'], ['סופרמן', 'superman'], ['טיזר', 'vup:teaser'], ['העברת כדור בין ידיים לרגליים', 'vup:pass'],
- ['פלאנק צידי', 'fsideplank'], ['הרמת אגן צידית', 'fsideplank:dip'], ['פלאנק צידי עם ברך מורמת', 'fsideplank:knee'], ['מתיחת רצועת ה-IT', 'fsidebend:it'],
+ ['פלאנק צידי', 'fsideplank'], ['הרמת אגן צידית', 'fsideplank:dip'], ['פלאנק צידי עם ברך מורמת', 'fsideplank:knee'], ['מתיחת רצועת ה-IT', 'itstretch'],
  ['ברפי', 'burpee'], ['דוויל פרס במשקולות (Devil press)', 'burpee:devil'], ['מן-מייקר במשקולות', 'burpee:mm'], ['ברפי עם קפיצה לקופסה', 'burpee:box'], ['ברפי מעל המוט', 'burpee:bar'], ['קימה מהרצפה לעמידה', 'getup:floor'], ['טורקיש גט-אפ בקטלבל', 'getup'],
- ['ת׳רסטר במוט', 'thruster'], ['וול בול', 'thruster:wall'], ['סקוואט גובלט במשקולת עם לחיצה', 'thruster:goblet'], ['סקוואט גובלט במשקולת', 'squat'],
+ ['ת׳רסטר במוט', 'thruster'], ['וול בול', 'thruster:wall'], ['סקוואט גובלט במשקולת עם לחיצה', 'thruster:goblet'], ['סקוואט גובלט במשקולת', 'squat:goblet'],
  ['קלין במוט', 'clean'], ['פאוור קלין', 'clean:power'], ['האנג קלין במוט', 'clean:hang'], ['ג׳אמפ שראג', 'clean:jshrug'], ['היי פול במוט מהתלייה', 'clean:hpull'], ['קטלבל קלין', 'clean:kb'], ['קלין קטלבל כפול', 'clean:kb2'],
  ['קטלבל קומפלקס (סווינג-קלין-פרס)', 'clean:complex'], ['קלין שק חול לכתף', 'clean:bag'], ['הפיכת צמיג', 'clean:tire'], ['קלין במשקולות', 'clean:db'],
  ['סנאץ׳ במוט', 'snatch'], ['פאוור סנאץ׳ במוט', 'snatch:power'], ['האנג סנאץ׳ במוט', 'snatch:hang'], ['סנאץ׳ קטלבל', 'snatch:one'], ['סנאץ׳ במשקולת יד אחת', 'snatch:one'], ['קלין אנד ג׳רק', 'snatch:cj'], ['קלין אנד פרס בקטלבל', 'snatch:cp'], ['קלין אנד פרס', 'snatch:cp'], ['גובלט סקוואט עם לחיצה', 'thruster:goblet'],
@@ -533,6 +588,27 @@ console.log('=== גב, בטן, ליבה והרמות אולימפיות — כל
     if (s.pn && s.pn.length !== s.kf.length) bad.push(x.n + ': שמות שלבים ' + s.pn.length + '/' + s.kf.length);
     if (s.tm && s.tm.length !== s.kf.length) bad.push(x.n + ': קצב'); });
   t('לכל תנוחה יש משך ושם שלב', bad, []); }
+
+/* ===== התרגילים שאראל צילם ונוספו לסוף הספרייה (30.12.2026) =====
+   קודם כמעט כולם קיבלו הדמיה כללית (סיבובי מפרקים, התקפלות, סקוואט בלי כדור) */
+console.log('=== התרגילים שצולמו: לכל אחד התנועה שלו ===');
+[['ירידה לברכיים ועלייה', 'squatkneel:down'], ['סקוואט עמוק עם ידיים למעלה', 'squat:reachup'], ['המסטרינג וארבע ראשי על ארגז', 'stephams'],
+ ['מתיחת המסטרינג ויונה על ארגז', 'stephams:pigeon'], ['מתיחת המסטרינג בעמידה ברגל קדמית', 'stretchham'], ['התקפלות ועלייה חוליה-חוליה', 'rolldown'],
+ ['התקפלות לרצפה וסיבובי ידיים', 'rolldown:arms'], ['ידי נשר', 'stretchup:eagle'], ['פתיחת חזה ופישוט גב', 'circles:chest'], ['הושטה למעלה ופתיחה לצד', 'circles:reach'],
+ ['סיבובי ידיים והבאת יד לרוחב החזה', 'circles:cross'], ['סיבובי ידיים לחימום כתפיים', 'circles'], ['מעבר מתנוחת הילד לקוברה', 'cobra:child'], ['גלגול כדור לקוברה', 'rollout:ball'],
+ ['הרמות ברך ונדנודי רגל', 'hipcar:swing'], ['הרמת כדור כוח מהרצפה', 'squat:ballup'], ['כדור כוח מהרצפה לכתף', 'squat:ballsh'], ['פשיטת ברך בישיבה על ארגז', 'legext:box']].forEach(([n, w]) => {
+  t(n, pv(n), w); t(n + ' — יש הסבר, שריר וטעויות', !!(A.note(n) && A.muscles(n).length && A._tips(n).m.length), true); });
+{ const seen = {}, dup = [], low = [];
+  X.ALL.filter(x => +x.id.slice(1) >= 867).forEach(x => { const c = A.classify(x.n, x.m, x.e), s = A._build(c, x.n);
+    for (let i = 0; i <= 200; i++) { const b = A._frame(s, i / 200); ['hip', 'knee1', 'knee2', 'wr1', 'wr2'].forEach(j => { if (b[j][1] > 9) low.push(x.n + ' ' + j); }); }
+    const k = c.p + ':' + (c.v || ''); (seen[k] = seen[k] || []).push(x.n); });
+  Object.keys(seen).forEach(k => { if (seen[k].length > 1) dup.push(k + ' ← ' + seen[k].join(' / ')); });
+  t('אף מפרק לא מתחת לרצפה', [...new Set(low)], []);
+  t('הדמיה משותפת רק לתרגילים שנראים אותו דבר', dup, ['onelegstand: ← עמידה על רגל אחת / עמידה על רגל אחת עם ידיים מאחורי הגב']);
+  const bl = A._build(A.classify('כדור כוח מהרצפה לכתף')), f0 = A._frame(bl, 0), f1 = A._frame(bl, 0.5);
+  t('הכדור מתחיל על הרצפה ומגיע לכתף', f0.wr1[1] > -24 && f1.wr1[1] < f1.sh[1] + 8, true); }
+/* תרגיל שהוסתר מהספרייה נשאר בתוכניות קיימות — וההסבר שלו צריך להישאר */
+{ const h = X.byName('עמידת ידיים על קיר'); t('תרגיל מוסתר: ההסבר מהספרייה עדיין מוצג', !!h && !X.ALL.includes(h) && A.note(h.n).includes(h.note), true); }
 
 console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);
