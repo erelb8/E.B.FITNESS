@@ -2137,7 +2137,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     if (typeof EBEx === 'undefined') return null;
     /* שם שלפני איחוד השמות ("פטישים") — אותו תרגיל בספרייה */
     const k = exKeyN(EBEx.current ? EBEx.current(name) : name);
-    return EBEx.search('', 'all', 'all').find(x => exKeyN(x.n) === k) || null;
+    /* byName מכיר גם תרגיל שהוסתר מהספרייה ונשאר בתוכנית קיימת */
+    return (EBEx.byName && EBEx.byName(k)) || EBEx.search('', 'all', 'all').find(x => exKeyN(x.n) === k) || null;
   }
   /* תרגיל מהספרייה כשורה בתוכנית. m — התאמות שהמתאמן כבר עשה ברשימה הישנה */
   function libRow(x, m) {

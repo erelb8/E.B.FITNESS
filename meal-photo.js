@@ -18,11 +18,12 @@
 
   var H = null;            // מה שהדף נותן: url, key, token(), shrink, log, toast, repaint, agreed(), agree()
   var READY = null;        // null = עוד לא נבדק
-  var LEFT = null;
+  var LEFT = null;         // כמה צילומים נשארו היום
+  var FOR = '';            // למי ולאיזה יום שייך כל מה שכאן
   var M = fresh();
   var SEQ = 0;             // תשובה של צילום שבוטל לא נכנסת למסך
 
-  function fresh() { return { step: 'idle', img: '', items: [], note: '', hint: '', err: '', busy: false }; }
+  function fresh() { return { step: 'idle', img: '', items: [], removed: [], note: '', hint: '', err: '', busy: false }; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function init(h) { H = h; }
 
@@ -39,16 +40,32 @@
     } catch (e) { return { error: navigator.onLine === false ? 'offline' : 'again' }; }
     finally { clearTimeout(tm); }
   }
-  var asked = false;
+  var asked = false, NEXT = 0;
   function check() {
-    if (asked || !H || !H.url || !H.token()) return;
+    if (asked || Date.now() < NEXT || !H || !H.url || !H.token()) return;
     asked = true;
+    var me = FOR;
     call({ check: true }).then(function (j) {
-      READY = j.ready === true;
+      if (me !== FOR) return;
+      asked = false;
+      /* רשת חלשה או שרת שלא ענה הם לא "לא פעיל": בודקים שוב בפתיחה הבאה,
+         לא יותר מפעם בחצי דקה */
+      if (typeof j.ready !== 'boolean') {
+        NEXT = Date.now() + 30000;
+        if (j.error !== 'again' && j.error !== 'offline') READY = false;
+        return;
+      }
+      READY = j.ready;
       if (typeof j.left === 'number') LEFT = j.left;
-      if (j.error === 'offline') { READY = null; asked = false; return; }
-      if (READY) H.repaint();
+      paint();
     });
+  }
+  /* מתאמן אחר באותו טלפון, או יום חדש כשהאפליקציה נשארה פתוחה */
+  function mine() {
+    var who = H.token(), day = new Date().toDateString(), f = FOR.split('|');
+    if (FOR && f[0] === who && f[1] === day) return;
+    if (FOR && f[0] !== who) { SEQ++; M = fresh(); }
+    FOR = who + '|' + day; READY = null; LEFT = null; asked = false; NEXT = 0;
   }
 
   /* ---------- חישוב ---------- */
@@ -73,10 +90,16 @@
   function head(tx) { return '<div style="font-family:Heebo;font-weight:700;font-size:14.5px;margin-bottom:6px">' + tx + '</div>'; }
   function small(tx, extra) { return '<div class="mt" style="font-size:12.5px;line-height:1.6;' + (extra || '') + '">' + tx + '</div>'; }
 
-  function box() {
-    if (!H) return '';
+  /* המעטפת קבועה, ורק מה שבתוכה מתחלף. ציור של כל מסך התזונה היה מוחק
+     למתאמן את מה שהוא מקליד בטופס שליד. */
+  function box() { return H ? '<div data-mp-root>' + inner() + '</div>' : ''; }
+  function paint() {
+    var r = document.querySelector('[data-mp-root]'); if (r) r.innerHTML = inner();
+  }
+  function inner() {
+    mine();
     if (READY === null) check();
-    if (!READY) return '';
+    if (!READY && M.step === 'idle') return '';
     if (M.step === 'ask') return shell(head('📷 לפני הצילום הראשון')
       + small('כדי לזהות את האוכל, התמונה ומה שכתוב לידה נשלחים לשירות בינה מלאכותית חיצוני (Anthropic, ארה"ב). השם והפרטים האישיים לא נשלחים. '
         + 'באפליקציה התמונה לא נשמרת. אצל השירות היא יכולה להישמר לזמן מוגבל, לפי התנאים שלו.<br>כדאי לצלם רק את הצלחת, בלי אנשים.')
@@ -85,7 +108,7 @@
     if (M.step === 'wait') return shell('<div style="display:flex;gap:12px;align-items:center">'
       + '<img src="' + M.img + '" alt="" style="width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none">'
       + '<div role="status" style="flex:1;min-width:0">' + head('רגע, מזהה מה בצלחת…') + small('להשאיר את הדף פתוח.')
-      + '<button class="btn ghost" style="margin-top:8px;padding:6px 14px" onclick="EBMealPhoto.reset()">ביטול</button></div></div>');
+      + '<button class="btn ghost" style="margin-top:8px;padding:6px 14px" onclick="EBMealPhoto.stop()">ביטול</button></div></div>');
     if (M.step === 'err') return shell(head(esc(M.err)) + '<div style="display:flex;gap:8px;margin-top:8px">'
       + (M.img && M.retry ? '<button class="btn" style="' + BTN + '" onclick="EBMealPhoto.send()">לנסות שוב</button>' : LEFT === 0 ? '' : pick(true, '📷 צילום חדש', ''))
       + '<button class="btn ghost" style="' + BTN + '" onclick="EBMealPhoto.reset()">סגירה</button></div>');
@@ -107,6 +130,7 @@
     return '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">'
       + '<img src="' + M.img + '" alt="הארוחה שצולמה" style="width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none">'
       + '<div data-mp-total style="flex:1;min-width:0;font-size:12.5px;line-height:1.6">' + totalHtml() + '</div></div>'
+      + (M.err ? '<div role="alert" style="font-size:13px;line-height:1.5;color:var(--or);margin-bottom:6px">' + esc(M.err) + ' הרשימה למטה נשארה כמו שהייתה.</div>' : '')
       + small('זו הערכה לפי תמונה. אם הכמות לא נכונה, מתקנים את הגרמים והכול מתעדכן.', 'margin-bottom:4px')
       + M.items.map(function (x, i) {
         return '<div style="padding:9px 0;border-top:1px solid var(--line)">'
@@ -127,11 +151,14 @@
   }
 
   /* ---------- פעולות ---------- */
-  function go(step) { M.step = step; H.repaint(); }
-  function reset() { SEQ++; M = fresh(); H.repaint(); }
+  function go(step) { M.step = step; paint(); }
+  function reset() { SEQ++; M = fresh(); paint(); }
+  /* ביטול באמצע חישוב מחדש חוזר לרשימה, ולא זורק אותה */
+  function stop() { if (!M.items.length) return reset(); SEQ++; M.busy = false; go('edit'); }
   function start() { go(H.agreed() ? 'idle' : 'ask'); }
   function agree() { H.agree(); go('idle'); }
-  function fail(tx, retry) { M.err = tx; M.retry = !!retry; go('err'); }
+  /* חישוב מחדש שנכשל לא מוחק את הרשימה שכבר תוקנה */
+  function fail(tx, retry) { M.err = tx; M.retry = !!retry; go(M.items.length ? 'edit' : 'err'); }
   async function file(inp) {
     var f = inp.files && inp.files[0]; inp.value = '';
     if (!f || !H.agreed()) return;
@@ -152,8 +179,13 @@
   };
   async function send() {
     if (!M.img || M.busy) return;
-    var n = ++SEQ, me = M; me.busy = true; go('wait');
-    var j = await call({ image: me.img, hint: me.hint });
+    var n = ++SEQ, me = M, req = { image: me.img, hint: me.hint };
+    if (me.items.length) {
+      req.known = me.items.filter(function (x) { return x.name && x.grams > 0; }).map(function (x) { return { name: x.name, grams: x.grams }; });
+      req.removed = me.removed;
+    }
+    me.busy = true; me.err = ''; go('wait');
+    var j = await call(req);
     me.busy = false;
     if (n !== SEQ) return;
     if (typeof j.left === 'number') LEFT = j.left;
@@ -162,17 +194,28 @@
       return fail(ERR[j.error] || 'משהו השתבש בזיהוי. אפשר לנסות שוב.', !ERR[j.error] || j.error === 'offline' || j.error === 'busy');
     }
     if (!j.food || !(j.items || []).length) return fail('לא זיהיתי אוכל בתמונה. עדיף לצלם מלמעלה ובאור טוב.');
-    me.items = j.items; me.note = j.note || '';
+    /* מה שהמתאמן תיקן ביד קובע: מה שהוריד לא חוזר, והגרמים שכתב נשארים,
+       גם אם הזיהוי הציע אחרת */
+    var next = j.items.filter(function (x) { return me.removed.indexOf(x.name) < 0; });
+    if (!next.length) return fail('לא נמצא מה לחשב.');
+    next.forEach(function (x) {
+      var was = me.items.filter(function (y) { return y.touched && y.name === x.name; })[0];
+      if (was) { x.grams = was.grams; x.touched = true; }
+    });
+    me.items = next; me.note = j.note || '';
     go('edit');
   }
   /* מתעדכנים רק המספרים, כדי שהמקלדת לא תיסגר באמצע הקלדה */
   function set(i, k, v) {
     var x = M.items[i]; if (!x) return;
-    if (k === 'grams') x.grams = Math.max(0, Math.min(3000, Math.round(+v || 0))); else x.name = String(v).slice(0, 60);
+    if (k === 'grams') { x.grams = Math.max(0, Math.min(3000, Math.round(+v || 0))); x.touched = true; } else x.name = String(v).slice(0, 60);
     var l = document.querySelector('[data-mp-line="' + i + '"]'), t = document.querySelector('[data-mp-total]');
     if (l) l.textContent = line(x); if (t) t.innerHTML = totalHtml();
   }
-  function drop(i) { M.items.splice(i, 1); if (M.items.length) H.repaint(); else reset(); }
+  function drop(i) {
+    var x = M.items.splice(i, 1)[0]; if (x) M.removed.push(x.name);
+    if (M.items.length) paint(); else reset();
+  }
   function hint(v) { M.hint = String(v).slice(0, 200); }
   function save() {
     var L = M.items.filter(function (x) { return x.grams > 0; }), t = total(L);
@@ -180,9 +223,10 @@
     var name = title(L) || 'ארוחה שצולמה';
     H.log({ name: name, k: Math.round(t.k), p: Math.round(t.p), c: Math.round(t.c), f: Math.round(t.f), ph: 1 });
     H.toast('נרשם: ' + Math.round(t.k) + ' קק״ל');
-    reset();
+    SEQ++; M = fresh();
+    H.repaint();                 // כאן כן: הסכום היומי השתנה
   }
 
-  window.EBMealPhoto = { init: init, box: box, start: start, agree: agree, reset: reset, file: file, send: send,
+  window.EBMealPhoto = { init: init, box: box, start: start, agree: agree, reset: reset, stop: stop, file: file, send: send,
     set: set, drop: drop, hint: hint, save: save, _total: total, _title: title };
 })();

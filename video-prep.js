@@ -171,8 +171,9 @@
       var cx = cv.getContext('2d', { alpha: false });
       cx.imageSmoothingQuality = 'high';
 
+      /* באייפון לא מחכים ל-loadeddata: ספארי לא טוען תמונה לפני ניגון או
+         קפיצה, והאירוע לא היה מגיע. הפריים הראשון מגיע אחרי play */
       if (a > 0.01) { v.currentTime = a; await wait(v, 'seeked'); }
-      else if (v.readyState < 2) await wait(v, 'loadeddata');
 
       var lastT = -1, lastKey = -1e9, gap = 1 / FPS * 0.8;
       await new Promise(function (ok, no) {
@@ -185,11 +186,22 @@
         /* אם שום פריים לא הגיע זמן רב והלשונית גלויה — לא נתקעים לנצח. זו
            תקלה ולא סוף: סרטון שנקטע באמצע לא עולה */
         function arm() { clearTimeout(idle); idle = setTimeout(function () { if (document.hidden) arm(); else finish(new Error('stalled')); }, 15000); }
-        function vis() { if (!document.hidden && !done) { arm(); play(); } }
-        function play() { var p = v.play(); if (p && p.catch) p.catch(function (e) { if (!document.hidden && e && e.name !== 'AbortError') finish(e); }); }
+        /* לשונית מוסתרת: כרום ממשיך לנגן סרטון שיש בו קול, אבל לא מוסר
+           פריימים — והתוצאה הייתה סרטון עם קטע קפוא. עוצרים בעצמנו, וכשחוזרים
+           ממשיכים מהפריים האחרון שנקלט */
+        function vis() {
+          if (done) return;
+          if (document.hidden) { clearTimeout(idle); v.pause(); return; }
+          arm();
+          if (lastT >= 0 && v.currentTime > lastT + 0.1) {
+            v.addEventListener('seeked', play, { once: true }); v.currentTime = lastT;
+          } else play();
+        }
+        function play() { if (done || document.hidden) return; var p = v.play(); if (p && p.catch) p.catch(function (e) { if (!document.hidden && e && e.name !== 'AbortError') finish(e); }); }
         function frame(now, m) {
           if (done) return;
           if (failed) return finish(failed);
+          if (document.hidden) { v.requestVideoFrameCallback(frame); return; }
           arm();
           var t = m.mediaTime;
           if (t >= b - 0.001) return finish();
@@ -218,6 +230,7 @@
       await enc.flush();
       if (failed) throw failed;
       if (!samples.length || !avcC) throw new Error('no frames');
+      for (var i = 1; i < samples.length; i++) if (samples[i].t - samples[i - 1].t > 1e6) throw new Error('frames missing');
       /* אורך שהדפדפן לא יודע מראש (סרטון שצולם בדפדפן) — לפי הפריים האחרון */
       var sec = b < 1e6 ? b - a : lastT - a + 1 / FPS;
       var blob = mux({ w: size.w, h: size.h, avcC: avcC, samples: samples, end: Math.round(sec * 1e6) });
@@ -237,9 +250,11 @@
   async function check(blob, sec, size) {
     var url = URL.createObjectURL(blob), v = hiddenVideo(url);
     try {
-      if (v.readyState < 2) await wait(v, 'loadeddata', 10000);
+      if (v.readyState < 1) await wait(v, 'loadedmetadata', 10000);
       if (Math.abs(v.duration - sec) > Math.max(0.5, sec * 0.1)) throw new Error('bad length ' + v.duration);
       if (v.videoWidth !== size.w || v.videoHeight !== size.h) throw new Error('bad size');
+      /* קפיצה לאמצע מוכיחה שהפריימים נפתחים, גם באייפון */
+      v.currentTime = sec / 2; await wait(v, 'seeked', 10000);
     } finally { v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); }
   }
 

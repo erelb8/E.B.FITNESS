@@ -44,7 +44,7 @@ const SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["name", "grams", "kcal100", "protein100", "carbs100", "fat100", "sure"],
+        required: ["name", "grams", "kcal100", "protein100", "carbs100", "fat100", "alcohol", "sure"],
         properties: {
           name: { type: "string", description: "Short Hebrew name, with the cooking method when it changes the calories" },
           grams: { type: "number", description: "Estimated edible weight as served, in grams (ml for drinks)" },
@@ -52,6 +52,7 @@ const SCHEMA = {
           protein100: { type: "number" },
           carbs100: { type: "number" },
           fat100: { type: "number" },
+          alcohol: { type: "boolean", description: "true for an alcoholic drink; its calories are more than the three macros give" },
           sure: { type: "boolean", description: "false when the food or its amount is mostly a guess" },
         },
       },
@@ -76,6 +77,20 @@ async function take(token: string, peek: boolean) {
   return await r.json() as { ok: boolean; left: number; why?: string };
 }
 
+const line = (v: unknown, max: number) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+
+/* On a second pass the person has already corrected the first list. */
+function ask(body: any) {
+  const known = (Array.isArray(body.known) ? body.known : []).slice(0, 15)
+    .map((x: any) => ({ name: line(x?.name, 60), grams: Math.round(num(x?.grams, 3000)) })).filter((x: any) => x.name && x.grams);
+  const removed = (Array.isArray(body.removed) ? body.removed : []).slice(0, 15).map((x: unknown) => line(x, 60)).filter(Boolean);
+  const hint = line(body.hint, 300), out: string[] = [];
+  if (known.length) out.push(`The person already checked this list. Return these items with the same names and grams, changed only where their note below says so: ${JSON.stringify(known)}`);
+  if (removed.length) out.push(`They removed these because they are not part of the meal, so leave them out: ${JSON.stringify(removed)}`);
+  if (hint) out.push(`What the person wrote about the meal: ${hint}`);
+  return out.join("\n") || "Estimate this meal.";
+}
+
 const num = (v: unknown, max: number) => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0;
@@ -83,8 +98,8 @@ const num = (v: unknown, max: number) => {
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /* The numbers go into a food log, so they have to add up. Calories far from
-   what the macros give are recomputed from the macros, except for alcohol,
-   whose calories are in none of the three. */
+   what the macros give are recomputed from the macros, except for alcoholic
+   drinks, whose calories are in none of the three. */
 export function clean(raw: any) {
   const items = (Array.isArray(raw?.items) ? raw.items : []).slice(0, 15).map((x: any) => {
     const name = String(x?.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
@@ -93,8 +108,7 @@ export function clean(raw: any) {
     if (sum > 100) { p = p * 100 / sum; c = c * 100 / sum; f = f * 100 / sum; }
     let k = num(x?.kcal100, 900);
     const from = 4 * p + 4 * c + 9 * f;
-    const alcohol = /יין|בירה|וודקה|ויסקי|עראק|ערק|ליקר|קוקטייל|אלכוהול|רום|ג׳ין|טקילה/.test(name);
-    if (!k || (Math.abs(k - from) > Math.max(20, 0.25 * from) && !(alcohol && k > from))) k = from;
+    if (!k || (Math.abs(k - from) > Math.max(20, 0.25 * from) && !(x?.alcohol === true && k > from))) k = from;
     return { name, grams: Math.round(num(x?.grams, 3000)), kcal100: Math.round(k), protein100: r1(p), carbs100: r1(c), fat100: r1(f), sure: x?.sure !== false };
   }).filter((x: any) => x.name && x.grams > 0);
   return { food: raw?.food !== false && items.length > 0, items, note: String(raw?.note || "").trim().slice(0, 200) };
@@ -119,7 +133,6 @@ Deno.serve(async (req: Request) => {
     const data = String(body.image || "").replace(/^data:image\/[a-z]+;base64,/, "");
     const type = TYPES[data.slice(0, 4)];
     if (!type || data.length > MAX_B64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return say({ error: "image" }, 400);
-    const hint = String(body.hint || "").replace(/\s+/g, " ").trim().slice(0, 300);
 
     const s = await take(token, false);
     if (!s.ok) return say({ error: s.why || "token" }, s.why === "limit" ? 429 : 403);
@@ -136,7 +149,7 @@ Deno.serve(async (req: Request) => {
         role: "user",
         content: [
           { type: "image", source: { type: "base64", media_type: type, data } },
-          { type: "text", text: hint ? `What the person wrote about the meal: ${hint}` : "Estimate this meal." },
+          { type: "text", text: ask(body) },
         ],
       }],
     });

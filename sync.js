@@ -333,7 +333,7 @@
   }
   /* חתימת שורה בלי המונה — הדחיפה מעלה את rev על האובייקט החי, וזה
      לא שינוי של המאמן */
-  let RUN_START_SIG = null, KEPT = null;
+  let RUN_START_SIG = null, RUN_START_PREFS = null, KEPT = null;
   /* ההגדרות כפי שהגיעו מהשרת במשיכה האחרונה — הבסיס לדחיפה הבאה */
   let PULLED_PREFS = null;
   /* התצלום של מה שהשרת החזיר, לפני שהאפליקציה חישבה ממנו יעדים מחדש,
@@ -441,6 +441,16 @@
      עכשיו נשלחים רק המפתחות שהשתנו במכשיר הזה מאז הסנכרון האחרון (base),
      על גבי מה שיש בשרת כרגע. בלי base (סנכרון ראשון במכשיר) השרת גובר,
      ומהמכשיר נכנס רק מה שאין בשרת בכלל. */
+  /* רשימת הסרטונים מתאחדת תרגיל-תרגיל ולא כגוש: סרטון שעלה כאן לא מוחק
+     סרטון שעלה באותו זמן ממכשיר אחר */
+  function mergeKeys(server, base, local) {
+    const b = base || {}, l = local || {}, o = Object.assign({}, server || {});
+    Object.keys(Object.assign({}, b, l)).forEach(k => {
+      if (canon(l[k]) === canon(b[k])) return;
+      if (l[k] === undefined) delete o[k]; else o[k] = l[k];
+    });
+    return o;
+  }
   function mergePrefs(server, base, local) {
     const out = {};
     ['settings', 'features'].forEach(part => {
@@ -450,7 +460,8 @@
       Object.keys(Object.assign({}, b, loc)).forEach(k => {
         if (k === 'apiKey') return;
         if (canon(loc[k]) === canon(b[k])) return;          // לא נערך כאן
-        if (loc[k] === undefined) delete o[k]; else o[k] = loc[k];
+        if (loc[k] === undefined) delete o[k];
+        else o[k] = k === 'exVideos' ? mergeKeys(srv[k], b[k], loc[k]) : loc[k];
       });
       delete o.apiKey;
       out[part] = o;
@@ -610,6 +621,7 @@
       }
       const snap = readSnap();
       RUN_START_SIG = sigOf(window.S); KEPT = null; PULLED_SNAP = null; PULLED_JSON = null;
+      try { RUN_START_PREFS = JSON.parse(JSON.stringify(window.S.settings || {})); } catch (e) { RUN_START_PREFS = null; }
       const skipped = await push(snap);
       await pull();
       /* ---------- מה שהאפליקציה חישבה ממה שנמשך ----------
@@ -1156,8 +1168,16 @@
       if (p.data.settings) {
         // המפתח המקומי מנצח תמיד — הוא לא מסונכרן, ולכן אסור שמשיכה
         // מהשרת תדרוס אותו בערך ריק.
-        const localKey = window.S.settings.apiKey;
-        window.S.settings = Object.assign({}, window.S.settings, p.data.settings);
+        const mine = window.S.settings, localKey = mine.apiKey, was = RUN_START_PREFS;
+        const next = Object.assign({}, mine, p.data.settings);
+        /* הגדרה שנערכה בזמן הסנכרון (אחרי הדחיפה) נשארת כמו במכשיר, ונשלחת
+           בסנכרון הבא. עד דצמבר 2026 המשיכה החזירה את הגרסה מהשרת: סרטון
+           שעלה באותן שניות נעלם, והרשימה הצביעה על קובץ שכבר נמחק. */
+        if (was) Object.keys(mine).forEach(k => {
+          if (k === 'apiKey' || canon(mine[k]) === canon(was[k])) return;
+          next[k] = k === 'exVideos' ? mergeKeys(p.data.settings[k], was[k], mine[k]) : mine[k];
+        });
+        window.S.settings = next;
         window.S.settings.apiKey = localKey || '';
       }
       if (p.data.features) window.S.features = Object.assign({}, window.S.features, p.data.features);

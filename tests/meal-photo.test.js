@@ -24,7 +24,7 @@ async function visit(b, fn, st) {
   await p.route(/supabase\.co/, async rt => {
     const u = rt.request().url(); let a = {}; try { a = JSON.parse(rt.request().postData() || '{}'); } catch (e) {}
     const J = (o, s) => rt.fulfill({ status: s || 200, contentType: 'application/json', body: JSON.stringify(o) });
-    if (u.includes('/functions/v1/meal-photo')) { if (!a.check) calls.push(a); const r = me.fn(a); return r === 'cut' ? rt.abort() : J(r, r.status); }
+    if (u.includes('/functions/v1/meal-photo')) { if (!a.check) calls.push(a); const r = await me.fn(a); return r === 'cut' ? rt.abort() : J(r, r.status); }
     const f = (u.split('/rpc/')[1] || '').split('?')[0];
     if (f === 'trainee_program') return J([D]);
     if (f === 'trainee_extras') return J([{ logs: [], weighins: [], session_state: S0 }]);
@@ -50,6 +50,20 @@ const mp = p => p.locator('[data-mp]'), today = p => p.evaluate(() => { const k 
       t('השרת לא הופעל — אין כפתור', await mp(a.p).count() === 0 && await a.p.locator('text=אכלתי משהו שלא בתפריט').count() === 1);
       t('הפונקציה לא קיימת — אין כפתור ואין שגיאה', await mp(z.p).count() === 0 && !z.errs.length, z.errs);
       await a.c.close(); await z.c.close();
+    })(),
+    (async () => {
+      /* הבדיקה הראשונה איטית ונכשלת. הטופס הידני שנפתח בינתיים לא נמחק, ובפתיחה הבאה הכפתור מופיע */
+      let n = 0; const { c, p } = await visit(b, () => ++n === 1 ? new Promise(r => setTimeout(() => r('cut'), 1200)) : { ready: true, left: 5 });
+      await p.click('text=אכלתי משהו שלא בתפריט'); await p.fill('[data-qf="n"]', 'פיצה');
+      await p.waitForTimeout(1300);
+      t('רשת שנפלה בבדיקה לא מוחקת הקלדה', await p.inputValue('[data-qf="n"]') === 'פיצה' && await mp(p).count() === 0);
+      await p.evaluate(() => { const D0 = Date.now; Date.now = () => D0() + 31000; document.querySelector('[data-mp-root]').outerHTML = EBMealPhoto.box(); });
+      await p.waitForSelector('[data-mp]');
+      t('אחרי שהרשת חוזרת הכפתור מופיע, וההקלדה נשארת', n === 2 && await p.inputValue('[data-qf="n"]') === 'פיצה', n);
+      await p.evaluate(() => { EBMealPhoto.init({ url: 'https://x.supabase.co', key: 'k', token: () => 'someone-else', shrink: null, log: () => {}, toast: () => {}, repaint: () => {}, agreed: () => true, agree: () => {} }); document.querySelector('[data-mp-root]').outerHTML = EBMealPhoto.box(); });
+      await p.waitForTimeout(200);
+      t('מתאמן אחר באותו טלפון נבדק מחדש', n === 3, n);
+      await c.close();
     })(),
     (async () => {
       const { c, p, errs, calls, saved, me } = await visit(b, x => x.check ? { ready: true, left: 12 } : FOOD);
@@ -79,11 +93,17 @@ const mp = p => p.locator('[data-mp]'), today = p => p.evaluate(() => { const k 
       await p.click('[aria-label^="להוריד סלט"]');
       t('הורדת פריט', /378 קק״ל/.test(await tot()), await tot());
       await p.fill('[placeholder^="למשל"]', 'כף שמן זית'); await p.click('text=חישוב מחדש');
-      await p.waitForFunction(() => /558/.test((document.querySelector('[data-mp-total]') || {}).innerText || ''));
-      t('חישוב מחדש שולח את ההערה', calls.length === 2 && calls[1].hint === 'כף שמן זית' && calls[1].image === calls[0].image);
+      await p.waitForFunction(() => /כף שמן/.test((document.querySelector('[placeholder^="למשל"]') || {}).value || ''));
+      t('חישוב מחדש שולח את ההערה ואת התיקונים', calls.length === 2 && calls[1].hint === 'כף שמן זית' && calls[1].image === calls[0].image && calls[1].known.length === 2 && calls[1].known[0].grams === 100 && calls[1].removed.join() === 'סלט ירקות', calls[1] && [calls[1].known, calls[1].removed]);
+      t('הגרמים שתוקנו נשארים ומה שהורד לא חוזר', /378 קק״ל/.test(await tot()) && !/סלט ירקות/.test(await mp(p).innerHTML()), await tot());
+      me.fn = () => 'cut'; await p.click('text=חישוב מחדש'); await p.waitForSelector('[data-mp] [role=alert]');
+      t('חישוב מחדש שנכשל לא מוחק את הרשימה', /378 קק״ל/.test(await tot()) && /נשארה כמו שהייתה/.test(await mp(p).innerText()), await mp(p).innerText());
+      me.fn = () => new Promise(r => setTimeout(() => r(FOOD), 1500)); await p.click('text=חישוב מחדש'); await p.click('[data-mp] button:has-text("ביטול")');
+      t('ביטול באמצע חישוב מחדש חוזר לרשימה', /378 קק״ל/.test(await tot())); await p.waitForTimeout(1700);
+      t('תשובה שהגיעה אחרי הביטול לא נכנסת', /378 קק״ל/.test(await tot())); me.fn = x => FOOD;
       await p.click('text=אכלתי, להוסיף להיום');
       const L = await today(p);
-      t('נרשם להיום עם כל הערכים', L.length === 1 && L[0].k === 558 && L[0].p === 53 && L[0].c === 61 && L[0].f === 9 && /אורז/.test(L[0].name), L);
+      t('נרשם להיום עם כל הערכים', L.length === 1 && L[0].k === 378 && L[0].p === 49 && L[0].c === 28 && L[0].f === 6 && /אורז/.test(L[0].name), L);
       t('מופיע ב"אכלתי היום"', /📷 אורז/.test(await p.innerText('#categoryModal')));
       await p.waitForTimeout(1200);
       const s = JSON.stringify(saved[saved.length - 1] || {}), ls = await p.evaluate(() => JSON.stringify(localStorage));

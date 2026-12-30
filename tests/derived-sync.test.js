@@ -70,7 +70,7 @@ async function serve(p, db) {
     if (pathn.indexOf('rpc/') === 0) return ok(null);
     if (pathn === 'trainer_prefs') {
       if (m === 'GET') { if (db.lastGet === 'payments') await runHook(db, 'duringPrefs'); db.lastGet = 'trainer_prefs'; return ok(db.prefs ? [{ data: db.prefs }] : []); }
-      try { db.prefs = JSON.parse(rq.postData())[0].data; } catch (e) {} return ok([], 201);
+      try { db.prefs = [].concat(JSON.parse(rq.postData()))[0].data; } catch (e) {} return ok([], 201);
     }
     if (pathn === 'workout_logs') return ok([]);
     const table = db[pathn]; if (!table) return ok([]);
@@ -235,6 +235,16 @@ async function serve(p, db) {
   db.hooks.duringPrefs = async () => p.evaluate(() => { tById('w3').phone = '0501112233'; });
   await runs(2);
   t('נשלחה ולא אבדה', row('w3').private.phone === '0501112233' && await p.evaluate(() => tById('w3').phone === '0501112233'), row('w3').private.phone);
+
+  /* סרטון שעלה בדיוק כשההגדרות נמשכות, ובאותו זמן מכשיר אחר העלה סרטון
+     לתרגיל אחר. עד דצמבר 2026 הסרטון החדש נעלם והרשימה הצביעה על קובץ שנמחק */
+  await p.evaluate(() => { S.settings.exVideos = { 'שכיבות סמיכה': { url: 'u', path: 'old.mp4' } }; save(); });
+  await runs(1);
+  db.hooks.duringPrefs = async () => { db.prefs.settings.exVideos['פלאנק'] = { url: 'u', path: 'other.mp4' };
+    await p.evaluate(() => { S.settings.exVideos['שכיבות סמיכה'] = { url: 'u', path: 'new.mp4' }; }); };
+  await runs(2);
+  const vids = await p.evaluate(() => S.settings.exVideos), sv = (db.prefs.settings || {}).exVideos || {}, pth = o => [(o['שכיבות סמיכה'] || {}).path, (o['פלאנק'] || {}).path].join();
+  t('סרטון שהוחלף בזמן הסנכרון נשאר, וגם זה שממכשיר אחר', pth(vids) === 'new.mp4,other.mp4' && pth(sv) === 'new.mp4,other.mp4', pth(vids) + ' | ' + pth(sv));
 
   console.log('=== המאמן מוסיף מדידה ===');
   await p.evaluate(() => { S.measures.push({ id: 'mx', traineeId: 'w3', date: '2026-12-02', weight: 89 }); save(); });

@@ -91,6 +91,7 @@ console.log('\n=== שם שהמאמן הקליד בעצמו: חימום, אירו
   const r = UI.applyGoal('a', true);
   rows.forEach(e => t('"' + e.name + '" נשאר ריק', tri(e) === '||', tri(e)));
   t('הדיווח סופר את כולן כ"נשארו"', r.kept === rows.length && r.changed === 0, JSON.stringify(r));
+  t('טיפוס חבל ודיפס שכמות לא הופכים למרשם משקולות', ['טיפוס חבל', 'טיפוס חבל מישיבה', 'דיפס שכמות במקבילים'].every(n => { const x = boot([]).EBEx.byName(n); return x && UI.rxKeeps({ name: n, sets: x.s, reps: x.r }); }), 'rope');
   t('rxKeeps פתוח לבדיקה ולשימוש חוזר', typeof UI.rxKeeps === 'function' && UI.rxKeeps(ex('חימום')) === true && UI.rxKeeps(ex('סקוואט')) === false, typeof UI.rxKeeps);
 }
 

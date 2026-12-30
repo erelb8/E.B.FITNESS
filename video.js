@@ -148,9 +148,15 @@
              path: path, size: file.size, at: todayISO() };
   }
 
+  /* הכלל של אראל: רק הוא מופיע. קובץ שסומן ככזה שיש בו אנשים אחרים לא עולה
+     גם מכאן, אלא אם הוא אישר במפורש */
+  function mayUse(f) {
+    var k = fileInfo(f.name);
+    return !(k && k.skip && k.skip === OTHERS.slice(1)) || confirm('בסרטון הזה יש אנשים אחרים בפריים. להעלות אותו בכל זאת?');
+  }
   async function setGeneral(name) {
     var k = keyOf(map(), name); if (!k) { toast('לתרגיל אין שם'); return; }
-    var f = await chooseFile(); if (!f) return;
+    var f = await chooseFile(); if (!f || !mayUse(f)) return;
     var v = await upload(f, 'all'); if (!v) return;
     var old = map()[k];
     map()[k] = v;
@@ -162,8 +168,12 @@
   async function setOwn(tid, name) {
     var t = tOf(tid), list = exercisesNamed(t, name);
     if (!list.length) return;
-    var f = await chooseFile(); if (!f) return;
+    var f = await chooseFile(); if (!f || !mayUse(f)) return;
     var v = await upload(f, tid); if (!v) return;
+    /* ההעלאה אורכת עד דקות, ובינתיים סנכרון מחליף את רשומות המתאמנים.
+       מחפשים את התרגיל מחדש, אחרת הסרטון נרשם על עותק שכבר לא בשימוש */
+    t = tOf(tid); list = exercisesNamed(t, name);
+    if (!list.length) { await dropFile(v.path); toast('התרגיל כבר לא בתוכנית, ולכן הסרטון לא נשמר'); return; }
     var olds = list.map(function (e) { return e.video && e.video.path; }).filter(Boolean);
     list.forEach(function (e) { e.video = v; });
     save();
@@ -259,13 +269,14 @@
       + (x && x.note ? '<div style="font-size:13.5px;line-height:1.6;margin-top:10px">' + esc(x.note) + '</div>' : '') + '</div>';
     ov.addEventListener('click', function (e) { if (e.target === ov) closePlay(); });
     document.body.appendChild(ov);
-    document.addEventListener('keydown', playKey);
+    document.addEventListener('keydown', playKey, true);
     return true;
   }
-  function playKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closePlay(); } }
+  /* לפני המאזין של החלון שמתחת, אחרת Escape סוגר גם את הספרייה */
+  function playKey(e) { if (e.key === 'Escape') { e.stopImmediatePropagation(); closePlay(); } }
   function closePlay() {
     var o = document.getElementById('ebVidPlay'); if (o) o.remove();
-    document.removeEventListener('keydown', playKey);
+    document.removeEventListener('keydown', playKey, true);
   }
 
   /* ---------- כפתור בשורת התרגיל ---------- */
@@ -476,13 +487,19 @@
     if (window.EBEx && EBEx.search) EBEx.search(q).slice(0, 12).forEach(function (x) { if (out.indexOf(x.n) < 0) out.push(x.n); });
     return out.slice(0, 6);
   }
+  /* התרגילים הנוספים שיקבלו את הסרטון: מי שאין לו, או מי שמציג היום את
+     אותו קובץ שמוחלף. סרטון אחר שהמאמן בחר לתרגיל הזה נשאר */
+  function alsoFor(r) {
+    var old = byName(map(), r.name);
+    return r.also.filter(function (x) { var c = byName(map(), x); return !c || (old && old.path && c.path === old.path); });
+  }
   function chips(i) {
     var r = BATCH.rows[i];
     if (r.st || BATCH.busy) return '';
     if (r.name) {
       var had = byName(map(), r.name);
       return '<div style="font-size:12.5px;color:var(--ok);margin-top:5px">✓ ' + esc(r.name) + (had ? ' <span class="muted">· יחליף את הסרטון הקיים</span>' : '')
-        + (r.also.length ? ' <span class="muted">· גם ל: ' + esc(r.also.join(', ')) + '</span>' : '') + '</div>';
+        + (alsoFor(r).length ? ' <span class="muted">· גם ל: ' + esc(alsoFor(r).join(', ')) + '</span>' : '') + '</div>';
     }
     return '<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:6px">' + suggest(r.q || '').map(function (n) {
       return '<button class="btn sm ghost" style="font-size:12px" data-n="' + esc(n) + '" onclick="EBVideo.batchName(' + i + ',this.dataset.n)">' + esc(n) + '</button>';
@@ -494,20 +511,21 @@
   function clock(x) { x = Math.max(0, x || 0); var m = Math.floor(x / 60), c = Math.floor(x % 60); return m + ':' + (c < 10 ? '0' : '') + c; }
   function trimHtml(i) {
     var r = BATCH.rows[i];
-    if (r.st || BATCH.busy || !BATCH.slim) return '';
+    if ((r.st && r.st !== 'err') || BATCH.busy || !BATCH.slim) return '';
     var b = function (k, tx) { return '<button class="btn sm ghost" style="font-size:12px;padding:5px 9px" onclick="EBVideo.batchTrim(' + i + ',\'' + k + '\')">' + tx + '</button>'; };
     return '<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:7px;align-items:center">' + b('a', '✂ התחלה כאן') + b('b', 'סוף כאן')
       + (r.a || r.b ? '<span style="font-size:12px;color:var(--or)">' + clock(r.a) + ' עד ' + (r.b ? clock(r.b) : 'הסוף') + '</span>' + b('x', 'ביטול') : '') + '</div>';
   }
   function batchTrim(i, k) {
     var r = BATCH && BATCH.rows[i], v = document.querySelector('[data-row="' + i + '"] video'); if (!r || BATCH.busy) return;
+    if (r.st === 'err') { r.st = ''; r.msg = ''; }
     if (k === 'x') { r.a = 0; r.b = 0; }
     else if (v) {
       var t = Math.round(v.currentTime * 10) / 10;
       if (k === 'a') { if (r.b && t > r.b - 1) { toast('ההתחלה צריכה להיות לפני הסוף'); return; } r.a = t; }
       else { if (t < r.a + 1) { toast('הסוף צריך להיות אחרי ההתחלה'); return; } r.b = t; }
     }
-    paintRow(i);
+    paintRow(i); drawGo();
   }
   function batchSlim(on) { if (!BATCH || BATCH.busy) return; BATCH.slim = !!on; drawBatch(); }
   function batchForce(i) { var r = BATCH && BATCH.rows[i]; if (!r || BATCH.busy) return; r.st = ''; r.msg = ''; drawBatch(); }
@@ -591,8 +609,13 @@
     if (!list.length) return;
     if (d) { toast('שני סרטונים שויכו ל"' + d + '". צריך להשאיר אחד'); return; }
     b.busy = true; b.of = list.length; b.at = 1; drawBatch();
-    /* שהמסך של הטלפון לא ייכבה באמצע */
-    try { if (b.slim && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    /* שהמסך של הטלפון לא ייכבה באמצע. הדפדפן משחרר את הנעילה בכל פעם
+       שהדף מוסתר, ולכן מבקשים אותה שוב בכל חזרה */
+    var hold = async function () {
+      if (!b.busy || !b.slim || document.hidden || !navigator.wakeLock) return;
+      try { lock = await navigator.wakeLock.request('screen'); if (!b.busy) lock.release(); } catch (e) {}
+    };
+    document.addEventListener('visibilitychange', hold); hold();
     for (var n = 0; n < list.length; n++) {
       var r = list[n], i = b.rows.indexOf(r), v = null, f = null, show = function () { if (BATCH === b) { paintRow(i); drawGo(); } };
       b.at = n + 1; r.st = 'up'; r.msg = b.slim ? 'חותך ומקטין…' : 'מעלה…'; show();
@@ -601,15 +624,15 @@
       r.msg = 'מעלה ' + mb(f.size) + '…'; show();
       try { v = await upload(f, 'all', true); } catch (e) { console.error('[EBVideo] batch:', e); }
       if (!v) { r.st = 'err'; r.msg = 'לא עלה — אפשר לנסות שוב'; show(); continue; }
-      var k = keyOf(map(), r.name), old = map()[k];
+      var k = keyOf(map(), r.name), old = map()[k], also = alsoFor(r);
       map()[k] = v;
-      /* תרגיל נוסף עם אותה תנועה מקבל את הסרטון רק אם אין לו משלו */
-      r.also.forEach(function (x) { if (!byName(map(), x)) map()[key(x)] = v; });
+      also.forEach(function (x) { map()[keyOf(map(), x)] = v; });
       save(); ok++;
       if (old && old.path) await dropFile(old.path);
       r.st = 'ok'; r.msg = '✓ עלה (' + mb(f.size) + ') — ' + r.name; show();
     }
     b.busy = false;
+    document.removeEventListener('visibilitychange', hold);
     try { if (lock) lock.release(); } catch (e) {}
     toast(ok === list.length ? (ok === 1 ? 'הסרטון עלה למתאמנים' : ok + ' סרטונים עלו למתאמנים') : 'עלו ' + ok + ' מתוך ' + list.length);
     if (BATCH === b) drawBatch();

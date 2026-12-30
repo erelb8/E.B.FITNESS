@@ -178,6 +178,9 @@ t('סדר ימים כן משנה',
   const first = MP(server, null, { settings: { price: 1, onlyLocal: 'y' }, features: {} });
   t('סנכרון ראשון: השרת גובר', first.settings.price, 300);
   t('סנכרון ראשון: מה שאין בשרת נכנס', first.settings.onlyLocal, 'y');
+  const V = (o) => ({ settings: { exVideos: o }, features: {} });
+  const two = MP(V({ a: 1, b: 2, z: 9 }), V({ a: 1, z: 9 }), V({ a: 5, c: 3 }));
+  t('סרטונים משני מכשירים מתאחדים לפי תרגיל', JSON.stringify(Object.entries(two.settings.exVideos).sort()), '[["a",5],["b",2],["c",3]]');
   const key = MP(server, base, { settings: { price: 250, coachClips: [1], apiKey: 'sk-secret' }, features: {} });
   t('מפתח API לא נשלח לשרת', 'apiKey' in key.settings, false);
 }

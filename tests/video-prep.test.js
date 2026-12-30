@@ -86,6 +86,20 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join
     t('מתחיל להתנגן לפני שירד כולו', r.fast);
     t('ההתקדמות עולה עד הסוף', r.pr[0] < 0.2 && r.pr[1] === 1, r.pr);
     t('קובץ פגום וחיתוך ריק נדחים', !!r.junk && !!r.empty, r);
+    /* לשונית מוסתרת באמצע: עוצרים וממשיכים, בלי קטע קפוא. הזזת הנגן קדימה
+       מדמה את מה שכרום עושה — ממשיך לנגן בלי למסור פריימים */
+    const hid = await p.evaluate(async () => {
+      let h = false; Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      const flip = x => { h = x; document.dispatchEvent(new Event('visibilitychange')); };
+      let done = false; const at = [], job = EBVideoPrep.prepare(window.__src, { onProgress: n => at.push(n) }).then(f => { done = true; return f; });
+      while (!at.length || at[at.length - 1] < 0.25) await new Promise(r => setTimeout(r, 20));
+      flip(true); const v = document.querySelector('body > video'); await new Promise(r => setTimeout(r, 250));
+      const still = v.paused, n = at.length; v.currentTime += 1; await new Promise(r => setTimeout(r, 900)); const quiet = at.length === n && !done;
+      flip(false); const f = await job; delete document.hidden;
+      const u = document.createElement('video'); u.muted = true; u.src = URL.createObjectURL(f); await new Promise(r => u.onloadeddata = r);
+      return { still, quiet, dur: u.duration, n: at.length, max: Math.max(...at.slice(1).map((x, i) => x - at[i])) };
+    });
+    t('לשונית מוסתרת: ההכנה עוצרת וממשיכה בלי קטע חסר', hid.still && hid.quiet && Math.abs(hid.dur - 4) < 0.25 && hid.max < 0.1, hid);
     t('לא נשארים נגנים נסתרים בדף', r.left === 0, r.left);
 
     console.log('=== העלאה עם חיתוך ===');
@@ -115,6 +129,41 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join
     t('עלה קובץ אחד, חתוך וקטן', u.up.length === 1 && u.up[0].size < u.src && /\.mp4$/.test(u.up[0].pt), u.up);
     t('שני התרגילים של אותה תנועה קיבלו אותו', u.map['עמידת קוזאק דינמית'] && u.map['סקוואט קוזאק'] && u.map['סקוואט קוזאק'].url === u.map['עמידת קוזאק דינמית'].url, Object.keys(u.map));
     t('הסרטון הקיים לא הוחלף', u.map['90-90 סיבובי אגן'].path === 'u1/all/old.mp4');
+    /* החלפה: גם התרגיל השני, שמציג את אותו קובץ, מקבל את החדש. סרטון אחר נשאר */
+    const sw = await p.evaluate(async () => {
+      const A = 'עמידת קוזאק דינמית', B = 'סקוואט קוזאק', keep = S.settings.exVideos, old = keep[A].path, F = n => new File([__src], n, { type: 'video/mp4' });
+      const run = async () => { EBVideo.openBatch([F('11 קוזאק סקוואט.mp4')]); EBVideo.batchForce(0); const tx = document.querySelector('[data-row="0"]').innerText; await EBVideo.batchGo(); return tx; };
+      const t1 = await run(), m1 = Object.assign({}, S.settings.exVideos);
+      S.settings.exVideos[B] = { url: 'https://x/mine.mp4', path: 'mine' }; const t2 = await run(), m2 = S.settings.exVideos;
+      return { both: m1[A].path !== old && m1[B].path === m1[A].path, t1: /גם ל: סקוואט קוזאק/.test(t1), own: m2[B].path === 'mine', t2: !/גם ל/.test(t2) };
+    });
+    t('החלפה מעדכנת את שני התרגילים, ולא סרטון אחר שנבחר', sw.both && sw.t1 && sw.own && sw.t2, sw);
+    /* חיתוך שנכשל: אפשר לבטל אותו ולנסות שוב */
+    const bad = await p.evaluate(async () => {
+      const real = EBVideoPrep.prepare; EBVideoPrep.prepare = async () => { throw new Error('x'); };
+      EBVideo.openBatch([new File([__src], 'שכיבות סמיכה.mp4', { type: 'video/mp4' })]); const v = document.querySelector('[data-row="0"] video');
+      if (v.readyState < 1) await new Promise(r => v.onloadedmetadata = r); v.currentTime = 1; await new Promise(r => v.onseeked = r); EBVideo.batchTrim(0, 'a');
+      await EBVideo.batchGo(); const a = document.querySelector('[data-row="0"]').innerText; EBVideo.batchTrim(0, 'x'); const c = document.querySelector('[data-row="0"]').innerText;
+      EBVideoPrep.prepare = real; return { a, c };
+    });
+    t('חיתוך שנכשל: הביטול מופיע ועובד', /לא הצליח/.test(bad.a) && /ביטול/.test(bad.a) && !/לא הצליח/.test(bad.c) && !/ביטול/.test(bad.c), bad);
+    const one = await p.evaluate(async () => {
+      const pick = HTMLInputElement.prototype.click, ask = window.confirm; let asked = 0; window.confirm = () => { asked++; return false; };
+      HTMLInputElement.prototype.click = function () { const d = new DataTransfer(); d.items.add(new File([__src], 'clip-02-smith-squat.mp4', { type: 'video/mp4' })); this.files = d.files; this.onchange(); };
+      const n = __up.length; await EBVideo.setGeneral('פלאנק'); HTMLInputElement.prototype.click = pick; window.confirm = ask; return { asked, same: __up.length === n, has: EBVideo.has('פלאנק') };
+    });
+    t('אנשים אחרים בפריים נבדק גם בהעלאה בודדת', one.asked === 1 && one.same && !one.has, one);
+    /* סרטון אישי: סנכרון שרץ בזמן ההעלאה מחליף את רשומות המתאמנים */
+    const own = await p.evaluate(async () => {
+      const mk = () => [{ id: 't9', name: 'דני', status: 'active', program: { days: [{ name: 'A', exercises: [{ name: 'פלאנק', sets: '3', reps: '1' }] }] } }];
+      S.trainees = mk(); const pick = HTMLInputElement.prototype.click, real = EBVideoPrep.prepare;
+      HTMLInputElement.prototype.click = function () { const d = new DataTransfer(); d.items.add(new File([__src], 'a.mp4', { type: 'video/mp4' })); this.files = d.files; this.onchange(); };
+      EBVideoPrep.prepare = async () => { S.trainees = mk(); return new File(['x'], 'a.mp4', { type: 'video/mp4' }); };
+      await EBVideo.setOwn('t9', 'פלאנק'); HTMLInputElement.prototype.click = pick; EBVideoPrep.prepare = real;
+      const v = S.trainees[0].program.days[0].exercises[0].video; S.trainees = []; return v && v.path;
+    });
+    t('סרטון אישי נשמר גם כשסנכרון רץ בזמן ההעלאה', /^u1\/t9\//.test(own || ''), own);
+    await p.evaluate(() => { S.settings.exVideos = { '90-90 סיבובי אגן': { url: 'https://x/old.mp4', path: 'u1/all/old.mp4' } }; EBVideo.openBatch([new File([__src], '13 מעברי 90-90 בישיבה.mp4', { type: 'video/mp4' })]); });
     await p.evaluate(() => { document.querySelector('#vidBatch details').open = true; });
     await p.click('text=להחליף בכל זאת');
     t('אפשר להחליף בכוונה', /העלאת סרטון אחד/.test(await go()), await go());
@@ -125,6 +174,9 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join
     const o = document.getElementById('ebVidPlay'), tx = o ? o.innerText : '', src = o && o.querySelector('video').getAttribute('src'); EBVideo.closePlay();
     return { ok, tx, src, gone: !document.getElementById('ebVidPlay'), none: EBVideo.play('פלאנק') }; });
   t('הסרטון נפתח עם ההסבר ונסגר', v.ok && /ליבה אסופה/.test(v.tx) && v.src === 'data:video/mp4,' && v.gone, v);
+  const es = await p.evaluate(() => { openModal('<div class="mb" id="under">ספרייה</div>'); EBVideo.play('שכיבות סמיכה'); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const r = { player: !!document.getElementById('ebVidPlay'), under: document.getElementById('mask').classList.contains('on') }; document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); r.after = document.getElementById('mask').classList.contains('on'); return r; });
+  t('Escape סוגר את הסרטון ולא את הספרייה שמתחת', !es.player && es.under && !es.after, es);
   t('בלי סרטון לא נפתח כלום', v.none === false);
   t('אין שגיאות בדף', errs.length === 0, errs);
 
