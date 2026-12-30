@@ -70,8 +70,10 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join
       const look = async (blob, at) => { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(blob);
         await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('לא נפתח')); });
         v.currentTime = at; await new Promise(ok => v.onseeked = ok);
-        const q = document.createElement('canvas'); q.width = q.height = 1; const z = q.getContext('2d'); z.drawImage(v, 0, 0, 1, 1); const d = z.getImageData(0, 0, 1, 1).data;
-        return { dur: v.duration, w: v.videoWidth, h: v.videoHeight, c: d[0] > d[1] && d[0] > d[2] ? 'R' : d[1] > d[2] ? 'G' : 'B' }; };
+        const q = document.createElement('canvas'); q.width = q.height = 1; const z = q.getContext('2d'); let d;
+        /* כרום מודיע seeked לפעמים לפני שהפריים צויר, והקנבס יוצא שחור (0,0,0). מחכים לפריים; שחור שנשאר הוא כישלון ולא "כחול" */
+        for (let k = 0; k < 40; k++) { z.drawImage(v, 0, 0, 1, 1); d = z.getImageData(0, 0, 1, 1).data; if (d[0] + d[1] + d[2] > 60) break; await new Promise(ok => setTimeout(ok, 50)); }
+        return { dur: v.duration, w: v.videoWidth, h: v.videoHeight, c: d[0] + d[1] + d[2] <= 60 ? 'black' : d[0] > d[1] && d[0] > d[2] ? 'R' : d[1] > d[2] ? 'G' : 'B' }; };
       const pr = []; const all = await EBVideoPrep.prepare(window.__src, { onProgress: n => pr.push(n) });
       const cut = await EBVideoPrep.prepare(window.__src, { start: 1.2, end: 3.2 });
       const head = new TextDecoder('latin1').decode(new Uint8Array(await all.slice(0, 4000).arrayBuffer()));
