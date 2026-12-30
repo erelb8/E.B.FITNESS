@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v310';
+  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v311';
 
   var BUCKET = 'videos';
   var MAX    = 50 * 1024 * 1024;
@@ -242,11 +242,157 @@
       + ' onclick="EBVideo.open(\'' + esc(t.id) + '\',' + di + ',' + ei + ')">🎥</button>';
   }
 
+  /* ---------- מה חסר ----------
+     תרגילים שנמצאים בתוכניות של מתאמנים פעילים ואין להם סרטון, לפי מספר
+     המתאמנים — כדי שהסרטון הבא יגיע לכמה שיותר אנשים. שם ישן ושם חדש של
+     אותו תרגיל נספרים יחד. שורות שאינן תרגיל ("למה זה בתוכנית") לא נכנסות. */
+  function known(n) {
+    return !!((window.EBEx && EBEx.byName && EBEx.byName(n)) || (window.EBAnim && EBAnim.has && EBAnim.has(n)));
+  }
+  function coverage(trainees, m) {
+    var by = {}, rows = 0, done = 0;
+    (trainees || []).forEach(function (t) {
+      if (t.status === 'archived') return;
+      ((t.program && t.program.days) || []).forEach(function (d) {
+        (d.exercises || []).forEach(function (e) {
+          var k = key(e.name); if (!k || !known(k)) return;
+          rows++;
+          if (resolve(e, m)) { done++; return; }
+          if (window.EBEx && EBEx.current) k = EBEx.current(k);
+          (by[k] = by[k] || {})[t.id] = 1;
+        });
+      });
+    });
+    var miss = Object.keys(by).map(function (n) { return { name: n, n: Object.keys(by[n]).length }; })
+      .sort(function (a, b) { return b.n - a.n || (a.name < b.name ? -1 : 1); });
+    return { rows: rows, done: done, missing: miss };
+  }
+
+  /* ---------- העלאה מהגלריה, כמה סרטונים יחד ----------
+     בוחרים בטלפון כמה סרטונים מהתמונות (כולל iCloud), ולכל אחד בוחרים
+     תרגיל. בלי שם תרגיל מוכר הסרטון לא עולה — אחרת הוא תופס מקום ואף
+     מתאמן לא רואה אותו. */
+  var BATCH = null;   // { rows:[{file,url,name,st,msg}], busy }
+  function guess(fn) {
+    var n = key(String(fn || '').replace(/\.[^.]+$/, '').replace(/^\d+\s*[-.]?\s*/, '').replace(/_/g, ' '));
+    if (!n) return '';
+    if (window.EBEx && EBEx.byName && EBEx.byName(n)) return EBEx.byName(n).n;
+    return namesInUse().indexOf(n) > -1 ? n : '';
+  }
+  function pickBatch() {
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'video/*'; inp.multiple = true;
+    inp.onchange = function () { openBatch(Array.prototype.slice.call(inp.files || [])); };
+    inp.click();
+  }
+  function openBatch(files) {
+    if (!files.length) return;
+    freeBatch();
+    BATCH = { busy: false, rows: files.map(function (f) {
+      var big = f.size > MAX;
+      return { file: f, url: URL.createObjectURL(f), name: guess(f.name), st: big ? 'big' : '',
+               msg: big ? mb(f.size) + ' — גדול מ-50MB. לקצר ל-10–20 שניות בתמונות ולבחור שוב' : '' };
+    }) };
+    openModal('<div class="mh"><h3>📲 שיוך סרטונים לתרגילים</h3><button class="iconbtn" onclick="closeModal()">✕</button></div>'
+      + '<div class="mb"><div class="muted" style="font-size:12.5px;margin-bottom:10px">לכל סרטון בוחרים תרגיל. '
+      + 'לפני ההעלאה בודקים שרק אתה בפריים ושהביצוע נקי — הסרטון עולה מיד לכל מי שיש לו את התרגיל.</div>'
+      + '<div id="vidBatch"></div><div id="vidBatchGo" style="margin-top:12px"></div></div>');
+    drawBatch();
+  }
+  function freeBatch() {
+    if (BATCH) BATCH.rows.forEach(function (r) { try { URL.revokeObjectURL(r.url); } catch (e) {} });
+    BATCH = null;
+  }
+  function suggest(q) {
+    q = key(q);
+    var miss = coverage(S.trainees, map()).missing;
+    if (!q) {
+      var used = {}; BATCH.rows.forEach(function (r) { if (r.name) used[r.name] = 1; });
+      return miss.filter(function (x) { return !used[x.name]; }).slice(0, 5).map(function (x) { return x.name; });
+    }
+    var out = [], cnt = {};
+    miss.forEach(function (x) { cnt[x.name] = x.n; if (x.name.indexOf(q) > -1) out.push(x.name); });
+    if (window.EBEx && EBEx.search) EBEx.search(q).slice(0, 12).forEach(function (x) { if (out.indexOf(x.n) < 0) out.push(x.n); });
+    return out.slice(0, 6);
+  }
+  function chips(i) {
+    var r = BATCH.rows[i];
+    if (r.st || BATCH.busy) return '';
+    if (r.name) {
+      var had = byName(map(), r.name);
+      return '<div style="font-size:12.5px;color:var(--ok);margin-top:5px">✓ ' + esc(r.name) + (had ? ' <span class="muted">· יחליף את הסרטון הקיים</span>' : '') + '</div>';
+    }
+    return '<div class="row" style="gap:5px;flex-wrap:wrap;margin-top:6px">' + suggest(r.q || '').map(function (n) {
+      return '<button class="btn sm ghost" style="font-size:12px" data-n="' + esc(n) + '" onclick="EBVideo.batchName(' + i + ',this.dataset.n)">' + esc(n) + '</button>';
+    }).join('') + '</div>';
+  }
+  function drawBatch() {
+    var box = document.getElementById('vidBatch'); if (!box || !BATCH) return;
+    box.innerHTML = BATCH.rows.map(function (r, i) {
+      return '<div class="card" style="padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start">'
+        + '<video src="' + r.url + '#t=0.1" controls playsinline muted preload="metadata" style="width:104px;height:140px;object-fit:contain;flex:none;border-radius:8px;background:#000"></video>'
+        + '<div style="flex:1;min-width:0"><div class="muted" style="font-size:11.5px">' + esc(r.file.name) + ' · ' + mb(r.file.size) + '</div>'
+        + (r.st ? '' : '<input class="f" placeholder="שם התרגיל" value="' + esc(r.name || r.q || '') + '" ' + (BATCH.busy ? 'disabled ' : '')
+            + 'style="width:100%;margin-top:5px" oninput="EBVideo.batchType(' + i + ',this.value)">')
+        + '<div data-chips="' + i + '">' + chips(i) + '</div>'
+        + (r.msg ? '<div style="font-size:12.5px;margin-top:6px;color:' + (r.st === 'ok' ? 'var(--ok)' : r.st === 'up' ? 'var(--or)' : 'var(--bad)') + '">' + esc(r.msg) + '</div>' : '')
+        + '</div></div>';
+    }).join('');
+    drawGo();
+  }
+  function ready() { return BATCH.rows.filter(function (r) { return r.name && (!r.st || r.st === 'err'); }); }
+  function drawGo() {
+    var g = document.getElementById('vidBatchGo'); if (!g || !BATCH) return;
+    var n = ready().length, left = BATCH.rows.filter(function (r) { return !r.st && !r.name; }).length;
+    g.innerHTML = '<div class="row" style="gap:8px"><button class="btn" ' + (n && !BATCH.busy ? '' : 'disabled ') + 'onclick="EBVideo.batchGo()">'
+      + (BATCH.busy ? 'מעלה…' : n ? 'העלאת ' + (n === 1 ? 'סרטון אחד' : n + ' סרטונים') : 'אין מה להעלות') + '</button>'
+      + '<button class="btn ghost" onclick="closeModal()">סגירה</button></div>'
+      + (left && !BATCH.busy ? '<div class="muted" style="font-size:12px;margin-top:6px">' + left + ' בלי תרגיל — לא יעלו</div>' : '');
+  }
+  function batchType(i, v) {
+    var r = BATCH && BATCH.rows[i]; if (!r) return;
+    r.q = v; v = key(v);
+    r.name = v && (namesInUse().indexOf(v) > -1 && known(v) || (window.EBEx && EBEx.byName && EBEx.byName(v))) ? v : '';
+    var c = document.querySelector('[data-chips="' + i + '"]'); if (c) c.innerHTML = chips(i);
+    drawGo();
+  }
+  function batchName(i, n) { var r = BATCH && BATCH.rows[i]; if (!r) return; r.name = key(n); r.q = r.name; drawBatch(); }
+  /* שני סרטונים לאותו תרגיל (גם בשם ישן וחדש) — השני היה מוחק את הראשון */
+  function twice(rows) {
+    var s = {}, d = '';
+    rows.forEach(function (r) { var k = window.EBEx && EBEx.current ? EBEx.current(r.name) : r.name; if (s[k]) d = r.name; s[k] = 1; });
+    return d;
+  }
+  async function batchGo() {
+    if (!BATCH || BATCH.busy) return;
+    var b = BATCH, list = ready(), d = twice(list), ok = 0;
+    if (!list.length) return;
+    if (d) { toast('שני סרטונים שויכו ל"' + d + '". צריך להשאיר אחד'); return; }
+    b.busy = true;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i], v = null;
+      r.st = 'up'; r.msg = 'מעלה…'; if (BATCH === b) drawBatch();
+      try { v = await upload(r.file, 'all'); } catch (e) { console.error('[EBVideo] batch:', e); }
+      if (!v) { r.st = 'err'; r.msg = 'לא עלה — אפשר לנסות שוב'; continue; }
+      var k = keyOf(map(), r.name), old = map()[k];
+      map()[k] = v; save(); ok++;
+      if (old && old.path) await dropFile(old.path);
+      r.st = 'ok'; r.msg = '✓ עלה — ' + r.name;
+    }
+    b.busy = false;
+    toast(ok === list.length ? (ok === 1 ? 'הסרטון עלה למתאמנים' : ok + ' סרטונים עלו למתאמנים') : 'עלו ' + ok + ' מתוך ' + list.length);
+    if (BATCH === b) drawBatch();
+    if (typeof render === 'function') render();
+  }
+
   /* ---------- כרטיס בהגדרות: כל הסרטונים הכלליים ---------- */
   function card() {
     var m = map(), names = Object.keys(m).sort(), u = usage();
     var pct = Math.min(100, Math.round(u.bytes / QUOTA * 100));
-    var own = Object.keys(u.paths).length - names.length;
+    /* כמה קבצים אישיים: לפי התוכניות עצמן. קובץ כללי אחד משרת כמה שמות */
+    var ownP = {}; (S.trainees || []).forEach(function (t) { ((t.program && t.program.days) || []).forEach(function (d) {
+      (d.exercises || []).forEach(function (e) { if (e.video && e.video.path) ownP[e.video.path] = 1; }); }); });
+    var own = Object.keys(ownP).length, cv = coverage(S.trainees, m);
     var h = '<div class="card" style="margin-top:14px"><div class="row" style="margin-bottom:8px">'
       + '<h3 style="flex:1;font-size:15px">🎥 סרטוני ביצוע</h3>'
       + '<span class="muted" style="font-size:12px">' + mb(u.bytes) + ' מתוך 1GB · ' + pct + '%</span></div>'
@@ -254,6 +400,14 @@
       + '<div style="height:100%;width:' + pct + '%;background:' + (pct > 85 ? 'var(--bad)' : 'var(--or)') + '"></div></div>'
       + '<div class="muted" style="font-size:12.5px;margin-bottom:10px">מעלים מכפתור 🎥 ליד כל תרגיל בתוכנית, או כאן לפי שם התרגיל.'
       + (own > 0 ? ' יש גם ' + own + ' סרטונים אישיים בתוכניות.' : '') + '</div>'
+      + '<button class="btn" style="width:100%;margin-bottom:10px" onclick="EBVideo.pickBatch()">📲 העלאת סרטונים מהגלריה</button>'
+      + (cv.rows ? '<div style="font-size:13px;margin-bottom:8px">יש סרטון ל-<b>' + Math.round(cv.done / cv.rows * 100) + '%</b> מהתרגילים בתוכניות</div>' : '')
+      + (cv.missing.length ? '<details style="margin-bottom:12px"><summary style="cursor:pointer;font-size:13.5px;font-weight:700">מה הכי כדאי לצלם</summary>'
+          + cv.missing.slice(0, 25).map(function (x) {
+              return '<div class="line-item" style="gap:8px"><span style="flex:1;min-width:0;font-size:13.5px">' + esc(x.name) + '</span>'
+                + '<span class="muted" style="font-size:12px">' + (x.n === 1 ? 'מתאמן אחד' : x.n + ' מתאמנים') + '</span>'
+                + '<button class="btn sm ghost" data-n="' + esc(x.name) + '" onclick="EBVideo.setGeneral(this.dataset.n)">העלאה</button></div>';
+            }).join('') + '</details>' : '')
       + '<div class="row" style="gap:6px;margin-bottom:10px">'
       + '<input class="f" id="vid_name" list="vid_names" placeholder="שם התרגיל, בדיוק כמו בתוכנית" style="flex:1;min-width:0">'
       + '<button class="btn sm" onclick="EBVideo.setGeneral(document.getElementById(\'vid_name\').value)">העלאה</button></div>'
@@ -284,6 +438,8 @@
     /* האם יש סרטון כללי לתרגיל בשם הזה — לסימון בספריית התרגילים */
     has: function (name) { return !!resolve({ name: name }, map()); },
     setGeneral: setGeneral, setOwn: setOwn, clearGeneral: clearGeneral, clearOwn: clearOwn, upload: upload,
+    pickBatch: pickBatch, openBatch: openBatch, batchType: batchType, batchName: batchName, batchGo: batchGo,
+    coverage: coverage, guess: guess, twice: twice,
     cur: function () { return CUR && CUR.name; }
   };
 })();

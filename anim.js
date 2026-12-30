@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v310';
+  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v311';
 
   var L = { shin: 62, thigh: 64, torso: 78, uarm: 46, farm: 42, neck: 9, head: 15, foot: 17 };
   var ARM = L.uarm + L.farm;
@@ -1202,6 +1202,11 @@
     var pts = [[16, 84], [62, -58], [2, -88], [-60, -58], [-44, 74], [-60, -58], [2, -88], [62, -58]], kf = [];
     pts.forEach(function (p) { kf.push(stand({ h1: ['s', p[0], p[1]], h2: ['s', p[0] - 4, p[1] + 3], eb: '+', eb2: '+' })); });
     var s = seq(kf, 6400); s.hold = 'bandpair'; return s; } };
+  /* היילו: פלטה בשתי ידיים, מעגל סביב הראש — מלפנים, צד, מאחור, צד */
+  P.halo = { he: 'סיבוב היילו', fn: function () {
+    var pts = [[0, -12], [42, -38], [0, -66], [-42, -38]], kf = [];
+    pts.forEach(function (p) { kf.push(fstand({ h1: ['s', p[0] + 15, p[1]], h2: ['s', p[0] - 15, p[1]], eb: '+', eb2: '-' })); });
+    var s = seq(kf, 4400); s.hold = 'smallplate'; return front(s); } };
   P.hipcar = { he: 'סיבוב ירך', fn: function () {
     var pts = [[30, -60], [60, -96], [20, -110], [-30, -70]], kf = [];
     pts.forEach(function (p) { kf.push(stand({ f2: p, kb2: 'R', h1: ['s', 40, 40] })); });
@@ -1411,6 +1416,8 @@
        כחתירה בהטיה. הכללים האלה לפני כל השאר */
     [/קיקבא?ק פשיטת מרפק|קיקבק ליד אחורית|פשיטת מרפק לאחור/, 'kickback'],
     [/^פשיטת מרפק (עם |ב)משקולות?$/, 'ohext'],
+    [/^פשיטה (בכבל |בחבל |במשקולת )?מעל הראש/, 'ohext'],
+    [/היילו|הילה עם (פלטה|משקולת|קטלבל)/, 'halo'],
     [/פשיטת מרפק(?!.*מעל הראש)(?!.*בשכיבה).*(פולי|כבל|חבל)|פשיטת מרפקים בכבל/, 'pushdown'],
     [/פולאובר.*פולי עליון/, 'straightpull'],
     [/העברת (גומייה|גומיה|מקל) מעל הראש|דיסלוקייט|Dislocates/i, 'dislocate'],
@@ -1711,7 +1718,7 @@
   var MUS_HE = { chest: 'חזה', back: 'גב', shoulders: 'כתפיים', biceps: 'יד קדמית', triceps: 'יד אחורית',
                  quads: 'ארבע ראשי', hams: 'המסטרינג', glutes: 'עכוז', calves: 'תאומים', core: 'בטן וליבה' };
   var PM = {
-    squat: ['quads', 'glutes', 'core'], fsquat: ['quads', 'glutes'], dislocate: ['shoulders'], jumpsquat: ['quads', 'glutes', 'calves'], boxjump: ['quads', 'glutes', 'calves'],
+    squat: ['quads', 'glutes', 'core'], fsquat: ['quads', 'glutes'], dislocate: ['shoulders'], halo: ['shoulders', 'core'], jumpsquat: ['quads', 'glutes', 'calves'], boxjump: ['quads', 'glutes', 'calves'],
     lunge: ['quads', 'glutes'], bulgarian: ['quads', 'glutes'], stepup: ['quads', 'glutes'],
     hinge: ['hams', 'glutes', 'back'], deadlift: ['back', 'glutes', 'hams'], goodmorning: ['hams', 'back'],
     swing: ['glutes', 'hams', 'core'], hipthrust: ['glutes', 'hams'], bridge: ['glutes', 'hams'], calf: ['calves'],
@@ -1913,6 +1920,7 @@
     stretchup: ['str', '', '', [['כתף', 'כפיפה מלאה', 's', 'רחב גבי, חזה גדול']]],
     childpose: ['str', '', '', [['ירך', 'כפיפה מלאה', 's', 'עכוז גדול'], ['עמוד שדרה', 'כפיפה', 's', 'זוקפי גו'], ['כתף', 'כפיפה מלאה', 's', 'רחב גבי']]],
     circles: ['cyc', '', '', [['כתף', 'כפיפה, הרחקה ופשיטה במעגל', 's', 'דלתואיד, שרוול מסובב']]],
+    halo: ['cyc', '', '', [['כתף', 'סיבוב מלא סביב הראש', 's', 'שרוול מסובב, דלתואיד'], ['מרפק', 'כפיפה ופשיטה', 's', 'תלת-ראשי'], ['עמוד שדרה', 'גו יציב', 's', 'בטן', 'i']]],
     dislocate: ['cyc', '', '', [['כתף', 'כפיפה מלאה ומעבר לפשיטה מאחור', 's', 'שרוול מסובב, דלתואיד; חזה ודו-ראשי נמתחים'], ['מרפק', 'פשיטה מלאה', 's', 'תלת-ראשי', 'i']]],
     'ohp:db': ['dyn', 'לחיצה', 'ירידה', [['כתף', 'הרחקה', 'f', 'דלתואיד אמצעי וקדמי, סופרספינטוס'], ['מרפק', 'פשיטה', 'f', 'תלת-ראשי'], ['שכמה', 'סיבוב כלפי מעלה', 'f', 'טרפז, סרטוס קדמי'], ['עמוד שדרה', 'מנח ניטרלי', 's', 'בטן, זוקפי גו', 'i']]],
     'fsquat:sumo': ['dyn', 'עלייה', 'ירידה', [['ירך', 'פשיטה וקירוב', 's', 'עכוז גדול, מקרבים (מקרב גדול)'], ['ברך', 'פשיטה', 's', 'ארבע ראשי'], ['ירך', 'סיבוב חיצוני', 't', 'עכוז, מסובבים חיצוניים', 'i'], ['עמוד שדרה', 'מנח ניטרלי', 's', 'זוקפי גו, בטן', 'i']]],
@@ -3666,6 +3674,13 @@
   }
 
   /* ---------- דמות מלפנים ---------- */
+  /* פלטה בשתי ידיים מלפנים (היילו). כשהיא עוברת מאחורי הראש היא
+     מצוירת לפני הגוף, ולכן הראש מסתיר אותה */
+  function haloBack(b) { return (b.wr1[1] + b.wr2[1]) / 2 < b.head[1] - 4; }
+  function haloPlate(ctx, b) {
+    var x = (b.wr1[0] + b.wr2[0]) / 2, y = (b.wr1[1] + b.wr2[1]) / 2;
+    [[18, '#4A4A52'], [16, '#2A2A2F'], [10, '#3A3B42'], [3.4, '#A9A9B0']].forEach(function (q) { ctx.fillStyle = q[1]; ctx.beginPath(); ctx.arc(x, y, q[0], 0, Math.PI * 2); ctx.fill(); });
+  }
   function drawFront(ctx, b, s, C) {
     var fr = s.back && (holdOf(s) === 'facerope' || s.hold === 'faceband');
     if (fr) {
@@ -3684,6 +3699,7 @@
     function barAcross(y, half) { fl([-half, y], [half, y], '#A9A9B0', 4); plateV([-half + 6, y]); plateV([half - 6, y]); }
     if (h === 'latbar') { var mid = [(W1[0] + W2[0]) / 2, (W1[1] + W2[1]) / 2]; fl(mid, [0, -340], C.eq, 2.5); ctx.fillStyle = C.gear; ctx.beginPath(); ctx.arc(0, -340, 8, 0, Math.PI * 2); ctx.fill();
       fl([W1[0] + 14, W1[1]], [W2[0] - 14, W2[1]], '#A9A9B0', 4.5); }
+    else if (h === 'smallplate' && haloBack(b)) haloPlate(ctx, b);
     else if (h === 'fbarlow') barAcross((W1[1] + W2[1]) / 2, 74);
     else if (h === 'fbarback') barAcross(b.sc[1] + 4, 80);
     else if (h === 'fband') { ctx.setLineDash([6, 5]); var kn = [(b.knee1[0] + b.knee2[0]) / 2, (b.knee1[1] + b.knee2[1]) / 2];
@@ -3699,6 +3715,7 @@
     else if (h === 'sidecable' || h === 'sideband') { if (h === 'sideband') ctx.setLineDash([6, 5]);
       line(w, [w[0] - 130, w[1]], C.eq, 2.5); ctx.setLineDash([]); circ([w[0] - 130, w[1]], 7, C.gear, true); }
     else if (h === 'kneepad') { rect([b.knee1[0] + 4, b.knee1[1] - 12, 8, 24], C.eq); rect([b.knee2[0] - 12, b.knee2[1] - 12, 8, 24], C.eq); }
+    else if (h === 'smallplate') { if (!haloBack(b)) haloPlate(ctx, b); }
     else if (h === 'goblet') { circ([(w[0] + w2[0]) / 2, (w[1] + w2[1]) / 2 + 10], 13, C.eq, true); }
     else if (h === 'cable') { line(w, [w[0] - 60, 0], C.eq, 2.5); circ([w[0] - 60, -4], 7, C.gear, true); }
     else if (h === 'band') { ctx.setLineDash([6, 5]); line(w, w2, C.eq, 3); ctx.setLineDash([]); }
@@ -4844,6 +4861,7 @@
   /* ואם אין תרגיל קרוב — הסבר כללי של התנועה עצמה, בלי ציוד ובלי וריאציה */
   var DEF_NOTE = {
     fsquat: 'כפות הרגליים צמודות, הברכיים קדימה מעל הבהונות ולא פנימה, עקבים על הרצפה',
+    halo: 'מעגל איטי סביב הראש, קרוב לראש. הצלעות למטה והגב לא מתקמר, רק הידיים זזות',
     dislocate: 'אחיזה רחבה וידיים ישרות, מעבירים מעל הראש לאט; אם מתכופף המרפק — להרחיב את האחיזה',
     squat: 'עומק עד מקביל לפחות, ברכיים בקו הבהונות, גב זקוף', deadlift: 'גב ניטרלי, המשקל צמוד לרגליים, דוחפים את הרצפה',
     hinge: 'אגן אחורה, ברכיים רכות, גב ניטרלי עד מתיחה בהמסטרינג', lunge: 'צעד ארוך ויציב, הברך הקדמית בקו כף הרגל',
@@ -5018,6 +5036,7 @@
     cobra: ['כתפיים עולות|כאב בגב', 'על האמות', 'ידיים ישרות'],
     rolldown: ['תנועה מהירה|בלי שליטה', 'טווח קטן', 'לאט, חוליה אחרי חוליה'],
     catcow: ['התנועה רק מהצוואר|תנועה מהירה', 'טווח קטן', 'חוליה אחרי חוליה, לאט'],
+    halo: ['הגב מתקמר כשהמשקל מאחור|הראש זז במקום הידיים', 'פלטה קלה יותר ומעגל רחב', 'מעגל איטי של 4 שניות, או בכריעה על ברך'],
     dislocate: ['המרפקים מתכופפים|קשת בגב', 'אחיזה רחבה יותר', 'אחיזה צרה יותר'],
     openbook: ['הברכיים נפרדות|תנועה מהירה', 'כרית מתחת לראש', 'עצירה בקצה עם נשימה'],
     hip9090: ['הגב קורס|מזיזים עם הידיים', 'ידיים מאחור לתמיכה', 'בלי ידיים, גו זקוף'],
