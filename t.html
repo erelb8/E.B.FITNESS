@@ -866,6 +866,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 <script src="health.js?v=v311"></script>
 <script src="privacy.js?v=v311"></script>
 <script src="guides.js?v=v311"></script>
+<script src="meal-photo.js?v=v311"></script>
 <script>
 (function () {
   'use strict';
@@ -2341,6 +2342,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
         + tag(x.s + '×' + x.r, 1) + '</div>'
         + (x.note ? '<div style="font-size:12px;color:var(--or);margin-top:7px;line-height:1.5">'
                     + esc(x.note) + '</div>' : '')
+        + (vidOf({ name: x.n }) ? '<button onclick="__vidRun(' + vidIdx({ name: x.n }, vidOf({ name: x.n })) + ')" style="font-size:12.5px;padding:7px 12px;'
+            + 'margin-top:10px;margin-left:6px;border-radius:9px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--tx)">▶ צפייה בביצוע</button>' : '')
         + (window.EBAnim && EBAnim.has(x.n) ? '<button onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(x.n) + '" style="font-size:12.5px;padding:7px 12px;'
             + 'margin-top:10px;margin-left:6px;border-radius:9px;cursor:pointer;border:1px solid var(--line2);background:transparent;color:var(--mut)">🎬 צפייה בהדמיה</button>' : '')
         + '<button data-exadd="' + esc(x.id) + '" style="font-size:12.5px;padding:7px 14px;'
@@ -4795,7 +4798,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     if (!list.length) return '';
     return '<div style="margin-top:10px">' + list.map(function (x) {
       return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px">'
-        + '<span style="flex:1;min-width:0">' + esc(x.name) + '</span>'
+        + '<span style="flex:1;min-width:0">' + (x.ph ? '📷 ' : '') + esc(x.name) + '</span>'
         + '<span style="font-family:Heebo;font-weight:700">' + Math.round(+x.k || 0) + '</span>'
         + '<span class="mt" style="font-size:11.5px">קק״ל</span>'
         + '<button data-fdel="' + esc(iso) + '|' + esc(x.id) + '" aria-label="מחיקה" style="background:none;border:0;'
@@ -4976,6 +4979,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
                : 'סמן ✓ "אכלתי" על ארוחה מהתפריט, או הוסף למטה משהו אחר שאכלת — וזה ייספר כאן מול היעד היומי.')
         + '</div>'
         + extraList(today, extra)
+        + (window.EBMealPhoto ? EBMealPhoto.box() : '')
         + quickAddForm()
         + '</div>'
         + weekCard(by, tg);
@@ -6164,6 +6168,13 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     }
   });
 
+  /* צילום ארוחה. האישור נשמר עם התאריך ב-STATE, ובטלפון חדש שואלים שוב */
+  if (window.EBMealPhoto) EBMealPhoto.init({
+    url: CFG.URL, key: CFG.ANON, token: () => TOKEN, shrink: shrink, toast: toast, repaint: repaintFood,
+    log: e => logFood(e),
+    agreed: () => !!STATE.mealPhotoOk,
+    agree: () => { STATE.mealPhotoOk = EBHabits.todayISO(); writeState(); queueStateSync(); }
+  });
   function repaintFood() {
     if (OPEN_CATEGORY !== 'food') return;
     const body = document.querySelector('#categoryModal .category-dialog-body');
@@ -6386,6 +6397,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       mergeFood(srv.foodLog);
       mergeCheckins(srv.checkins);
       mergeSetup(srv.setup);
+      if (srv.mealPhotoOk && !STATE.mealPhotoOk) { STATE.mealPhotoOk = srv.mealPhotoOk; writeState(); }
       /* ההערות האישיות לתרגילים: מה שבמכשיר קובע, השרת משלים את מה שחסר
          (טלפון חדש). הערה שהוסרה נשמרת ריקה, כדי שלא תחזור מהשרת. */
       if (srv.xnotes && typeof srv.xnotes === 'object') {

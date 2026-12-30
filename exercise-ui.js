@@ -175,12 +175,16 @@
         + tagx(EBEx.MUSCLES[x.m]) + tagx(EBEx.EQUIP[x.e])
         + '<span class="pill" style="color:var(--or)">' + esc(x.s) + '×' + esc(x.r) + '</span>'
         + (USED[x.n] ? '<span class="pill" style="font-size:11px;color:var(--cop)" title="כמה פעמים התרגיל מופיע בתוכניות">⭐ ' + USED[x.n] + '</span>' : '')
-        + (window.EBVideo && EBVideo.has && EBVideo.has(x.n) ? '<span class="pill" style="font-size:11px;color:var(--ok)">🎥 סרטון שלי</span>' : '')
         + '</div>'
         + (x.note ? '<div style="font-size:11.5px;color:var(--amber);margin-top:6px;line-height:1.5">'
                     + esc(x.note) + '</div>' : '')
         + '</div>'
-        /* לראות את התנועה לפני שמוסיפים — בלי לצאת מהספרייה */
+        /* לראות את התנועה לפני שמוסיפים — בלי לצאת מהספרייה. ▶ הסרטון של
+           המאמן, ו-🎥 העלאה לתרגיל שעוד אין לו */
+        + (window.EBVideo && EBVideo.has
+            ? (EBVideo.has(x.n)
+              ? '<button class="iconbtn" data-exvid="' + x.id + '" title="הסרטון שלי" aria-label="הסרטון שלי" style="flex:none;color:var(--ok);border-color:var(--ok)">▶</button>'
+              : '<button class="iconbtn" data-exup="' + x.id + '" title="העלאת סרטון לתרגיל" aria-label="העלאת סרטון לתרגיל" style="flex:none;opacity:.6">🎥</button>') : '')
         + (window.EBAnim && EBAnim.has(x.n)
             ? '<button class="iconbtn" data-exanim="' + x.id + '" title="הדמיה של התרגיל" aria-label="הדמיה של התרגיל" style="flex:none">🎬</button>' : '')
         + '</div>'
@@ -266,6 +270,16 @@
     if (an) {
       var ax = EBEx.byId(an.dataset.exanim);
       if (ax && window.EBAnim) EBAnim.open(ax.n, { note: ax.note });
+      return;
+    }
+    var vv = e.target.closest('[data-exvid]'), vu = e.target.closest('[data-exup]');
+    if (vv || vu) {
+      var vx = EBEx.byId(vv ? vv.dataset.exvid : vu.dataset.exup);
+      if (vx && vv) EBVideo.play(vx.n);
+      /* אחרי ההעלאה הכרטיס מתחלף ל-▶ במקום, והרשימה נשארת איפה שהייתה */
+      if (vx && vu) EBVideo.setGeneral(vx.n).then(function () {
+        if (EBVideo.has(vx.n) && vu.isConnected) { vu.outerHTML = '<button class="iconbtn" data-exvid="' + vx.id + '" title="הסרטון שלי" aria-label="הסרטון שלי" style="flex:none;color:var(--ok);border-color:var(--ok)">▶</button>'; }
+      });
       return;
     }
     var a = e.target.closest('[data-exadd]');

@@ -17,7 +17,7 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join
   await new Promise(r => srv.listen(0, r));
   let b; try { b = await chromium.launch(); } catch (e) { b = await chromium.launch({ channel: 'chrome' }); }
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, serviceWorkers: 'block' });
-  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const p = await c.newPage(); p.setDefaultTimeout(10000); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route(/supabase\.co/, rt => rt.fulfill({ status: 200, contentType: 'application/json', body: 'null' }));
   await p.goto('http://localhost:' + srv.address().port + '/index.html');
   await p.waitForFunction(() => typeof vDash === 'function' && window.EBVideo && window.EBEx && window.EBAnim, null, { timeout: 30000 });
@@ -53,19 +53,19 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join
   t('אפשר לבחור כמה קבצים', fc.isMultiple());
   await fc.setFiles([f('IMG_1.MOV'), f('34 מתיחת יונה.mp4'), f('IMG_3.MOV'), f('IMG_4.MOV')]);
   await p.waitForSelector('#vidBatch video');
-  t('קובץ עם שם תרגיל שויך לבד', await p.locator('#vidBatch input').nth(1).inputValue() === 'מתיחת יונה');
+  t('קובץ עם שם תרגיל שויך לבד', await p.locator('#vidBatch input.f').nth(1).inputValue() === 'מתיחת יונה');
   t('מוצגת אזהרת החלפה', await p.locator('text=יחליף את הסרטון הקיים').count() === 1);
   await p.locator('[data-chips="0"] button', { hasText: 'שכיבות סמיכה' }).first().click();
-  await p.locator('#vidBatch input').nth(2).fill('חתול');
+  await p.locator('#vidBatch input.f').nth(2).fill('חתול');
   await p.locator('[data-chips="2"] button', { hasText: 'חתול-פרה' }).first().click();
   t('שלושה מוכנים, אחד בלי תרגיל', /העלאת 3 סרטונים/.test(await p.innerText('#vidBatchGo')) && /1 בלי תרגיל/.test(await p.innerText('#vidBatchGo')), await p.innerText('#vidBatchGo'));
   await shot(p, 'video-batch');
   t('המסך לא רחב מהטלפון', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
-  await p.locator('#vidBatch input').nth(3).fill('חתול-פרה');
+  await p.locator('#vidBatch input.f').nth(3).fill('חתול-פרה');
   await p.click('#vidBatchGo .btn >> nth=0');
   t('שניים לאותו תרגיל — לא מעלה כלום', (await p.evaluate(() => window.__up.length)) === 0);
-  await p.locator('#vidBatch input').nth(3).fill('משהו שלא קיים');
+  await p.locator('#vidBatch input.f').nth(3).fill('משהו שלא קיים');
 
   console.log('=== העלאה ===');
   await p.evaluate(() => { window.__fail = 'IMG_3.MOV'; });
@@ -80,8 +80,10 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: path.join
   t('ניסיון חוזר עובד ולא מעלה כפול', (await p.evaluate(() => __up.length)) === 3);
   t('סרטון בלי תרגיל לא עלה', !(await p.evaluate(() => __up.includes('IMG_4.MOV'))));
 
-  const big = await p.evaluate(() => { const x = new File(['a'], 'big.mov', { type: 'video/quicktime' }); Object.defineProperty(x, 'size', { value: 60 * 1048576 });
-    EBVideo.openBatch([x]); return document.getElementById('vidBatch').innerText + '|' + document.querySelector('#vidBatchGo .btn').disabled; });
+  /* דפדפן שלא יודע להקטין: קובץ גדול נחסם, כמו קודם */
+  await p.reload(); await p.waitForFunction(() => typeof vDash === 'function' && window.EBVideo && window.EBVideoPrep && window.EBEx, null, { timeout: 30000 });
+  const big = await p.evaluate(async () => { EBVideoPrep.supported = async () => false; const x = new File(['a'], 'big.mov', { type: 'video/quicktime' }); Object.defineProperty(x, 'size', { value: 60 * 1048576 });
+    EBVideo.openBatch([x]); await new Promise(r => setTimeout(r, 50)); return document.getElementById('vidBatch').innerText + '|' + document.querySelector('#vidBatchGo .btn').disabled; });
   t('קובץ מעל 50MB נחסם מראש', /גדול מ-50MB/.test(big) && /\|true$/.test(big), big);
   t('אין שגיאות בדף', errs.length === 0, errs);
 
