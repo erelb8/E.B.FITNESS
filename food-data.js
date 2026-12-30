@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['foodData'] = 'v314';
+  (window.EB_MOD = window.EB_MOD || {})['foodData'] = 'v315';
 
   window.EBFoodData = {
     X: {
