@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v312';
+  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v313';
 
   var L = { shin: 62, thigh: 64, torso: 78, uarm: 46, farm: 42, neck: 9, head: 15, foot: 17 };
   var ARM = L.uarm + L.farm;
@@ -1407,7 +1407,7 @@
        המרפק והמרפק קפץ */
     var M = fstand({ h1: ['s', 21, 50], eb: 'D', fs: 0.1 });
     var s = seq([A, M, B, M], 2800); s.hold = eq === 'cable' ? 'sidecable' : eq === 'band' ? 'sideband' : 'hand1'; return front(s); } };
-  P.curl = { he: 'כפיפת מרפקים', hev: { spider: 'כפיפת עכביש', high: 'כפיפה בכבל גבוה', conc: 'כפיפה מרוכזת', trx: 'כפיפת מרפקים ברצועות' }, fn: function (eq, v) {
+  P.curl = { he: 'כפיפת מרפקים', hev: { spider: 'כפיפת עכביש', high: 'כפיפה בכבל גבוה', conc: 'כפיפה מרוכזת', trx: 'כפיפת מרפקים ברצועות', seated: 'כפיפת מרפקים בישיבה', lying: 'כפיפת מרפקים בשכיבה' }, fn: function (eq, v) {
     var A = stand({ h1: ['s', 6, 86] }), B = stand({ h1: ['s', 26, 18], eb: 'D' });
     /* סקוט: יושבים, הזרוע מונחת על כרית משופעת קדימה, רק האמה זזה */
     /* בשיפוע: גב על ספסל משופע, הזרועות תלויות אנכית מאחורי קו הגו */
@@ -1417,8 +1417,9 @@
       B = { hip: [0, -62], torso: 10, f1: [58, 0], kb: 'R', h1: ['s', 28, -12], eb: 'D' }; }
     /* בכבל גבוה (תנוחת פוזה), מלפנים: הזרועות פרושות לצדדים בגובה הכתפיים,
        המרפקים נשארים במקום והידיים נמשכות אל הראש */
-    if (v === 'high') { var HA = fstand({ h1: ['s', 104, -4], h2: ['s', -104, -4], eb: 'D', eb2: 'D' }), HB = fstand({ h1: ['s', 46, -38], h2: ['s', -46, -38], eb: 'D', eb2: 'D' });
-      var hs = front(seq([HA, HB], 2400)); hs.hold = 'hcable'; return hs; }
+    if (v === 'high' || v === 'highseat') { var hb = v === 'highseat' ? { hip: [0, -80], th: 0.3, f1: [22, 1], f2: [-22, 1] } : {};
+      var HA = fstand({ h1: ['s', 104, -4], h2: ['s', -104, -4], eb: 'D', eb2: 'D' }), HB = fstand({ h1: ['s', 46, -38], h2: ['s', -46, -38], eb: 'D', eb2: 'D' });
+      var hs = front(seq([Object.assign(HA, hb), Object.assign(HB, hb)], 2400)); hs.hold = eq === 'band' ? 'hband' : 'hcable'; if (v === 'highseat') hs.props = [{ k: 'fseat' }]; return hs; }
     /* עכביש: החזה על ספסל משופע, הזרועות תלויות אנכית מול הכרית, רק האמה
        עולה. עד דצמבר 2026 צויר בעמידה */
     if (v === 'spider') {
@@ -1436,17 +1437,28 @@
       A = { hip: [-72, -103], torso: -35, f1: [0, 0], kb: 'R', h1: ['s', 60, -58], eb: 'D' };
       B = { hip: [-33, -122], torso: -15, f1: [0, 0], kb: 'R', h1: ['s', 14, -40], eb: 'D' };
       var ts = seq([A, B], 2400); ts.hold = 'trxhands'; return ts; }
-    var s = seq([A, B], 2400); s.hold = eq === 'bar' || eq === 'smith' ? 'plate' : eq === 'cable' ? 'cable' : eq === 'band' ? 'bandfoot' : eq === 'machine' || eq === 'bench' ? 'handle' : eq === 'trx' ? 'trxhands' : 'hand';
-    s.cable = [30, -4]; if (v === 'incline') s.props = [{ k: 'pbench', v: 'incline' }];
+    /* בישיבה: על ספסל בלי משענת. משקולות תלויות לצד הגוף; מוט מתחיל מעל הירכיים */
+    if (v === 'seated') { var CS = { hip: [0, -62], torso: 0, f1: [58, 0], f2: [50, 0], kb: 'R', kb2: 'R' }, sb = eq === 'bar' || eq === 'cable';
+      A = Object.assign({}, CS, { h1: sb ? ['s', 52, 34] : ['s', 2, 86], eb: 'D' }); B = Object.assign({}, CS, { h1: ['s', 28, 12], eb: 'D' }); }
+    /* בשכיבה על הגב: הזרוע לאורך הגוף, רק האמה עולה */
+    if (v === 'lying') { A = { hip: [40, -58], torso: -90, f1: [104, 0], kb: 'U', h1: ['s', 84, -6], eb: 'D' }; B = Object.assign({}, A, { h1: ['s', 26, -26], eb: 'D' }); }
+    /* בייסיאן: הגב לכבל, הזרוע מתחילה מאחורי הגוף. דראג: המרפקים נסוגים והמוט צמוד לגוף */
+    if (v === 'bayes') { A = stand({ torso: 6, f1: [20, 0], f2: [-26, 0], h1: ['s', -40, 76], eb: 'D' }); B = stand({ torso: 6, f1: [20, 0], f2: [-26, 0], h1: ['s', 14, 22], eb: 'D' }); }
+    if (v === 'drag') B = stand({ h1: ['s', 14, 34], eb: 'L' });
+    if (v === 'iso') { A = stand({ h1: ['s', 46, 42], eb: 'D' }); B = stand({ h1: ['s', 46, 40], eb: 'D' }); }
+    var s = seq([A, B], 2400); s.hold = eq === 'bar' || eq === 'smith' ? 'plate' : eq === 'cable' ? 'cable' : eq === 'band' ? 'bandfoot' : eq === 'machine' || eq === 'bench' ? 'handle' : eq === 'trx' ? 'trxhands' : eq === 'kb' ? 'kb' : 'hand';
+    s.cable = v === 'bayes' ? [-120, -6] : v === 'lying' ? [190, -10] : v === 'seated' ? [110, -6] : [30, -4]; if (v === 'towel') s.hold = null;
+    if (v === 'lying') s.props = [{ k: 'pbench', v: 'flat' }]; if (v === 'seated') s.props = [bench(-50, -58, 80), { k: 'legs', r: [-46, -58, 72, 58] }];
+    if (v === 'incline') s.props = [{ k: 'pbench', v: 'incline' }];
     if (v === 'preacher') { s.props = [{ k: 'seat', low: true }, { k: 'preacher' }]; if (s.hold === 'cable') s.cable = [130, -40]; else if (s.hold !== 'plate') s.hold = 'hand'; }
     return s; } };
-  P.pushdown = { he: 'פשיטת מרפק', hev: { seated: 'פשיטת מרפק במכונה בישיבה' }, fn: function (eq, v) {
+  P.pushdown = { he: 'פשיטת מרפק', hev: { seated: 'פשיטת מרפק במכונה בישיבה', seatc: 'פשיטת מרפק בישיבה' }, fn: function (eq, v) {
     /* במכונה בישיבה: הידיות לצד הגוף, דוחפים מטה עד יישור */
-    if (v === 'seated') { var MA = { hip: [0, -62], torso: 4, f1: [56, 0], kb: 'R', h1: ['s', 26, 22], eb: 'D' };
-      var ms = seq([MA, Object.assign({}, MA, { h1: ['s', 4, 84], eb: 'D' })], 2400); ms.props = [{ k: 'seat' }]; ms.hold = 'handle'; return ms; }
+    if (v === 'seated' || v === 'seatc') { var MA = { hip: [0, -62], torso: 4, f1: [56, 0], kb: 'R', h1: ['s', 26, 22], eb: 'D' };
+      var ms = seq([MA, Object.assign({}, MA, { h1: ['s', 4, 84], eb: 'D' })], 2400); ms.props = [{ k: 'seat' }]; ms.hold = 'handle'; if (eq === 'cable' || eq === 'band') { ms.hold = eq; ms.cable = [44, -300]; ms.props = [bench(-50, -58, 80), { k: 'legs', r: [-46, -58, 72, 58] }]; } return ms; }
     var A = stand({ torso: 8, h1: ['s', 28, 20], eb: 'D' }), B = stand({ torso: 8, h1: ['s', 10, 86] });
     var s = seq([A, B], 2400); s.hold = eq === 'band' ? 'band' : eq === 'machine' ? 'handle' : 'cable'; s.cable = [36, -330]; return s; } };
-  P.ohext = { he: 'פשיטת מרפק מעל הראש', hev: { kneel: 'פשיטת מרפק בכריעה עם הגב לכבל', trx: 'פשיטת מרפק בהטיה קדימה' }, fn: function (eq, v) {
+  P.ohext = { he: 'פשיטת מרפק מעל הראש', hev: { kneel: 'פשיטת מרפק בכריעה עם הגב לכבל', trx: 'פשיטת מרפק בהטיה קדימה', seated: 'פשיטת מרפק מעל הראש בישיבה', incline: 'פשיטת מרפק מעל הראש בשיפוע' }, fn: function (eq, v) {
     /* ברצועות / על הקיר: הגוף ישר ונוטה קדימה, הידיים מעל הראש; מיישרים
        את המרפקים והגוף חוזר לזקוף יותר */
     if (v === 'trx' || v === 'wall') {
@@ -1458,11 +1470,19 @@
     if (v === 'kneel') { var kb0 = { hip: [-8, -64], torso: 6, f1: [44, 0], f2: [-64, 0], fa2: 125, kb: 'R', kb2: 'D' };
       A = Object.assign({}, kb0, { h1: ['s', -26, -14], eb: 'U' }); B = Object.assign({}, kb0, { h1: ['s', 22, -82], eb: 'U' });
       var ks = seq([A, B], 2600); ks.hold = 'cable'; ks.cable = [-110, -60]; return ks; }
-    var s = seq([A, B], 2600); s.hold = eq === 'cable' ? 'cable' : eq === 'band' ? 'bandfoot' : eq === 'bar' ? 'plate' : 'hand'; s.cable = [-60, 0]; return s; } };
-  P.skull = { he: 'צרפתי', fn: function (eq) {
-    var A = { hip: [40, -58], torso: -90, f1: [104, 0], h1: ['s', 4, -86], kb: 'U', eb: 'U' };
-    var B = { hip: [40, -58], torso: -90, f1: [104, 0], h1: ['s', -32, -40], kb: 'U', eb: 'U' };
-    var s = seq([A, B], 2600); s.props = [{ k: 'pbench', v: 'flat' }]; s.hold = eq === 'bar' ? 'plate' : eq === 'cable' ? 'cable' : 'hand'; s.cable = [-110, -40]; return s; } };
+    /* בישיבה: על ספסל, המשקל יורד מאחורי הראש והמרפקים נשארים גבוה */
+    if (v === 'seated') { var S0 = { hip: [0, -62], torso: 0, f1: [58, 0], f2: [50, 0], kb: 'R', kb2: 'R' };
+      A = Object.assign({}, S0, { h1: ['s', -26, -14], eb: 'U' }); B = Object.assign({}, S0, { h1: ['s', 6, -86], eb: 'U' }); }
+    /* בשיפוע: הגב על ספסל משופע, הזרועות בהמשך הגוף, האמה יורדת אל מאחורי הראש */
+    if (v === 'incline') { A = { hip: [40, -58], torso: -55, f1: [104, 0], kb: 'U', h1: ['s', -66, -22], eb: 'U' }; B = Object.assign({}, A, { h1: ['s', -34, -80], eb: 'U' }); }
+    var s = seq([A, B], 2600); s.props = v === 'seated' ? [bench(-50, -58, 80), { k: 'legs', r: [-46, -58, 72, 58] }] : v === 'incline' ? [{ k: 'pbench', v: 'incline' }] : [];
+    s.hold = eq === 'cable' ? 'cable' : eq === 'band' ? 'bandfoot' : eq === 'bar' ? 'plate' : eq === 'kb' ? 'kb' : 'hand'; s.cable = v === 'incline' ? [-150, -20] : [-60, 0]; return s; } };
+  P.skull = { he: 'צרפתי', hev: { incline: 'פשיטת מרפק בשיפוע', decline: 'פשיטת מרפק בשיפוע שלילי' }, fn: function (eq, v) {
+    /* בשיפוע / שיפוע שלילי: אותה תנועה, הזרוע אנכית והגב על הספסל המשופע */
+    var t = v === 'incline' ? -62 : v === 'decline' ? -102 : -90;
+    var A = { hip: [40, -58], torso: t, f1: [104, 0], h1: ['s', 4, -86], kb: 'U', eb: 'U' };
+    var B = { hip: [40, -58], torso: t, f1: [104, 0], h1: ['s', -32, -40], kb: 'U', eb: 'U' };
+    var s = seq([A, B], 2600); s.props = [{ k: 'pbench', v: v || 'flat' }]; s.hold = eq === 'bar' ? 'plate' : eq === 'cable' ? 'cable' : eq === 'band' ? 'band' : eq === 'kb' ? 'kb' : 'hand'; s.cable = [-110, -40]; return s; } };
   P.kickback = { he: 'קיקבק', fn: function (eq) {
     var A = stand({ hip: [-52, -108], torso: 72, h1: ['s', -18, 40], eb: 'D' }), B = stand({ hip: [-52, -108], torso: 72, h1: ['s', -84, 22] });
     var s = seq([A, B], 2400); s.hold = eq === 'cable' ? 'cable' : 'hand'; s.cable = [60, -10]; return s; } };
@@ -2742,6 +2762,9 @@
   function inc(k, g, kb) { var b = { hip: [40, -58], torso: -55, f1: [104, 0], kb: 'U' }; return px(b, { a1: k === 'A' ? (kb ? av(16, 78, 2, [-1, 0.6, 0.1]) : av(0, 87, 2, [-1, 0.6, 0.1])) : av(30, 17, 0, [-0.7, 1, 0.1]), g1: g }); }
   function incl(g0, g1, kb) { return function () { var s = vseq([inc('A', g0, kb), inc('B', g1, kb)], 2600, { props: pbenchOf('incline') }); s.xp = kb ? xKb() : xDb(); return s; }; }
   VX['curl:incline/db'] = incl(CU.H0, GZ); VX['curl:incline/kb'] = incl(GZ, GZ, true); VX['curl:inchammer'] = incl(CU.H0, CU.H1);
+  /* פטיש בישיבה: אותה אחיזה כמו בעמידה, על ספסל */
+  VX['curl:seatham'] = function () { var b = { hip: [0, -62], torso: 0, f1: [58, 0], f2: [50, 0], kb: 'R', kb2: 'R' };
+    return dbx(vseq([px(b, { a1: CU.A, g1: CU.H0 }), px(b, { a1: CU.B, g1: CU.H1 })], 2400, { props: [bench(-50, -58, 80), { k: 'legs', r: [-46, -58, 72, 58] }] })); };
   VX['curl:inczott'] = function () { var s = zott(inc)(); s.props = pbenchOf('incline'); return s; };
   /* סקוט ביד אחת: היד השנייה על הירך */
   function pr1(k, r) { var b = { hip: [0, -62], torso: 10, f1: [58, 0], kb: 'R' }; return px(b, { a1: k ? av(28, -12, -3, [0.7, 1, 0]) : av(66, 57, -3, [-0.5, 1, 0]), a2: av(34, 64, -6, [-1, 0.3, 0.6]), g1: GZ }); }
@@ -2938,7 +2961,7 @@
     dip: { chest: 'מקבילים בהטיה לחזה', weight: 'מקבילים עם משקל', assist: 'מקבילים בעזרת מכונה' }, benchdip: { feet: 'מקבילים עם רגליים מורמות' },
     ohp: { arnold: 'לחיצת ארנולד', one: 'לחיצת כתפיים ביד אחת', bup: 'לחיצת קטלבל הפוכה', bneck: 'לחיצה מאחורי הראש', brad: 'לחיצת בראדפורד', lmrot: 'לחיצה סיבובית', neutral: 'לחיצת כתפיים באחיזה נייטרלית', slide: 'גלישת קיר', kneel: 'לחיצה בכריעה ביד אחת' },
     raise: { scap: 'הרמה במישור השכמה', front: 'הנפה קדמית' }, fraise: { behind: 'הרחקת צד מאחורי הגב' }, reardelt: { one: 'כתף אחורית ביד אחת', y: 'הנפת Y', ytrx: 'הנפת Y' }, shrug: { iso: 'שראגס — החזקה' }, fextrot: { in: 'סיבוב פנימי', up90: 'סיבוב חיצוני ב-90 מעלות' },
-    curl: { hammer: 'כפיפת פטיש', inchammer: 'כפיפת פטיש בשיפוע', cross: 'כפיפת פטיש לרוחב הגוף', zott: 'כפיפת זוטמן', inczott: 'כפיפת זוטמן בשיפוע', rev: 'כפיפה באחיזה הפוכה', iso: 'כפיפת מרפקים — החזקה', wide: 'כפיפה באחיזה רחבה', narrow: 'כפיפה באחיזה צרה', s21: 'כפיפה בשיטת 21', drag: 'כפיפת דראג', bayes: 'כפיפה עם הגב לכבל', one: 'כפיפת מרפק ביד אחת', preacher1: 'כפיפה בסקוט ביד אחת', towel: 'כפיפה עם מגבת' },
+    curl: { hammer: 'כפיפת פטיש', seatham: 'כפיפת פטיש בישיבה', inchammer: 'כפיפת פטיש בשיפוע', cross: 'כפיפת פטיש לרוחב הגוף', zott: 'כפיפת זוטמן', inczott: 'כפיפת זוטמן בשיפוע', rev: 'כפיפה באחיזה הפוכה', iso: 'כפיפת מרפקים — החזקה', wide: 'כפיפה באחיזה רחבה', narrow: 'כפיפה באחיזה צרה', s21: 'כפיפה בשיטת 21', drag: 'כפיפת דראג', bayes: 'כפיפה עם הגב לכבל', one: 'כפיפת מרפק ביד אחת', preacher1: 'כפיפה בסקוט ביד אחת', towel: 'כפיפה עם מגבת' },
     pushdown: { one: 'פשיטת מרפק ביד אחת', cross: 'פשיטת מרפק לרוחב הגוף', pad: 'פשיטת מרפק במכונה' }, ohext: { one: 'פשיטה מעל הראש ביד אחת' }, hspu: { hold: 'עמידת ידיים — החזקה' },
     box: { jab: 'ג׳אב', djab: 'ג׳אב כפול וקרוס', jabstep: 'ג׳אב עם צעד', c123: 'ג׳אב, קרוס, הוק', c1232: 'ג׳אב, קרוס, הוק, קרוס', hookbody: 'הוקים לגוף', hooks: 'הוקים', upper: 'אפרקוט', upperhook: 'אפרקוט והוק', bodyhead: 'גוף וראש', free: 'קומבינציה', elbows: 'מרפקים', slipc: 'סליפ ומכה נגדית', slip12: '1-2 והתחמקות', counter: 'הגנה ומכה נגדית', m4: 'ארבע מכות', mbody: 'מכות לגוף', shadow: 'עבודת צל', spar: 'ספארינג קל', dodge: 'סליפ ורול', ladder: 'עבודת רגליים' },
     kick: { knee: 'ברך', round: 'בעיטה עגולה', front: 'בעיטה קדמית' }
@@ -3566,6 +3589,8 @@
   function W(s) { return '(?:^|[^א-ת])[ובלמהש]?(?:' + s + ')(?=$|[^א-ת])'; }
   function R(s, f) { return new RegExp(s, f); }
   var RULES = [
+    /* כפיפה היא כפיפה גם כשכתוב "מעל הראש" (30.12.2026) */
+    [/כפיפ(ת|ות) מרפק(ים)?.*מעל הראש/, 'curl'],
     /* תרגילים שאראל צילם ונוספו לספרייה */
     [/^ירידה לברכיים ועלייה/, 'squatkneel:down'],
     [/^סקוואט עמוק עם ידיים למעלה/, 'squat:reachup'],
@@ -4319,6 +4344,35 @@
     if (p === 'press' && v !== 'stand' && (e === 'machine' || /בכבלים בישיבה/.test(n)) && !/שיפוע/.test(n)) {
       var cab = /בכבלים בישיבה/.test(n);
       return { p: 'ohp', v: cab ? 'cabseat' : /יד אחת/.test(n) ? 'seated1' : 'seated', e: cab ? 'cable' : 'machine', alt: 'chestpress', m: 'chest' };
+    }
+    /* ---- 30.12.2026: התנוחה והציוד שבשם הם אלה שמצוירים ---- */
+    var free = e === 'bar' || e === 'db' || e === 'kb' || e === 'smith';
+    if (p === 'pushdown' || p === 'skull' || p === 'ohext') {
+      var over = /מעל הראש/.test(n), slope = /שיפוע/.test(n), neg = /שיפוע שלילי/.test(n);
+      if (p === 'pushdown' && !v) {
+        if (slope || /בשכיבה/.test(n)) p = 'skull';
+        /* מוט / משקולת בלי כבל: אין "פשיטה כלפי מטה" — בישיבה או בעמידה זה מעל הראש, אחרת בשכיבה */
+        else if (free) p = e === 'bar' && !/בישיבה|בעמידה/.test(n) ? 'skull' : 'ohext';
+        else { if (e === 'bw' && !/משקל גוף/.test(n)) e = 'cable'; if (e === 'machine') v = 'seated'; else if (/בישיבה/.test(n)) v = 'seatc'; }
+      }
+      if (p === 'ohext' && !v) {
+        if (/בשכיבה/.test(n) && !slope) p = 'skull';
+        else if (neg) { p = 'skull'; v = 'decline'; }
+        else if (slope) { if (over) v = 'incline'; else { p = 'skull'; v = 'incline'; } }
+        else if (/בישיבה/.test(n)) v = 'seated';
+      }
+      if (p === 'skull' && !v) v = neg ? 'decline' : slope ? 'incline' : null;
+    }
+    if (p === 'curl') {
+      if (!v && /מעל הראש/.test(n) && (e === 'cable' || e === 'band')) v = /בישיבה/.test(n) ? 'highseat' : 'high';
+      else if (!v && /בשכיבה/.test(n)) v = 'lying';
+      else if (!v && e === 'machine') v = 'preacher';
+      else if (!v && /בישיבה/.test(n)) v = /פטיש/.test(n) && (e === 'db' || e === 'bw') ? 'seatham' : 'seated';
+      else if (!v && /בייסיאן/.test(n)) v = 'bayes';
+      else if (!v && /דראג|drag/i.test(n)) v = 'drag';
+      else if (!v && /איזומטרי/.test(n)) v = 'iso';
+      else if (!v && /מגבת/.test(n)) v = 'towel';
+      else if (!v && /פטיש/.test(n) && e !== 'cable' && e !== 'bar') v = 'hammer';
     }
     return { p: p, v: v, e: e, m: m };
   }
@@ -6239,7 +6293,9 @@
       kf[1].p = Object.assign({}, kf[1].p, { f1: F, fa1: -40 });
     }
     s.mprops = s.props;
-    s.props = (s.props || []).filter(function (q) { return m === 'smith' ? q.k !== 'rails' : !/^(seat|sled|plate|bench|legs|fseat|fback|hyper|pad|tread|bike|rail|fbar|preacher)$/.test(q.k); });
+    /* מול מגדל כבל יושבים על ספסל — הספסל נשאר בציור */
+    var sitC = c.e === 'cable' && (c.v === 'seated' && (c.p === 'curl' || c.p === 'ohext') || c.v === 'seatc');
+    s.props = (s.props || []).filter(function (q) { return sitC && (q.k === 'bench' || q.k === 'legs') ? true : m === 'smith' ? q.k !== 'rails' : !/^(seat|sled|plate|bench|legs|fseat|fback|hyper|pad|tread|bike|rail|fbar|preacher)$/.test(q.k); });
     return m;
   }
   /* החזקות שהמכונה כבר מציירת בעצמה (מוט, כרית, ידית, כבל) */
@@ -6707,6 +6763,7 @@
       [w, w2].forEach(function (q) { line([q[0] - 11, q[1] - 3], [q[0] + 11, q[1] - 3], '#A9A9B0', 3.2);
         rect([q[0] - 17, q[1] - 11, 6, 16], '#2A2A2F'); rect([q[0] + 11, q[1] - 11, 6, 16], '#2A2A2F'); });
     }
+    else if (h === 'hband') { ctx.setLineDash([6, 5]); [w, w2].forEach(function (q) { line(q, [q[0] > 0 ? 176 : -176, -214], '#E0533D', 3.2); }); ctx.setLineDash([]); }
     else if (h === 'hcable') { [[w, 160], [w2, -160]].forEach(function (q) { var an = [q[1], b.sc[1] - 2]; line([q[1], -300], [q[1], 0], C.gear, 6); line(q[0], an, C.eq, 2.5); circ(an, 7, C.gear, true); }); }
     else if (h === 'hkb') { [w, w2].forEach(function (q) { circ([q[0], q[1] + 9], 9, C.eq, true); }); }
     else if (h === 'enddb') { [w, w2].forEach(function (q) { circ([q[0], q[1] + 4], 9, '#2A2A2F', true); circ([q[0], q[1] + 4], 4, '#4A4A52', true); }); }
@@ -8160,7 +8217,7 @@
       'raise:scap': ['dyn', 'הרמה', 'הורדה', [['כתף', 'הרחקה במישור השכמה', 'f', 'סופרספינטוס, דלתואיד אמצעי'], ['שכמה', 'סיבוב כלפי מעלה', 'f', 'טרפז, סרטוס קדמי']]],
       'reardelt:y': ['dyn', 'הנפה', 'הורדה', [['כתף', 'הנפה באלכסון מעל הראש', 'f', 'דלתואיד אחורי ואמצעי'], ['שכמה', 'סיבוב כלפי מעלה והורדה', 'f', 'טרפז תחתון, סרטוס קדמי']]],
       'shrug:iso': ['iso', '', '', [['שכמה', 'הרמה — החזקה', 'f', 'טרפז עליון, מרים השכמה']]],
-      'curl:hammer': AN.hammer, 'curl:inchammer': AN.hammer, 'curl:cross': AN.hammer, 'curl:zott': AN.hammer, 'curl:inczott': AN.hammer, 'curl:rev': AN.hammer,
+      'curl:hammer': AN.hammer, 'curl:seatham': AN.hammer, 'curl:inchammer': AN.hammer, 'curl:cross': AN.hammer, 'curl:zott': AN.hammer, 'curl:inczott': AN.hammer, 'curl:rev': AN.hammer,
       'curl:iso': ['iso', '', '', [['מרפק', 'כפיפה 90° קבועה', 's', 'דו-ראשי, ברכיאליס']]],
       'curl:towel': AN['curl:trx'],
       'hspu:hold': ['iso', '', '', [['כתף', 'כפיפה מלאה — החזקה', 's', 'דלתואיד, טרפז עליון'], ['מרפק', 'ישר וקבוע', 's', 'תלת-ראשי'], ['עמוד שדרה', 'מנח ניטרלי', 's', 'בטן', 'i']]],

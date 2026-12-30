@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['exportPlan'] = 'v312';
+  (window.EB_MOD = window.EB_MOD || {})['exportPlan'] = 'v313';
 
   var esc2 = function (s) {
     return String(s == null ? '' : s)
@@ -53,7 +53,7 @@
         var spec = [e.sets, e.reps].filter(Boolean).join('×') || (e.reps || '');
         return '<li class="ex" data-d="' + di + '" data-e="' + ei + '">'
           + '<button class="dot" aria-label="סימון"></button>'
-          + '<div class="ex-main"><div class="ex-name">' + esc2(e.name) + '</div>'
+          + '<div class="ex-main"><div class="ex-name">' + esc2(window.EBEx && EBEx.show ? EBEx.show(e.name) : e.name) + '</div>'
           + (e.note ? '<div class="ex-note">' + esc2(e.note) + '</div>' : '')
           + '</div><div class="ex-spec">'
           + (spec ? '<span class="spec">' + esc2(spec) + '</span>' : '')

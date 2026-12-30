@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['library'] = 'v312';
+  (window.EB_MOD = window.EB_MOD || {})['library'] = 'v313';
 
   var DB = {
     "אבוקדו":[160,2,8.5,14.7],

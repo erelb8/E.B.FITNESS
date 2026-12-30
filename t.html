@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v312">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v312">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v313">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v313">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,9 +778,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v312">
-<link rel="stylesheet" href="theme-light.css?v=v312">
-<link rel="stylesheet" href="theme.css?v=v312">
+<link rel="stylesheet" href="ui-fx.css?v=v313">
+<link rel="stylesheet" href="theme-light.css?v=v313">
+<link rel="stylesheet" href="theme.css?v=v313">
 <style id="tp-sharp">
 /* =====================================================================
    דף המתאמן: חום חד ומט (דצמבר 2026)
@@ -830,12 +830,12 @@ html:not([data-theme]) .sok,html:not([data-theme]) .chk{border-radius:10px}
 html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset:2px}
 </style>
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v312"></script>
+<script src="theme.js?v=v313"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v312" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v313" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -849,24 +849,24 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v312"></script>
-<script src="config.js?v=v312"></script>
-<script src="find.js?v=v312"></script>
-<script src="meal-library.js?v=v312"></script>
-<script src="exercise-library.js?v=v312"></script>
-<script src="anim.js?v=v312"></script>
-<script src="weight-plan.js?v=v312"></script>
-<script src="progress.js?v=v312"></script>
-<script src="habits.js?v=v312"></script>
-<script src="coach-bot.js?v=v312"></script>
-<script src="progress-chart.js?v=v312"></script>
-<script src="workout-log.js?v=v312"></script>
-<script src="share.js?v=v312"></script>
-<script src="targets.js?v=v312"></script>
-<script src="health.js?v=v312"></script>
-<script src="privacy.js?v=v312"></script>
-<script src="guides.js?v=v312"></script>
-<script src="meal-photo.js?v=v312"></script>
+<script src="vendor/supabase.js?v=v313"></script>
+<script src="config.js?v=v313"></script>
+<script src="find.js?v=v313"></script>
+<script src="meal-library.js?v=v313"></script>
+<script src="exercise-library.js?v=v313"></script>
+<script src="anim.js?v=v313"></script>
+<script src="weight-plan.js?v=v313"></script>
+<script src="progress.js?v=v313"></script>
+<script src="habits.js?v=v313"></script>
+<script src="coach-bot.js?v=v313"></script>
+<script src="progress-chart.js?v=v313"></script>
+<script src="workout-log.js?v=v313"></script>
+<script src="share.js?v=v313"></script>
+<script src="targets.js?v=v313"></script>
+<script src="health.js?v=v313"></script>
+<script src="privacy.js?v=v313"></script>
+<script src="guides.js?v=v313"></script>
+<script src="meal-photo.js?v=v313"></script>
 <script>
 (function () {
   'use strict';
@@ -2124,6 +2124,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
      עכשיו בוחרים יום, והתרגיל נכנס לסוף היום ונשמר בשרת דרך trainee_update_program,
      אותה שמירה של "עריכת התוכנית שלי". לפני הוספה מחוץ לעריכה התוכנית נקראת שוב
      מהשרת, כדי לא לשלוח עותק ישן מעל שינוי שהמאמן עשה בינתיים. */
+  /* השם לתצוגה: שם ישן או שגיאת הקלדה מוצגים בשם הנכון; המפתחות (יומן, שיאים) לא משתנים */
+  function exShow(n) { return typeof EBEx !== 'undefined' && EBEx.show ? EBEx.show(n) : String(n || ''); }
   function exKeyN(n) { return String(n || '').replace(/\s+/g, ' ').trim(); }
   function progDays() {
     if (!DATA.program || typeof DATA.program !== 'object') DATA.program = { days: [] };
@@ -3367,7 +3369,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
         + '<button data-week-hide style="background:none;border:0;color:var(--dim);font-size:12px;cursor:pointer;font-family:inherit">סגירה</button></div>'
         + row('אימונים', wk.length + (planned ? ' מתוך ' + planned : ''))
         + (vol ? row('נפח', vol.toLocaleString('en-US') + ' ק״ג' + volCh) : '')
-        + (prs.length ? row('שיא חדש', prs.map(n => esc(n) + ' ' + best[n] + ' ק״ג').join(' · ')) : '')
+        + (prs.length ? row('שיא חדש', prs.map(n => esc(exShow(n)) + ' ' + best[n] + ' ק״ג').join(' · ')) : '')
         + (wTxt ? row('משקל', '<span dir="ltr" style="unicode-bidi:isolate">' + wTxt + '</span>') : '')
         + '</div>';
     } catch (e) { return ''; }
@@ -4290,7 +4292,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       const en = (l.entries || []).filter(x => x.done), vol = EBWLog.volumeOf(l.entries || []);
       h += '<div class="card wl-done"><div class="wl-done-h"><b>' + esc(l.day_name || l.dayName || 'אימון') + (l.pending ? '<i class="wl-pend">ממתין לשליחה</i>' : '') + '</b>'
         + '<span>' + (en.length === 1 ? 'תרגיל אחד' : en.length + ' תרגילים') + (vol ? ' · ' + vol.toLocaleString('en-US') + ' ק״ג' : '') + (l.feel ? ' · ' + esc(l.feel) : '') + '</span></div>'
-        + en.map(x => '<div class="wl-done-r"><span>' + esc(x.ex || x.name || 'תרגיל') + '</span><em>' + esc(wlSetsText(x)) + '</em></div>').join('')
+        + en.map(x => '<div class="wl-done-r"><span>' + esc(exShow(x.ex || x.name) || 'תרגיל') + '</span><em>' + esc(wlSetsText(x)) + '</em></div>').join('')
         + (l.note ? '<div class="wl-done-n"><b>כתבת למאמן</b>' + esc(l.note) + '</div>' : '')
         + (l.coach ? '<div class="wl-done-c"><b>' + (coachFirst() ? esc(coachFirst()) : 'המאמן') + '</b>' + esc(l.coach) + '</div>' : '')
         + (window.EBShare && en.length ? '<button class="wl-share" data-wlshare="' + k + '">' + ICO_SHARE + 'שיתוף האימון</button>' : '')
@@ -5120,8 +5122,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   /* מספר קבוע לכל סרטון, ולא מתאפס בציור: חלון קטגוריה שנשאר פתוח
      לא מצטייר מחדש, והכפתורים שבו חייבים להמשיך להצביע על אותו סרטון */
   function vidIdx(e, url) {
-    let n = VID_LIST.findIndex(v => v.url === url && v.name === (e.name || ''));
-    if (n < 0) { VID_LIST.push({ url: url, name: e.name || '' }); n = VID_LIST.length - 1; }
+    let n = VID_LIST.findIndex(v => v.url === url && v.name === exShow(e.name));
+    if (n < 0) { VID_LIST.push({ url: url, name: exShow(e.name) }); n = VID_LIST.length - 1; }
     return n;
   }
   /* הסרטון עצמו, פתוח בתוך הכרטיס. התיבה ריקה כאן; vidMount ממלא אותה,
@@ -5130,7 +5132,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     const url = vidOf(e);
     if (!url) return '';
     return '<div class="ex-vid" data-v="' + vidIdx(e, url) + '" role="button" tabindex="0" aria-label="סרטון ביצוע: '
-      + esc(e.name || '') + '"></div>';
+      + esc(exShow(e.name)) + '"></div>';
   }
   /* בכל תרגיל, זה לצד זה: "צפייה בביצוע" (הסרטון של המאמן, גדול ועם קול)
      ו"צפייה בהדמיה" (התנועה והשרירים). 7.12.2026: "אל תיתן גישה למתאמנים
@@ -5140,7 +5142,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     const url = vidOf(e);
     const run = url ? '<button class="exw" data-watch="run" onclick="__vidRun(' + vidIdx(e, url) + ')">▶ צפייה בביצוע</button>' : '';
     const anim = (window.EBAnim && EBAnim.has(e.name))
-      ? '<button class="exw" data-watch="anim" onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(e.name || '') + '">🎬 צפייה בהדמיה</button>'
+      ? '<button class="exw" data-watch="anim" onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(exShow(e.name)) + '">🎬 צפייה בהדמיה</button>'
       : '';
     return (run || anim) ? '<div class="ex-watch">' + run + anim + '</div>' : '';
   }
@@ -5281,7 +5283,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       + '</div>';
     return '<div class="ex' + (exDone(e, st) ? ' done' : '') + '" data-ex="' + i + '" data-exd="' + d + '">'
       + '<div class="hd"><button class="chk" data-chk="' + i + '" data-chkd="' + d + '">✓</button>'
-      + '<div style="flex:1;min-width:0"><div class="nm">' + esc(e.name || 'תרגיל') + '</div>'
+      + '<div style="flex:1;min-width:0"><div class="nm">' + esc(exShow(e.name) || 'תרגיל') + '</div>'
       + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '')
       + (vb ? '' : info)
       + '</div></div>'
@@ -5360,7 +5362,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     m.className = 'category-modal'; m.id = 'swapModal'; m.style.zIndex = '95';
     let h = '<div class="category-dialog" role="dialog" aria-modal="true">'
       + '<div class="category-dialog-head"><div style="flex:1"><h2>החלפת תרגיל</h2>'
-      + '<p>במקום ' + esc(e.name || '') + ' — רק באימון הזה. התוכנית עצמה לא משתנה.</p></div>'
+      + '<p>במקום ' + esc(exShow(e.name)) + ' — רק באימון הזה. התוכנית עצמה לא משתנה.</p></div>'
       + '<button class="category-close" data-swap-close aria-label="סגירה">×</button></div>'
       + '<div class="category-dialog-body">';
     opts.forEach(x => {
@@ -5416,7 +5418,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     const m = document.createElement('div');
     m.className = 'category-modal'; m.id = 'noteModal'; m.style.zIndex = '95';
     m.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
-      + '<div class="category-dialog-head"><div style="flex:1"><h2>ההערה שלי</h2><p>' + esc(e.name || '') + '</p></div>'
+      + '<div class="category-dialog-head"><div style="flex:1"><h2>ההערה שלי</h2><p>' + esc(exShow(e.name)) + '</p></div>'
       + '<button class="category-close" data-note-close aria-label="סגירה">×</button></div>'
       + '<div class="category-dialog-body">'
       + '<textarea id="noteT" maxlength="140" rows="3" placeholder="למשל: מושב בגובה 4, אחיזה רחבה" style="width:100%;background:var(--card);'
@@ -5483,7 +5485,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     const m = document.createElement('div');
     m.className = 'category-modal'; m.id = 'plateModal'; m.style.zIndex = '95';
     m.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
-      + '<div class="category-dialog-head"><div style="flex:1"><h2>כמה פלטות לשים</h2><p>' + esc(e.name || '') + '</p></div>'
+      + '<div class="category-dialog-head"><div style="flex:1"><h2>כמה פלטות לשים</h2><p>' + esc(exShow(e.name)) + '</p></div>'
       + '<button class="category-close" data-plate-close aria-label="סגירה">×</button></div>'
       + '<div class="category-dialog-body">'
       + '<label style="display:block;font-size:13px;color:var(--mut);margin-bottom:6px">המשקל הכולל, עם המוט (ק״ג)</label>'
@@ -5620,7 +5622,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   const mmss = x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0');
   function restBtn(e) {
     const sec = restSec(e);
-    return '<button class="rest-btn" data-rest="' + sec + '" data-rest-n="' + esc(e.name || '') + '">'
+    return '<button class="rest-btn" data-rest="' + sec + '" data-rest-n="' + esc(exShow(e.name)) + '">'
       + '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9.5 2.5h5"/></g></svg>'
       + 'מנוחה ' + mmss(sec) + '</button>';
   }
@@ -6533,7 +6535,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       + (queued ? '<p class="fin-q">אין רשת כרגע. הוא יישלח למאמן לבד כשהרשת תחזור — לא צריך לעשות כלום.</p>' : '')
       + (mile ? '<div class="fin-ms">האימון ה-' + total + ' שלך</div>' : '')
       + '<div class="fin-st">' + st(k.n, k.n === 1 ? 'תרגיל' : 'תרגילים') + st(k.sets, k.sets === 1 ? 'סט' : 'סטים') + st(k.vol ? k.vol.toLocaleString('en-US') : '—', 'ק״ג נפח') + '</div>'
-      + (k.prs.length ? '<div class="fin-pr"><b>שיא חדש</b>' + k.prs.map(e => '<div><span>' + esc(e.ex) + '</span><em>' + EBWLog.r1(e.from) + ' ← ' + EBWLog.r1(e.to) + ' ק״ג</em></div>').join('') + '</div>' : '');
+      + (k.prs.length ? '<div class="fin-pr"><b>שיא חדש</b>' + k.prs.map(e => '<div><span>' + esc(exShow(e.ex)) + '</span><em>' + EBWLog.r1(e.from) + ' ← ' + EBWLog.r1(e.to) + ' ק״ג</em></div>').join('') + '</div>' : '');
   }
   function showFinish(html, backDate) {
     const old = document.getElementById('finSheet'); if (old) old.remove();
@@ -6567,8 +6569,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
         sub: dayName + ' · ' + wlDateLabel(String(dateIso).slice(0, 10)),
         stats: [{ v: String(k.n), l: k.n === 1 ? 'תרגיל' : 'תרגילים' }, { v: String(k.sets), l: k.sets === 1 ? 'סט' : 'סטים' },
                 { v: k.vol ? k.vol.toLocaleString('en-US') : '—', l: 'ק״ג נפח' }],
-        prs: k.prs.map(p => ({ name: p.ex, val: EBWLog.r1(p.from) + ' ← ' + EBWLog.r1(p.to) + ' ק״ג' })),
-        lifts: k.lifts.map(x => ({ name: x.ex, val: EBWLog.r1(x.w) + ' ק״ג' + (x.r ? ' × ' + x.r : '') })),
+        prs: k.prs.map(p => ({ name: exShow(p.ex), val: EBWLog.r1(p.from) + ' ← ' + EBWLog.r1(p.to) + ' ק״ג' })),
+        lifts: k.lifts.map(x => ({ name: exShow(x.ex), val: EBWLog.r1(x.w) + ' ק״ג' + (x.r ? ' × ' + x.r : '') })),
         foot: who && who !== 'המאמן שלך' ? 'מאמן: ' + who : 'ליווי אישי'
       } };
   }
@@ -6849,6 +6851,6 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   });
 })();
 </script>
-<script src="ui-fx.js?v=v312"></script>
+<script src="ui-fx.js?v=v313"></script>
 </body>
 </html>

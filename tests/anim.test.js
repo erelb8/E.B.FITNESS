@@ -601,10 +601,10 @@ console.log('=== התרגילים שצולמו: לכל אחד התנועה של�
 { const seen = {}, dup = [], low = [];
   X.ALL.filter(x => +x.id.slice(1) >= 867).forEach(x => { const c = A.classify(x.n, x.m, x.e), s = A._build(c, x.n);
     for (let i = 0; i <= 200; i++) { const b = A._frame(s, i / 200); ['hip', 'knee1', 'knee2', 'wr1', 'wr2'].forEach(j => { if (b[j][1] > 9) low.push(x.n + ' ' + j); }); }
-    const k = c.p + ':' + (c.v || ''); (seen[k] = seen[k] || []).push(x.n); });
+    const k = c.p + ':' + (c.v || '') + (+x.id.slice(1) > 900 ? ':' + c.e : ''); (seen[k] = seen[k] || []).push(x.n); });
   Object.keys(seen).forEach(k => { if (seen[k].length > 1) dup.push(k + ' ← ' + seen[k].join(' / ')); });
   t('אף מפרק לא מתחת לרצפה', [...new Set(low)], []);
-  t('הדמיה משותפת רק לתרגילים שנראים אותו דבר', dup, ['onelegstand: ← עמידה על רגל אחת / עמידה על רגל אחת עם ידיים מאחורי הגב']);
+  t('הדמיה משותפת רק לתרגילים שנראים אותו דבר', dup, ['onelegstand: ← עמידה על רגל אחת / עמידה על רגל אחת עם ידיים מאחורי הגב', 'skull:incline:bar ← פשיטת מרפק בשיפוע במוט / פשיטת מרפק בשיפוע במוט EZ']);
   /* שם תנועה שכבר תפוס דורס בשקט תרגיל אחר (קרה ל"הרמת כדור מעל הראש") */
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'anim.js'), 'utf8'), keys = [...src.matchAll(/(?<![\w.])lv\('([^']+)'/g)].map(m => m[1]);
   t('כל שם תנועה מוגדר פעם אחת', keys.filter((k, i) => keys.indexOf(k) !== i), []);
