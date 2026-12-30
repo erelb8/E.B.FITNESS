@@ -22,6 +22,7 @@
 
   var BUCKET = 'videos';
   var MAX    = 50 * 1024 * 1024;
+  var HEAVY = 5 * 1024 * 1024;           // מעל זה מקטינים לפני ההעלאה
   var QUOTA  = 1024 * 1024 * 1024;
   var EXT    = { mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v',
                  webm: 'video/webm', '3gp': 'video/3gpp' };
@@ -105,17 +106,19 @@
       inp.click();
     });
   }
-  async function upload(file, folder) {
+  async function upload(file, folder, asIs) {
     if (!window.EBSync || !EBSync.user()) { toast('צריך להתחבר כדי להעלות סרטונים'); return null; }
     if (!navigator.onLine) { toast('צריך חיבור לאינטרנט להעלאה'); return null; }
     var ext = (file.name.split('.').pop() || '').toLowerCase();
     var type = EXT[ext] || (/^video\//.test(file.type) ? file.type : '');
     if (!type) { toast('זה לא קובץ וידאו. אפשר MP4, MOV או WEBM'); return null; }
-    /* קובץ כבד מדי: מקטינים אותו במקום לדחות */
-    if (file.size > MAX && window.EBVideoPrep && await EBVideoPrep.supported()) {
+    /* סרטון כבד מקטינים לפני ההעלאה. asIs — כבר הוכן, או שהמאמן ביקש את המקור */
+    if (file.size > (asIs ? MAX : HEAVY) && window.EBVideoPrep && await EBVideoPrep.supported()) {
       toast('הסרטון ' + mb(file.size) + ' — מקטין אותו לפני ההעלאה, להשאיר את המסך פתוח');
-      try { file = await EBVideoPrep.prepare(file); ext = 'mp4'; type = 'video/mp4'; }
-      catch (e) { console.error('[EBVideo] prepare failed:', e); }
+      try {
+        var slim = await EBVideoPrep.prepare(file);
+        if (slim.size < file.size) { file = slim; ext = 'mp4'; type = 'video/mp4'; }
+      } catch (e) { console.warn('[EBVideo] prepare:', e && e.message); }
     }
     if (file.size > MAX) {
       toast('הסרטון ' + mb(file.size) + ' — המקסימום 50MB. צלם קצר יותר (10–20 שניות) או באיכות 720p');
@@ -596,7 +599,7 @@
       f = await prepRow(b, r, i);
       if (!f) { r.st = 'err'; show(); continue; }
       r.msg = 'מעלה ' + mb(f.size) + '…'; show();
-      try { v = await upload(f, 'all'); } catch (e) { console.error('[EBVideo] batch:', e); }
+      try { v = await upload(f, 'all', true); } catch (e) { console.error('[EBVideo] batch:', e); }
       if (!v) { r.st = 'err'; r.msg = 'לא עלה — אפשר לנסות שוב'; show(); continue; }
       var k = keyOf(map(), r.name), old = map()[k];
       map()[k] = v;
