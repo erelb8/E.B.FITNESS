@@ -70,6 +70,8 @@
     var f1 = res(kf.f1), h1 = res(kf.h1);
     return {
       hip: hip.slice(), torso: kf.torso, shy: kf.shy || 0, head: kf.head || 0, th: kf.th || 1, tl: kf.tl || 1, th2: kf.th2 || 1, ss1: kf.ss1 || 1, ss2: kf.ss2 || 1, nk: kf.nk || 1, ah: kf.ah || 1, au2: kf.au2 || 1, fs2: kf.fs2 || 1, fs: kf.fs || 1, wf: kf.wf || 0, wd: kf.wd || 0,
+      /* au1 / fs1 — רק הזרוע הקרובה מתקצרת; wf2 — כפיפת היד השנייה לבד; bow — עיגול הגב (שלילי: גב מעוגל, חיובי: גב שקוע) */
+      au1: kf.au1 || 1, fs1: kf.fs1 || 1, wf2: kf.wf2 == null ? null : kf.wf2, bow: kf.bow || 0,
       f1: f1, f2: res(kf.f2, f1), h1: h1, h2: res(kf.h2, h1),
       fa1: kf.fa1 == null ? 90 : kf.fa1, fa2: kf.fa2 == null ? (kf.fa1 == null ? 90 : kf.fa1) : kf.fa2,
       kb: kf.kb || 'R', kb2: kf.kb2 || kf.kb || 'R', eb: kf.eb || 'D', eb2: kf.eb2 || kf.eb || 'D',
@@ -107,7 +109,9 @@
       fa1: lerp(a.fa1, b.fa1, t), fa2: lerp(a.fa2, b.fa2, t), wf: lerp(a.wf || 0, b.wf || 0, t),
       /* בלי צד (שתי התנוחות ישרות) — ה-pref של התנוחה הראשונה לכל המעבר.
          החלפה באמצע הזיזה מרפק "כמעט ישר" בבת אחת */
-      kb: a.kb, kb2: a.kb2, eb: a.eb, eb2: a.eb2, wd: a.wd
+      kb: a.kb, kb2: a.kb2, eb: a.eb, eb2: a.eb2, wd: a.wd,
+      au1: lerp(a.au1 || 1, b.au1 || 1, t), fs1: lerp(a.fs1 || 1, b.fs1 || 1, t), bow: lerp(a.bow || 0, b.bow || 0, t),
+      wf2: a.wf2 == null && b.wf2 == null ? null : lerp(a.wf2 == null ? a.wf : a.wf2, b.wf2 == null ? b.wf : b.wf2, t)
     };
     swing(a, b, t, m, 1); swing(a, b, t, m, 2); swingLeg(a, b, t, m, 1); swingLeg(a, b, t, m, 2);
     return m;
@@ -158,7 +162,7 @@
        ss1 / ss2 — השוקיים (קרסול על הברך, ברכיים שנופלות לצד) */
     var k1 = ik(p.hip, p.f1, L.thigh * (p.tl || 1), L.shin * (p.ss1 || 1), p.kb, g[0]), k2 = ik(hip2, p.f2, L.thigh * (p.th2 || 1), L.shin * (p.ss2 || 1), p.kb2, g[1]);
     /* ah מהצד — רק הזרוע העליונה: המרפק יוצא הצידה, מחוץ למישור התמונה */
-    var e1 = ik(sh, p.h1, L.uarm * p.ah, L.farm * p.fs, p.eb, g[2]), e2 = ik(sh2, p.h2, L.uarm * p.ah, L.farm * p.fs, p.eb2, g[3]);
+    var e1 = ik(sh, p.h1, L.uarm * p.ah * (p.au1 || 1), L.farm * p.fs * (p.fs1 || 1), p.eb, g[2]), e2 = ik(sh2, p.h2, L.uarm * p.ah, L.farm * p.fs, p.eb2, g[3]);
     var out = {
       hip: p.hip, sh: sh, head: hd, hip2: hip2, sh2: sh2,
       knee1: k1.mid, ank1: k1.end, toe1: add(k1.end, dir(p.fa1), L.foot),
@@ -167,13 +171,15 @@
     };
     /* wf — כפיפת שורש כף היד במעלות (חיובי = כף היד עולה כשהאמה מופנית
        קדימה). רק בכפיפת אמות; בשאר התבניות כף היד ממשיכה את האמה */
-    if (p.wf) {
-      var r = -p.wf * Math.PI / 180, ca = Math.cos(r), sa = Math.sin(r);
-      [[e1, 'hand1'], [e2, 'hand2']].forEach(function (x) {
+    if (p.wf || p.wf2) {
+      [[e1, 'hand1', p.wf], [e2, 'hand2', p.wf2 == null ? p.wf : p.wf2]].forEach(function (x) {
+        var r = -x[2] * Math.PI / 180, ca = Math.cos(r), sa = Math.sin(r);
         var v = unit([x[0].end[0] - x[0].mid[0], x[0].end[1] - x[0].mid[1]]);
         out[x[1]] = add(x[0].end, [v[0] * ca - v[1] * sa, v[0] * sa + v[1] * ca], 7);
       });
     }
+    /* bow — נקודת אמצע עמוד השדרה כשהגב מעוגל או שקוע (חתול-פרה, גלגול חוליות) */
+    if (p.bow) { var bt = unit([sh[0] - p.hip[0], sh[1] - p.hip[1]]); out.bow = [(sh[0] + p.hip[0]) / 2 - bt[1] * p.bow, (sh[1] + p.hip[1]) / 2 + bt[0] * p.bow]; }
     return out;
   }
 
@@ -694,15 +700,17 @@
       var N1 = { hip: [0, -9], torso: -90, f1: [66, -75], f2: [62, -73], fa1: 20, fa2: 20, kb: 'U', kb2: 'U', h1: ['s', 50, -14], eb: 'U', h2: ['s', 84, 6], eb2: 'U' };
       var N2 = Object.assign({}, N1, { hip: [-1, -14], torso: -94, h1: ['s', 50, -17] });
       var br = seq([N1, N2], 5200); br.props = [{ k: 'box', r: [32, -67, 58, 67] }]; return br; }
-    /* 90/90 יושב, מלפנים: הרגל הקדמית (ימין המסך) — הברך בצד והשוק חוצה לפני
-       הגוף; האחורית — הברך לצד השני והשוק פונה אחורה (נראית קצרה) */
-    var sit = { hip: [0, -14], torso: 0, f1: [6, -5], tl: 0.75, ss1: 0.88, kb: 'D', f2: [-84, -6], th2: 0.93, ss2: 0.24, kb2: 'U',
-      h1: ['s', 34, 84], h2: ['s', -34, 84], eb: 'R', eb2: 'L' };
-    if (v === 'rear') { var lift9 = fstand(Object.assign({}, sit, { f2: [-90, -28], ss2: 0.42, torso: 2 }));
-      var sr = front(seq([fstand(sit), lift9], 3200)); sr.fwd = { k: 10, a: 30 }; return sr; }
-    if (v === 'rot') { var T1 = fstand(Object.assign({}, sit, { torso: 12, h1: ['s', 52, 62], h2: ['s', 40, 66], eb: 'R', eb2: 'D' }));
+    /* הרמת רגל אחורית, מצד הרגל האחורית: הירך שלה פונה אל הצופה והברך נעוצה ברצפה,
+       השוק פונה אחורה ורק כף הרגל עולה — סיבוב פנימי של הירך. עד 30.12.2026 צויר
+       מלפנים, הרגל נראתה ישרה הצידה והברך התרוממה איתה */
+    if (v === 'rear') { var R0 = { hip: [0, -15], torso: 6, tl: 0.2, f1: [-54, -5], fa1: 262, kb: 'D', f2: [58, -5], ss2: 0.22, fa2: 60, kb2: 'U', h1: [40, -3], h2: [46, -3], eb: 'L', eb2: 'L' };
+      return seq([R0, Object.assign({}, R0, { f1: [-49, -30], fa1: 290 })], 3200); }
+    /* 90/90 עם סיבוב, מלפנים: הרגל הקדמית (ימין המסך) — הברך בצד והשוק חוצה לפני
+       הגוף; האחורית — הברך לצד השני, והשוק והנעל פונים אחורה מאחורי הברך */
+    if (v === 'rot') { var sit = { hip: [0, -17], f1: [2, 0], tl: 0.8, ss1: 0.97, kb: 'D', f2: [-66, -13], th2: 0.93, ss2: 0.16, kb2: 'D' };
+      var T1 = fstand(Object.assign({}, sit, { torso: 12, h1: ['s', 52, 62], h2: ['s', 40, 66], eb: 'R', eb2: 'D' }));
       var T2 = fstand(Object.assign({}, sit, { torso: -5, h1: ['s', 28, 86], h2: ['s', -92, -52], eb: 'R', eb2: 'D' }));
-      var tr = front(seq([T1, T2], 4200)); tr.fwd = { k: 10, a: 30 }; return tr; }
+      var tr = front(seq([T1, T2], 4200)); tr.fwd = { k: 10, a: 30 }; tr.shoeBack = 2; return tr; }
     /* סיבובי ירך: ישיבה, כפות הרגליים רחבות על הרצפה ולא זזות; שתי הברכיים
        נופלות יחד לצד אחד ואז לשני. עד 30.12.2026 צויר מהצד, וברך אחת עלתה בכל פעם */
     var up = fstand({ hip: [0, -14], f1: [52, -5], f2: [-52, -5], tl: 0.785, ss1: 0.694, th2: 0.785, ss2: 0.694, kb: 'U', kb2: 'U', h1: ['s', 38, 82], h2: ['s', -38, 82], eb: 'R', eb2: 'L' });
@@ -760,9 +768,9 @@
       var bl = seq([B1, B2], 4400); bl.props = [{ k: 'ball', c: [-14, -26], r: 26 }]; return bl; }
     /* גלגול: כדור קטן בין החזה לקיר, הגוף עולה ויורד מעט ומגלגל אותו */
     if (v === 'roll') {
-      var R1 = stand({ hip: [-8, -122], torso: 7, f1: [-14, 0], f2: [6, 0], h1: ['s', -10, 84], h2: ['s', -2, 85], eb: '+', eb2: '+' });
-      var R2 = Object.assign({}, R1, { hip: [-10, -107] });
-      var rl = seq([R1, R2], 3000); rl.props = [{ k: 'wall', x: 43 }, { k: 'ball', c: [29, -181], r: 9 }]; return rl; }
+      var R1 = stand({ hip: [-2, -122], torso: 7, f1: [-14, 0], f2: [6, 0], h1: ['s', -10, 84], h2: ['s', -2, 85], eb: '+', eb2: '+' });
+      var R2 = Object.assign({}, R1, { hip: [-4, -107] });
+      var rl = seq([R1, R2], 3000); rl.props = [{ k: 'wall', x: 43 }, { k: 'ball', c: [31, -181], r: 9 }]; return rl; }
     /* פתח דלת: המרפקים בגובה הכתפיים והאמות על המשקוף; צעד קדימה — הגוף עובר את
        המשקוף והזרועות נשארות מאחור. עד 30.12.2026 צוירו ידיים כפופות מאחורי הגב */
     var A = { hip: [-4, -125], torso: 0, f1: [-34, 0], f2: [22, 0], kb: 'R', kb2: 'R', h1: [-6, -244], h2: [-12, -246], ah: 0.2, eb: 'L', eb2: 'L' };
@@ -779,7 +787,8 @@
       var W2 = Object.assign({}, W1, { hip: [-8, -124.6], torso: 3, ah: 1, fs: 1, h1: [-88, -177] });
       var w = seq([W1, W2], 3800); w.props = [{ k: 'wall', x: -95 }]; return w; }
     /* יד אחת ישרה לפנים, היד השנייה מושכת את האצבעות לאחור */
-    var A = stand({ h1: ['s', 86, 6], h2: ['s', 84, -6], eb2: 'D', wf: 20 }), B = stand({ h1: ['s', 86, 6], h2: ['s', 78, -14], eb2: 'D', wf: 78 });
+    var A = stand({ h1: ['s', 87, 4], h2: ['s', 85, -5], eb2: 'U', wf: 8, wf2: -4 }),
+        B = stand({ h1: ['s', 87, 4], h2: ['s', 78, -15], eb2: 'U', wf: 84, wf2: 0 });
     return seq([A, B], 3600); } };
   P.neck = { he: 'מתיחת צוואר', hev: { side: 'מתיחת צוואר צידית', fwd: 'מתיחת צוואר קדימה', car: 'סיבוב צוואר מבוקר', trap: 'מתיחת טרפז עליון' }, fn: function (eq, v) {
     /* קדימה: סנטר לחזה, הגב זקוף, בלי ידיים */
@@ -794,14 +803,16 @@
   P.latstretch = { he: 'מתיחת רחב גבי', hev: { kneel: 'מתיחת רחב גבי בכריעה' }, fn: function (eq, v) {
     /* בכריעה: כפות הידיים על ספסל, האגן יורד אל העקבים והחזה שוקע בין הזרועות */
     if (v === 'kneel') {
-      var K1 = { hip: kneelHip(-58, 8), torso: 72, f1: [-120, -5], fa1: 262, h1: [92, -54], kb: 'D', eb: '+' };
-      var K2 = Object.assign({}, K1, { hip: kneelHip(-58, 24), torso: 103, head: 6 });
-      var ks = seq([K1, K2], 3800); ks.props = [bench(66, -49, 74), { k: 'legs', r: [70, -49, 66, 49] }]; return ks; }
+      var K1 = { hip: kneelHip(-58, 14), torso: 66, f1: [-120, -5], fa1: 262, h1: [62, -54], kb: 'D', eb: '+' };
+      var K2 = Object.assign({}, K1, { hip: kneelHip(-58, 42), torso: 97, bow: 6, head: -4 });
+      /* via — הזרועות נשארות ישרות והכפות לא זזות על הספסל גם באמצע הדרך */
+      var ks = seq([K1, K2], 3800); ks.via = Object.assign({}, K1, { hip: kneelHip(-58, 34), torso: 80, bow: 3 });
+      ks.props = [bench(50, -49, 74), { k: 'legs', r: [54, -49, 66, 49] }]; return ks; }
     /* על הקיר: הכפות על הקיר מעל גובה הכתפיים, האגן נע לאחור והחזה יורד מתחת
        לקו הידיים. עד 30.12.2026 הידיים נחו על קופסה */
     var A = { hip: [-27, -121], torso: 52, f1: [0, 0], h1: [116, -146], kb: 'R', eb: '+' };
-    var B = { hip: [-42, -117], torso: 94, f1: [0, 0], h1: [116, -146], kb: 'R', eb: '+', head: 6 };
-    var s = seq([A, B], 3600); s.props = [{ k: 'wall', x: 131 }]; return s; } };
+    var B = { hip: [-42, -117], torso: 94, bow: 5, f1: [0, 0], h1: [116, -146], kb: 'R', eb: '+', head: -4 };
+    var s = seq([A, B], 3600); s.via = Object.assign({}, A, { hip: [-45, -116.8], torso: 73, bow: 2 }); s.props = [{ k: 'wall', x: 131 }]; return s; } };
   P.openbook = { he: 'פתיחת ספר', hev: { twist: 'פיתול עמוד שדרה בשכיבה', brettzel: 'ברצל' }, fn: function (eq, v) {
     /* פיתול בשכיבה: שתי הכתפיים על הרצפה, שתי הברכיים הכפופות נופלות יחד לצד
        (אל הצופה — הירכיים נראות קצרות) */
@@ -809,17 +820,18 @@
       var T0 = { hip: [0, -9], torso: -90, f1: [68, -72], f2: [64, -74], kb: 'U', kb2: 'U', fa1: 20, fa2: 20, h1: ['s', 40, 5], h2: ['s', 40, 5], ah: 0.6, fs: 0.7, eb: 'U', eb2: 'U' };
       var T1 = Object.assign({}, T0, { f1: [74, -6], f2: [72, -20], tl: 0.34, th2: 0.34, fa1: 60, fa2: 60, head: -4 });
       var tw = seq([T0, T1], 4400); tw.sway = true; return tw; }
-    /* ברצל: שתי הכתפיים יורדות לרצפה בזמן שהירכיים מסובבות לצד — ברך אחת כפופה
-       לפני הגוף ונלחצת מטה ביד, והרגל השנייה מקופלת לאחור והיד השנייה אוחזת בה */
+    /* ברצל, מלפנים: שוכבים על הצד. הברך העליונה משוכה לפני הגוף והיד התחתונה
+       מצמידה אותה לרצפה; הרגל התחתונה מקופלת לאחור והיד העליונה אוחזת בכף הרגל.
+       החזה נפתח לאחור — הכתף העליונה יורדת אל הרצפה */
     if (v === 'brettzel') {
-      var Z1 = { hip: [0, -11], torso: -88, f1: [66, -30], tl: 0.5, fa1: 40, kb: 'U', f2: [2, -26], ss2: 0.92, fa2: 250, kb2: 'D',
-        h1: ['s', 80, -12], eb: 'U', h2: ['s', 80, -4], eb2: 'U' };
-      var Z2 = Object.assign({}, Z1, { torso: -90, f1: [70, -7], tl: 0.3, fa1: 60, h1: ['s', 80, -4], head: -6 });
-      var bz = seq([Z1, Z2], 4600); bz.sway = false; return bz; }
+      var Z1 = fstand({ hip: [0, -20], torso: -86, f1: [34, -8], tl: 0.5, kb: 'D', f2: [14, -30], ss2: 0.9, kb2: 'D',
+        h2: [-14, -6], eb2: 'U', h1: [2, -38], eb: 'U' });
+      var Z2 = Object.assign({}, Z1, { torso: -92, h1: [2, -36], head: -8 });
+      var bz = front(seq([Z1, Z2], 4600)); bz.legFront = true; return bz; }
     /* פתיחת ספר, מלפנים: שוכבים על הצד, הברכיים כפופות וצמודות (הירכיים פונות אל
        הצופה), היד העליונה עולה מהרצפה שלפני החזה, עוברת דרך התקרה ונפתחת לאחור.
        עד 30.12.2026 צוירה שכיבה על הגב עם כפות רגליים על הרצפה */
-    var base = fstand({ hip: [0, -18], torso: -87, f1: [88, -23], f2: [86, -5], th: 0.42, kb: 'D', kb2: 'D', h2: ['s', 16, 12], eb2: 'U' });
+    var base = fstand({ hip: [0, -22], torso: -88, f1: [52, -22], f2: [56, -7], tl: 0.3, th2: 0.12, kb: 'D', kb2: 'D', h2: ['s', 16, 12], eb2: 'U' });
     var A = Object.assign({}, base, { ah: 0.34, h1: ['s', 18, 2], eb: 'U' });
     var M = Object.assign({}, base, { au2: 0.36, fs2: 0.36, h1: ['s', 4, -108], eb: 'U' });
     var C = Object.assign({}, base, { ah: 0.6, au2: 0.6, fs2: 1, h1: ['s', -26, -66], eb: 'U', head: -6 });
@@ -837,14 +849,15 @@
   P.tkneel = { he: 'סיבוב חזה בכריעה', hev: { needle: 'השחלת מחט' }, fn: function (eq, v) {
     /* היד עולה הצידה, דרך הצופה (הזרוע נראית קצרה), עד התקרה — ולא לאחור לאורך
        הגוף, כמו שצויר עד 30.12.2026 */
-    var up = quadFlat({ h1: ['s', 6, -84], eb: 'U', h2: [0, 0], head: -14 });
-    var side = quadFlat({ h1: ['s', 24, -4], ah: 0.32, fs: 0.36, eb: 'U', h2: [0, 0] });
-    var dn = quadFlat({ h1: ['s', 6, 86], eb: 'D', h2: [0, 0] });
+    var up = quadFlat({ h1: ['s', 6, -84], eb: '+', h2: [0, 0], head: -14 });
+    /* au1 / fs1 — רק הזרוע הנעה מתקצרת; היד התומכת נשארת ישרה על הרצפה */
+    var side = quadFlat({ h1: ['s', -20, 12], au1: 0.5, fs1: 0.5, eb: '+', h2: [0, 0] });
+    var dn = quadFlat({ h1: ['s', 6, 86], eb: '+', h2: [0, 0] });
     if (v !== 'needle') return seq([dn, side, up, side], 4800);
     /* השחלת מחט: מהתקרה היד יורדת ומושחלת מתחת לגוף אל הצד השני, והכתף והראש
        יורדים אל הרצפה. האגן נשאר מעל הברכיים */
-    var thread = quadFlat({ torso: 121, h1: ['s', -34, 12], ah: 0.62, fs: 0.7, eb: 'D', h2: [26, 0], eb2: 'U', head: 6 });
-    var near = quadFlat({ torso: 92, h1: ['s', -10, 46], ah: 0.8, eb: 'D', h2: [16, 0], eb2: 'U' });
+    var thread = quadFlat({ torso: 121, h1: ['s', -44, 15], au1: 0.56, fs1: 0.56, eb: '+', h2: [26, 0], eb2: 'U', head: -12 });
+    var near = quadFlat({ torso: 92, h1: ['s', -22, 42], au1: 0.62, fs1: 0.62, eb: '+', h2: [16, 0], eb2: 'U' });
     return seq([up, side, near, thread, thread, near, side], 7000); } };
   P.seatedham = { he: 'מתיחת המסטרינג בישיבה', hev: { band: 'מתיחת תאומים עם גומייה בישיבה', floss: 'החלקת עצב הסיאטיקה' }, fn: function (eq, v) {
     /* גומייה סביב כף הרגל: הגב זקוף והברך ישרה, רק הקרסול נע — האצבעות נמשכות אל הגוף */
@@ -874,7 +887,7 @@
       return seq([Q1, Q2], 3400); }
     /* לבנה: קדמת כף הרגל על הלבנה, העקב על הרצפה, הברך ישרה והאגן נע קדימה */
     if (v === 'brick') {
-      var K1 = { hip: [-20, -121], torso: 4, f1: [10, 0], fa1: 48, f2: [-34, 0], fa2: 90, kb: 'R', kb2: 'R', h1: ['s', 6, 85], h2: ['s', -2, 85] };
+      var K1 = { hip: [-20, -122.3], torso: 4, f1: [10, 0], fa1: 48, f2: [-34, 0], fa2: 90, kb: 'R', kb2: 'R', h1: ['s', 6, 85], h2: ['s', -2, 85] };
       var K2 = Object.assign({}, K1, { hip: [6, -125], torso: 8, f2: [-34, -5], fa2: 108 });
       var bk = seq([K1, K2], 3600); bk.props = [{ k: 'box', r: [18, -11, 26, 15] }]; return bk; }
     /* סוליאוס: אותה עמידה מול הקיר, אבל הברך האחורית כפופה — העקב נשאר למטה */
@@ -913,8 +926,8 @@
     var B = Object.assign({}, A, { hip: [-14, -123], torso: 54, h1: ['s', 22, 74] });
     var s = seq([A, B], 3600); s.props = [{ k: 'box', r: [58, -30, 56, 30] }]; return s; } };
   P.rolldown = { he: 'גלגול עמוד שדרה', fn: function () {
-    var A = stand(), B = stand({ hip: [-10, -124], torso: 46, head: 20, h1: ['s', 20, 80] }),
-        C = stand({ hip: [-18, -122], torso: 104, head: 20, h1: ['s', 10, 86] });
+    var A = stand(), B = stand({ hip: [-10, -124], torso: 46, head: 34, bow: -13, h1: ['s', 14, 84] }),
+        C = stand({ hip: [-18, -122], torso: 112, head: 22, bow: -15, h1: ['s', 8, 86] });
     return seq([A, B, C, B], 5200); } };
   P.ankle = { he: 'סיבוב קרסול', fn: function () {
     /* הרגל שבאוויר היא הקרובה, ורק כף הרגל מסתובבת */
@@ -950,9 +963,9 @@
     /* פשיטה: הישבן על הרצפה, הגליל נשאר במקום מתחת לשכמות, והכתפיים והראש
        נפתחים מעליו לאחור — בלי גלגול */
     if (v === 'ext') {
-      var X1 = { hip: [0, -15], torso: -58, f1: [62, 0], kb: 'U', fa1: 90, h1: ['s', -14, -16], h2: ['s', -18, -14], eb: 'U', eb2: 'U', head: 14 };
-      var X2 = Object.assign({}, X1, { torso: -68, shy: -14, head: -28, h1: ['s', -18, -6], h2: ['s', -22, -4] });
-      var x = seq([X1, X2], 4200); x.props = [{ k: 'ball', c: [-50, -13], r: 13 }]; return x; }
+      var X1 = { hip: [0, -12], torso: -58, bow: -5, f1: [62, 0], kb: 'U', fa1: 90, h1: ['s', -10, -18], h2: ['s', -14, -16], eb: 'U', eb2: 'U', head: 24 };
+      var X2 = Object.assign({}, X1, { torso: -72, bow: 5, head: -28, h1: ['s', -20, -8], h2: ['s', -24, -6] });
+      var x = seq([X1, X2], 4200); x.props = [{ k: 'ball', c: [-46, -10], r: 10 }]; return x; }
     /* רחב גבי, מלפנים: שוכבים על הצד, הזרוע התחתונה מעל הראש, הגליל מתחת לבית השחי */
     if (v === 'lat') {
       var L1 = fstand({ hip: [8, -20], torso: -67, f1: [84, -3], tl: 0.84, f2: [126, -6], kb: 'U', kb2: 'U', h1: [-26, -4], eb: 'U', h2: [-150, -10], eb2: 'U' });
@@ -966,15 +979,15 @@
     /* IT, מלפנים: על הצד, נשענים על האמה, הגליל מתחת לצד הירך התחתונה והרגל
        העליונה חוצה ותומכת על הרצפה */
     if (v === 'it') {
-      var I1 = fstand({ hip: [-8, -44], torso: -73, f1: [50, -3], tl: 0.86, kb: 'U', f2: [112, -14], kb2: 'U', h1: ['h', 10, -20], eb: 'U', h2: [-66, -5], fs2: 0.3, eb2: '+' });
-      var I2 = Object.assign({}, I1, { hip: [14, -44], f2: [134, -14], f1: [62, -3] });
-      var it = front(seq([I1, I2], 3400)); it.props = [{ k: 'ball', c: [48, -10], r: 11 }]; return it; }
-    /* מקרבים: על האמות, ירך אחת פתוחה הצידה (אל הצופה, נראית קצרה) והגליל לאורך
-       הגוף מתחת לפנים הירך; הגוף זז הצידה מעל הגליל */
+      var I1 = fstand({ hip: [-8, -44], torso: -73, f1: [22, -3], tl: 0.86, kb: 'U', f2: [112, -14], kb2: 'U', h1: ['h', 10, -20], eb: 'U', h2: [-66, -5], fs2: 0.3, eb2: '+' });
+      var I2 = Object.assign({}, I1, { hip: [14, -44], f2: [134, -14] });
+      var it = front(seq([I1, I2], 3400)); it.props = [{ k: 'ball', c: [66, -11], r: 11 }]; return it; }
+    /* מקרבים, מלפנים: שכיבה על האמות עם הפנים אל הצופה, ירך אחת פתוחה הצידה
+       והגליל (מקצהו — עיגול) מתחת לפנים הירך; הגוף זז הצידה מעל הגליל, מהברך אל המפשעה */
     if (v === 'add') {
-      var D1 = { hip: [0, -30], torso: 82, head: -10, f1: [-40, -13], tl: 0.3, ss1: 0.78, fa1: 262, kb: 'R', f2: [-128, -8], fa2: 170, kb2: 'D', h1: [120, -3], h2: [114, -3], eb: 'D', eb2: 'D' };
-      var D2 = Object.assign({}, D1, { hip: [7, -31], f1: [-32, -13], tl: 0.36 });
-      var ad = seq([D1, D2], 3200); ad.props = [{ k: 'box', r: [-20, -17, 74, 17] }]; return ad; }
+      var D1 = fstand({ hip: [-14, -34], torso: 0, shy: -64, nk: 0.35, f1: [62, -7], tl: 0.98, ss1: 0.36, kb: 'U', f2: [-26, -8], th2: 0.3, ss2: 0.2, kb2: 'L', h1: [6, -4], h2: [-34, -4], fs: 0.2, eb: 'R', eb2: 'L' });
+      var D2 = Object.assign({}, D1, { hip: [6, -34], f1: [82, -7], f2: [-8, -8] });
+      var ad = front(seq([D1, D2], 3200)); ad.shoeBack = 1; ad.props = [{ k: 'ball', c: [44, -12], r: 12, deep: [-24, 40] }]; return ad; }
     /* ארבע ראשי: על האמות, הגוף ישר והרגליים באוויר; האמות נעוצות והגוף נע מעל הגליל */
     var A = { hip: [-8, -39], torso: 82, head: -10, f1: [-132, -28], fa1: 200, h1: [124, -3], h2: [118, -3], kb: 'D', eb: 'D', eb2: 'D' };
     var B = Object.assign({}, A, { hip: [18, -39], f1: [-106, -28] });
@@ -1087,7 +1100,7 @@
       var ws = front(seq([W1, Object.assign({}, W1, { shy: -34, ah: 0.6, h1: ['s', 30, 40], h2: ['s', -30, 40] })], 3600)); ws.fwd = { k: 27, a: 53 }; return ws; }
     /* המסור: ישיבה רחבה, הידיים לצדדים; הגו מסתובב ונוטה, היד מגיעה לכף הרגל הנגדית */
     if (v === 'saw') { var S0 = fstand({ hip: [0, -14], f1: [122, -6], f2: [-122, -6], tl: 0.875, ss1: 0.875, th2: 0.875, ss2: 0.875, kb: 'U', kb2: 'U', h1: ['s', 108, -6], h2: ['s', -108, -6], eb: 'D', eb2: 'D' });
-      var SR = Object.assign({}, S0, { torso: -24, shy: -20, h1: ['s', -44, 64], h2: ['s', -64, -52], eb: 'D', eb2: 'U' }), SL = Object.assign({}, S0, { torso: 24, shy: -20, h1: ['s', 64, -52], h2: ['s', 44, 64], eb: 'U', eb2: 'D' });
+      var SR = Object.assign({}, S0, { torso: -46, shy: -12, h1: [-104, -13], h2: ['s', -10, -84], eb: 'D', eb2: 'L' }), SL = Object.assign({}, S0, { torso: 46, shy: -12, h1: ['s', 10, -84], h2: [104, -13], eb: 'R', eb2: 'D' });
       var sw = front(seq([S0, SR, S0, SL], 5200)); sw.fwd = { k: 31, a: 61 }; return sw; }
     /* ישיבה מוצלבת: השוקיים מצטלבות לפני הגוף, והגו כולו נוטה קדימה מהאגן */
     if (v === 'cross') { var C1 = fstand({ hip: [0, -14], f1: [-8, -4], f2: [8, -8], tl: 0.582, ss1: 0.94, th2: 0.582, ss2: 0.94, kb: 'R', kb2: 'L', h1: ['s', 34, 72], h2: ['s', -34, 72] });
@@ -1355,18 +1368,20 @@
        עד 30.12.2026 צוירה שכיבה על הגב, והברך האחורית התכופפה לאחור */
     var prone = { hip: [0, -13], torso: 86, head: -22, f1: [-124, -5], fa1: 262, h1: [58, -3], h2: [52, -3], kb: 'D', kb2: 'D', eb: 'U', eb2: 'U' };
     var push = { hip: [-6, -46], torso: 66, head: -14, f1: [-122, -12], fa1: 160, h1: [60, -3], h2: [54, -3], kb: 'D', kb2: 'D', eb: 'L', eb2: 'L' };
-    var fly = { hip: [4, -84], torso: 58, head: -10, f1: [-36, -34], f2: [14, -40], fa1: 120, fa2: 110, h1: [62, -14], h2: [56, -14], kb: 'R', kb2: 'R', eb: 'L', eb2: 'L' };
-    var land = { hip: [14, -72], torso: 28, f1: [-24, 0], f2: [56, 0], fa1: 90, fa2: 90, h1: ['s', -34, 44], h2: ['s', 52, 34], kb: 'R', kb2: 'R', eb: 'L', eb2: 'D' };
-    var surf = { hip: [18, -92], torso: 12, f1: [-24, 0], f2: [56, 0], fa1: 90, fa2: 90, h1: ['s', -64, 20], h2: ['s', 72, 12], kb: 'R', kb2: 'R', eb: 'L', eb2: 'D' };
-    var down = { hip: [-4, -74], torso: 62, head: -8, f1: [-44, -6], f2: [10, 0], fa1: 120, fa2: 90, h1: [62, -3], h2: [56, -3], kb: 'R', kb2: 'R', eb: 'L', eb2: 'L' };
+    /* האגן עולה והברכיים נשלפות מתחת לחזה — אף ברך לא נוגעת בגלשן בדרך */
+    var pull = { hip: [-12, -92], torso: 88, head: -20, f1: [-84, -32], f2: [-78, -34], fa1: 130, fa2: 130, h1: [60, -3], h2: [54, -3], kb: 'R', kb2: 'R', eb: 'L', eb2: 'L' };
+    var fly = { hip: [4, -92], torso: 58, head: -10, f1: [-32, -30], f2: [18, -36], fa1: 120, fa2: 110, h1: [70, -44], h2: [64, -44], kb: 'R', kb2: 'R', eb: 'L', eb2: 'L' };
+    var land = { hip: [14, -82], torso: 28, f1: [-24, 0], f2: [56, 0], fa1: 90, fa2: 90, h1: ['s', -34, 44], h2: ['s', 52, 34], kb: 'R', kb2: 'R', eb: 'L', eb2: 'D' };
+    var surf = { hip: [18, -96], torso: 12, f1: [-24, 0], f2: [56, 0], fa1: 90, fa2: 90, h1: ['s', -58, 28], h2: ['s', 72, 12], kb: 'R', kb2: 'R', eb: 'L', eb2: 'D' };
+    var down = { hip: [-4, -84], torso: 66, head: -8, f1: [-44, -6], f2: [10, 0], fa1: 120, fa2: 90, h1: [62, -3], h2: [56, -3], kb: 'R', kb2: 'R', eb: 'L', eb2: 'L' };
     var s;
     /* מחיאת כף: הדחיפה מעיפה את החזה, הכפות נפגשות באוויר ורק אז הרגליים נוחתות */
     if (v === 'clap') { var cl = Object.assign({}, fly, { hip: [6, -98], torso: 40, f1: [-34, -40], f2: [22, -44], h1: ['s', 40, 26], h2: ['s', 40, 24] });
-      s = seq([prone, push, cl, land, surf, surf, down, push], 5200); }
+      s = seq([prone, push, pull, cl, land, surf, surf, down, pull, push], 6200); }
     /* ברפי: מתחילים בעמידת גלישה, ידיים לרצפה, זריקת רגליים לאחור, חזה לרצפה —
        ופופ-אפ חזרה אל אותה עמידה, עם קפיצה קטנה */
     else if (v === 'burpee') { var hop = Object.assign({}, surf, { hip: [14, -138], torso: 4, f1: [-14, -30], f2: [34, -30], fa1: 135, fa2: 135, h1: ['s', 46, -62], h2: ['s', 52, -58], eb: 'D', eb2: 'D' });
-      s = seq([surf, surf, land, down, push, prone, push, fly, Object.assign({}, land, { h1: ['s', 46, 46] }), hop], 6400); }
+      s = seq([surf, surf, land, down, pull, push, prone, push, pull, fly, Object.assign({}, land, { h1: ['s', 46, 46] }), hop], 7400); }
     /* כדור פיזיו: החזה על הכדור והידיים על הכדור; דחיפה ממנו לעמידת גלישה מאחוריו */
     else if (v === 'ball') {
       var b0 = { hip: [-6, -58], torso: 72, head: -14, f1: [-118, -12], f2: [-116, -12], fa1: 150, fa2: 150, h1: [78, -50], h2: [72, -50], kb: 'D', kb2: 'D', eb: 'L', eb2: 'L' };
@@ -1375,7 +1390,7 @@
       var mv = function (q) { return Object.assign({}, q, { hip: [q.hip[0] - 48, q.hip[1]], f1: [q.f1[0] - 48, 0], f2: [q.f2[0] - 48, 0] }); };
       s = seq([b0, b1, b2, mv(land), mv(surf), mv(surf), b2, b1], 5200);
       s.props = [{ k: 'ball', c: [52, -30], r: 30 }]; return s; }
-    else s = seq([prone, push, fly, land, surf, surf, down, push], 5000);
+    else s = seq([prone, push, pull, fly, land, surf, surf, down, pull, push], 6000);
     s.props = [{ k: 'board' }]; return s; } };
   /* סקוואט עמוק ↔ כריעה על הברכיים, וקפיצה מהברכיים לסקוואט (תרגילים שאראל צילם) */
   P.squatkneel = { he: 'סקוואט עמוק לכריעה', fn: function () {
@@ -1393,7 +1408,7 @@
     var K3 = { hip: [22, -82], torso: 26, f1: [44, -26], fa1: 100, h1: ['s', 82, 6], kb: 'R', eb: 'D' };
     var K4 = { hip: [8, -52], torso: 34, f1: [44, 0], fa1: 90, h1: ['s', 78, 18], kb: 'R', eb: 'D' };
     var K5 = { hip: [44, -120], torso: 2, f1: [44, 0], fa1: 90, h1: ['s', 14, 84], kb: 'R', eb: 'D' };
-    var K6 = { hip: [30, -40], torso: 20, f1: [16, -14], fa1: 130, h1: ['s', 60, 40], kb: 'R', eb: 'D' };
+    var K6 = { hip: [25.5, -46], torso: 20, f1: [14, -14], fa1: 130, h1: ['s', 60, 40], kb: 'R', eb: 'D' };
     return seq([K0, K1, K2, K3, K4, K5, K4, K6], 6400); } };
   /* שיווי משקל: רגל אחת באוויר, הידיים שלובות מאחורי הגב, הגו זקוף */
   P.onelegstand = { he: 'עמידה על רגל אחת', fn: function () {
@@ -1409,21 +1424,25 @@
   P.stretchquad = { he: 'מתיחה קדמית', hev: { side: 'מתיחת ארבע ראשי בשכיבה על הצד', band: 'מתיחת ארבע ראשי עם גומייה' }, fn: function (eq, v) {
     /* בשכיבה על הצד, מלפנים: הברך העליונה מתכופפת והעקב נמשך אל העכוז —
        השוק פונה אחורה, הרחק מהצופה, ולכן נראית קצרה */
-    if (v === 'side') { var Q1 = { hip: [0, -16], torso: -90, f1: [124, -16], f2: [124, -4], kb: 'U', kb2: 'U', h2: ['s', -40, 6], eb2: 'U', fa1: 90, fa2: 90, h1: ['h', 12, -24], eb: 'U' };
-      var Q2 = Object.assign({}, Q1, { f1: ['h', 42, -26], ss1: 0.4, kb: 'U', fa1: 0, h1: ['h', 40, -28] });
-      return front(seq([Q1, Q2], 3600)); }
+    if (v === 'side') { var Q1 = { hip: [0, -16], torso: -90, f1: [124, -16], f2: [124, -4], kb: 'D', kb2: 'U', h2: [-164, -1], eb2: 'U', fa1: 90, fa2: 90, h1: ['h', 8, -22], eb: 'U' };
+      /* הירך נשארת בקו הגוף והשוק מתקפלת לאחור (מתרחקת מהצופה), עד שהיד אוחזת בכף הרגל
+         והעקב ליד העכוז. עד 30.12.2026 הברך התרוממה לתקרה והיד לא נגעה ברגל */
+      var QM = Object.assign({}, Q1, { f1: [70, -31], ss1: 0.12, h1: ['h', 9, -24] });
+      var Q2 = Object.assign({}, Q1, { f1: [17, -47], ss1: 0.82, h1: ['h', 9, -31] });
+      return front(seq([Q1, QM, Q2, Q2, QM], 5200)); }
     /* עם גומייה: שכיבה על הבטן, הגומייה סביב כף הרגל ומעל הכתף אל היד — היד
        מושכת והעקב מתקרב לעכוז */
-    if (v === 'band') { var G1 = { hip: [0, -10], torso: 88, head: -14, f1: [-104, -46], f2: [-128, -5], kb: 'D', kb2: 'D', fa1: 330, fa2: 262, h1: ['s', 4, -26], eb: 'U', h2: ['s', 40, 6], eb2: 'U' };
+    if (v === 'band') { var G1 = { hip: [0, -10], torso: 88, head: -14, f1: [-104, -46], f2: [-131, -5], kb: 'D', kb2: 'D', fa1: 330, fa2: 262, h1: ['s', 4, -26], eb: 'U', h2: ['s', 40, 6], eb2: 'U' };
       var G2 = Object.assign({}, G1, { f1: [-40, -62], fa1: 30, h1: ['s', 46, -16] });
-      var sg = seq([G1, G2], 3800); sg.hold = 'bandpull'; return sg; }
+      /* via — כף הרגל עוברת בקשת מעל הברך, והברך לא שוקעת לתוך הרצפה באמצע הדרך */
+      var sg = seq([G1, G2], 3800); sg.via = Object.assign({}, G1, { f1: [-74, -65], fa1: 0, h1: ['s', 24, -30] }); sg.hold = 'bandpull'; return sg; }
     /* הרגל הנמתחת והיד שאוחזת בה — הקרובות לצופה, כך שההדגשה עליהן */
     var A = stand({ f1: [-30, -122], f2: [0, 0], kb: 'D', kb2: 'R', fa1: 0, fa2: 90, h2: ['s', -10, 80], h1: [-30, -122] }), B = stand({ f1: [-34, -124], f2: [0, 0], kb: 'D', kb2: 'R', fa1: 0, fa2: 90, h2: ['s', -10, 80], h1: [-34, -124] });
     return seq([A, B], 3600); } };
   P.stretchhip = { he: 'מתיחת ירך', hev: { spider: 'לאנג׳ ספיידרמן', wgs: 'המתיחה הגדולה בעולם', couch: 'מתיחת ספה', thomas: 'מתיחת תומס', warrior: 'לוחם 2', split: 'ספליט קדמי', halfsplit: 'חצי ספליט', flow: 'מעבר מלאנג׳ להמסטרינג' }, fn: function (eq, v) {
     /* הרגל הנמתחת — האחורית, הברך על הרצפה — היא הקרובה לצופה, וההדגשה עליה */
-    var A = { hip: [-10, -60], torso: 0, f1: [-80, -4], f2: [50, 0], fa1: 262, fa2: 90, h1: ['s', 40, 60], kb: 'D', kb2: 'R' };
-    var B = { hip: [8, -52], torso: -4, f1: [-80, -4], f2: [50, 0], fa1: 262, fa2: 90, h1: ['s', 40, 60], kb: 'D', kb2: 'R' };
+    var A = { hip: [-10, -68], torso: 0, f1: [-80, -4], f2: [50, 0], fa1: 262, fa2: 90, h1: ['s', 40, 60], kb: 'D', kb2: 'R' };
+    var B = { hip: [14, -60], torso: -4, f1: [-80, -4], f2: [50, 0], fa1: 262, fa2: 90, h1: ['s', 40, 60], kb: 'D', kb2: 'R' };
     /* לוחם 2, מלפנים: עמידה רחבה, הברך הקדמית מעל הקרסול, הרגל השנייה ישרה,
        הזרועות פרושות בגובה הכתפיים והגו זקוף בין הרגליים */
     if (v === 'warrior') {
@@ -1448,11 +1467,15 @@
     /* ספיידרמן: לאנג׳ נמוך, כף הרגל הקדמית ליד הידיים, הרגל האחורית ישרה,
        האגן שוקע. המתיחה הגדולה: אותו לאנג׳, והיד הפנימית נפתחת לתקרה */
     if (v === 'spider' || v === 'wgs') {
-      var lo = { hip: [-12, -48], torso: 66, f1: [62, 0], f2: [-120, 0], fa1: 90, fa2: 150, h1: ['s', 15, 77], h2: [66, -2], kb: 'R', kb2: 'U', eb: '+', eb2: 'L' };
-      var dn = Object.assign({}, lo, { hip: [-4, -38], torso: 72, h1: ['s', 4, 60] });
+      /* 30.12.2026: השוק הקדמית הוסתרה מאחורי הזרוע, הברך האחורית הייתה כפופה והבהונות
+         שקעו מתחת לרצפה. עכשיו הידיים לפני כף הרגל, הרגל האחורית ישרה על הבהונות */
+      var lo = { hip: [-7, -48], torso: 66, f1: [46, 0], f2: [-127, -14], fa1: 90, fa2: 152, h1: [94, -2], h2: [86, -2], kb: 'R', kb2: 'U', eb: 'L', eb2: 'L' };
+      var dn = Object.assign({}, lo, { hip: [-4, -38], torso: 72 });
       if (v === 'spider') return seq([lo, dn], 3400);
-      var up = Object.assign({}, dn, { h1: ['s', 10, -84], eb: '+', head: -30 });
-      return seq([lo, dn, up, dn], 5600); }
+      var up = Object.assign({}, dn, { h1: ['s', 10, -84], eb: 'R', head: -30 });
+      /* באמצע הסיבוב היד פתוחה הצידה, אל הצופה — לא עוברת דרך הפנים */
+      var side = Object.assign({}, dn, { h1: ['s', 22, -6], au1: 0.5, fs1: 0.5, eb: 'D', head: -12 });
+      return seq([lo, dn, side, up, up, side, dn], 6400); }
     /* תומס: שוכבים על קצה ספסל, ברך אחת מחובקת לחזה, הרגל השנייה תלויה */
     if (v === 'thomas') { var T1 = { hip: [0, -80], torso: -92, f1: ['h', 34, -42], kb: 'U', fa1: 20, f2: [62, -2], kb2: 'U', h1: ['h', -4, -50], eb: 'D' };
       var th = seq([T1, Object.assign({}, T1, { f2: [58, -2], f1: ['h', 22, -52], h1: ['h', -12, -56] })], 3600); th.props = [bench(-120, -74, 120), { k: 'legs', r: [-114, -74, 108, 74] }]; return th; }
@@ -1478,12 +1501,13 @@
     if (v === 'frog') {
       var F1 = { hip: [-6, -48], torso: 88, tl: 0.68, th2: 0.68, f1: [-62, -5], f2: [-66, -5], fa1: 262, fa2: 262, kb: 'D', kb2: 'D', h1: [112, -2], h2: [106, -2], eb: 'D', eb2: 'D', head: -8 };
       var F2 = Object.assign({}, F1, { hip: [-34, -36], torso: 83 });
-      var fr = seq([F1, F2], 3800); fr.view0 = 'front'; return fr; }
+      var fr = seq([F1, F2], 3800); fr.view0 = 'front'; fr.splay = 5; fr.shoeBack = 1; return fr; }
     /* מעמידת שש האגן יורד אל העקבים, החזה בין הברכיים והידיים מושטות קדימה.
        עד 30.12.2026 האגן נשאר גבוה באוויר */
-    var A = { hip: kneelHip(0, 12), torso: 78, f1: [-62, -5], h1: [104, -2], kb: 'D', eb: '+', fa1: 262 };
-    var B = { hip: kneelHip(0, 71), torso: 101, f1: [-62, -5], h1: [104, -2], kb: 'D', eb: '+', fa1: 262, head: 4 };
-    var M = Object.assign({}, A, { hip: kneelHip(0, 44), torso: 92 });
+    var A = { hip: kneelHip(0, 12), torso: 82, f1: [-62, -5], h1: [102, -2], kb: 'D', eb: '+', fa1: 262 };
+    /* המצח נוגע ברצפה והפנים למטה — הראש לא נתחב מתחת לכתפיים */
+    var B = { hip: kneelHip(0, 71), torso: 96, bow: -9, f1: [-62, -5], h1: [102, -2], kb: 'D', eb: '+', fa1: 262, head: -6 };
+    var M = Object.assign({}, A, { hip: kneelHip(0, 44), torso: 92, bow: -5, head: -4 });
     return seq([A, M, B, B, M], 6000); } };
   P.circles = { he: 'סיבובי מפרקים', hev: { scap: 'סיבוב שכמות מבוקר' }, fn: function (eq, v) {
     /* שכמה בלבד: הזרוע תלויה רפויה והכתף מציירת מעגל — למעלה, אחורה, למטה, קדימה */
@@ -1536,8 +1560,10 @@
       var W1 = { hip: kneelHip(-72, 17), torso: 70, f1: [-134, -5], h1: [0, -2], kb: 'D', eb: 'L', fa1: 262, head: -10 };
       var W2 = Object.assign({}, W1, { hip: kneelHip(-72, -13), torso: 72 });
       return seq([W1, W2], 3000); }
-    var A = { hip: [-76, -62], torso: 66, head: 30, f1: [-130, -2], h1: [0, 0], kb: 'D', eb: 'L', fa1: 262 };
-    var B = { hip: [-76, -66], torso: 78, head: -26, f1: [-130, -2], h1: [0, 0], kb: 'D', eb: 'L', fa1: 262 };
+    /* חתול: הגב מתעגל אל התקרה והסנטר יורד; פרה: הבטן שוקעת, החזה והמבט עולים.
+       הזרועות ישרות כל הזמן — התנועה מעמוד השדרה (bow), לא מהמרפקים */
+    var A = { hip: [-76, -62], torso: 70, head: 44, bow: -17, f1: [-130, -2], h1: [0, 0], kb: 'D', eb: 'L', fa1: 262 };
+    var B = { hip: [-77, -66], torso: 74, head: -38, bow: 11, f1: [-130, -2], h1: [0, 0], kb: 'D', eb: 'L', fa1: 262 };
     return seq([A, B], 3200); } };
   P.roll = { he: 'גלגול גליל', fn: function () {
     var A = { hip: [0, -40], torso: -92, f1: [110, 0], h1: ['s', 20, 40], kb: 'U', eb: 'D' };
@@ -2114,7 +2140,7 @@
     rower: ['back', 'quads', 'biceps'], jumprope: ['calves'], box: ['shoulders', 'core'], kick: ['glutes', 'core'],
     swim: ['back', 'shoulders'], popup: ['chest', 'triceps', 'quads'], squatkneel: ['quads', 'glutes', 'core'], kneeljump: ['quads', 'glutes', 'core'], onelegstand: ['glutes', 'calves', 'core'], itstretch: ['glutes', 'core'], stretchham: ['hams'], stretchquad: ['quads'],
     stretchhip: ['glutes', 'quads'], 'stretchhip:warrior': ['quads', 'glutes'], 'stretchhip:split': ['hams', 'quads'], 'stretchhip:halfsplit': ['hams', 'calves'], 'stretchhip:flow': ['hams', 'quads'],
-    'catcow:wrist': ['forearms'], 'childpose:frog': ['glutes'], 'openbook:brettzel': ['back', 'quads', 'chest'], 'stretchup:reach': ['back', 'shoulders'], 'stretchup:reachup': ['back', 'shoulders'], 'rollquad:it': ['quads', 'glutes'], 'rollquad:add': ['glutes'],
+    'catcow:wrist': ['forearms'], 'hip9090:breath': ['core'], 'childpose:frog': ['glutes'], 'openbook:brettzel': ['back', 'quads', 'chest'], 'stretchup:reach': ['back', 'shoulders'], 'stretchup:reachup': ['back', 'shoulders'], 'rollquad:it': ['quads', 'glutes'], 'rollquad:add': ['glutes'],
     stretchup: ['chest', 'shoulders'], trotseat: ['core', 'back'], childpose: ['back'], circles: ['shoulders'],
     hipcar: ['glutes'], catcow: ['back', 'core'], roll: [], sled: ['quads', 'glutes'], ropes: ['shoulders', 'core'],
     throw: ['shoulders', 'core', 'quads'], slam: ['core', 'back'], thruster: ['quads', 'shoulders'],
@@ -2657,7 +2683,7 @@
      באמצע. בדדליפט הברכיים נפשטות קודם והמוט עובר את הברך לפני שהאגן
      נפתח; בלחיצת כתפיים הראש זז אחורה והמוט עולה ישר. בלי זה כל המפרקים
      זזו יחד באותו קצב — הסימן הבולט של אנימציה ממוחשבת */
-  var VIA_N = ['torso', 'shy', 'head', 'th', 'ah', 'fs', 'fa1', 'fa2', 'wf'], VIA_P = ['hip', 'f1', 'f2', 'h1', 'h2'];
+  var VIA_N = ['torso', 'shy', 'head', 'th', 'ah', 'fs', 'fa1', 'fa2', 'wf', 'bow'], VIA_P = ['hip', 'f1', 'f2', 'h1', 'h2'];
   function viaMix(A, V, B, f) {
     var k0 = (1 - f) * (1 - f), k1 = 2 * f * (1 - f), k2 = f * f, m = Object.assign({}, A);
     VIA_N.forEach(function (q) { var a = A[q] || 0, b = B[q] || 0, v = V[q] || 0; m[q] = k0 * a + k1 * (2 * v - (a + b) / 2) + k2 * b; });
@@ -2798,13 +2824,15 @@
       J.shR = P(b.sh, null, SW); J.shL = P(b.sh, null, -SW);
       /* ירך קרובה שנראית קצרה מהצד — הברך יוצאת הצידה (ברז כיבוי) */
       var kz = Math.hypot(b.knee1[0] - b.hip[0], b.knee1[1] - b.hip[1]), kout = kz < L.thigh - 2 ? Math.sqrt(L.thigh * L.thigh - kz * kz) : 0;
-      var wd = s.wide || 0;
-      J.kneeR = P(b.knee1, null, HW + 1 + kout + wd * 0.8); J.ankR = P(b.ank1, null, HW + kout + wd); J.toeR = P(b.toe1, null, HW + 2 + kout + wd * 1.3);
+      /* splay — כפות הרגליים רחוקות זו מזו יותר מהברכיים (צפרדע): מלפנים רואים את הברך ואת השוק */
+      var wd = s.wide || 0, sp = s.splay || 0;
+      J.kneeR = P(b.knee1, null, HW + 1 + kout + wd * 0.8); J.ankR = P(b.ank1, null, HW + kout + wd + sp); J.toeR = P(b.toe1, null, HW + 2 + kout + wd * 1.3 + sp);
       /* th2 — גם הירך הרחוקה קצרה: הברך שלה יוצאת לצד שלה (צפרדע), או — sway — לאותו צד כמו הקרובה (פיתול בשכיבה) */
       var kz2 = Math.hypot(b.knee2[0] - b.hip2[0], b.knee2[1] - b.hip2[1]), ko2 = (kz2 < L.thigh - 2 ? Math.sqrt(L.thigh * L.thigh - kz2 * kz2) : 0) * (s.sway ? 1 : -1);
-      J.kneeL = P(b.knee2, null, -HW - 1 + ko2 - wd * 0.8); J.ankL = P(b.ank2, null, -HW + ko2 - wd); J.toeL = P(b.toe2, null, -HW - 2 + ko2 - wd * 1.3);
+      J.kneeL = P(b.knee2, null, -HW - 1 + ko2 - wd * 0.8); J.ankL = P(b.ank2, null, -HW + ko2 - wd - sp); J.toeL = P(b.toe2, null, -HW - 2 + ko2 - wd * 1.3 - sp);
       J.elbR = P(b.elb1, null, (SW + gz) / 2 + 5); J.wrR = P(b.wr1, null, gz);
       J.elbL = P(b.elb2, null, -(SW + gz) / 2 - 5); J.wrL = P(b.wr2, null, -gz);
+      if (b.bow) J.bow = P(b.bow, null, 0);
       return J;
     }
     /* מלפנים: x במסך הוא -Z (ימין המסך = שמאל הדמות); מאחור x = +Z */
@@ -2832,9 +2860,9 @@
       var n = view === 'side' ? 'R' : 'L', f = view === 'side' ? 'L' : 'R';
       function xy(q) { return [q[0], q[1]]; }
       var dep2 = [-4, -2];
-      return { hip: xy(J.hc), hip2: [J.hc[0] + dep2[0], J.hc[1] + dep2[1]], sh: xy(J.sc), sh2: [J.sc[0] + dep2[0], J.sc[1] + dep2[1]], head: xy(J.head),
+      return Object.assign(J.bow ? { bow: xy(J.bow) } : {}, { hip: xy(J.hc), hip2: [J.hc[0] + dep2[0], J.hc[1] + dep2[1]], sh: xy(J.sc), sh2: [J.sc[0] + dep2[0], J.sc[1] + dep2[1]], head: xy(J.head),
         knee1: xy(J['knee' + n]), ank1: xy(J['ank' + n]), toe1: xy(J['toe' + n]), knee2: xy(J['knee' + f]), ank2: xy(J['ank' + f]), toe2: xy(J['toe' + f]),
-        elb1: xy(J['elb' + n]), wr1: xy(J['wr' + n]), elb2: xy(J['elb' + f]), wr2: xy(J['wr' + f]) };
+        elb1: xy(J['elb' + n]), wr1: xy(J['wr' + n]), elb2: xy(J['elb' + f]), wr2: xy(J['wr' + f]) });
     }
     /* מלפנים: ימין המסך = Z שלילי (שמאל הדמות) = צד 1 של הצייר. מאחור הפוך */
     var sg = view === 'front' ? -1 : 1, a = view === 'front' ? 'L' : 'R', c = view === 'front' ? 'R' : 'L';
@@ -2890,6 +2918,8 @@
         if (k === 'fseat') { box(-28, 26, -76, -67, 38, C.gear); legs(0, -70, 0); }
         else if (k === 'fback') box(-34, -24, -174, -76, 24, C.pad);
         else if (k === 'wall') wall(p.x != null && p.x > 0 ? 160 : -160);
+        /* גליל שרואים מלפנים את הקצה שלו (מקרבים): מהצד רואים את האורך */
+        else if (k === 'ball' && p.deep) { box(p.deep[0], p.deep[1], p.c[1] - p.r, p.c[1] + p.r, p.r, C.gear); o[o.length - 1].sup = true; }
         return;
       }
       if (k === 'bench') { box(r[0], r[0] + r[2], r[1], r[1] + r[3], 17, C.pad); }
@@ -4288,7 +4318,8 @@
     return { a: a, v: v, len: Math.hypot(c[0] - a[0], c[1] - a[1]) || 0.001, nf: n, K: K };
   }
   function frameOf(a, v, len, nf, K) { return { a: a, v: v, len: len, nf: nf, K: K }; }
-  function at(P, t, w) { return [P.a[0] + P.v[0] * P.len * t + P.nf[0] * w, P.a[1] + P.v[1] * P.len * t + P.nf[1] * w]; }
+  /* P.bow — קשת לאורך האיבר (עמוד שדרה מעוגל): אפס בקצוות, מלא באמצע */
+  function at(P, t, w) { if (P.bow) w += P.bow * Math.max(0, 4 * t * (1 - t)); return [P.a[0] + P.v[0] * P.len * t + P.nf[0] * w, P.a[1] + P.v[1] * P.len * t + P.nf[1] * w]; }
   /* קו חלק דרך הנקודות (אמצעי קטעים כנקודות מעבר) */
   function smoothTo(p, pts) {
     p.lineTo(pts[0][0], pts[0][1]);
@@ -4420,7 +4451,7 @@
     HCTX.grip = !!(s.hold || s.mach || (s.gear && (s.gear.bar || s.gear.att)) || s.ground === false || bar);
     var hd = b.head || b.sh, hp = b.hip || b.hc || [0, 0];
     HCTX.fwd = hd && hp && hd[0] < hp[0] - 4 ? -1 : 1;
-    HCTX.ab = !!s.armsBack;
+    HCTX.ab = !!s.armsBack; HCTX.sb = s.shoeBack || 0; HCTX.lf = !!s.legFront;
   }
   function rot2(v, a) { var c = Math.cos(a), sn = Math.sin(a); return [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c]; }
   function handMode(w) { return HCTX.grip ? 'fist' : w[1] > -9 ? 'flat' : 'open'; }
@@ -4489,6 +4520,8 @@
      מתחת לישבן כמו "משהו תלוי" (אראל, דצמבר 2026) */
   function drawLeg(ctx, L2, skin, shoe, flat, o) {
     o = o || {};
+    /* behind — הברך קרובה אל הצופה והנעל מאחוריה (צפרדע מלפנים), לכן היא מצוירת לפני הרגל */
+    if (o.behind && L2.fs) shoeFront(ctx, L2.fs, shoe, true);
     group(ctx, [[outline(L2.th, flat ? { capA: false } : null), skin], [outline(L2.sh), skin]]);
     shade(ctx, L2.th); shade(ctx, L2.sh);
     if (!L2.fs) {
@@ -4524,6 +4557,7 @@
       ctx.restore();
     }
     /* גרב קצרה שמציצה מעל הנעל */
+    if (o.behind && L2.fs) return;
     if (!LITE) group(ctx, [[outline(L2.sh, { t0: 0.87, t1: 1, g: 0.3, capA: false, capB: false }), o.far ? SK.sockFar : SK.sock]]);
     if (L2.fs) shoeFront(ctx, L2.fs, shoe, o.back); else shoeSide(ctx, L2.shoe, shoe);
   }
@@ -4799,6 +4833,7 @@
   function bodySide(ctx, b, mus) {
     var tv = unit([b.sh[0] - b.hip[0], b.sh[1] - b.hip[1]]), tn = [-tv[1], tv[0]];
     var T = frameOf(b.hip, tv, L.torso, tn, KT.torso);
+    if (b.bow) T.bow = (b.bow[0] - (b.hip[0] + b.sh[0]) / 2) * tn[0] + (b.bow[1] - (b.hip[1] + b.sh[1]) / 2) * tn[1];
     var far = sideLeg(b.hip2, b.knee2, b.ank2, b.toe2, tn), near = sideLeg(b.hip, b.knee1, b.ank1, b.toe1, tn);
     var farA = sideArm(b.sh2, b.elb2, b.wr2, tn, b.hand2), nearA = sideArm(b.sh, b.elb1, b.wr1, tn, b.hand1);
 
@@ -4942,7 +4977,9 @@
     /* armsBack — הידיים נשענות על הרצפה מאחורי הגוף: מצוירות לפניו בסדר הציור */
     if (HCTX.ab && !back) armsDraw();
 
-    drawLeg(ctx, LL, SK.skin, SK.shoe, false, lo); drawLeg(ctx, LR, SK.skin, SK.shoe, false, lo);
+    /* shoeBack — הנעל מאחורי הברך: 1 בשתי הרגליים, 2 רק ברגל השנייה (האחורית ב-90/90) */
+    var lb = HCTX.sb && !back ? Object.assign({ behind: true }, lo) : lo;
+    drawLeg(ctx, LL, SK.skin, SK.shoe, false, lb); drawLeg(ctx, LR, SK.skin, SK.shoe, false, HCTX.sb === 2 ? lo : lb);
     /* הגו בצבע עור: נגמר ישר במפשעה, ולמעלה — הטרפז שעולה אל הצוואר */
     var TB = { t0: -0.15, capA: false, capB: false, n: LITE ? 22 : 34 }, torsoP = outline(T, TB);
     group(ctx, [[torsoP, SK.skin]]);
@@ -4962,6 +4999,11 @@
         shL = { t0: -0.02, t1: leg ? 1.04 : 0.42, g: leg ? 0.4 : 1, capB: leg }, shS = { t0: -0.04, t1: 0.9, g: 0.4, capA: false, capB: false };
     group(ctx, [[outline(T, shT), SK.shorts], [outline(LR.th, shL), SK.shorts], [outline(LL.th, shL), SK.shorts]]
       .concat(leg ? [[outline(LR.sh, shS), SK.shorts], [outline(LL.sh, shS), SK.shorts]] : []));
+    /* legFront — הרגל הראשונה מונחת לפני הגוף (ברצל): מצוירת שוב מעל הגו והמכנסיים */
+    if (HCTX.lf && !back) {
+      drawLeg(ctx, LR, SK.skin, SK.shoe, false, lo);
+      group(ctx, [[outline(LR.th, shL), SK.shorts]].concat(leg ? [[outline(LR.sh, shS), SK.shorts]] : []));
+    }
     if (!LITE) {
       /* בלי הצללה על המכנסיים באזור האגן — כל כתם בהיר או כהה שם נראה לא טוב. בטייץ: רק מאמצע הירך ומטה */
       [LR, LL].forEach(function (Lg) {
