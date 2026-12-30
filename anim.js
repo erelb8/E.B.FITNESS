@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v311';
+  (window.EB_MOD = window.EB_MOD || {})['anim'] = 'v312';
 
   var L = { shin: 62, thigh: 64, torso: 78, uarm: 46, farm: 42, neck: 9, head: 15, foot: 17 };
   var ARM = L.uarm + L.farm;
@@ -3549,7 +3549,7 @@
     var B2 = stand({ h1: ['s', 26, 20], h2: ['s', 23, 21], eb: 'D' }), B3 = stand({ torso: -3, h1: ['s', 21, -1], h2: ['s', 18, 0], eb: 'D' });
     var s = seq(sh ? [B0, B1, B2, B3, B2, B1] : [B0, B1, B2, B1], sh ? 5200 : 4000); s.hold = 'parts'; s.gz = 15; s.parts = function (J) { return [medBall(handsMid(J))]; };
     return named(s, sh ? 'c:הרמה|c:לחזה|c:לכתף|e:לחזה|e:הורדה|e:הורדה' : 'c:הרמה|c:לחזה|e:הורדה|e:הורדה'); }; }
-  lv('squat:ballup', 'הרמת כדור מהרצפה', ballLift(false)); lv('squat:ballsh', 'כדור מהרצפה לכתף', ballLift(true));
+  lv('squat:ballfloor', 'הרמת כדור מהרצפה', ballLift(false)); lv('squat:ballsh', 'כדור מהרצפה לכתף', ballLift(true));
   lv('legext:box', 'פשיטת ברך על ארגז', function () {
     var A = { hip: [0, -58], torso: -4, f1: [60, -3], fa1: 90, kb: 'U', f2: [56, 0], fa2: 90, kb2: 'R', h1: ['h', -20, 6], eb: 'L' }, B = Object.assign({}, A, { f1: [123, -76], fa1: 20 });
     var s = seq([A, B, B], 3200); s.props = [{ k: 'box', r: [-34, -49, 60, 49] }]; return s; });
@@ -3581,7 +3581,7 @@
     [/^מעבר מתנוחת הילד לקוברה/, 'cobra:child'],
     [/^גלגול כדור לקוברה/, 'rollout:ball'],
     [/^הרמות ברך ונדנודי רגל/, 'hipcar:swing'],
-    [/^הרמת כדור כוח מהרצפה/, 'squat:ballup'],
+    [/^הרמת כדור כוח מהרצפה/, 'squat:ballfloor'],
     [/^כדור כוח מהרצפה לכתף/, 'squat:ballsh'],
     [/^פשיטת ברך בישיבה על ארגז/, 'legext:box'],
     /* ===== דחיפה, ידיים, כתפיים ואגרוף — 30.12.2026 =====

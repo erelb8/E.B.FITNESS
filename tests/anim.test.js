@@ -596,7 +596,7 @@ console.log('=== התרגילים שצולמו: לכל אחד התנועה של�
  ['מתיחת המסטרינג ויונה על ארגז', 'stephams:pigeon'], ['מתיחת המסטרינג בעמידה ברגל קדמית', 'stretchham'], ['התקפלות ועלייה חוליה-חוליה', 'rolldown'],
  ['התקפלות לרצפה וסיבובי ידיים', 'rolldown:arms'], ['ידי נשר', 'stretchup:eagle'], ['פתיחת חזה ופישוט גב', 'circles:chest'], ['הושטה למעלה ופתיחה לצד', 'circles:reach'],
  ['סיבובי ידיים והבאת יד לרוחב החזה', 'circles:cross'], ['סיבובי ידיים לחימום כתפיים', 'circles'], ['מעבר מתנוחת הילד לקוברה', 'cobra:child'], ['גלגול כדור לקוברה', 'rollout:ball'],
- ['הרמות ברך ונדנודי רגל', 'hipcar:swing'], ['הרמת כדור כוח מהרצפה', 'squat:ballup'], ['כדור כוח מהרצפה לכתף', 'squat:ballsh'], ['פשיטת ברך בישיבה על ארגז', 'legext:box']].forEach(([n, w]) => {
+ ['הרמות ברך ונדנודי רגל', 'hipcar:swing'], ['הרמת כדור כוח מהרצפה', 'squat:ballfloor'], ['סקוואט עם הרמת כדור מעל הראש', 'squat:ballup'], ['כדור כוח מהרצפה לכתף', 'squat:ballsh'], ['פשיטת ברך בישיבה על ארגז', 'legext:box']].forEach(([n, w]) => {
   t(n, pv(n), w); t(n + ' — יש הסבר, שריר וטעויות', !!(A.note(n) && A.muscles(n).length && A._tips(n).m.length), true); });
 { const seen = {}, dup = [], low = [];
   X.ALL.filter(x => +x.id.slice(1) >= 867).forEach(x => { const c = A.classify(x.n, x.m, x.e), s = A._build(c, x.n);
@@ -605,6 +605,11 @@ console.log('=== התרגילים שצולמו: לכל אחד התנועה של�
   Object.keys(seen).forEach(k => { if (seen[k].length > 1) dup.push(k + ' ← ' + seen[k].join(' / ')); });
   t('אף מפרק לא מתחת לרצפה', [...new Set(low)], []);
   t('הדמיה משותפת רק לתרגילים שנראים אותו דבר', dup, ['onelegstand: ← עמידה על רגל אחת / עמידה על רגל אחת עם ידיים מאחורי הגב']);
+  /* שם תנועה שכבר תפוס דורס בשקט תרגיל אחר (קרה ל"הרמת כדור מעל הראש") */
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'anim.js'), 'utf8'), keys = [...src.matchAll(/(?<![\w.])lv\('([^']+)'/g)].map(m => m[1]);
+  t('כל שם תנועה מוגדר פעם אחת', keys.filter((k, i) => keys.indexOf(k) !== i), []);
+  const oh = A._build(A.classify('סקוואט עם הרמת כדור מעל הראש')), top = Math.min(...Array.from({ length: 40 }, (_, i) => { const f = A._frame(oh, i / 40); return f.wr1[1] - f.sh[1]; }));
+  t('סקוואט עם הרמת כדור: הידיים מגיעות מעל הראש', top < -60, true);
   const bl = A._build(A.classify('כדור כוח מהרצפה לכתף')), f0 = A._frame(bl, 0), f1 = A._frame(bl, 0.5);
   t('הכדור מתחיל על הרצפה ומגיע לכתף', f0.wr1[1] > -24 && f1.wr1[1] < f1.sh[1] + 8, true); }
 /* תרגיל שהוסתר מהספרייה נשאר בתוכניות קיימות — וההסבר שלו צריך להישאר */

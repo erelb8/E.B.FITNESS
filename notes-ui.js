@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['notesUi'] = 'v311';
+  (window.EB_MOD = window.EB_MOD || {})['notesUi'] = 'v312';
 
   var CTX = null;   // { kind, exName, get, set, title }
   var Q = '';
