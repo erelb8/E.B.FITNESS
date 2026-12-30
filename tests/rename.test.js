@@ -21,7 +21,11 @@ t('יש שמות שהוחלפו', olds.length >= 140, olds.length);
 t('כל שם חדש קיים בספרייה', olds.every(o => X.ALL.some(x => x.n === X.RENAMED[o])), olds.filter(o => !X.ALL.some(x => x.n === X.RENAMED[o])).join(' | '));
 t('אף שם ישן לא נשאר בספרייה', !olds.some(o => X.ALL.some(x => x.n === o)));
 t('אין שני תרגילים באותו שם', new Set(X.ALL.map(x => x.n)).size === X.ALL.length);
-t('המזהים לא זזו', X.byId('e0').n === X.ALL[0].n && X.ALL.every((x, i) => x.id === 'e' + i));
+/* המזהה הוא מקום השורה בטבלה. תרגיל מוסתר חסר ב-ALL אבל שומר על מקומו,
+   ולכן בודקים עוגנים קבועים לאורך הטבלה ולא מספור רצוף */
+const ANCHOR = { e0: 'לחיצת חזה במוט', e15: 'שכיבות סמיכה', e100: 'פשיטת ברך במכונה', e295: 'עמידת ידיים על קיר', e305: 'מתיחת כופפי ירך בלאנג׳ נמוך', e440: 'לאנג׳ בסמית׳', e607: 'מתח L-sit', e866: 'סיבוב היילו עם פלטה' };
+t('המזהים לא זזו', Object.keys(ANCHOR).every(id => X.byId(id) && X.byId(id).n === ANCHOR[id]) && X.ALL.every((x, i) => !i || +x.id.slice(1) > +X.ALL[i - 1].id.slice(1)), Object.keys(ANCHOR).filter(id => !X.byId(id) || X.byId(id).n !== ANCHOR[id]).join());
+t('תרגיל מוסתר לא ברשימה ונמצא לפי שם', !X.ALL.some(x => x.n === 'עמידת ידיים על קיר') && X.byName('עמידת ידיים על קיר').id === 'e295');
 
 console.log('=== השיטה: ציוד בשם ===');
 const SAY = { bar: /מוט|לנדמיין/, db: /משקול/, kb: /קטלבל/, cable: /כבל|פולי/, trx: /רצועות|TRX/ };
