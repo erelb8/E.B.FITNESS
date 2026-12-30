@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v314';
+  (window.EB_MOD = window.EB_MOD || {})['video'] = 'v315';
 
   var BUCKET = 'videos';
   var MAX    = 50 * 1024 * 1024;

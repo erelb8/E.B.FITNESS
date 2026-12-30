@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['mealText'] = 'v314';
+  (window.EB_MOD = window.EB_MOD || {})['mealText'] = 'v315';
 
   /* ---------- מילים ---------- */
   var FINAL = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
@@ -139,7 +139,7 @@
     'היי הי שלום אהלן תודה רבה בבקשה מבקש מבקשת רוצה רציתי אפשר לרשום תרשום תרשמי רשום לעדכן לשאול מה מתי איך כמה למה כי אם אבל בסוף אומר אומרת אהה אה אוקיי יאללה נו וואו חח חחח',
     'כל כולם כולן אותו אותה אותם ממנו ממנה מהם שלו שלה שלהם שלנו לעצמי בעצמי פה שם כאן הנה הזה הזאת האלה ההוא אין יהיה בצד לאט מול לישון הביתה הבטן בטן כואב כואבת הרגע רגע עכשיו לפחות לפעמים תמיד בדרך פעם פעמים שבוע בשבוע אחרון אחרונה כדאי נשאר תוספת כפול כפולה דק דקה דקים דקות_ עבה טעם מים_',
     'גם_ ארוך ארוכה מיוחד מיוחדת חדש חדשה גבינתי מוכן מוכנה קפואה קפוא בלבד נוסף נוספת אחריה אחריו לפניה בשביל סוג מסוג פחות יותר',
-    'ילדים ילד ילדה חברים חבר חברה חברות משפחה שכנה מקווה מקוה שזה מרגיש מרגישה כלומר זאתי מתתי מת העצמאות עצמאות פסח פורים חנוכה שבועות סוכות עבודה משרד מושג יודע יודעת בטוח בטוחה הטלוויזיה טלוויזיה ככה כולנו מישהו קודם רשמתי שכחתי הזמנו חזרנו יצאנו ישבנו תמחק תמחקי תוריד תורידי משקל במשקל סרטון סרטונים חזרה חוזרת קריאה ימים קוד אולי קרוב קרובה בקירוב תקלה מאיפה איפה שעברה שעבר כולה גובה מעלות תענה טעינה במוט אפילו לגמרי בעיקר בדיוק הלוואי מוקדם מאוחר שלשום מחר השבוע החודש אופניים כושר חדר שקלתי עמוסה עמוס מצוין מצוינת מושלם יצא טייק אווי נדיבות שכבה לתוך מהתנור כוח לסיבוב בחוץ הלכנו עשינו נורא מותר קרובות קמתי ישנתי לאכול לשתות אוכל אכלה אכלו אכל סיר הבא הבאה אשלח תמונה כאב כאבי ראש גב נגד ויטמין ויטמינים יטמין יטמינים מולטי אומגה ברזל מגנזיום קרח תוסף תוספים קפסולה קפסולות סיים סיימה הציעו סירבתי נטו ברוטו פרייר נינגה כבדה כבדות בקלות לכ כאלה כאלו קשה קשוח שנה שעברה אפילו באשמה לפח ירד גשמ אמור הולדת נישואימ קינוח קידוש כנסת אקסטרה רעב רעבה עייפ עייפה מאוחר מאוחרימ גרוע נגיד כולל סיכומ רב מבחנ עצמי שמח שמחה חולה טבעוני טבעונית רגליימ ישבנ כתפיימ ידיימ בפנימ מודה קורה כותבת כותב מכינה מכינ חלקנו חלקתי התחלקנו אנשים בין השאר');
+    'ילדים ילד ילדה חברים חבר חברה חברות משפחה שכנה מקווה מקוה שזה מרגיש מרגישה כלומר זאתי מתתי מת העצמאות עצמאות פסח פורים חנוכה שבועות סוכות עבודה משרד מושג יודע יודעת בטוח בטוחה הטלוויזיה טלוויזיה ככה כולנו מישהו קודם רשמתי שכחתי הזמנו חזרנו יצאנו ישבנו תמחק תמחקי תוריד תורידי משקל במשקל סרטון סרטונים חזרה חוזרת קריאה ימים קוד אולי קרוב קרובה בקירוב תקלה מאיפה איפה שעברה שעבר כולה גובה מעלות תענה טעינה במוט אפילו לגמרי בעיקר בדיוק הלוואי מוקדם מאוחר שלשום מחר השבוע החודש אופניים כושר חדר שקלתי עמוסה עמוס מצוין מצוינת מושלם יצא טייק אווי נדיבות שכבה לתוך מהתנור כוח לסיבוב בחוץ הלכנו עשינו נורא מותר קרובות קמתי ישנתי לאכול לשתות אוכל אכלה אכלו אכל סיר הבא הבאה אשלח תמונה כאב כאבי ראש גב נגד ויטמין ויטמינים יטמין יטמינים מולטי אומגה ברזל מגנזיום קרח תוסף תוספים קפסולה קפסולות סיים סיימה הציעו סירבתי נטו ברוטו פרייר נינגה כבדה כבדות בקלות לכ כאלה כאלו קשה קשוח מאמנ תכעס בכ מקולקל אעדכנ תתפלל עליי לדלג נזכרתי לבר וניל מטורפ מטורפת פתוח אינסייד אאוט דומינוס יפה מתאימ ממגש שנה שעברה אפילו באשמה לפח ירד גשמ אמור הולדת נישואימ קינוח קידוש כנסת אקסטרה רעב רעבה עייפ עייפה מאוחר מאוחרימ גרוע נגיד כולל סיכומ רב מבחנ עצמי שמח שמחה חולה טבעוני טבעונית רגליימ ישבנ כתפיימ ידיימ בפנימ מודה קורה כותבת כותב מכינה מכינ חלקנו חלקתי התחלקנו אנשים בין השאר');
   var DESC = set('מבושל מבושלת מבושלים מבושלות אפוי אפויה אפויים אפויות בתנור תנור בגריל גריל האש אש במחבת מחבת מאודה מאודים מאודות טרי טרייה טריה טריים חם חמה קר קרה קרים חתוך חתוכה חתוכים חתוכות קצוץ קצוצה קצוצים רזה רזים טחון מגורד מגוררת מגוררים קלוי קלויה קלויים רגיל רגילה רגילים רגילות בינוני בינונית בינוניים מלא מלאה מלאים מלאות לבן לבנה שלם שלמה שלמים אמיתי טבעי טבעית טבעיים צלוי צלויה צלויים מוקפץ מוקפצת מוקפצים מוקפצות פרוס פרוסים קלוף קלופה אורגני אורגנית מתובל מתובלת שטוח שטוחה שטוחות נקי נקייה אחוז אחוזים שומן');
   var FRY = set('מטוגן מטוגנת מטוגנים מטוגנות בטיגון');
   var NOT = set('בלי ללא חוץ נטול נטולת נטולי במקום ויתרתי');
@@ -154,6 +154,7 @@
   var NOFOOD = set('סטים סט חזרות סקוואט סקוואטים ספרינט דקות שעות שעה קילומטר קמ צעדים מדרגות שוקל שוקלת שרפתי שרפנו רצתי הלכתי ריצה הליכה אימנתי התאמנתי להתאמן שקל שקלים');
   var DIET = set('דיאט זירו לייט שוגר פרי_');
   var PASTA = set('ספגטי פטוציני פטוצ׳יני פנה פוזילי מקרוני לינגוויני רביולי ניוקי פפרדלה טליאטלה');
+  var TASTE = /^(שיבולת שועל|דבש|קשיו|בוטנים|חמאת בוטנים|שקדים|אגוזי|קוקוס|תות|פירות יער|שוקולד|פיסטוק|עוגיות|מנגו|חלבה|ממרח לוטוס|אפרסק)/, TASTE2 = /^(תות|פירות יער|שוקולד|פיסטוק|עוגיות|מנגו|חלבה|קוקוס|אפרסק)/;
   var FAST = /^(ביג מק|נאגטס|המבורגר|צ׳יזבורגר)/;
 
   /* ---------- המאכלים ---------- */
@@ -201,40 +202,74 @@
     s = s.replace(/(\n\s*|יום [א-ת]+,?\s+)(\d{1,2})([\/.])(\d{1,2})(?:[\/.]\d{2,4})?(?=\s*([-–:\n]|[א-ת]+|\d+))/g, function (a, b, d, c, m, x) {
       return /^(ליטר|קילו|קג|כוס|כוסות|כף|כפות|כפית|כפיות|גרם|מל|מנה|מנות|פרוסות|יחידות)$/.test(x || '') || (c === '/' ? +d <= +m && m.length < 2 : m.length < 2) || +d > 31 ? a : b + '\n '; });      // תאריך, או "13.30"
     s = s.replace(/(\d{2,})\/(\d{2,})/g, function (a, b, c) { return +c > +b ? b + ' ' + c : a; }).replace(/(\d+)((?:\s*גרם)?(?:\s+[א-ת]+){0,2})\s+אולי\s+(\d+)(?!\s*[א-ת%])/g, '$1 $3$2');
+    /* מה שנשאר, מה שבוטל, מה שתוכנן ומה שסירבו לו */
+    s = s.replace(/[,\s]+ו?את (?:ה?(?:חצי|רבע|שליש) (?:השני|השנייה|האחר)|ה?שאר|כל השאר|ה?יתר|מה שנשאר)\s+(?:נתתי|חילקתי|זרקתי|השארתי|שמרתי|ארזתי|החזרתי|לקחתי הביתה|אכל[הו]?|לקח[הו]?)(?:\s+ל[א-ת׳']+(?:\s+של[א-ת]+)?)?/g, ' ')
+      .replace(/[^.\n]*?(?:ביטל(?:ו|נו|תי)|בוטלה|התבטל(?:ה|ו)?)\s[^.,\n]*(?:הזמנה|מסעדה|ארוחה|משלוח)[^.,\n]*/g, function (a) { return a.length > 110 || /אכלתי|שתיתי|נשנשתי/.test(a.replace(/לא (אכלתי|שתיתי)/g, '')) ? a : '\n'; })
+      .replace(/(^|[^א-ת])[א-ת]+ מתוכנ(?:ן|נת|נים|נות)(?![א-ת])[^,.\n]{0,40}/g, '$1\n')
+      .replace(/(?:[א-ת]+\s+){0,2}הציע(?:ה|ו)? לי [^.\n]{0,40}?(?:לא תודה|סירבתי|סרבתי|ויתרתי|לא לקחתי|אמרתי לא)(?![א-ת])/g, '\n')
+      .replace(/(?:היו [א-ת]+\s+)?(?:אבל\s+)?ו?(?:אחד|אחת|שתיים|שניים) (?:מהם |מהן )?(?:נתתי|זרקתי|השארתי)(?: ל[א-ת]+)?(?![א-ת])/g, ' ')
+      .replace(/((?:^|[^א-ת])(?:עצרתי|עצרנו|היינו|הייתי|ישבנו|ישבתי|קפצתי|קפצנו|עברתי)(?: [א-ת]+){0,4}) ב(?:פלאפל|שווארמה|חומוס|פיצה|סושי|המבורגר|גלידה)(?= ו[א-ת]*(?:קחתי|כלתי|זמנתי|קחנו|כלנו|זמנו)(?![א-ת]))/g, '$1')
+      .replace(/(^|[^א-ת])(?:באמצע|במהלך|לאורך) היום(?![א-ת])/g, '$1')
+      .replace(/בורקס(?:ים)? (?:קטנים|קטן|מיני)(?: של)?(?![א-ת])/g, 'מיני בורקס')
+      .replace(/(^|[\n.])([^\n.:,]{3,50}):(?=\s*[א-ת])/g, function (a, b, c) { return /(^|[^א-ת])(פוקה|פוקי|סלט [א-ת]+|סביח|ראמן|אסאי|חומוסייה)(?![א-ת])/.test(c) ? b + c + ',' : a; })
+      .replace(/(?:אבל\s+)?ו?נתתי (?:את (?:שלי|זה|כולו|כולה)|אותו|אותה|אותם) ל[א-ת]+(?:\s+של[א-ת]+)?/g, ' לא נגעתי ')
+      .replace(/(?:זה\s+)?לא (?:(?:היה|היו|הייתה|היתה|אכלתי|שתיתי|לקחתי)\s+)?[^,.\n]{2,40}? אלא(?: רק)?(?=\s)/g, ' ')
+      .replace(/((?:^|[^א-ת])[שו]?(?:חלקנו|חלקתי|חילקנו|חילקתי|התחלקנו|התחלקתי)[^.\n,]{0,30}?)\s+(?:חצי[ -]+ו?חצי|שווה בשווה)/g, '$1');
+    s = s.replace(/(?:זה\s+)?אות(?:ו|ה|ם) [א-ת]+ ש(?:סיפרתי|אמרתי|כתבתי|שלחתי)[^,.\n]*/g, ' ').replace(/(?:זוכר|זוכרת) ש[^?\n]{3,60}\?/g, '\n')
+      .replace(/(?:^|[^א-ת])ו?ה?[א-ת]+ (?:נראו|נראה|נראתה|הריחו|הריחה|קרצו|קרצה)(?: לי)? [^,.\n]{0,25}?(?:ויתרתי|התאפקתי|לא לקחתי|לא נגעתי)(?! על)/g, ' ')
+      .replace(/(?:שמתי|שמנו|הכנסתי|העמסתי) (?:ב|ל)(?:עגלה|סל)(?![א-ת])[^,.\n]*/g, ' ').replace(/ו?ה[א-ת]+ נשאר(?:ו|ה)? (?:כמעט )?(?:כולם|כולן|כולה|כולו)(?: בצלחת)?/g, ' ')
+      .replace(/([,.\n]\s*)ו?[א-ת]+ לא (?:הוספתי|שמתי|ביקשתי)(?: בכלל)?(?![א-ת])/g, '$1').replace(/ב?מילוי [א-ת]+(?= ו|[,.\n])/g, ' ')
+      .replace(/(?:טוב,? )?(?:נו,? )?(?:אבל )?לא את כול(?:ה|ו|ם)(?![א-ת]),?/g, ' לא סליחה ')
+      .replace(/מה([א-ת'׳]+) (אכלתי|לקחתי|טעמתי|שתיתי)( רק)? (חצי|רבע|שליש)(?![א-ת])/g, '$2 $4 מה$1')
+      .replace(/(חצי|רבע|שליש) מה([א-ת'׳]+) (?:נתתי|השארתי|זרקתי|הלך|הלכה|נשאר|נשארה)(?: ל[א-ת]+(?: של[א-ת]+)?)?(?![א-ת])/g, 'השארתי $1 מה$2')
+      .replace(/(קוואקר|דייסה|דייסת שיבולת שועל|שיבולת שועל),?\s+(\d+ ?גרם) (?:יבש|יבשה|לפני בישול)(?![א-ת])/g, '$2 שיבולת שועל יבשה');
+    /* "הזמנו סושי, אכלתי 8 יחידות סלמון אבוקדו ועוד 4 של ספייסי טונה": יחידות של סושי, לא נתחי דג */
+    if (/סושי|רול/.test(s)) s = s.replace(/([א-ת\d]+\s+(?:יחידות|יח['׳]?)\s+)(?:של\s+)?(?:ספייסי\s+)?(?:סלמון|טונה|אבוקדו)(?:\s+(?:אבוקדו|טונה|סלמון))?(?![א-ת])/g, '$1סושי ')
+      .replace(/(יחידות סושי [^.\n]{0,12}?ועוד\s+[א-ת\d]+)\s+(?:של\s+)?(?:ספייסי\s+)?(?:סלמון|טונה|אבוקדו)(?:\s+(?:אבוקדו|טונה|סלמון))?(?![א-ת])/g, '$1 יחידות סושי ');
+    /* שם של מקום, ומנה שנקראת אחרת במקום אחר */
+    s = s.replace(/(^|[^א-ת])ב(?:בית ה?)?קפה (?=קפה|גרג|נטו|לנדוור|ליד |השכונתי)(?:קפה|גרג|נטו|לנדוור)?/g, '$1')
+      .replace(/(^|[^א-ת])(חצי|רבע|שליש|רוב|שלושת רבעי|כל)?(\s*)מה(?:צלחת|קערה|שולחן|מקרר|דוכן|מאפייה|מכולת)(?![א-ת])/g, function (a, b, c) { return c ? a : b; })
+      .replace(/(משקה|מעדן|יוגורט|שייק|פודינג) חלבון (?:גו|go|פרו)(?![א-תa-z])/gi, '$1 חלבון')
+      .replace(/(שקשוק[הת]|חבית[הת](?: ירק)?) של (?=[א-ת\d]+ ביצים)/g, '$1 עם ').replace(/(צ['׳]?יפס) בפנים/g, 'קצת $1');
+    if (/(^|[^א-ת])ב(סרט|קולנוע|סינמה)/.test(s)) s = s.replace(/פופקורן(?! ביתי)/g, 'פופקורן קולנוע');
     /* שריר, כאב או מחלה הם לא אוכל: "אימון חזה וגב", "אימון כבד", "הילד חלה" */
+    /* "מעדן של יופלה GO", "חתכו אותה ל-6 משולשים", "סיימתי את כל הקערה", "את זה לא אני אכלתי" */
+    s = s.replace(/(^|\s)([א-ת׳']+)((?:\s+[א-ת]+)?)\s+של\s+(?:יופלה|מולר|דנונה|תנובה|יטבתה|שטראוס|טרה|מחלבות גד|גד|אסם|עלית|תלמה|אנג['׳]?ל|ברמן)(?![א-ת])(?:\s+(?:go|גו|פרו)(?![א-תa-z]))?/gi, function (a, sp, w1, w2) { return /^ו?ה?(בקבוק|בקבוקים|גביע|גביעים|כוס|קופסה|קופסא|קופסת|אריזה|אריזת|יחידה|אחד|אחת|שתיים|שניים|משהו|מוצר|שלישייה|מארז|פחית|שקית|חפיסה|חבילה|חצי|אכלתי|שתיתי|לקחתי)$/.test((w2.trim() || w1)) ? a : sp + w1 + w2 + (/(go|גו|פרו)\s*$/i.test(a) && !/חלבון/.test(w1 + w2) ? ' חלבון ' : ' '); })
+      .replace(/חתכו(?:\s+(?:אותה|אותו|את\s+[א-ת]+))?\s+ל\s*[-־]?\s*[א-ת\d]+\s+(?:משולשים|חתיכות|פרוסות)/g, ' ').replace(/(?:את\s+)?כל ה(?:קערה|צלחת|מנה|סיר)(?![א-ת])/g, ' ')
+      .replace(/(?:אבל\s+)?את זה לא (?:אני )?(?:אכלתי|נגעתי|טעמתי|לקחתי)(?:(?: זה)?(?: [א-ת]+){1,2} (?:אכלה|אכל|לקחה|לקח)(?![א-ת]))?/g, ' לא נגעתי ');
     /* "שני רולים, אחד סלמון ואחד ספייסי טונה": פירוט של אותם רולים */
     s = s.replace(/(?:סושי\s+)?((?:שני|2|שלושה|3)\s+רול(?:ים)?),?\s+(?:סושי,?\s+)?אחד\s+[^,.\n]{2,30}?\s+ואחד\s+[א-ת]+(?:\s+(?:טונה|סלמון|אבוקדו|צמחוני))?(\s+בכל רול יש [א-ת\d]+ יחידות)?/g, '$1 סושי ');
-    s = s.replace(/(?:ל)?חזה (?:ו?כתפיים|וגב|וידיים|ויד|ורגליים|ובטן|וטרייספס)(?![א-ת])|(?:לחיצ[הו]?ת?|פרפר|מכונת) חזה(?! עוף)/g, ' ').replace(/(ל|ב)?מסעדת [א-ת]+/g, ' ').replace(/(^|\n)[^\n.]*(?:קניתי|קנינו)[^\n.]*(?:מיל ?פרפ|לשבוע|של השבוע|בסופר|למקרר)[^\n.]*/g, function (a) { return /אכל|שתי/.test(a) ? a : '\n'; });
+    s = s.replace(/(?:ל)?חזה (?:ו?כתפיים|וגב|וידיים|ויד|ורגליים|ובטן|וטרייספס)(?![א-ת])|(?:לחיצ[הו]?ת?|פרפר|מכונת) חזה(?! עוף)/g, ' ').replace(/(ל|ב)?מסעדת [א-ת]+/g, ' ').replace(/(^|\n)[^\n.]*(?:קניתי|קנינו)[^\n.]*(?:מיל ?פרפ|לשבוע|של השבוע|בסופר|[לב]מקרר|[מב]ה?רשימה)[^\n.]*/g, function (a) { return /אכלתי|אכלנו|שתיתי/.test(a) ? a : '\n'; });
     s = s.replace(/((?:אימון|אימוני|אימנתי|עבדתי על|תרגילי)\s+)(?:(?:ו|של )?(?:חזה(?!\s+(?:עוף|הודו|בקר))|גב|רגליים|ידיים|כתפיים|בטן|ישבן|יד קדמית|יד אחורית)(?![א-ת])\s*)+/g, '$1 \n ')
       .replace(/(אימון|יום|שבוע|לילה|היה לי) כבד(?![א-ת])/g, '$1').replace(/(ילד|ילדה|הבן|הבת|אמא|אבא|אשתי|בעלי) חלה(?![א-ת])/g, '$1').replace(/כואב(?:ת|ים|ות)?\s+(?:לי\s+)?ה[א-ת]+|כאבי?\s+[א-ת]+/g, ' ');
     /* "כריך: לחם מלא, טונה, מיונז": מנה ומה שיש בה */
     s = s.replace(/(^|[^א-ת])(שייק|כריך|סנדוויץ['׳]?|טוסט|המבורגר|פוקה|פוקה בול|קערה|סלט)\s*(?::|\s[-–])\s*(?=[א-ת\d])([^\n.]*)/g, function (a, b, d, l) { return /^(בוקר|צהריים|ערב)/.test(l) ? a : b + (d === 'המבורגר' && /קציצ/.test(l) ? '' : d + ' עם ') + l.replace(/,\s*ו?/g, ' ו'); });
     s = s.replace(/בין\s+(\d+)\s*ל\s*[-־]?\s*(\d+)/g, '$1 $2').replace(/(\d)\s*(?:עד|[-–־])\s*(?=\d)/g, '$1 ').replace(/(\d\s*(?:gr|g|ml|kg|gm))\./gi, '$1 ').replace(/כפות הגשה|כף הגשה/g, function (a) { return a[2] === 'ו' ? 'מצקיות' : 'מצקית'; });
-    s = s.replace(/(גליד[^\n.]{0,40}?)\s+ב(?:גביע|כוס|קונוס)(?![א-ת])/g, '$1').replace(/(שייק[^\n,.:]{0,12}):/g, '$1 עם ').replace(/(\d)\s*דק['׳]?(?![א-ת])/g, '$1 דקות').replace(/(^|[^א-ת])י(?:ו?גו?רט|וגורת)(?![א-ת])/g, '$1יוגורט');
+    s = s.replace(/(גליד[^\n.]{0,40}?)\s+ב(?:גביע|כוס|קונוס)(?:\s+ו?ופל)?(?![א-ת])/g, '$1').replace(/(שייק[^\n,.:]{0,12}):/g, '$1 עם ').replace(/(\d)\s*דק['׳]?(?![א-ת])/g, '$1 דקות').replace(/(^|[^א-ת])י(?:ו?גו?רט|וגורת)(?![א-ת])/g, '$1יוגורט');
     return s.replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(5|25|75)(?!\d)/g, '$1.$2')
       .replace(/(\d)\s*(?:%|אחוזים|אחוז)/g, '$1% ')
       .replace(/(אפס|אחד|שניים|שני|שלושה|שלוש|חמישה עשר|חמש עשרה|חמישה|חמש|תשעה|תשע|עשרה|עשר|עשרים ושמונה) אחוז(?:ים)?/g, function (a, n) { return PCT[n] + '%'; })
       .replace(/(\d+(?:[.\/]\d+)?)(?=[א-תa-z])/gi, '$1 ').replace(/(^|[^א-ת])וב(?=[־-]?\d)/g, '$1ו ב').replace(/([א-ת])[־-]?(?=\d)/g, '$1 ')
       .replace(/(\d)\s*[x×*]\s*(?=\d)/gi, '$1 ')
       .replace(/(\s)[-–—](?=\s*\d)/g, '$1').replace(/:(?=\s*\d)/g, ' ').replace(/\s[-–—]\s|\.{2,}|…|[:!?]|\s\/\s/g, ' \n ')
-      .replace(/(^|[^א-ת])ב?בית[ -]?ה?קפה/g, '$1ביתקפה').replace(/בו?רגר קינג/g, 'ברגרקינג')
+      .replace(/(^|[^א-ת])[במ]?בית[ -]?ה?קפה/g, '$1ביתקפה').replace(/בו?רגר קינג/g, 'ברגרקינג')
       .replace(/אחה["״]צ|אחר הצ[ו]?הריי?ם/g, 'אחהצ').replace(/אחר כך|אחרי זה|לאחר מכן/g, 'אחרכך').replace(/(אחרי|לאחר) ה?(בישול|צלי+ה|אפי+ה|טיגון|הכנה)(?![א-ת])/g, ' ').replace(/(^|[^א-ת])(?:לפני ה?(?:בישול|צלי+ה|אפי+ה|הכנה)|לא מבושל(?:ת|ים|ות)?|ב?משקל יבש)(?![א-ת])/g, '$1 יבש ').replace(/שוגר פרי/g, 'ללא סוכר');
   }
   function tokens(text) {
-    var s = clean(text), out = [], hard = true, m, re = /[,;\n+&•|]|\.(?!\d)|[^\s,;\n+&•|]+/g;
+    var s = clean(text), out = [], hard = true, stop = true, m, re = /[,;\n+&•|]|\.(?!\d)|[^\s,;\n+&•|]+/g;
     while ((m = re.exec(s))) {
-      if (/^[,;\n+&•|.]$/.test(m[0])) { hard = true; continue; }
+      if (/^[,;\n+&•|.]$/.test(m[0])) { hard = true; if (!/[,+&]/.test(m[0])) stop = true; continue; }
       var raw = m[0].replace(/\.$/, '');
       norm(raw).split(' ').forEach(function (w) {
         if (!/[א-תa-z0-9]/.test(w)) return;
-        out.push({ w: w, o: w, raw: w === norm(raw) ? raw.replace(/[()*]/g, '') : w, hard: hard, and: false }); hard = false;
+        out.push({ w: w, o: w, raw: w === norm(raw) ? raw.replace(/[()*]/g, '') : w, hard: hard, stop: stop, and: false }); hard = stop = false;
       });
-      if (/\.$/.test(m[0])) hard = true;
+      if (/\.$/.test(m[0])) hard = stop = true;
     }
     function shift(t, n) { t.w = t.w.slice(n); t.raw = t.raw.replace(/^[־-]/, '').slice(n).replace(/^[־-]/, ''); }
     out.forEach(function (t, i) {
       var nx = out[i + 1] && !out[i + 1].hard ? out[i + 1] : null, r, m;
-      if (t.w === 'ו' && nx) { t.gone = true; nx.and = !t.hard; nx.hard = t.hard; return; }
+      if (t.w === 'ו' && nx) { t.gone = true; nx.and = !t.hard; nx.hard = t.hard; nx.stop = t.stop; return; }
       /* ו' החיבור. "וופל" ו"וודקה" הן מילים שלמות, "ורד בול" לא */
       r = t.w.slice(1);
       if (t.w[0] === 'ו' && r.length > 1 && !has(PH, t.w) && !has(NOT, t.w) && (!(has(FIRST, t.w) || has(JOIN, t.w) || inCan(t.w) || (has(WORD, t.w) && !known(r))) || (nx && has(PH, r + ' ' + nx.w)))) { shift(t, 1); if (!t.hard) t.and = true; }
@@ -322,14 +357,14 @@
     load();
     var ys = /^[\s\S]*זה היה אתמול/.exec(text = String(text || '')); if (ys) text = text.slice(ys[0].length);
     var asked = false;
-    text = text.replace(/[^\n.!?]*\?/g, function (q) { if (!/(^|[^א-ת])(מותר|אפשר|כמה|האם|כדאי|עדיף|מה|למה|איך|איזה|מתי|יש)(?![א-ת])/.test(q) || /אכלתי|שתיתי|אכלנו/.test(q.replace(/לא (אכלתי|שתיתי|אכלנו)/g, ''))) return q; asked = true; return '\n'; });
+    text = text.replace(/[^\n.!?]*\?/g, function (q) { if (!/(^|[^א-ת])[וש]?(מותר|אפשר|כמה|האם|כדאי|עדיף|מה|למה|איך|איזה|מתי|יש)(?![א-ת])/.test(q) && !(asked && /^\s*ו(את|אם|גם)\s/.test(q)) || /אכלתי|שתיתי|אכלנו/.test(q.replace(/לא (אכלתי|שתיתי|אכלנו)/g, ''))) return q; asked = true; return '\n'; });
     /* "סך הכל 1800 קלוריות": סיכום של מה שכבר נכתב */
     var sums = []; text = text.replace(/(?:ב?ס[הך]\s*["״]?\s*(?:הכל|הכול|כ)|טוטאל)[:\s]*\d+\s*(?:קלוריות|קק["״]?ל|גרם חלבון)|\d+\s*(?:קלוריות|קק["״]?ל|גרם חלבון)\s+(?:ב?סך\s*הכו?ל|סה["״]?כ|היום|ביום)/g, function (a) { sums.push(a.trim()); return '\n'; });
     text = text.replace(/(^|\n)\s*(מותר לי|אפשר לאכול|כדאי לי|מה יש לאכול|מה כדאי)[^\n.!?]*/g, function (q, a) { asked = true; return a; });
     var T = tokens(text), S = [], cur = [], left = sums, notes = [];
-    var i = 0, on = '', cl = 0, neg = '', noF = null, fix = false, of = false, gym = false, undo = false, undone = false, made = 0, ng = 0, share = 0, per = false, ev = 0;
+    var i = 0, on = '', cl = 0, neg = '', noF = null, fix = false, of = false, gym = false, undo = false, undone = false, made = 0, ng = 0, shr = [], fx = 0, per = false, ev = 0, sn = 0, hold = 0, re = false, xt = false;
     function seg() { if (cur.length) S.push(cur); cur = []; }
-    function add(x) { if (fix) { cur.fix = true; fix = false; } x.cl = cl; x.made = made; x.ev = ev; if (!cur.length) cur.on = on; cur.push(x); }
+    function add(x) { if (fix) { cur.fix = true; fix = false; } x.cl = cl; x.made = made; x.ev = ev; x.sn = sn; x.re = re; if (x.f) { x.ix = ++fx; x.xt = xt; xt = false; } if (!cur.length) cur.on = on; cur.push(x); }
     function text_(a, b) { return T.slice(a, b).map(function (t) { return t.raw; }).join(' '); }
     function at(k) { return T[k] && !T[k].hard ? T[k].w : ''; }
     function lastFood(all) { for (var a = cur.length - 1; a >= 0; a--) if (cur[a].f) return cur[a]; if (all) for (var b = S.length - 1; b >= 0; b--) for (a = S[b].length - 1; a >= 0; a--) if (S[b][a].f) return S[b][a]; return null; }
@@ -342,13 +377,20 @@
       if (k) notes.push('״' + raw + '״ לא נספר, כי כתבת ' + (neg === 'all' ? 'שלא' : neg === 'other' ? 'שמישהו אחר אכל' : neg === 'plan' ? 'שזה למחר' : 'בלי')); if (neg === 'next') { neg = ''; noF = k || null; } }
     while (i < T.length) {
       var t = T[i], w = t.w, nx = at(i + 1), x, k, i0 = i, lf;
-      if (t.hard) { seg(); cl++; neg = ''; noF = null; gym = of = false; on = ''; ev = 0; }
+      if (t.stop) { sn++; re = false; xt = false; }
+      if (/^(אקסטרה|אקסטרא)$/.test(w)) { xt = true; i++; continue; }
+      if ((w === 'משהו' && nx === 'כמו') || w === 'נגיד' || w === 'כלומר' || w === 'בערכ') re = true;
+      /* תוכנית לעתיד: "בערב נזמין פיצה", "יהיו שם בשרים", "מחר אני מתכנן לאכול ככה:" */
+      if (neg !== 'plan' || /^(היומ|אתמול)$/.test(w) || (has(ATE, w) && w !== 'היה')) hold = 0;
+      if (t.hard) { seg(); cl++; if (!(hold && (hold > 1 || !t.stop))) neg = ''; noF = null; gym = of = false; on = ''; ev = 0; }
       else if (t.and) { seg(); on = 'ו'; if (!isNum(w)) of = false; }
+      if (w === 'במקומ' && i && has(ATE, T[i - 1].w)) { i++; continue; }      // "אכלתי במקום את הקופסה שהבאתי"
+      if (/^חריפ(ה|ימ)?$/.test(w) && lastFood() && !t.and && !t.hard) { i++; continue; }      // "מיונז חריף"
       if (has(NOT, w)) { neg = 'next'; i += nx === 'על' || nx === 'תוספת' ? 2 : 1; continue; }
       /* "תמחק את הלחם", "לא אכלתי אותו", "לא, בלי סוכר" */
       if (/^(תמחק|תמחקי|תוריד|תורידי)$/.test(w) || (w === 'לא' && has(NOT, nx))) { seg(); undo = true; neg = 'next'; i += w === 'לא' ? 2 : 1; continue; }
       if (w === 'לא' && nx === 'נגעתי' && i && /^(אוכל|כלומ)$/.test(T[i - 1].w)) { i += 2; continue; }      // "אוכל לא נגעתי"
-      if (w === 'לא' && has(ATE, nx) && at(i + 2) !== 'כלומ' && (/^(אותו|אותה|אותמ|אותנ|בה|בו|בהמ|בהנ|ממנה|ממנו|מזה)$/.test(at(i + 2)) || (/^(בסופ|)$/.test(at(i + 2)) && lastFood()))) { seg(); x = lastFood(true); if (x && !undone) drop(x.f); i += at(i + 2) ? 3 : 2; continue; }
+      if (w === 'לא' && has(ATE, nx) && at(i + 2) !== 'כלומ' && (/^(אותו|אותה|אותמ|אותנ|בה|בו|בהמ|בהנ|ממנה|ממנו|מזה)$/.test(at(i + 2)) || (/^(בסופ|)$/.test(at(i + 2)) && !/^(היה|היתה|הייתה|היו)$/.test(nx) && lastFood()))) { seg(); x = lastFood(true); if (x && !undone) drop(x.f); i += at(i + 2) ? 3 : 2; continue; }
       if (w === 'לא' && /^(נגעתי|טעמתי|הגעתי)$/.test(nx) && !(T[i + 2] && !T[i + 2].hard && /^ב.{3}/.test(T[i + 2].raw))) {
         seg(); x = i && /^(אוכל|כלומ)$/.test(T[i - 1].w) ? null : lastFood(true);
         /* "היה עוגה וחטיפים ולא טעמתי": כל מה שהיה שם. בלי "היה": רק המאכל האחרון */
@@ -356,6 +398,7 @@
         i += 2; if (/^(בה|בו|אליה|אליו|בזה|אותה|אותו)$/.test(at(i))) i++; neg = ''; continue;
       }
       if (/^(רציתי|תכננתי|חשבתי|התכוונתי)$/.test(w) && /^(להזמינ|לאכול|לקחת|לשתות|להכינ|לקנות|לעשות)$/.test(nx)) { neg = 'all'; i += 2; continue; }
+      if (w === 'רציתי' && nx && !/^(לעדכנ|לשאול|להגיד|לספר|לדווח|לכתוב|לשלוח|לדעת|שתדע)$/.test(nx)) { neg = 'all'; i++; continue; }
       if (w === 'חשק' || w === 'מתחשק' || (w === 'בא' && nx === 'לי')) { neg = 'all'; i++; continue; }
       if (w === 'ויתרתי' && nx !== 'על') { i++; continue; }
       if (w === 'אבל' && nx === 'זה' && lastFood(true)) { seg(); fix = true; neg = ''; i += 2; continue; }
@@ -368,20 +411,24 @@
       }
       /* "הכנתי לילדים פסטה" */
       if (has(MADE, w) && T[i + 1] && !T[i + 1].hard && /^ל(ילדימ|ילד|ילדה|בנ|בת|אשתי|אישתי|בעלי|אמא|אבא|משפחה|כלב|חתול)$/.test(T[i + 1].o)) { neg = 'other'; i += 2; continue; }
+      k = shr[shr.length - 1]; if (k && !k.end && fx > k.ix && /^(אכלתי|שתיתי|לקחתי|הזמנתי|נשנשתי)$/.test(w)) k.end = fx;
       if (has(MADE, w)) made = ++ng; else if (/^(אכלתי|אכלנו|לקחתי|שתיתי|נשנשתי)$/.test(w)) { made = 0; ev = 0; }
       if (has(MADE, w) || /^(היה|היתה|הייתה|היו)$/.test(w)) ev = ++ng;
       if (has(ATE, w) || /^(אז|נשנשתי|הלכתי)$/.test(w) && w !== 'הלכתי') gym = false;
       /* "אשתי אכלה פיצה ואני סלט", "מחר אני אוכל סטייק" */
-      if (/^(אכל|אכלה|אכלו|שתה|שתתה|שתו|לקח|לקחה|לקחו)$/.test(w)) { neg = 'other'; for (k = cur.length - 1; k >= 0; k--) if (cur[k].no) cur.splice(k, 1); i++; continue; }
+      if (/^(אכל|אכלה|אכלו|שתה|שתתה|שתו|לקח|לקחה|לקחו|חיסל|חיסלה|חיסלו|סיימה|סיימו|גמרה|גמרו|זלל|זללה|זללו|טרפו)$/.test(w)) { neg = 'other'; for (k = cur.length - 1; k >= 0; k--) if (cur[k].no) cur.splice(k, 1); i++; continue; }
       if (t.o === 'מחר') { neg = 'plan'; i++; continue; }
+      if (/^(נזמינ|אזמינ|נאכל|אכינ|נכינ|אקח|ניקח|אשתה|אקנה|נקנה|יהיו|יהיה|תהיה|נתחיל|אתחיל|נחזור|אחזור|נמשיכ|אמשיכ)$/.test(w) || (w === 'יש' && nx === 'לי') || (/^(מתכננ|מתכננת|מתכוונ|מתכוונת)$/.test(w)) || (w === 'חשבתי' && nx === 'על')) { neg = 'plan'; hold = /^מתכננ/.test(w) ? 2 : 1; i += w === 'חשבתי' || w === 'יש' ? 2 : 1; continue; }
+      if (neg === 'plan' && has(ATE, w) && w !== 'היה') neg = '';
       if (neg === 'other' && (/^(אני|לי|הזמנתי)$/.test(w) || has(ATE, w))) neg = '';
       if (/^(סירבתי|סרבתי)$/.test(w) && (x = lastFood(true))) { drop(x.f); i++; continue; }
       /* "חלקנו מגש פיצה, 3 אנשים" */
-      if (/^(חלקנו|חלקתי|התחלקנו)$/.test(w)) { share = 2; i++; continue; }
-      if (isNum(w) && at(i + 1) === 'אנשימ') { if (share) share = number(T, i).v; i += 2; continue; }
-      if (neg === 'all' && (has(ATE, w) || verb(w) || w === 'אז' || w === 'אחרכך')) neg = '';
+      if (/^ש?(חלקנו|חלקתי|חילקנו|חילקתי|התחלקנו|התחלקתי)$/.test(w)) { x = S.concat([cur]).some(function (s) { return s.some(function (a) { return a.f && a.sn === sn; }); }) && (!nx || talk(nx) || has(JOIN, nx) || /^(אותו|אותה|אותמ|את|חצי)$/.test(nx)); shr.push({ n: 2, ix: fx, end: x ? fx : 0, sn: sn, own: (t.o[0] === 'ש' || w[0] === 'ש') && cur.some(function (a) { return a.f; }) ? cur : null }); i++; continue; }
+      if (isNum(w) && at(i + 1) === 'אנשימ') { if (shr.length) shr[shr.length - 1].n = number(T, i).v; i += 2; continue; }
+      if (neg === 'all' && (has(ATE, w) || verb(w) || w === 'אז' || w === 'אחרככ')) neg = '';
       if (w === 'רק' || w === 'אבל' || w === 'כלומ') { if (neg !== 'other') neg = ''; i++; continue; }
-      if (has(FIX, w) || (w === 'רגע' && nx === 'לא')) { seg(); fix = !!S.length; i += w === 'רגע' ? 2 : 1; continue; }
+      if (w === 'בעצמ' && i && !t.hard && /^(זה|זהו|היה|זאת)$/.test(T[i - 1].o)) { i++; continue; }      // "וזה בעצם כל מה שאכלתי"
+      if (has(FIX, w) || (w === 'רגע' && nx === 'לא') || (w === 'לא' && nx === 'רגע')) { seg(); fix = !!S.length; i += w === 'רגע' || w === 'לא' ? 2 : 1; continue; }
       if (has(NOFOOD, w)) { x = cur[cur.length - 1]; if (x && x.q != null && !x.un) { left.push(x.txt); cur.pop(); } left.push(t.raw); gym = true; i++; continue; }
       if (w === 'שומר' && nx === 'על') { i += 2; continue; }      // "אני שומר על התזונה"
       if (fix && t.o === 'ברוטב' && nx && (x = lastFood(true)) && (k = lookup([phrase(x.raw).split(' ')[0], 'ברוטב', nx]))) { x.f = k; x.raw = x.raw.split(' ')[0] + ' ' + text_(i, i + 2); fix = false; notes.push('תוקן ל״' + x.raw + '״'); i += 2; continue; }
@@ -400,7 +447,11 @@
       if (has(BRAND, w) && (lastFood() || !food(T, i))) { i++; continue; }
       if (w === 'ארוחה' && (x = lastFood()) && FAST.test(x.f)) { seg(); cl++; add({ f: 'צ׳יפס מטוגן', raw: 'צ׳יפס של הארוחה', on: '' }); seg(); i++; continue; }
       if (w === 'השארתי') { for (k = i + 1; at(k) && has(STOP, at(k)); k++); var fr = has(FRAC, at(k)) ? FRAC[at(k)] : 1, was = null; if (fr < 1) k++;
-        if (T[k] && !T[k].hard && (lf = food(T, k))) { S.concat([cur]).forEach(function (s) { s.forEach(function (a) { if (a.f === lf.k) was = a; }); }); if (was || fr === 1) { if (was && fr < 1) was.ate = 1 - fr; else if (was) drop(lf.k); i = k + lf.n; continue; } }
+        if (fr < 1 && T[k] && !T[k].hard && T[k].part && (lf = food(T, k)) && /^(פיתה|לאפה|בגט|לחמני)/.test(lf.k)) {
+          x = S.concat([cur]).reduce(function (n, s) { return n.concat(s.filter(function (a) { return a.f; })); }, []); was = x.filter(function (a) { return phrase(a.f).split(' ').some(function (b) { return b === 'ב' + T[k].w; }); })[0];
+          if (was) { x.slice(x.indexOf(was)).forEach(function (a) { if (a.sn === was.sn && !/^(קולה|מים|בירה|משקה|מיץ)/.test(a.f)) a.ate = 1 - fr; }); i = k + lf.n; continue; }
+        }
+        if (T[k] && !T[k].hard && (lf = food(T, k))) { S.concat([cur]).forEach(function (s) { s.forEach(function (a) { if (a.f === lf.k || (fr < 1 && T[k].part && a.f && phrase(a.f).split(' ')[0] === T[k].w)) was = a; }); }); if (was || fr === 1) { if (was && fr < 1) was.ate = 1 - fr; else if (was) drop(lf.k); i = k + lf.n; continue; } }
         if (fr < 1) k--;
         if (has(FRAC, at(k)) && (x = lastFood(true))) { x.ate = 1 - FRAC[at(k)]; i = k + 1; while (/^מה/.test(at(i)) || at(i) === 'מנה') i++; continue; } }
 
@@ -422,11 +473,16 @@
         if (noF && t.and && alike(noF, fd.k)) { notes.push('״' + raw + '״ לא נספר, כי כתבת בלי'); continue; }      // "בלי סוכר וחלב"
         noF = /(^| )(בלי|ללא) /.test(phrase(raw)) ? 'סוכר' : null;
         if (t.mat && !last && !cur.some(function (a) { return a.q != null; })) { left.push(raw); continue; }
+        /* "את השניצל גמרתי": מאכל שכבר נכתב */
+        if (i0 && T[i0 - 1].w === 'את' && t.o[0] === 'ה' && fd.n === 1 && !(cur.length && cur[cur.length - 1].q != null) && S.concat([cur]).some(function (s) { return s.some(function (a) { return a.f && (a.f === fd.k || phrase(a.f).split(' ')[0] === w || phrase(a.raw).split(' ')[0] === w || (/^המבורגר/.test(w) && /^(ביג מק|צ׳יזבורגר|המבורגר)/.test(a.f))); }); })) continue;
         if (on === 'על' && t.o[0] === 'ה' && fd.n === 1 && S.some(function (s) { return s.some(function (a) { return a.f && phrase(a.raw).split(' ')[0] === w; }); })) continue;
         /* "שווארמה הודו בלאפה", "ביצה שלמה מקושקשת", "כריך של חביתה": מנה אחת */
         x = last && !(t.pre && cur.some(function (a) { return a.un === 'g'; })) && (t.pre || of || (/^ביצ/.test(last.raw) && /^(מקושקש|עינ|קש|רכ|עלומ)/.test(w))) && lookup([phrase(last.raw).split(' ')[0], t.o]);
         of = false;
         if (x) { last.f = x; last.raw += ' ' + raw; continue; }
+        /* "חטיף חלבון קרמל קשיו 55 גרם", "חטיף גרנולה שיבולת שועל ודבש": טעם של המוצר */
+        k = t.and && !cur.length && S.length ? S[S.length - 1].filter(function (a) { return a.f && a.flv; })[0] : !t.and && !t.pre && last && cur.slice(cur.indexOf(last) + 1).every(function (a) { return a.q == null; }) ? last : null;
+        if (k && fd.k !== k.f && (/^חטיפ/.test(phrase(k.f)) ? TASTE : /^(מעדנ|פודינג|אבקת|גליד|משקה חלבונ|יוגורט חלבונ)/.test(phrase(k.f)) ? TASTE2 : /^$/).test(fd.k) && !/^(אבקת|גליד|מעדנ|חטיפ)/.test(phrase(raw))) { k.raw += ' ' + raw; k.flv = 1; on = ''; continue; }
         add({ f: fd.k, raw: raw, on: on, pre: t.pre, mat: t.mat }); on = ''; continue;
       }
       if (isNum(w) && (x = number(T, i, !!(cur.length && cur[cur.length - 1].f)))) {
@@ -438,7 +494,22 @@
         /* "אכלתי חצי ממנה" */
         if (x.v < 1 && has(OFIT, at(i)) && lastFood(true)) { k = lastFood(true); S.concat([cur]).forEach(function (s) { s.forEach(function (a) { if (a.f && (a === k || (k.made && a.made === k.made))) a.ate = x.v; }); }); i++; if (cur.length && !cur.some(function (a) { return a.f; })) cur = []; continue; }
         /* "המבורגר וצ'יפס, אכלתי חצי מהצ'יפס" */
-        if (x.v < 1 && T[i] && T[i].part && (lf = food(T, i)) && (k = S.reduce(function (n, s) { return s.filter(function (a) { return a.f === lf.k; })[0] || n; }, null))) { k.ate = x.v; i += lf.n; continue; }
+        if (x.v < 1 && T[i] && T[i].part && (lf = food(T, i)) && (k = S.reduce(function (n, s) { return s.filter(function (a) { return a.f === lf.k || (a.f && phrase(a.f).split(' ')[0] === T[i].w); })[0] || n; }, null))) { k.ate = x.v; i += lf.n; continue; }
+        /* "הזמנתי כריך חלומי, אכלתי חצי", "אכלתי חצי פיתה", "ניגבתי רבע מהקופסה" */
+        if (x.v < 1 && (lf = lastFood(true)) && ateAt(i0)) {
+          k = T[i] && !T[i].hard && !T[i].and ? T[i] : null; var grp = null, brd = k && /^(פיתה|לאפה|בגט|באגט|לחמנייה|לחמניה|כריכ|טוסט)$/.test(k.w);
+          var fz = S.concat([cur]).reduce(function (n, s) { return n.concat(s.filter(function (a) { return a.f; })); }, []);
+          if (brd) { for (var bi = fz.length - 1; bi >= 0; bi--) if (phrase(fz[bi].f + ' ' + fz[bi].raw).split(' ').some(function (a) { return a === 'ב' + k.w || a === k.w && /^(כריכ|טוסט)$/.test(a); })) { grp = fz.slice(bi).filter(function (a) { return a.sn === fz[bi].sn; }); break; } }
+          else if (!k || talk(k.w) || (/^(קופסה|קופסא|קופסת|אריזה|גביע|חבילה|שקית|מנה|צלחת|קערה|בקבוק|חפיסה|כמות|מהקופסה|מהאריזה|מהגביע|מהחבילה|מהשקית|מהמנה|מהצלחת|מהקערה|מהבקבוק|מהחפיסה|מהכמות)$/.test(k.w) && !(T[i + 1] && !T[i + 1].hard && !T[i + 1].and && food(T, i + 1)))) grp = fz.filter(function (a) { return a === lf || (lf.made ? a.made === lf.made : a.cl === lf.cl); });
+          if (grp && !(grp.length === 1 && cur.indexOf(grp[0]) > -1 && !k)) { grp.forEach(function (a) { a.ate = x.v; }); if (k && !talk(k.w)) i++; continue; }
+        }
+        /* "לקחתי שני רולים, אבל אכלתי רק אחד וחצי" */
+        if (x.v >= 1 && i0 && T[i0 - 1].w === 'רק' && T[i] && !T[i].hard && T[i].and && has(FRAC, T[i].w) && ateAt(i0)) { x.v += FRAC[T[i].w]; i++; }
+        if (x.v >= 1 && i0 && ateAt(i0) && (T[i0 - 1].w === 'רק' || ((k = lastFood(true)) && (k.sn === sn || k.made))) && (!T[i] || T[i].hard || T[i].and || talk(T[i].w)) && (lf = lastFood(true))) { k = null; S.concat([cur]).forEach(function (s) { if (s.indexOf(lf) > -1) k = s.filter(function (a) { return a.q > x.v && /^[umsx]?$/.test(a.un || ''); })[0]; }); if (k && k.q <= 12 && k.q >= 2) { lf.ate = x.v / k.q; continue; }
+          /* "פיצה משפחתית, שמונה משולשים, אני לקחתי שלושה" */
+          if (!k) { S.concat([cur]).forEach(function (s) { s.forEach(function (a) { if (a.q > x.v && a.sn === sn && /^(משולש|חתיכ|יחיד|קובי|פרוס)/.test(a.uw || '')) k = a; }); }); if (k) { k.q = x.v; continue; } } }
+        /* "חצי מהלחם שהביאו לשולחן": סלסלה, לא כיכר */
+        if (x.v < 1 && T[i] && T[i].part && (lf = food(T, i)) && /^לחם/.test(lf.k)) { add({ mid: 1, q: Math.round(180 * x.v), un: 'g', used: 1, txt: text_(i0, i + lf.n) + ', הערכה' }); add({ f: lf.k, raw: text_(i, i + lf.n), on: on }); on = ''; i += lf.n; continue; }
         var q = { mid: x.mid, q: x.v, un: '', ah: has(AH, w), head: has(HEAD, w) }, u = at(i);
         /* "עשר בבוקר אגס" */
         if (has(DAYPART, u) && x.v <= 12 && x.v === Math.floor(x.v) && !(digits(w) != null && lastFood())) continue;
@@ -448,7 +519,9 @@
         if (has(UNIT, u) && !(/^[umxson]$/.test(UNIT[u]) && (x = food(T, i)) && x.n > 1 && !(!has(PH, u) && at(i + 1) && !T[i + 1].and && (lf = food(T, i + 1)) && lf.n >= x.n))) { q.un = UNIT[u]; q.uw = u; i++; tail(q); }
         if (q.un === 'k' && T[i] && /^ל(פרוסה|יחידה|מנה|חטיפ|אחד|אחת|גביע)$/.test(T[i].o)) { q.per = true; i++; }
         /* "הזמנו פיצה עם זיתים, אכלתי 3 משולשים": המשולשים הם של הפיצה */
-        if (/^משולש/.test(q.uw || '') && !food(T, i) && !cur.some(function (a) { return /פיצה/.test(a.f || ''); }) && (k = S.filter(function (s) { return s.some(function (a) { return /פיצה/.test(a.f || ''); }) && !s.some(function (a) { return a.q != null; }); })[0])) { q.txt = text_(i0, i); q.cl = k[0].cl; k.push(q); continue; }
+        if (/^משולש/.test(q.uw || '') && !food(T, i) && !cur.some(function (a) { return /פיצה/.test(a.f || ''); }) && (k = S.filter(function (s) { return s.some(function (a) { return /פיצה/.test(a.f || ''); }) && !s.some(function (a) { return a.q != null; }); })[0])) { q.txt = text_(i0, i); q.cl = k[0].cl; q.sn = sn; k.push(q); continue; }
+        /* "3 משולשים ממגש משפחתי": בלי המילה פיצה */
+        if (/^משולש/.test(q.uw || '') && at(i) !== 'של' && !food(T, i) && !(T[i + 1] && food(T, i + 1)) && !neg && !cur.some(function (a) { return a.f; }) && !S.some(function (s) { return s.some(function (a) { return a.f && a.sn === sn && /פיצה|טוסט|כריכ|גבינ/.test(phrase(a.f)); }); })) { q.txt = text_(i0, i); add(q); add({ f: 'משולש פיצה', raw: q.txt, on: on }); on = ''; seg(); continue; }
         if (per) { if (q.un === 'k') q.per = true; else q.each = true; per = false; }
         if (of) { q.of = true; of = false; }
         q.txt = text_(i0, i);
@@ -464,7 +537,7 @@
       if (has(SOME, w)) { if (!neg) add({ q: SOME[w], un: 'some', txt: '' }); i++; continue; }
       if (has(SIZE, w)) { if (!neg) add({ sz: SIZE[w] }); i++; continue; }
       if (has(FRY, w)) { add({ fry: 1, raw: t.raw }); i++; continue; }
-      if (has(JOIN, w) || has(TIME, w)) { seg(); on = w; if (!has(WITH, w)) cl++; if (neg === 'next') neg = ''; i++; continue; }
+      if (has(JOIN, w) || has(TIME, w)) { if ((has(TIME, w) && w !== 'היומ') || w === 'אחרככ') sn++; seg(); on = w; if (!has(WITH, w)) cl++; if (neg === 'next') neg = ''; i++; continue; }
       if (/%$/.test(w) && (x = lastFood()) && x.f.indexOf(w) < 0 && /\d%/.test(x.f)) notes.push('לא מצאתי ' + x.raw + ' ' + w + ', נספר ' + x.f);
       if (talk(w)) of = false;
       if (talk(w) || has(DESC, w) || /%$/.test(w)) { if (talk(w) && !has(ATE, w) && !verb(w)) cur.chat = true; i++; continue; }
@@ -478,13 +551,18 @@
       add({ no: t.raw, w: w, on: on }); i++;
     }
     seg();
+    function ateAt(k) { for (var a = k - 1, n = 0; a >= 0 && n < 4 && !T[a + 1].hard; a--, n++) { if (has(ATE, T[a].w) || /^(ניגבתי|סיימתי|גמרתי|חיסלתי|הספקתי)$/.test(T[a].w)) return !/^(היה|היתה|הייתה|היו)$/.test(T[a].w); if (!/^(רק|בערכ|איזה|את|משהו|כמו|אולי|אני)$/.test(T[a].w)) return false; } return false; }
     /* "כוס וחצי אורז", "כפות גדושות" */
     function tail(q) {
       if (T[i] && !T[i].hard && T[i].and && has(FRAC, T[i].w) && !(T[i + 1] && !T[i + 1].hard && has(UNIT, T[i + 1].w))) { q.q += FRAC[T[i].w]; i++; }
       if (T[i] && !T[i].hard && !T[i].and && has(SIZE, T[i].w)) { q.sz = SIZE[T[i].w]; i++; }
     }
 
-    if (share) { S.forEach(function (s) { s.forEach(function (x) { if (x.f) x.ate = (x.ate || 1) / share; }); }); notes.push('חילקתי ב-' + share + ', כי כתבת שחלקתם. אם אכלת חלק אחר, מתקנים את הגרמים'); }
+    shr.forEach(function (h) {
+      var all = S.reduce(function (n, s) { return n.concat(s.filter(function (x) { return x.f; })); }, []), to = h.own ? h.own.filter(function (x) { return x.f; }) : all.filter(function (x) { return x.sn === h.sn; });
+      if (!to.length && !h.own) to = all; to = to.filter(function (x) { return !x.ate && !(h.end && x.ix > h.end); }); if (!to.length) return;
+      to.forEach(function (x) { x.ate = 1 / h.n; }); notes.push('חילקתי ב-' + h.n + ', כי כתבת שחלקתם. אם אכלת חלק אחר, מתקנים את הגרמים');
+    });
     S = lone(fixes(S, notes), left);
     /* "אורז 150 עוף 200 שמן 10": מי שכותב ככה כותב גרמים */
     var plain = []; S.forEach(function (s) { s.forEach(function (x) { if (x.q != null && !x.un && !x.ah && !x.head) plain.push(x); }); });
@@ -509,7 +587,8 @@
     S.forEach(function (s) {
       if (s.some(function (x) { return x.f || x.no; })) return out.push(s);
       if (s.some(function (x) { return x.un === 'n'; }) && !(out.length && out[out.length - 1].some(function (x) { return x.f; }) && !s.on)) return out.push(s);
-      var q = s.filter(function (x) { return x.q != null; })[0]; if (!q) return;
+      var qs = s.filter(function (x) { return x.q != null; }), q = qs[0]; if (!q) return;
+      if (q.un === 'x' && q.one) q = qs.filter(function (x) { return /^(g|ml)$/.test(x.un); })[0] || q;      // "האריזה של ה-42 גרם"
       var prev = out[out.length - 1], open = prev && prev.some(function (x) { return x.f || x.no; }) && !prev.some(function (x) { return x.q != null; });
       /* "2 שיפודים", "שוט": היחידה היא המאכל */
       if (!open && q.uw && has(PH, q.uw) && /^[um]$/.test(q.un)) return out.push(Object.assign([Object.assign({}, q, { un: '' }), { f: PH[q.uw].k, raw: q.uw, on: s.on || '', cl: q.cl }], { on: s.on }));
@@ -517,6 +596,7 @@
       var p = out[out.length - 1], l = p && p[p.length - 1], had = p && p.some(function (x) { return x.q != null; });
       if (p && had) {
         var pf = p.filter(function (x) { return x.f; }), pq = p.filter(function (x) { return x.q != null; })[0];
+        if (pf[0] && /^גליד/.test(pf[0].f) && /^כדור/.test(q.uw || '') && /^[cx]$/.test(pq.un)) { p[p.indexOf(pq)] = q; return; }      // "כוס עם שני כדורים"
         /* "בישלתי קילו עוף ואכלתי 200 גרם", "הכנתי 500 גרם פסטה ואכלתי חצי" */
         if (pf.length === 1 && pf[0].made && !q.made) { if (q.q < 1 && !q.un) pf[0].ate = q.q; else p[p.indexOf(pq)] = Object.assign({}, q, { un: q.un || (/^(g|kg|ml|l)$/.test(pq.un) ? '' : pq.un) }); return; }
         if (pf.length === 1 && pq.per && /^[sumxn]?$/.test(q.un)) { p[p.indexOf(pq)] = { q: pq.q * q.q, un: 'k', txt: q.txt + ' ' + pq.txt, cl: pq.cl }; return; }
@@ -594,8 +674,8 @@
     attach(seq, left);
     var n = 0;
     seq.forEach(function (x) {
-      if (x.f) { var y = item(x); y.on = x.on || ''; y.cl = x.cl; y.pre = x.pre; y.mat = x.mat; y.same = n++ > 0; y.made = x.made; items.push(y); }
-      else if (x.no) items.push({ name: x.no, raw: x.no, food: null, grams: 0, qty: x.qty, sz: x.sz, kcal: x.qty && x.qty.un === 'k' ? x.qty.q : 0, note: x.qty && x.qty.un !== 'k' ? x.qty.txt : '', cl: x.cl, on: x.on || '' });
+      if (x.f) { var y = item(x); y.on = x.on || ''; y.cl = x.cl; y.pre = x.pre; y.mat = x.mat; y.same = n++ > 0; y.made = x.made; y.sn = x.sn; y.re = x.re; y.xt = x.xt; items.push(y); }
+      else if (x.no) items.push({ name: x.no, raw: x.no, food: null, grams: 0, qty: x.qty, sz: x.sz, kcal: x.qty && x.qty.un === 'k' ? x.qty.q : 0, note: x.qty && x.qty.un !== 'k' ? x.qty.txt : '', cl: x.cl, on: x.on || '', sn: x.sn });
     });
   }
 
@@ -630,6 +710,8 @@
         var x = j && foods[j - 1].qty ? foods[j - 1] : foods[j] || foods[j - 1], p = x.qty;
         if (p && !p.used && (p.un === 'k' || q.un === 'k')) { var kq = p.un === 'k' ? p : q, nq = kq === p ? q : p; if (kq.per && /^[sumxn]?$/.test(nq.un)) { x.qty = { q: kq.q * nq.q, un: 'k', txt: nq.txt + ' ' + kq.txt }; return; } if (q.un === 'k') x.qty = q; return; }
         if (p && p.un === 'x' && p.one && q.un === 'u') { x.qty = q; return; }
+        /* "שני רולים, שמונה יחידות כל אחד" */
+        if (p && !p.used && x.f && p.each !== q.each && [p, q].every(function (a) { return /^[umsx]?$/.test(a.un || ''); }) && p.q * q.q <= 60) { var ea = p.each ? p : q, ct = ea === p ? q : p; x.qty = { q: ct.q * ea.q, un: ea.un, uw: ea.uw, used: 1, txt: ct.txt + ' ' + ea.txt }; return; }
         var g = /^(g|ml)$/, c = p && !p.used && x.f && (g.test(q.un) && !g.test(p.un) ? [p, q] : g.test(p.un) && !g.test(q.un) ? [q, p] : null);
         if (!c || /^(some|k)$/.test(c[0].un)) return left.push(q.txt);
         /* "בסביבות 12 חזה עוף 200 גרם": השעה היא לא כמות */
@@ -646,10 +728,16 @@
   var MILKY = /^(קפוצ׳ינו|לאטה|אייס קפה|ברד קפה|קפה עם חלב|קפה קר עם חלב)$/, DARK = /^(קפה שחור|אספרסו|תה|תה עם סוכר)$/;
   var EGGY = /^(ביצה חביתה|ביצים מקושקשות|חבית|שקשוקה|מצה בריי)/;
   /* מה כבר נמצא בתוך המנה: "פוקה עם אורז ומנגו", "שווארמה בפיתה עם סלט" */
-  var HAS = [[/^פוקה/, /אורז|מנגו|אבוקדו|סלמון|טונה|אדממה|מלפפון|גזר|אצות/], [/סושי/, /סלמון|טונה|אבוקדו|אורז|מלפפון/], [/^שקשוקה/, /עגבני/], [/^חמין/, /תפוח אדמה|תפוחי אדמה|שעועית|חיטה/],
+  var HAS = [[/^סביח/, /חציל|ביצה קשה|תפוחי אדמה|טחינה|חומוס|עמבה/], [/^פוקה/, /מיונז|סויה|סחוג|רוטב|בצל|צנונית|חסה|כרוב|שומשום|אורז|מנגו|אבוקדו|סלמון|טונה|אדממה|מלפפון|גזר|אצות/], [/סושי/, /סלמון|טונה|אבוקדו|אורז|מלפפון/], [/^שקשוקה/, /עגבני/], [/^חמין/, /תפוח אדמה|תפוחי אדמה|שעועית|חיטה/],
     [/^סלט יווני/, /פטה|זיתים|בצל/], [/^קוסקוס עם ירקות/, /ירקות/], [/^(פיצה|משולש פיצה|מגש פיצה)/, /גבינ|מוצרלה|עגבני/], [/^המבורגר בלחמנייה|^ביג מק|^צ׳יזבורגר/, /חסה|עגבני|בצל|מלפפון|קטשופ|^לחמני/],
     [/^ארוחת המבורגר/, /צ׳יפס|קולה|משקה/], [/(שווארמה|פלאפל|שניצל|קבב|פרגית|ירושלמי|סביח).* ב(פיתה|לאפה|בגט|באגט|לחמנייה|צלחת)|^סביח/, /^סלט ישראלי|^סלט כרוב|מלפפון|עגבני|כרוב|בצל|חמוצים|עמבה|סחוג/], [/^שווארמה/, /הודו|עגל|כבש|פרגית|^עוף/], [/^פסטה ברוטב/, /פטריות|שמנת|רוטב/], [/^לזניה/, /גבינ/],
     [/^(ביצה חביתה|ביצת עין|ביצים מקושקשות|חבית)/, /^שמן|^חמאת בקר/], [/^ארוחת/, /צ׳יפס/], [/^מנה חמה/, /פירה|פתיתים|אטריות|נודלס|פסטה|אורז/], [/^גליד/, /^(שוקולד|פיסטוק|חלבה|בננה|תות|מנגו|קוקוס|אגוז|עוגיות|לוטוס|קרמל)/]];
+  /* מנה שאחריה רשימה של מה שיש בה: "סלט קיסר: חסה, חזה עוף, פרמזן", "ראמן, נודלס עם ביצה" */
+  var COMP = [[/^סביח/, /^(פיתה|חציל|ביצה קשה|תפוחי אדמה|טחינה|חומוס|עמבה|סלט ישראלי|סלט כרוב|מלפפון|עגבני|חמוצים|כרוב|סחוג|בצל)/], [/^פוקה/, HAS[1][1]],
+    [/^סלט קיסר/, /^(חסה|עגבני|חזה עוף|קרוטונ|שקדי מרק|פרמזן|רוטב|ביצה קשה|בצל|מלפפון)/], [/^סלט יווני/, /פטה|בולגרית|זיתים|בצל|עגבני|מלפפון|חסה|^פלפל/], [/^ראמן/, /אטריות|נודלס|^ביצה|חזיר|^מרק|בצל|אצות/], [/^פאד תאי/, /אטריות|נודלס|^ביצה|^בוטנים|נבט|^עוף/],
+    [/^מג׳דרה/, /אורז|עדשים|בצל/], [/^שקשוקה/, /^(עגבני|פלפל|בצל|רוטב עגבניות)/], [/^אסאי/, /גרנולה|בננה|תות|קוקוס|חמאת|פירות|אוכמני|דבש/], [/^טוסט גבינה צהובה/, /^(לחם|גבינ|רוטב עגבניות|זיתים|עגבני|קטשופ)/], [/^חריימה/, /^(דג |רוטב עגבניות|פלפל)/],
+    [/^(שווארמה|פלאפל|שניצל|קבב|פרגית).* ב(פיתה|לאפה|בגט|באגט|לחמנייה)/, /^(פיתה|לאפה|חומוס מוכן|טחינה|סלט ישראלי|סלט כרוב|חמוצים|עמבה|חציל|מלפפון|עגבני|כרוב|בצל|סחוג|חסה|שווארמה)/]];
+  function listed(a, b) { return COMP.some(function (x) { return x[0].test(a) && x[1].test(b); }); }
   function inside(a, b) { return HAS.some(function (x) { return x[0].test(a) && x[1].test(b); }); }
   var BREAD = /^(לחמ|פית|לאפ|בגט|באגט|טורטי|כריכ|טוסט|חלה|קרקר|מצה$|בייגל|גבטה|פוקאצ|פריכ)| ב(פיתה|לאפה|בגט|באגט|לחמנייה)/, SWEET = /^(חלבה|גליד|עוג|מאפה|קרואסונ|חטיפ|פודינג|מעדנ|מילקי|ארטיק|מאפינ|דונאט|סופגני|אבקת|שייק|יוגורט|וופל|שוקולד|סקייר)/;
   var FLAVOR = set('וניל שוקולד פיסטוק קרמל מוקה קוקוס לוטוס נוגט אגוזים אגוזי');
@@ -660,6 +748,38 @@
 
   function combine(L, notes) {
     function out(i, why) { if (why) notes.push('״' + L[i].raw + '״ ' + why); L.splice(i, 1); }
+    /* "קוסקוס עם ירקות ועוף, משהו כמו כוס וחצי קוסקוס וכרע אחת": פירוט של מה שכבר נאמר */
+    var POUL = /^(חזה עוף|כרע|שוק|פרגי|כנפ|ירך)/;
+    for (var u = 0; u < L.length; u++) if (L[u].food && !L[u].re && (!L[u].qty || L[u].qty.un === 'some')) {
+      var hw = phrase(L[u].food).split(' ')[0];
+      if (L.some(function (x, j) { return j > u && x.food && x.re && (x.sn === L[u].sn || (x.food === L[u].food && x.sn === L[u].sn + 1)) && x.qty && x.qty.un !== 'some' && (x.food === L[u].food || (/^(פסטה|קוסקוס|פתיתימ|אורז|קינואה|בורגול|עדשימ)$/.test(hw) && phrase(x.food).split(' ')[0] === hw) || (/^ו?עופ$/.test(phrase(L[u].raw)) && POUL.test(x.food))); })) { notes.push('״' + L[u].raw + '״ נספר לפי הפירוט שכתבת אחריו'); L.splice(u, 1); u--; }
+    }
+    /* "סביח עם חציל, ביצה, טחינה ועמבה", "גלידה, שני כדורים, וניל ופיסטוק": הרשימה היא מה שבתוך המנה */
+    for (u = 1; u < L.length; u++) {
+      var ds = L[u - 1], it = L[u], gq = it.qty && /^(g|ml|t|p|c|kg|k)$/.test(it.qty.un), same = ds.food && it.food && it.sn === ds.sn && !/^(ליד|לצד|לצידה|לצידו|פלוס|בתוספת|עוד)$/.test(it.on); if (it.on === 'עמ') ds.lst = true;
+      if (same && !it.xt && !gq && !(it.qty && !/^(טוסט|ראמן)/.test(ds.food) && !/^(some|b|d|m)$/.test(it.qty.un)) && listed(ds.food, it.food) && !(it.cl === ds.cl && / ב(פיתה|לאפה|בגט|באגט|לחמנייה)|^טוסט/.test(ds.food)) && !(/^טוסט/.test(ds.food) && !/גבינה/.test(ds.raw))) {
+        if (it.qty && /^[bdm]$/.test(it.qty.un) && !ds.qty) { ds.qty = it.qty; ds.sz = it.sz; become(ds, ds.food); } notes.push('״' + it.raw + '״ לא נספר בנפרד, הוא כבר בתוך ״' + ds.raw + '״'); L.splice(u, 1); u--; continue; }
+      /* "שייק אחרי אימון, סקופ חלבון עם בננה וחלב" */
+      if (same && ds.food === 'שייק פירות' && phrase(ds.raw) === 'שייק' && !ds.qty && /^(אבקת חלבון|חלב|בננה|יוגורט|משקה|שיבולת|תות|פירות)/.test(it.food)) { it.on = ds.on; notes.push('השייק נספר לפי מה שכתבת שיש בו'); L.splice(u - 1, 1); u--; continue; }
+      /* "דג, נתח אחד ברוטב אדום": המנה המדויקת במקום השם הכללי */
+      if (same && listed(it.food, ds.food) && !ds.qty && !it.xt && it.on !== 'ו') { it.on = ds.on; L.splice(u - 1, 1); u--; continue; }
+      /* אותו מאכל פעמיים ברצף: "שקשוקה, שקשוקה משלוש ביצים", "חופן שקדים, משהו כמו 15 שקדים" */
+      if (same && it.food === ds.food && it.cl !== ds.cl && it.on !== 'ו' && (it.re || !ds.qty || !it.qty)) { if (it.qty || !ds.qty) { it.on = ds.on; L.splice(u - 1, 1); } else L.splice(u, 1); u--; continue; }
+      /* "פסטה ברוטב עגבניות, צלחת גדושה של פנה" */
+      if (same && /^פסטה ב/.test(ds.food) && it.food === 'פסטה מבושלת' && !ds.qty) { if (it.qty) { ds.qty = it.qty; ds.sz = it.sz; become(ds, ds.food); } L.splice(u, 1); u--; continue; }
+      if (same && ds.food === 'דייסת שיבולת שועל' && !ds.qty && it.qty && /^שיבולת שועל/.test(it.food)) { it.on = ds.on; L.splice(u - 1, 1); u--; continue; }
+      /* "המבורגר בבית, קציצה של 200 גרם בלחמנייה" */
+      if (same && /^המבורגר/.test(ds.food) && !ds.qty && it.qty && it.qty.un === 'g' && /^קציצ|^המבורגר/.test(it.food)) { it.on = ds.on; notes.push('ההמבורגר נספר לפי הפירוט שכתבת'); L.splice(u - 1, 1); u--; continue; }
+      /* "גלידה, שני כדורים שוקולד ופיסטוק" */
+      if (same && /^גליד/.test(ds.food) && !ds.qty && it.qty && /^כדור/.test(it.qty.uw || '') && inside(ds.food, it.food)) { ds.qty = it.qty; become(ds, ds.food); L.splice(u, 1); u--; continue; }
+      if (it.xt) continue;      // "סביח עם אקסטרה ביצה"
+      /* "סושי, רול סלמון 8 יחידות" */
+      if (ds.food === 'סושי' && it.food === 'רול סושי' && !ds.qty && it.sn === ds.sn) { it.on = ds.on; notes.push('הסושי נספר לפי הרולים שכתבת'); L.splice(u - 1, 1); u--; continue; }
+      /* "דנונה פרו, זה עם ה-25 גרם חלבון" */
+      if (it.sn === ds.sn && it.cl !== ds.cl && /^ה?חלבונ$/.test(phrase(it.raw)) && it.on === 'עמ' && it.qty && it.qty.un === 'g' && ds.food && LABEL.test(ds.food)) { notes.push('״' + num(it.qty.q) + ' גרם חלבון״ נחשב כתיאור של ' + ds.raw + ', לא כמאכל נוסף'); L.splice(u, 1); u--; continue; }
+      if (ds.food && it.food && it.sn === ds.sn && it.cl !== ds.cl && !it.qty && (/^גליד/.test(ds.food) || (ds.lst && /^(פוקה|סביח)/.test(ds.food))) && inside(norm(ds.food), it.food)) { notes.push('״' + it.raw + '״ לא נספר בנפרד, הוא כבר בתוך ״' + ds.raw + '״'); L.splice(u, 1); u--; }
+      else if (ds.food && it.food && it.on === 'עמ' && !it.qty && /^(פוקה|סביח)/.test(ds.food) && inside(norm(ds.food), it.food)) { notes.push('״' + it.raw + '״ לא נספר בנפרד, הוא כבר בתוך ״' + ds.raw + '״'); L.splice(u, 1); u--; }
+    }
     /* "2 ביצים + 1 חלבון": חלבון של ביצה */
     L.forEach(function (x, j) { if (j && x.food === 'אבקת חלבון' && /^חלבונ$/.test(phrase(x.raw)) && x.qty && !x.qty.un && x.qty.q < 10 && L.slice(Math.max(0, j - 2), j).some(function (y) { return /^(ביצ|חבית)/.test(y.food || ''); })) become(x, 'חלבון ביצה'); });
     for (var i = 1; i < L.length; i++) {
@@ -671,6 +791,7 @@
         if (MILKY.test(an) && (/^(חלב|משקה (סויה|שקדים|שיבולת|קוקוס))/.test(bn) || phrase(b.raw) === 'סויה') && (free || b.on === 'עמ' && !b.qty.un)) { hit = h; break; }
         if ((free || (b.qty.ah && !b.qty.un && /^גליד/.test(an))) && near && (inside(an, bn) || (/ עם /.test(an) && b.on === 'עמ' && shares(an, bn)))) { hit = h; break; }
       }
+      if (hit > -1 && b.xt) hit = -1;      // "סביח עם אקסטרה ביצה"
       if (hit > -1) { out(i, 'לא נספר בנפרד, הוא כבר בתוך ״' + L[hit].raw + '״'); i--; continue; }
       if (!a.food) continue;
       if (MILKY.test(a.food) && /^(שקדים|שיבולת שועל|קוקוס|אורז|סויה)/.test(bn) && free && (b.on === 'על' || b.same)) { a.raw += ' ' + b.raw; out(i); i--; continue; }      // "הפוך על שקדים"
@@ -698,6 +819,8 @@
         if (L[i] !== b) { i--; continue; }
       }
       if (b.mat && free) { out(i, 'לא נספר בנפרד, הוא חלק מ״' + a.raw + '״'); i--; continue; }
+      /* "כריך חלומי בלחם דגנים": הלחם של הכריך */
+      if (b.pre && free && /^(לחם|חלה|בגט|באגט|לחמני|פיתה|לאפה)/.test(bn)) { for (h = i - 1; h >= 0 && L[h].cl === b.cl && !L[h].slices; h--); if (h >= 0 && L[h].slices && L[h].cl === b.cl) { var bg = /^(לחם|חלה)/.test(bn) ? L[h].grams : F[bn].u || F[bn].m; L[h].name = L[h].food = bn; L[h].raw += ' ' + b.raw; amount(L[h], bg, 'הלחם של הכריך'); L.splice(i, 1); i--; continue; } }
       if (b.same && !b.on && b.qty && b.qty.ah && !b.qty.un && has(FLAVOR, phrase(b.raw)) && SWEET.test(norm(a.food))) { a.raw += ' ' + b.raw; if (!a.qty) { a.qty = b.qty; become(a, a.food); } out(i); i--; continue; }
       if (b.same && !b.on && !b.qty) {
         /* "חלבה פיסטוק": טעם, לא עוד מאכל */
@@ -720,7 +843,7 @@
     /* "הזמנו פיצה, ואני אכלתי שלושה משולשים": נספר רק מה שנאכל */
     for (i = 0; i < L.length; i++) if (L[i].made && L[i].food && !L[i].qty && !L[i].ate) {
       var mw = phrase(L[i].food.split(' ')[0] + ' ' + L[i].raw).split(' ').filter(function (x) { return x.length > 2 && !has(DESC, x) && x !== 'ארוחת'; });
-      if (L.some(function (x, j) { return j > i && x.food && x.made !== L[i].made && (x.food === L[i].food || mw.indexOf(phrase(x.raw).split(' ')[0]) > -1 || mw.indexOf(phrase(x.food).split(' ')[0]) > -1 || (mw.length && phrase(x.raw + ' ' + x.food).split(' ').indexOf(phrase(L[i].raw).split(' ')[0]) > -1)); })) { L.splice(i, 1); i--; }
+      if (L.some(function (x, j) { return j > i && x.food && x.made !== L[i].made && (x.food === L[i].food || mw.indexOf(phrase(x.raw).split(' ')[0]) > -1 || mw.indexOf(phrase(x.food).split(' ')[0]) > -1 || (mw.length && phrase(x.raw + ' ' + x.food).split(' ').some(function (y) { return y === phrase(L[i].raw).split(' ')[0] || y === phrase(L[i].food).split(' ')[0]; }))); })) { L.splice(i, 1); i--; }
     }
     /* מה ששמים בתוך פיתה או סלט הוא פחות ממנה שלמה */
     L.forEach(function (b, i) {
@@ -750,15 +873,16 @@
     if (x.fry && f === 'ביצה קשה' && F['ביצת עין']) { f = 'ביצת עין'; r = F[f]; }
     /* "1/4 עוף", "1/2 עוף בגריל" */
     if (q && !q.un && f === 'עוף שלם בתנור' && (q.q === 0.25 || q.q === 0.5)) { f = q.q === 0.5 ? 'חצי עוף בתנור' : 'רבע עוף בתנור'; r = F[f]; q = null; }
-    var sz = (x.sz || 1) * ((q && q.sz) || 1); if (q && q.un === 'x' && sz < 1 && r.x <= 100) sz = 0.6;
+    var sz = (x.sz || 1) * ((q && q.sz) || 1); if (q && q.un === 'x' && sz < 1 && r.x <= 100) sz = 0.6; if (q && q.un === 'x' && sz > 1 && r.x <= 100 && r.v[0] > 350) sz = 2.5;
     if (f === 'דייסת שיבולת שועל' && q && q.un === 'g' && q.q <= 90 && F['שיבולת שועל יבשה']) { f = 'שיבולת שועל יבשה'; r = F[f]; }
+    if (q && f === 'פיצה אישית' && /^(משולש|חתיכ|פרוס)/.test(q.uw || '')) { q = { q: q.q * 57, un: 'g', used: 1, mid: 1, txt: q.txt + ' מפיצה אישית' }; }
     if (q && /^(משולש|חתיכ|פרוס)/.test(q.uw || '') && /^(מגש פיצה|פיצה מרגריטה)$/.test(f)) { f = 'משולש פיצה'; r = F[f]; }
     /* "גו 25 גרם", "יוגורט פרו 20 גרם": כמה חלבון יש במוצר, לא כמה הוא שוקל */
     if (q && q.un === 'g' && !q.used && q.q >= 10 && q.q <= 45 && /^(יוגורט|מעדן|משקה|שייק) חלבון/.test(f)) { note = '״' + num(q.q) + ' גרם״ נחשב כחלבון שבמוצר, ונספרה מנה של ' + gr(r.m); q = null; }
     if (q && q.un === 'm' && f === 'חומוס מוכן' && F['מנת חומוס']) { f = 'מנת חומוס'; r = F[f]; }
     if (q && q.un === 'u' && /^מרק/.test(f)) { q = null; note = 'נספרה קערה אחת'; }
     /* "3 כדורי פלאפל בפיתה": פיתה אחת */
-    if (q && q.q > 1 && / ב(פיתה|לאפה|לחמנייה|בגט)/.test(f) && (/^(u)$/.test(q.un) && !/^(יח|פית)/.test(norm(q.uw)) || PIECES.test(phrase(x.raw)))) { q = null; note = 'נספר כמנה אחת'; }
+    if (q && q.q > 1 && / ב(פיתה|לאפה|לחמנייה|בגט)/.test(f) && (/^(u)$/.test(q.un) && !(/^(יח|פית)/.test(norm(q.uw)) && !/^(קבב|פלאפל|קציצ|נקניק)/.test(f)) || PIECES.test(phrase(x.raw)))) { q = null; note = 'נספר כמנה אחת'; }
     if (!q) {
       var one1 = r.u && r.m > r.u && PIECE.test(phrase(x.raw));
       g = (x.whole && r.w ? r.w : one1 ? r.u : r.m) * sz; est = true; note = note || (one1 ? 'יחידה אחת' : x.whole && r.w ? 'שלם' : 'הערכה: ' + (sz === 1 ? 'מנה' : sz > 1 ? 'מנה גדולה' : 'מנה קטנה') + ' של ' + gr(g));
