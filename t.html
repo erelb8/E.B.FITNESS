@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v313">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v313">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v314">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v314">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,9 +778,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v313">
-<link rel="stylesheet" href="theme-light.css?v=v313">
-<link rel="stylesheet" href="theme.css?v=v313">
+<link rel="stylesheet" href="ui-fx.css?v=v314">
+<link rel="stylesheet" href="theme-light.css?v=v314">
+<link rel="stylesheet" href="theme.css?v=v314">
 <style id="tp-sharp">
 /* =====================================================================
    דף המתאמן: חום חד ומט (דצמבר 2026)
@@ -830,12 +830,12 @@ html:not([data-theme]) .sok,html:not([data-theme]) .chk{border-radius:10px}
 html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset:2px}
 </style>
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v313"></script>
+<script src="theme.js?v=v314"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v313" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v314" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -849,24 +849,26 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v313"></script>
-<script src="config.js?v=v313"></script>
-<script src="find.js?v=v313"></script>
-<script src="meal-library.js?v=v313"></script>
-<script src="exercise-library.js?v=v313"></script>
-<script src="anim.js?v=v313"></script>
-<script src="weight-plan.js?v=v313"></script>
-<script src="progress.js?v=v313"></script>
-<script src="habits.js?v=v313"></script>
-<script src="coach-bot.js?v=v313"></script>
-<script src="progress-chart.js?v=v313"></script>
-<script src="workout-log.js?v=v313"></script>
-<script src="share.js?v=v313"></script>
-<script src="targets.js?v=v313"></script>
-<script src="health.js?v=v313"></script>
-<script src="privacy.js?v=v313"></script>
-<script src="guides.js?v=v313"></script>
-<script src="meal-photo.js?v=v313"></script>
+<script src="vendor/supabase.js?v=v314"></script>
+<script src="config.js?v=v314"></script>
+<script src="find.js?v=v314"></script>
+<script src="meal-library.js?v=v314"></script>
+<script src="exercise-library.js?v=v314"></script>
+<script src="anim.js?v=v314"></script>
+<script src="weight-plan.js?v=v314"></script>
+<script src="progress.js?v=v314"></script>
+<script src="habits.js?v=v314"></script>
+<script src="coach-bot.js?v=v314"></script>
+<script src="progress-chart.js?v=v314"></script>
+<script src="workout-log.js?v=v314"></script>
+<script src="share.js?v=v314"></script>
+<script src="targets.js?v=v314"></script>
+<script src="health.js?v=v314"></script>
+<script src="privacy.js?v=v314"></script>
+<script src="guides.js?v=v314"></script>
+<script src="meal-photo.js?v=v314"></script>
+<script src="food-data.js?v=v314"></script>
+<script src="meal-text.js?v=v314"></script>
 <script>
 (function () {
   'use strict';
@@ -4982,6 +4984,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
                : 'סמן ✓ "אכלתי" על ארוחה מהתפריט, או הוסף למטה משהו אחר שאכלת — וזה ייספר כאן מול היעד היומי.')
         + '</div>'
         + extraList(today, extra)
+        + (window.EBMealText ? EBMealText.box() : '')
         + (window.EBMealPhoto ? EBMealPhoto.box() : '')
         + quickAddForm()
         + '</div>'
@@ -6171,6 +6174,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     }
   });
 
+  /* רישום בכתיבה או בהכתבה: הכול מחושב כאן, שום טקסט לא יוצא מהטלפון */
+  if (window.EBMealText) EBMealText.init({ token: () => TOKEN, toast: toast, repaint: repaintFood, log: e => logFood(e) });
   /* צילום ארוחה. האישור נשמר עם התאריך ב-STATE, ובטלפון חדש שואלים שוב */
   if (window.EBMealPhoto) EBMealPhoto.init({
     url: CFG.URL, key: CFG.ANON, token: () => TOKEN, shrink: shrink, toast: toast, repaint: repaintFood,
@@ -6851,6 +6856,6 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   });
 })();
 </script>
-<script src="ui-fx.js?v=v313"></script>
+<script src="ui-fx.js?v=v314"></script>
 </body>
 </html>
