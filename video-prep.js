@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['videoPrep'] = 'v315';
+  (window.EB_MOD = window.EB_MOD || {})['videoPrep'] = 'v316';
 
   var LONG = 1280, SHORT = 720, FPS = 30;
   var TARGET = 3.5 * 1024 * 1024;          // לכאן מכוונים את גודל הקובץ
