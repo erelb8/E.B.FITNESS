@@ -179,6 +179,24 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     const bare = { id: 'x0', name: 'חסר', status: 'active', program: { days: [] }, meals: [] }; S.trainees.push(bare);
     const tn = toasts.length; let threw = ''; try { EBMenu.open('x0'); } catch (e) { threw = e.message; }
     out.bare = { threw, toast: toasts.slice(tn).join(' | '), open: isOpen(), meals: bare.meals.length };
+
+    /* ---------- יעד שהמאמן הקליד ביד (program.targetsOverride) הוא היעד של התפריט ---------- */
+    const typedOf = (id, ov, diet, refeed) => { const tq = set(id, diet), keep = tq.program; tq.program = Object.assign({}, keep, { targetsOverride: ov });
+      let m = null; try { m = EBMetrics.compute(tq); } catch (e) {}
+      const tn2 = toasts.length; let err = ''; try { EBMenu.open(id, refeed); } catch (e) { err = e.message; }
+      const opened = isOpen(), w = opened ? win() : null;
+      const cells = opened ? [...document.querySelectorAll('#modal .mb .row div[style*="font-family:Heebo"]')].map(x => x.innerText.replace(/\s+/g, ' ').trim()) : [];
+      let saved = null; if (opened) { EBMenu.apply(); saved = { n: tq.meals.length, kcal: kcalOf(tq) }; }
+      tq.program = keep; tq.meals = []; if (diet) delete tq.diet;
+      return { err, opened, goal: w && w.goal, kcal: w && w.kcal, rows: w && w.rows.length, cells, saved, toast: toasts.slice(tn2).join(' | '),
+        calc: m && m.kcal ? Math.round(m.kcal) : null, refeedCarbs: m && m.refeed ? Math.round(m.refeed.carbs) : null }; };
+    S.trainees.push({ id: 'x1', name: 'בלי חישוב', status: 'active', program: { days: [] }, meals: [] });
+    out.typed = {
+      kcal: typedOf('s4', { kcal: 2200 }), up: typedOf('s2', { kcal: 2800 }), range: typedOf('s4', { kcal: '2100-2300' }),
+      protein: typedOf('s4', { protein: 200 }), junk: typedOf('s4', { kcal: 'abc', protein: 0, carbs: '', fat: null }),
+      noCalc: typedOf('x1', { kcal: 1800 }), noKcal: typedOf('x1', { protein: 150 }),
+      refeed: typedOf('s1', { kcal: 1500, carbs: 20 }, 'keto_cyc', true)
+    };
     return out;
   }, { SEED, REPS });
 
@@ -275,6 +293,18 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('תשובה ארוכה מאוד מקוצרת', !!H.long && /א{140}…/.test(H.long.txt) && !/א{141}/.test(H.long.txt), H.long && H.long.txt.length);
   t('התזכורת נשארת אחרי "החלפה" ו"הצעה אחרת"', !!H.afterSwap && /ללא גלוטן/.test(H.afterSwap.txt), H.afterSwap);
   t('מתאמן בלי משקל וגובה: הודעה, בלי חלון ובלי שגיאה', r.bare.threw === '' && /אין יעד קלורי/.test(r.bare.toast) && !r.bare.open && r.bare.meals === 0, r.bare);
+  /* 31.12.2026: התפריט נבנה לחישוב האוטומטי גם כשהמאמן הקליד יעד אחר, והמתאמן ראה בדף שלו מספר אחד ותפריט של מספר אחר */
+  const Y = r.typed, within = (o, g) => !!o.saved && Math.abs(o.saved.kcal - g) / g <= 0.04;
+  t('יעד קלוריות שהוקלד ביד: התפריט נבנה אליו ולא לחישוב', Y.kcal.goal === 2200 && Y.kcal.calc > 2700 && within(Y.kcal, 2200), Y.kcal);
+  t('…וגם מספר הארוחות לפיו: 2,200 — ארבע ארוחות, לא חמש', Y.kcal.rows === 4 && Y.kcal.saved.n === 4, Y.kcal);
+  t('יעד מוקלד גבוה מהחישוב מוסיף ארוחה', Y.up.goal === 2800 && Y.up.calc < 2300 && Y.up.rows === 5 && within(Y.up, 2800), Y.up);
+  t('טווח ("2100-2300") — לאמצע שלו', Y.range.goal === 2200 && within(Y.range, 2200), Y.range);
+  t('רק חלבון הוקלד: הקלוריות מהחישוב, החלבון מהמוקלד', Y.protein.goal === Y.protein.calc && /\/ 200 ג׳/.test(Y.protein.cells[1]), Y.protein);
+  t('ערך מוקלד לא תקין לא משנה כלום', Y.junk.goal === Y.junk.calc && Y.junk.calc > 2700, Y.junk);
+  t('בלי משקל וגובה אבל עם קלוריות מוקלדות: יש תפריט, ובלי "/ 0" ליעדים שאין', Y.noCalc.err === '' && Y.noCalc.opened && Y.noCalc.goal === 1800 && Y.noCalc.calc === null
+    && Y.noCalc.cells.length === 4 && Y.noCalc.cells.slice(1).every(c => /^\d+ ג׳$/.test(c)) && within(Y.noCalc, 1800), Y.noCalc);
+  t('בלי משקל וגובה ורק חלבון מוקלד: הודעה, בלי חלון', Y.noKcal.err === '' && !Y.noKcal.opened && /אין יעד קלורי/.test(Y.noKcal.toast), Y.noKcal);
+  t('יום טעינה: קלוריות מוקלדות נכנסות, והפחמימה נשארת של הטעינה', Y.refeed.goal === 1500 && Y.refeed.refeedCarbs > 20 && Y.refeed.cells[2].indexOf('/ ' + Y.refeed.refeedCarbs + ' ') >= 0, Y.refeed);
   t('אין שגיאות בדף', errs.length === 0, errs);
 
   if (process.env.EB_VERBOSE) { r.reg.forEach(x => console.log(JSON.stringify(x))); r.diet.forEach(x => console.log(JSON.stringify(x))); console.log(JSON.stringify(r.regSwap), JSON.stringify(r.notes), JSON.stringify(r.replace)); }

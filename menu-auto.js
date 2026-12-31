@@ -28,6 +28,7 @@
 
    · מה שהמתאמן כתב בשאלון על תזונה, מגבלות ורקע רפואי מוצג בראש החלון. התפריט
      לא מסנן לפיו — זו תזכורת למאמן לפני שהוא מוסיף.
+   · היעד הוא מה שהמתאמן רואה בדף שלו: גם יעד שהמאמן הקליד ביד, לא רק החישוב.
 
    כל משבצת אפשר להחליף בלחיצה, ושום דבר לא נכנס לתפריט עד "הוספה".
    הגרמים מעוגלים ל-5 — אף אחד לא שוקל 37 גרם אורז.
@@ -76,11 +77,27 @@
     list.forEach(function (m) { var c = EBLib.calc(m.items).total; T.k += c.k * s; T.p += c.p * s; T.c += c.c * s; T.f += c.f * s; });
     return T;
   }
+  /* היעד שהתפריט נבנה אליו הוא היעד שהמתאמן רואה בדף שלו: החישוב לפי הגוף,
+     ומעליו מה שהמאמן הקליד ביד לכל השבוע (program.targetsOverride) — אותו מיזוג
+     שעושה refreshTargets ב-index.html. עד v317 היעד המוקלד לא נכנס, והתפריט
+     נבנה למספר אחר ממה שכתוב למתאמן. טווח ("2100-2300") נכנס כאמצע שלו.
+     יעד ליום מסוים בשבוע (targetsByDay) לא נכנס: התפריט הוא יום קבוע אחד.
+     ביום טעינה הפחמימה והשומן הם של הטעינה; קלוריות וחלבון שהוקלדו נכנסים. */
+  function typed(t, k) {
+    var v = ((t.program || {}).targetsOverride || {})[k];
+    if (window.EBTargets && EBTargets.midVal) return EBTargets.midVal(v);
+    v = Number(v); return isFinite(v) && v > 0 ? v : null;
+  }
   function target(t, refeed) {
     var m = null; try { m = EBMetrics.compute(t); } catch (e) {}
-    if (!m || !m.kcal) return null;
-    if (refeed && m.refeed) return { kcal: m.kcal, protein: m.protein, carbs: m.refeed.carbs, fat: m.refeed.fat };
-    return { kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fatG };
+    var g = m && m.kcal ? { kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fatG } : {};
+    var re = !!(refeed && m && m.refeed);
+    if (re) { g.carbs = m.refeed.carbs; g.fat = m.refeed.fat; }
+    ['kcal', 'protein', 'carbs', 'fat'].forEach(function (k) {
+      if (re && (k === 'carbs' || k === 'fat')) return;
+      var v = typed(t, k); if (v) g[k] = v;
+    });
+    return g.kcal ? g : null;   // בלי קלוריות (לא מחושבות ולא מוקלדות) אין לאן לבנות
   }
 
   /* מאגר לכל משבצת: הארוחות מהסוגים שלה, בסדר הספרייה */
@@ -265,8 +282,9 @@
     var tg = ST.target;
     var cell = function (l, v, g, u) {
       var off = g ? Math.round((v - g) / g * 100) : 0;
+      /* יעד שלא קיים (מתאמן בלי חישוב, שהמאמן הקליד לו רק קלוריות): מציגים רק כמה יש */
       return '<div style="flex:1;min-width:70px"><div style="font-family:Heebo;font-weight:700;font-size:17px;white-space:nowrap">' + Math.round(v)
-        + '<span class="muted" style="font-size:11px;font-weight:400"> / ' + Math.round(g) + u + '</span></div>'
+        + '<span class="muted" style="font-size:11px;font-weight:400">' + (g ? ' / ' + Math.round(g) : '') + u + '</span></div>'
         + '<div class="muted" style="font-size:11px">' + l + (Math.abs(off) > 10 ? ' · <span dir="ltr" style="color:var(--cop);unicode-bidi:isolate">' + (off > 0 ? '+' : '') + off + '%</span>' : '') + '</div></div>';
     };
     var title = (ST.key ? D[ST.key].he : 'תפריט רגיל') + (ST.refeed ? ' · יום טעינה' : '');

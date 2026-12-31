@@ -98,7 +98,19 @@ t('בליווי, עם יעדים ובלי תפריט', get(A, 'co_nomenu').ids.j
   const S8 = state(); delete S8.trainees[0].program.targets;
   t('בלי יעדים: קודם יעדים, לא תפריט', has(T.analyze(S8, env()), 'co_nomenu'), false);
   t('אפשר לסמן כטופל', get(A, 'co_nomenu').ok, true);
-  t('בלי שמות בכותרת', /דנה/.test(get(A, 'co_nomenu').title), false); }
+  t('בלי שמות בכותרת', /דנה/.test(get(A, 'co_nomenu').title), false);
+  /* יעד שהמאמן הקליד כטווח נשמר כמחרוזת ("2100-2300"). עד v317 Number() שלו היה NaN,
+     והמתאמן נספר כמי שחסרים לו יעדים. */
+  const idsOf = (X, id) => (get(X, id) || { ids: [] }).ids.join();
+  const S9 = state(); S9.trainees[0].program.targets.kcal = '2100-2300'; S9.trainees[0].program.targets.protein = '150–170';
+  const A9 = T.analyze(S9, env());
+  t('יעד בטווח: לא נספר כ"חסרים יעדי תזונה"', /a/.test(idsOf(A9, 'co_notarget')), false);
+  t('יעד בטווח ובלי תפריט: מופיע', idsOf(A9, 'co_nomenu'), 'a');
+  t('טווח של 2,100–2,300 אינו יעד נמוך מדי', /a/.test(idsOf(A9, 'co_kcal')), false);
+  const S10 = state(); S10.trainees[0].program.targets.kcal = '900 - 1,100';
+  t('טווח נמוך מדי: מסומן', idsOf(T.analyze(S10, env()), 'co_kcal'), 'a');
+  const S11 = state(); S11.trainees[0].program.targets.kcal = 'לא יודע';
+  t('טקסט שאינו יעד: חסרים יעדים', /a/.test(idsOf(T.analyze(S11, env()), 'co_notarget')), true); }
 const AP = T.analyze(state(), env({ logs: [{ trainee_id: 'c', date: '2026-11-12', note: 'כואב לי בברך' }] }));
 t('כאב ביומן', get(AP, 'co_pain').ids.join(), 'c');
 

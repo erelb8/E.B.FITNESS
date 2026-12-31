@@ -40,6 +40,17 @@
 
   /* ---------- עזרים טהורים ---------- */
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  /* יעד תזונה מהתוכנית כמספר. המאמן יכול להקליד טווח ("2100-2300"), והוא נשמר
+     כמחרוזת (targets.js) — אז לוקחים את האמצע. בלי זה מתאמן עם טווח נספר
+     כמי ש"חסרים לו יעדי תזונה". */
+  function tgt(t, k) {
+    var v = t && t.program && t.program.targets ? t.program.targets[k] : null;
+    if (typeof v === 'string') {
+      var a = v.replace(/,/g, '').split(/[-–—]/).map(function (x) { return num(String(x).trim()); });
+      if (a.length === 2 && a[0] > 0 && a[1] > 0) return Math.round((a[0] + a[1]) / 2);
+    }
+    return num(v);
+  }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function isoOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function addD(iso, n) { var d = new Date(iso + 'T00:00'); d.setDate(d.getDate() + n); return isoOf(d); }
@@ -423,7 +434,7 @@
       namesOf(pains) + '. לקרוא את ההערה בכרטיס ולדבר איתם לפני האימון הבא.', pains, null, true));
 
     var low = act.filter(function (t) {
-      var k = num(t.program && t.program.targets && t.program.targets.kcal); if (!k) return false;
+      var k = tgt(t, 'kcal'); if (!k) return false;
       return k < (t.gender === 'נקבה' ? 1200 : 1500);
     });
     if (low.length) f.push(mk('coaching', 'co_kcal', 'pain', 'יעד קלוריות נמוך מדי',
@@ -433,7 +444,7 @@
     if (noProg.length) f.push(mk('coaching', 'co_noprog', 'wait', 'מתאמנים בלי תוכנית',
       namesOf(noProg) + '.', noProg));
 
-    var noTarget = act.filter(function (t) { return daysOfProg(t).length && !num(t.program.targets && t.program.targets.kcal); });
+    var noTarget = act.filter(function (t) { return daysOfProg(t).length && !tgt(t, 'kcal'); });
     if (noTarget.length) f.push(mk('coaching', 'co_notarget', 'wait', 'חסרים יעדי תזונה',
       namesOf(noTarget) + '. בדרך כלל חסר משקל, גובה, תאריך לידה או מין בכרטיס.', noTarget));
 
@@ -442,7 +453,7 @@
        "טופל" משאיר מקום למי שהמאמן החליט שלא צריך תפריט כתוב. */
     var noMenu = act.filter(function (t) {
       return t.pkg && (t.pkg.k === 'coach' || t.pkg.k === 'trainfood')
-        && num(t.program && t.program.targets && t.program.targets.kcal) && !(t.meals || []).length;
+        && tgt(t, 'kcal') && !(t.meals || []).length;
     });
     if (noMenu.length) f.push(mk('coaching', 'co_nomenu', 'wait', 'משלמים על תזונה ועדיין בלי תפריט',
       nT(noMenu.length) + ': ' + namesOf(noMenu, 8) + '. היעדים כבר מחושבים. בכרטיס המתאמן: תזונה ← תפריט ← "תפריט אוטומטי" בונה יום שלם לפיהם.',
@@ -471,7 +482,7 @@
 
     var lowP = act.filter(function (t) {
       if (goalDir(t) !== 'cut') return false;
-      var p = num(t.program && t.program.targets && t.program.targets.protein), w = weightsOf(t, st);
+      var p = tgt(t, 'protein'), w = weightsOf(t, st);
       return p > 0 && w.length && p / w[w.length - 1].w < 1.6;
     });
     if (lowP.length) f.push(mk('coaching', 'co_protein', 'wait', 'יעד חלבון נמוך בחיטוב',
