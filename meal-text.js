@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['mealText'] = 'v317';
+  (window.EB_MOD = window.EB_MOD || {})['mealText'] = 'v318';
 
   /* ---------- מילים ---------- */
   var FINAL = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };

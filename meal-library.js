@@ -15,7 +15,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['library'] = 'v317';
+  (window.EB_MOD = window.EB_MOD || {})['library'] = 'v318';
 
   var DB = {
     "אבוקדו":[160,2,8.5,14.7],
@@ -6985,7 +6985,7 @@
       40
      ]
     ],
-    "note": ""
+    "note": "עשיר בברזל. עד פעמיים בשבוע בגלל תכולת ויטמין A."
    },
    {
     "id": "lib183",

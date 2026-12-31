@@ -5,10 +5,26 @@
    של הדיאטה שבחר למתאמן (metrics.js · meal-extra.js): ארוחה לכל משבצת,
    קרוב ככל האפשר ליעד הקלוריות והחלבון שלו.
 
-   איך: לכל משבצת יש מאגר ארוחות מתאימות. עוברים על הצירופים (המאגרים
-   קטנים — עשרות ספורות), מקטינים או מגדילים את כל המנות באותו יחס כדי
-   להגיע לקלוריות, ובוחרים את הצירוף שבו החלבון הכי קרוב ליעד. היחס
+   איך: לכל משבצת יש מאגר ארוחות מתאימות. בודקים צירופים (בדיאטות המאגרים
+   קטנים ועוברים על כולם; בתפריט רגיל יש מאות ארוחות, אז בודקים אלפי צירופים
+   אקראיים), מקטינים או מגדילים את כל המנות באותו יחס כדי להגיע לקלוריות,
+   ובוחרים את הצירוף שבו החלבון, הפחמימה והשומן הכי קרובים ליעד. היחס
    מוגבל ל-0.7–1.5: מעבר לזה זו כבר ארוחה אחרת, לא מנה גדולה יותר.
+
+   קלוריות קודם (31.12.2026). ארבע ארוחות רגילות לא מגיעות ליעד של גבר של
+   92 ק״ג (2,900 קק״ל) גם פי 1.5, וכשהניקוד העדיף חלבון מדויק על קלוריות
+   שליש מהתפריטים שלו יצאו יותר מ-12% מתחת ליעד. לבחור רק מהארוחות הכי
+   גדולות לא פותר את זה: אותן ארוחות כבדות חוזרות כמעט בכל יום. לכן:
+   · צירוף שלא מגיע לקלוריות מפסיד תמיד לצירוף שמגיע.
+   · כשיום של ארוחות רגילות צריך יותר מפי 1.5, לא מנפחים מנות — מוסיפים
+     ארוחה: אחרי אימון, ומעל זה גם לפני אימון (PLANS.more).
+   · "החלפה" מביאה קודם ארוחה שאיתה היום עדיין מגיע ליעד, וזוכרת מה כבר
+     הראתה, כך שעוברים על כל המאגר ולא קופצים בין שתיים.
+   · "הצעה אחרת" לא חוזרת על יום שכבר הוצג.
+   · אחרי עיגול הגרמים מכווננים שוב את היחס, כדי שהמספר שהמתאמן רואה יהיה
+     הקרוב ביותר ליעד.
+   · ארוחה שהספרייה מסמנת כ"ארוחה חופשית" או "פעם בשבוע" (המבורגר עם צ׳יפס,
+     פיצה, פלאפל, כבד) לא נכנסת לתפריט היומי לבד.
 
    כל משבצת אפשר להחליף בלחיצה, ושום דבר לא נכנס לתפריט עד "הוספה".
    הגרמים מעוגלים ל-5 — אף אחד לא שוקל 37 גרם אורז.
@@ -16,13 +32,15 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v317';
+  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v318';
 
   /* משבצות לכל דיאטה. pool: מאיזה חלק בספרייה; types: אילו סוגי ארוחה
      מתאימים למשבצת (הראשון קודם); ובצום — גם תבנית לשם, כדי ש"ארוחה
-     מרכזית" לא תשב במשבצת של סגירת החלון */
+     מרכזית" לא תשב במשבצת של סגירת החלון.
+     more: ארוחות שנוספות ליום כשהיעד גבוה מדי למשבצות הרגילות (ראה layout) */
   var PLANS = {
-    '':       { pools: [''],        slots: [['בוקר', ['breakfast']], ['צהריים', ['lunch']], ['ערב', ['dinner']], ['ביניים', ['snack']]] },
+    '':       { pools: [''],        slots: [['בוקר', ['breakfast']], ['צהריים', ['lunch']], ['ערב', ['dinner']], ['ביניים', ['snack']]],
+                more: [['אחרי אימון', ['post']], ['לפני אימון', ['pre']]] },
     keto:     { pools: ['keto'],    slots: [['בוקר', ['breakfast']], ['צהריים', ['lunch']], ['ערב', ['dinner']], ['ביניים', ['snack']]] },
     keto_hp:  { pools: ['keto_hp'], slots: [['בוקר', ['breakfast']], ['צהריים', ['lunch']], ['ערב', ['dinner']], ['ביניים', ['snack', 'post']]] },
     keto_cyc: { pools: ['keto'],    slots: [['בוקר', ['breakfast']], ['צהריים', ['lunch']], ['ערב', ['dinner']], ['ביניים', ['snack']]],
@@ -32,12 +50,20 @@
                                         ['סגירת חלון', ['snack', 'dinner'], /^(ארוחת סגירה|סגירת חלון)/]] }
   };
 
-  var ST = null;   // { tid, refeed, plan, pools: [[meal...]...], pick: [i...], scale, target }
+  /* החלון הפתוח: { tid, key, refeed, slots, added: כמה ארוחות נוספו, pools: [[meal...]...],
+     pick: [i...], scale, target, reach: יש יום שמגיע ליעד, shown: ימים שכבר הוצגו,
+     seen: מה כל משבצת כבר הראתה } */
+  var ST = null;
 
   function r5(g) { return Math.max(5, Math.round(g / 5) * 5); }
+  /* ארוחות שהספרייה עצמה מסמנת כ"לא לכל יום": ארוחה חופשית, פעם בשבוע, מדי פעם,
+     ארוחת שבת. התפריט הוא מה שהמתאמן אוכל כל יום, אז הן לא נכנסות אליו לבד —
+     המאמן יכול להוסיף אותן ידנית מהספרייה. */
+  var RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא כל יום|מדי פעם|ארוחת שבת/;
+  function daily(m) { return !RARE.test(m.name + ' ' + (m.note || '')); }
   function mealsOf(pool) {
     return EBLib.MEALS.filter(function (m) {
-      if (EBLib.kosherOf(m) !== 'ok') return false;
+      if (EBLib.kosherOf(m) !== 'ok' || !daily(m)) return false;
       return pool ? m.section === pool : !m.section;
     });
   }
@@ -53,83 +79,158 @@
     return { kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fatG };
   }
 
-  /* מאגר לכל משבצת. ארוחה שכבר נבחרה למשבצת אחרת לא חוזרת */
+  /* מאגר לכל משבצת: הארוחות מהסוגים שלה, בסדר הספרייה */
+  function poolOf(all, sl) {
+    var out = [];
+    sl[1].forEach(function (ty) { all.forEach(function (m) {
+      if (m.type === ty && out.indexOf(m) < 0 && (!sl[2] || sl[2].test(m.name))) out.push(m); }); });
+    return out;
+  }
+  function allOf(plan) { var all = []; plan.pools.forEach(function (p) { all = all.concat(mealsOf(p)); }); return all; }
   function buildPools(plan) {
-    var all = [];
-    plan.pools.forEach(function (p) { all = all.concat(mealsOf(p)); });
-    return plan.slots.map(function (sl) {
-      var out = [];
-      sl[1].forEach(function (ty) { all.forEach(function (m) {
-        if (m.type === ty && out.indexOf(m) < 0 && (!sl[2] || sl[2].test(m.name))) out.push(m); }); });
-      return out.length ? out : all.slice();
-    });
+    var all = allOf(plan);
+    return plan.slots.map(function (sl) { var out = poolOf(all, sl); return out.length ? out : all.slice(); });
   }
-  function score(list, tg) {
-    var T = totalsOf(list, 1);
-    var s = Math.min(1.5, Math.max(0.7, tg.kcal / (T.k || 1)));
-    var k = T.k * s, p = T.p * s, c = T.c * s, f = T.f * s;
-    /* קלוריות וחלבון קודם; פחמימה ושומן במשקל נמוך יותר — בקיטו הם
-       מה שמבדיל יום של 25 ג׳ פחמימה מיום של 45 */
-    return { s: s, v: Math.abs(k - tg.kcal) / tg.kcal + 1.5 * Math.abs(p - tg.protein) / tg.protein
-      + 0.8 * Math.abs(c - tg.carbs) / Math.max(tg.carbs, 40) + 0.6 * Math.abs(f - tg.fat) / Math.max(tg.fat, 30) };
-  }
-  /* הצירוף הטוב ביותר. רנדומליות קלה בין הטובים, כדי ש"הצעה אחרת"
-     תיתן יום אחר ולא את אותו יום שוב */
-  function best(pools, tg, fixed) {
-    var res = [];
-    var cap = 5000, n = 0;
-    /* בתפריט רגיל יש מאות ארוחות לכל סוג — מדגם של 8 לכל משבצת */
-    var sample = pools.map(function (p) {
-      if (p.length <= 8) return p;
-      var c = p.slice();
-      for (var i = c.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = c[i]; c[i] = c[j]; c[j] = x; }
-      return c.slice(0, 8);
+
+  var LO = 0.7, HI = 1.5;   // כמה מותר להקטין או להגדיל מנה
+  var ALL = 5000;           // עד כמה צירופים עוברים על כולם
+  var TRIES = 6000;         // וכמה צירופים אקראיים בודקים כשיש יותר
+  var REACH = 0.03;         // יום "מגיע ליעד" כשהוא עד 3% ממנו, לפני עיגול הגרמים
+  /* ערכי הארוחה כמו שהיא בספרייה, לפני הגדלה או הקטנה */
+  function tot(m) { return EBLib.calc(m.items).total; }
+  function clamp(s) { return Math.min(HI, Math.max(LO, s)); }
+  function mid(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s.length ? s[Math.floor((s.length - 1) / 2)] : 0; }
+  /* יום של ארוחות רגילות: הארוחה החציונית בכל משבצת */
+  function usual(pools) { return pools.reduce(function (a, p) { return a + mid(p.map(function (m) { return tot(m).k; })); }, 0); }
+
+  /* המשבצות והמאגרים של היום. כשיום של ארוחות רגילות צריך יותר מפי 1.5 כדי
+     להגיע ליעד, מוסיפים ארוחה מ-more במקום להגדיל עוד את המנות. הסדר במסך:
+     לפי סדר סוגי הארוחות בתפריט (meals.js) — לפני אימון ואז אחרי אימון. */
+  function layout(plan, tg) {
+    var all = allOf(plan);
+    var slots = plan.slots.slice(), pools = buildPools(plan), extra = [];
+    (plan.more || []).forEach(function (sl) {
+      if (tg.kcal <= usual(pools.concat(extra.map(function (x) { return x.pool; }))) * HI) return;
+      var p = poolOf(all, sl);
+      if (p.length) extra.push({ slot: sl, pool: p });
     });
-    (function rec(i, acc, used) {
-      if (n > cap) return;
-      if (i === pools.length) {
-        n++; var sc = score(acc, tg); res.push({ pick: acc.map(function (m, j) { return pools[j].indexOf(m); }), s: sc.s, v: sc.v }); return;
+    extra.reverse().forEach(function (x) { slots.push(x.slot); pools.push(x.pool); });
+    return { slots: slots, pools: pools, added: extra.length };
+  }
+
+  function rel(a, g, floor) { return g > 0 ? Math.abs(a - g) / Math.max(g, floor || 0) : 0; }
+  function score(T, tg) {
+    var s = clamp(tg.kcal / (T.k || 1));
+    var kv = Math.abs(T.k * s - tg.kcal) / tg.kcal;
+    /* קודם כול להגיע לקלוריות: צירוף שגם אחרי הגדלה או הקטנה נשאר רחוק מהיעד
+       מפסיד לצירוף שמגיע אליו, וכשאף צירוף לא מגיע (מאגר קטן, יעד גבוה) מנצח
+       הקרוב ביותר — אחוז אחד של קלוריות שוקל כמו 17% של חלבון. בין אלה שמגיעים
+       החלק הזה הוא אפס, ומכריעים החלבון, ואחריו פחמימה ושומן במשקל נמוך יותר
+       (בקיטו הם מה שמבדיל יום של 25 ג׳ פחמימה מיום של 45) */
+    return { s: s, kv: kv, v: 25 * kv + 1.5 * rel(T.p * s, tg.protein) + 0.8 * rel(T.c * s, tg.carbs, 40) + 0.6 * rel(T.f * s, tg.fat, 30) };
+  }
+  /* הצירוף הטוב ביותר. shown: ימים שכבר הוצגו בחלון הזה — "הצעה אחרת" לא חוזרת
+     עליהם כל עוד יש יום אחר שקרוב ליעד באותה מידה. רנדומליות קלה בין הטובים,
+     כדי שכל פתיחה תיתן יום אחר. */
+  function best(pools, tg, shown) {
+    var T = pools.map(function (p) { return p.map(tot); });
+    var n = pools.length, res = [], seen = {}, total = 1;
+    pools.forEach(function (p) { total *= p.length; });
+    function take(pick) {
+      var sum = { k: 0, p: 0, c: 0, f: 0 };
+      for (var j = 0; j < n; j++) {
+        for (var q = 0; q < j; q++) if (pools[q][pick[q]] === pools[j][pick[j]]) return;   // אותה ארוחה לא חוזרת באותו יום
+        var t = T[j][pick[j]]; sum.k += t.k; sum.p += t.p; sum.c += t.c; sum.f += t.f;
       }
-      var opts = fixed && fixed[i] != null ? [pools[i][fixed[i]]] : sample[i];
-      opts.forEach(function (m) { if (used.indexOf(m) < 0) rec(i + 1, acc.concat([m]), used.concat([m])); });
-    })(0, [], []);
+      var key = pick.join(','); if (seen[key]) return; seen[key] = 1;
+      var sc = score(sum, tg); res.push({ pick: pick.slice(), key: key, s: sc.s, kv: sc.kv, v: sc.v });
+    }
+    if (total <= ALL) {   // דיאטות: המאגרים קטנים, עוברים על כל הצירופים
+      (function rec(j, acc) {
+        if (j === n) { take(acc); return; }
+        for (var i = 0; i < pools[j].length; i++) rec(j + 1, acc.concat([i]));
+      })(0, []);
+    } else {              // תפריט רגיל: מאות ארוחות לכל סוג
+      for (var r = 0; r < TRIES; r++) take(pools.map(function (p) { return Math.floor(Math.random() * p.length); }));
+    }
+    if (!res.length) return null;
     res.sort(function (a, b) { return a.v - b.v; });
-    var top = res.slice(0, Math.min(5, res.length));
-    return top[Math.floor(Math.random() * top.length)];
+    /* ימים שמגיעים ליעד: עד 3% ממנו, או — כשאף יום לא מגיע — עד 2 נקודות מהקרוב ביותר */
+    var least = res.reduce(function (m, r) { return Math.min(m, r.kv); }, Infinity);
+    var near = Math.max(REACH, least + 0.02);
+    var ok = res.filter(function (r) { return !(r.kv > near); });
+    var fresh = shown ? ok.filter(function (r) { return !shown[r.key]; }) : ok;
+    if (!fresh.length) return { same: true };
+    var top = fresh.slice(0, 5), b = top[Math.floor(Math.random() * top.length)];
+    b.reach = least <= REACH;   // האם יש במאגרים יום שמגיע ליעד
+    return b;
   }
 
   function open(tid, refeed) {
     var t = tById(tid); if (!t) return;
     var key = window.EBMetrics && EBMetrics.DIETS && EBMetrics.DIETS[t.diet] ? t.diet : '';
-    var plan = PLANS[key];
+    var plan = PLANS[key] || PLANS[''];
     if (refeed && plan.refeed) plan = plan.refeed;
     var tg = target(t, refeed);
     if (!tg) { toast('אין יעד קלורי — חסרים משקל, גובה, גיל או מין'); return; }
-    var pools = buildPools(plan);
-    var b = best(pools, tg);
+    var L = layout(plan, tg);
+    var b = best(L.pools, tg);
     if (!b) { toast('אין מספיק ארוחות לדיאטה הזאת'); return; }
-    ST = { tid: tid, key: key, refeed: !!refeed, plan: plan, pools: pools, pick: b.pick, scale: b.s, target: tg };
-    paint();
-  }
-  function list() { return ST.pick.map(function (i, j) { return ST.pools[j][i]; }); }
-  function rescale() {
-    var T = totalsOf(list(), 1);
-    ST.scale = Math.min(1.5, Math.max(0.7, ST.target.kcal / (T.k || 1)));
-  }
-  /* החלפה: הבאה במאגר שלא נבחרה כבר במשבצת אחרת */
-  function swap(j) {
-    var pool = ST.pools[j], cur = ST.pick[j], taken = list();
-    for (var k = 1; k <= pool.length; k++) {
-      var i = (cur + k) % pool.length;
-      if (taken.indexOf(pool[i]) < 0 || i === cur) { ST.pick[j] = i; break; }
-    }
+    ST = { tid: tid, key: key, refeed: !!refeed, slots: L.slots, added: L.added, pools: L.pools, pick: b.pick, scale: b.s, target: tg, reach: b.reach, shown: {}, seen: {} };
+    ST.shown[b.key] = 1;
     rescale(); paint();
   }
-  function again() { var b = best(ST.pools, ST.target); if (b) { ST.pick = b.pick; ST.scale = b.s; } paint(); }
-
-  function scaled(m) {
-    return m.items.map(function (p) { return [p[0], r5(p[1] * ST.scale)]; });
+  function list() { return ST.pick.map(function (i, j) { return ST.pools[j][i]; }); }
+  function scaledAt(m, s) { return m.items.map(function (p) { return [p[0], r5(p[1] * s)]; }); }
+  /* היחס שמביא ליעד — ואז כיוונון קטן סביבו, כי הגרמים מתעגלים ל-5 והסכום זז */
+  function rescale() {
+    var ms = list(), kcal = ST.target.kcal, s0 = clamp(kcal / (totalsOf(ms, 1).k || 1)), bestS = s0, bestD = Infinity;
+    for (var i = 0; i <= 12; i++) {
+      var step = (i % 2 ? 1 : -1) * Math.ceil(i / 2), s = clamp(s0 * (1 + step * 0.01)), k = 0;   // 0, +1%, -1%, +2%...
+      ms.forEach(function (m) { k += EBLib.calc(scaledAt(m, s)).total.k; });
+      if (Math.abs(k - kcal) < bestD - 0.5) { bestD = Math.abs(k - kcal); bestS = s; }
+    }
+    ST.scale = bestS;
   }
+  /* האם יש במשבצת ארוחה אחרת שעוד לא ביום */
+  function others(j) { var taken = list(); return ST.pools[j].some(function (m) { return taken.indexOf(m) < 0; }); }
+  /* החלפה: הארוחה הבאה במאגר שעוד לא הוצגה במשבצת הזאת ושאיתה היום מגיע ליעד
+     הקלוריות בלי להגדיל או להקטין מעבר למותר. אין כזאת — זו שהכי קרובה לכך.
+     כשכל המאגר כבר הוצג, מתחילים מחדש. כך עוברים על כל הארוחות, ולא קופצים
+     הלוך ושוב בין שתיים. */
+  function swap(j) {
+    var pool = ST.pools[j], cur = ST.pick[j], taken = list(), rest = 0;
+    var seen = ST.seen[j] || (ST.seen[j] = {}); seen[cur] = 1;
+    taken.forEach(function (m, q) { if (q !== j) rest += tot(m).k; });
+    function find() {
+      var near = -1, miss = Infinity;
+      for (var k = 1; k < pool.length; k++) {
+        var i = (cur + k) % pool.length;
+        if (taken.indexOf(pool[i]) >= 0 || seen[i]) continue;
+        var s = ST.target.kcal / ((rest + tot(pool[i]).k) || 1);
+        if (s >= LO && s <= HI) return i;
+        var d = s > HI ? s / HI : LO / s;
+        if (d < miss) { miss = d; near = i; }
+      }
+      return near;
+    }
+    var next = find();
+    if (next < 0) { seen = ST.seen[j] = {}; seen[cur] = 1; next = find(); }
+    if (next >= 0) { ST.pick[j] = next; seen[next] = 1; ST.shown[ST.pick.join(',')] = 1; }
+    rescale(); paint();
+  }
+  function again() {
+    var b = best(ST.pools, ST.target, ST.shown);
+    if (b && b.same) {   // כל הימים שמגיעים ליעד כבר הוצגו: מתחילים את הסבב מחדש
+      var cur = ST.pick.join(','); ST.shown = {}; ST.shown[cur] = 1;
+      b = best(ST.pools, ST.target, ST.shown);
+      if (b && b.same) { toast('זה היום היחיד שמתאים ליעד. אפשר להחליף ארוחה ב״החלפה״'); return; }
+    }
+    if (b) { ST.pick = b.pick; ST.scale = b.s; ST.shown[b.key] = 1; ST.seen = {}; rescale(); }
+    paint();
+  }
+
+  function scaled(m) { return scaledAt(m, ST.scale); }
   function paint() {
     var t = tById(ST.tid), D = (window.EBMetrics && EBMetrics.DIETS) || {};
     var ms = list(), rows = '';
@@ -138,11 +239,11 @@
       var c = EBLib.calc(scaled(m)).total;
       T.k += c.k; T.p += c.p; T.c += c.c; T.f += c.f;
       rows += '<div class="line-item" style="align-items:flex-start;gap:10px">'
-        + '<div style="flex:1;min-width:0"><div class="muted" style="font-size:11.5px">' + esc(ST.plan.slots[j][0]) + '</div>'
+        + '<div style="flex:1;min-width:0"><div class="muted" style="font-size:11.5px">' + esc(ST.slots[j][0]) + '</div>'
         + '<div style="font-weight:700;font-size:14px;line-height:1.35">' + esc(m.name) + '</div>'
         + '<div class="muted" style="font-size:12px">' + Math.round(c.k) + ' קק״ל · חלבון ' + Math.round(c.p)
         + ' · פחמימה ' + Math.round(c.c) + ' · שומן ' + Math.round(c.f) + '</div></div>'
-        + '<button class="btn sm ghost" style="flex:none" onclick="EBMenu.swap(' + j + ')">החלפה</button></div>';
+        + (others(j) ? '<button class="btn sm ghost" style="flex:none" onclick="EBMenu.swap(' + j + ')">החלפה</button>' : '') + '</div>';
     });
     var tg = ST.target;
     var cell = function (l, v, g, u) {
@@ -152,6 +253,16 @@
         + '<div class="muted" style="font-size:11px">' + l + (Math.abs(off) > 10 ? ' · <span dir="ltr" style="color:var(--cop);unicode-bidi:isolate">' + (off > 0 ? '+' : '') + off + '%</span>' : '') + '</div></div>';
     };
     var title = (ST.key ? D[ST.key].he : 'תפריט רגיל') + (ST.refeed ? ' · יום טעינה' : '');
+    /* היום רחוק מיעד הקלוריות והמנות כבר בקצה המותר: כמה חסר או עודף, ומה עושים.
+       כשיש במאגר יום שמגיע ליעד (המאמן החליף ארוחות והתרחק) — חוזרים אליו;
+       כשאין — רק ארוחה נוספת או ארוחה פחות יסגרו את הפער. */
+    var miss = Math.abs(T.k - tg.kcal), up = ST.scale >= HI - 0.001, down = ST.scale <= LO + 0.001, note = '';
+    if (miss > 0.05 * tg.kcal && (up || down)) {
+      var by = Math.round(miss / 10) * 10;
+      note = (up ? 'גם במנות הכי גדולות (פי ' + HI + ') חסרות כ-' + by + ' קק״ל ליעד' : 'גם במנות הכי קטנות (פי ' + LO + ') יש כ-' + by + ' קק״ל מעל היעד')
+        + (ST.reach ? '. ״החלפה״ לארוחה ' + (up ? 'גדולה' : 'קטנה') + ' יותר, או ״הצעה אחרת״, יביאו יום שמגיע ליעד.'
+                    : ', ואין כאן יום שמגיע אליו. אחרי ״הוספה לתפריט״ אפשר ' + (up ? 'להוסיף עוד ארוחה בכפתור ״+ ארוחה״.' : 'למחוק ארוחה אחת.'));
+    }
     var hasMeals = (t.meals || []).length;
     openModal('<div class="mh"><h3>תפריט אוטומטי · ' + esc(title) + '</h3><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">'
       + (ST.key === 'keto_cyc'
@@ -161,8 +272,12 @@
       + '<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px">'
       + cell('קלוריות', T.k, tg.kcal, '') + cell('חלבון', T.p, tg.protein, ' ג׳') + cell('פחמימה', T.c, tg.carbs, ' ג׳') + cell('שומן', T.f, tg.fat, ' ג׳')
       + '</div>'
+      + (ST.added ? '<div class="muted" data-mn-more style="font-size:12px;margin-bottom:6px">היעד גבוה, לכן יש כאן ' + ms.length
+          + ' ארוחות ביום ולא מנות גדולות יותר.</div>' : '')
       + (Math.abs(ST.scale - 1) > 0.04 ? '<div class="muted" style="font-size:12px;margin-bottom:6px">המנות ' + (ST.scale > 1 ? 'הוגדלו' : 'הוקטנו')
-          + ' פי ' + (Math.round(ST.scale * 100) / 100) + ' כדי להגיע ליעד הקלוריות. הגרמים בתפריט כבר מעודכנים.</div>' : '')
+          + ' פי ' + (Math.round(ST.scale * 100) / 100) + (note ? (up ? ' — זה המקסימום.' : ' — זה המינימום.') : ' כדי להגיע ליעד הקלוריות.')
+          + ' הגרמים בתפריט כבר מעודכנים.</div>' : '')
+      + (note ? '<div data-mn-gap style="font-size:12.5px;margin-bottom:6px;color:var(--cop)">' + note + '</div>' : '')
       + (/^keto/.test(ST.key) && !ST.refeed ? '<div class="muted" style="font-size:12px;margin-bottom:6px">הפחמימה כאן כוללת את הסיבים מהירקות — הפחמימה הנטו נמוכה יותר.</div>' : '')
       + rows
       + (hasMeals ? '<label style="display:block;margin-top:12px;font-size:13px"><input type="checkbox" id="mn_replace"> להחליף את '
@@ -182,7 +297,7 @@
       t.meals.push({
         id: Math.random().toString(36).slice(2, 10),
         libId: m.id, name: m.name + tag, type: m.type,
-        desc: [ST.plan.slots[j][0], m.note || ''].filter(Boolean).join(' · '),
+        desc: [ST.slots[j][0], m.note || ''].filter(Boolean).join(' · '),
         items: items,
         kcal: String(Math.round(c.k)), protein: String(Math.round(c.p)),
         carbs: String(Math.round(c.c)), fat: String(Math.round(c.f))
