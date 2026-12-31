@@ -8034,7 +8034,7 @@
     benchdip: ['כתפיים עולות|ירידה עמוקה מדי', 'ברכיים כפופות', 'רגליים ישרות על ספסל'],
     hspu: ['קשת בגב|מרפקים פתוחים לצדדים', 'שכיבת סמיכה פייק', 'טווח מלא עד הרצפה'],
     fly: ['המרפקים מתכופפים ומתיישרים|ירידה עמוקה שמושכת בכתף', 'משקל קל וטווח קצר', 'עצירה של שנייה כשהידיים נפגשות'],
-    ohp: ['קשת בגב התחתון|המוט רחוק מהפנים|הברכיים מקפיצות', 'בישיבה עם משענת, משקולות קלות', 'עצירה של שנייה למעלה וירידה איטית'],
+    ohp: ['קשת בגב התחתון|המשקל בורח קדימה|הברכיים מקפיצות', 'בישיבה עם משענת, או משקל קל יותר', 'עצירה של שנייה למעלה וירידה איטית'],
     'ohp:seated': ['הגב עוזב את המשענת|נעילה בכוח של המרפקים', 'משקל קל יותר', 'ירידה של 3 שניות'],
     'ohp:kneel': ['קשת בגב|הגו נוטה לצד', 'משקל קל יותר', 'עצירה של שנייה למעלה'],
     'ohp:z': ['נשענים אחורה|הרגליים מתכופפות', 'משקל קל, ישיבה על כרית', 'מוט במקום משקולות'],
@@ -8224,15 +8224,27 @@
   TIPS.lsitpull = ['הרגליים צונחות באמצע החזרה|מתנדנדים כדי לעלות', 'ברכיים כפופות אל החזה במקום רגליים ישרות', 'עצירה של 2 שניות למעלה, או ירידה של 4 שניות'];
   TIPS.scapdip = ['המרפקים מתכופפים|הכתפיים נשארות ליד האוזניים', 'כפות הרגליים על ארגז או על הרצפה, כדי להוריד עומס', 'עצירה של 2 שניות למעלה'];
   TIPS.ropeclimb = ['מחליקים למטה במקום לרדת יד אחר יד|מושכים רק בידיים בלי לנעול את החבל ברגליים', 'שתיים-שלוש משיכות ויורדים, או רק מישיבה לעמידה', 'בלי עזרה מהרגליים'];
+  /* מישיבה עולים בלי רגליים: שם "בלי עזרה מהרגליים" הוא התרגיל עצמו ולא דרגת קושי */
+  TIPS['ropeclimb:sit'] = ['הרגליים דוחפות מהרצפה כדי לעזור|מחליקים למטה במקום לרדת יד אחר יד', 'שתיים-שלוש משיכות ויורדים, או רק מישיבה לעמידה', 'עלייה גבוהה יותר, או ירידה של 4 שניות'];
   TIPS['tuck:rock'] = ['מתגלגלים עד הצוואר|הגוף נפתח באמצע הגלגול', 'גלגול קצר, הידיים אוחזות מאחורי הירכיים', 'חוזרים לישיבה בלי שכפות הרגליים נוגעות ברצפה'];
   TIPS['ohext:wall'] = ['המרפקים נפתחים לצדדים|האגן צונח', 'עומדים קרוב יותר לקיר', 'עומדים רחוק יותר מהקיר, או ידיים על משטח נמוך'];
   TIPS['ohp:db'] = ['קשת בגב התחתון|המשקולות בורחות קדימה|נעילה בכוח של המרפקים', 'משקולות קלות יותר, או יד אחת בכל פעם', 'עצירה של שנייה למעלה וירידה של 3 שניות'];
+  /* "המוט רחוק מהפנים" רק כשיש מוט (גם בסמית׳). השורה הכללית של לחיצת כתפיים נשארה בלי מוט, וכך
+     גם משקולות בעמידה, קטלבל, גומייה וכבל לא מקבלים טעות של מוט. אחיזה נייטרלית מצוירת בישיבה
+     עם משקולות, ובקטלבל בישיבה לוחצים ביד אחת — שם "יד אחת בכל פעם" הוא התרגיל עצמו. */
+  TIPS['ohp@bar'] = TIPS['ohp@smith'] = ['קשת בגב התחתון|המוט רחוק מהפנים|הברכיים מקפיצות', 'בישיבה עם משענת, משקולות קלות', 'עצירה של שנייה למעלה וירידה איטית'];
+  TIPS['ohp:neutral'] = TIPS['ohp:db'];
+  TIPS['ohp@band'] = ['קשת בגב התחתון|הידיים בורחות קדימה|הברכיים מקפיצות', 'גומייה דקה יותר', 'גומייה עבה יותר, או ירידה של 3 שניות'];
+  /* בלנדמיין המוט עולה קדימה בקשת, ולכן "בורח קדימה" זו לא טעות שם. בגרסה הסיבובית הכוח בא מהרגליים. */
+  TIPS['ohp@lmine'] = ['קשת בגב התחתון|הכתף עולה לאוזן|המרפק נפתח הצידה', 'משקל קל יותר, או בכריעה על ברך אחת', 'עצירה של שנייה למעלה וירידה של 3 שניות'];
+  TIPS['ohp:lmrot'] = ['הכוח בא רק מהיד, בלי הרגליים והאגן|קשת בגב התחתון|העקב האחורי נשאר על הרצפה', 'משקל קל יותר, בקצב איטי', 'משקל כבד יותר, או יותר מהירות'];
+  TIPS['ohp:db@kb'] = ['קשת בגב התחתון|הקטלבל בורח קדימה|נעילה בכוח של המרפק', 'קטלבל קל יותר', 'עצירה של שנייה למעלה וירידה של 3 שניות'];
   /* שורה לפי ציוד (תבנית@ציוד): "יד אחת בכל פעם" אפשר רק במשקולות ולא במוט או בכבל,
-     "גב צמוד לקיר" מתאים למוט בעמידה, ובגומייה אין "משקל קל יותר". השורה חלה גם על
+     "גב צמוד לקיר" מתאים למוט בעמידה ומקשה (אין תנופה מהגב), ובגומייה אין "משקל קל יותר". השורה חלה גם על
      הגרסאות של התבנית שאין להן שורה משלהן (פטישים, אחיזה הפוכה, בישיבה). */
   TIPS['curl@db'] = ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר, יד אחת בכל פעם בישיבה', 'ירידה של 3 שניות, או עצירה של שנייה למעלה'];
   TIPS['curl@kb'] = TIPS['curl@db'];
-  TIPS['curl@bar'] = ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר, או גב צמוד לקיר', 'ירידה של 3 שניות, או עצירה של שנייה למעלה'];
+  TIPS['curl@bar'] = ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר', 'גב צמוד לקיר, או ירידה של 3 שניות'];
   TIPS['curl@band'] = ['מניפים עם הגב|המרפקים זזים קדימה', 'גומייה דקה יותר', 'גומייה עבה יותר, או ירידה של 3 שניות'];
   /* שורת המשפחה — לפי סוג הניתוח */
   /* ניתוח, הסבר וטעויות לגרסאות של 30.12.2026. גרסה שלא מופיעה כאן מקבלת את השורה
@@ -8299,8 +8311,8 @@
     });
     /* אחיזה הפוכה, רחבה, צרה, יד אחת ולרוחב הגוף לא מקבלות כאן שורה: הן יורדות לשורת
        הציוד של התבנית (curl@db, curl@bar) ואחריה לשורה הכללית. פטישים עושים במשקולות
-       גם כשהשם לא אומר את זה. */
-    TIPS['curl:hammer'] = TIPS['curl@db'];
+       גם כשהשם לא אומר את זה — אבל פטישים בגומייה או בכבל מקבלים את שורת הציוד שלהם. */
+    TIPS['curl:hammer@db'] = TIPS['curl:hammer@kb'] = TIPS['curl:hammer@bw'] = TIPS['curl@db'];
     ['inchammer', 'inczott'].forEach(function (v) { TIPS['curl:' + v] = TIPS['curl:incline']; }); TIPS['curl:preacher1'] = TIPS['curl:preacher'];
     TIPS['pushup:piketrx'] = TIPS['pushup:pike']; TIPS['press:floorn'] = TIPS['press:floor']; TIPS['press:lowinc'] = TIPS['press:incline']; TIPS['press:stand1'] = TIPS['press:stand']; TIPS['reardelt:ytrx'] = TIPS['reardelt:y'];
     TIPS['ohp:seated1'] = TIPS['ohp:cabseat'] = TIPS['ohp:seated'];
@@ -8396,7 +8408,8 @@
   /* תנועת כוח שמצוירת כמחזור (יד אחר יד) — לא מקבלת את שורת הנשימה של ניידות */
   var BREATH = { ropeclimb: 'נשיפה בכל משיכה, שאיפה כשמחליפים יד. לא עוצרים את הנשימה באמצע החבל.' };
   /* מתיחות ששתי הרגליים או שתי הידיים עושות יחד — אין בהן "בכל צד" */
-  var STR_BOTH = { childpose: 1, 'childpose:frog': 1, cobra: 1, 'cobra:camel': 1, 'cobra:child': 1, 'doorchest:ball': 1, downdog: 1, fbutterfly: 1, 'fbutterfly:wide': 1,
+  var STR_BOTH = { childpose: 1, 'childpose:frog': 1, cobra: 1, 'cobra:camel': 1, 'cobra:child': 1, doorchest: 1, 'doorchest:ball': 1, downdog: 1, fbutterfly: 1, 'fbutterfly:wide': 1,
+    'fsidelunge:split': 1, seatedham: 1,
     'neck:fwd': 1, 'squat:deep': 1, 'squat:pry': 1, 'stephams:fold': 1, 'stephams:brick': 1, 'stretchup:reach': 1, 'tuck:hug': 1, 'wallcalf:squat': 1, 'latstretch:kneel': 1 };
   function tipsOf(c, s, name) {
     var key = c.p + (c.v ? ':' + c.v : ''), k = s && s.an ? s.an[0] : 'dyn', row = TIPS[key + '@' + c.e] || TIPS[key] || TIPS[c.p + '@' + c.e] || TIPS[c.p];
@@ -8709,8 +8722,8 @@
   function libView() {
     var X = window.EBEx; if (!X) return '<div class="empty">ספריית התרגילים לא נטענה.</div>';
     return '<div class="head"><div><h1>ספריית הדמיות</h1>'
-      + '<p class="muted">דמות שמבצעת את התנועה, לכל ' + X.ALL.length + ' התרגילים, והשרירים שעובדים מסומנים עליה. '
-      + 'המתאמן רואה אותה בכפתור "▶ הדמיה" מתחת לתרגיל ובספריית ההדמיות שלו — אלא אם העלית סרטון משלך, ואז הוא רואה את הסרטון.</p></div></div>'
+      + '<p class="muted">דמות שמבצעת את התנועה, והשרירים שעובדים מסומנים עליה. '
+      + 'המתאמן רואה אותה בכפתור "🎬 צפייה בהדמיה" בכרטיס של כל תרגיל בתוכנית שלו. אם העלית סרטון, הוא מופיע לידה בכפתור "▶ צפייה בביצוע".</p></div></div>'
       + clipsCard()
       + '<div class="card" data-animlib>' + libInner() + '</div>';
   }
@@ -8820,7 +8833,8 @@
     'IMG_0074': 'שחקני כדורגל רחוק ברקע, מאחורי הגדר' };
   /* מחכים לתיקון: רק אראל בתמונה, אבל הצילום או החיתוך לא מראים את התרגיל כמו
      שצריך. לא יוצאים ב"פרסם הכול", והסיבה כתובה על הכרטיס — כדי שיהיה ברור מה
-     לחתוך או לצלם מחדש. סרטון מתוקן עולה כ"סרטון כללי" בשם התרגיל. דף המתאמן
+     לחתוך או לצלם מחדש. סרטון מתוקן עולה כ"סרטון כללי" בשם התרגיל (ואז הכרטיס אומר
+     שלתרגיל כבר יש סרטון של המאמן), או לטיוטות באותו שם קובץ. דף המתאמן
      מסנן גם אותם, למקרה שפורסמו לפני הבדיקה.
      זו החלטה של איכות ולא של פרטיות, ולכן המאמן יכול לפרסם בכל זאת (clipForce):
      הרשומה שמתפרסמת נושאת ok, והסינון מכבד אותה. לקליפ עם אנשים אחרים אין עקיפה. */
@@ -8841,16 +8855,46 @@
     var m = (window.S && window.S.settings && window.S.settings.exVideos) || {};
     return (PUBLISH[c.src] || []).some(function (n) { var v = m[vkey(n)]; return !!(v && v.ok && v.clip === c.src && v.path === c.path); });
   }
-  function waiting(c) { return !CLIP_BLOCK[c.src] && !!CLIP_HOLD[c.src] && !forced(c); }
+  /* קובץ שהמאמן העלה מחדש בשם של קליפ שחיכה לתיקון (redo) הוא הגרסה המתוקנת: ההערה נכתבה על הקובץ
+     הקודם. קליפ עם אנשים אחרים נשאר חסום גם אחרי העלאה מחדש — אין דרך לדעת שהקובץ החדש נקי. */
+  function waiting(c) { return !CLIP_BLOCK[c.src] && !!CLIP_HOLD[c.src] && !c.redo && !forced(c); }
+  /* לכל שמות התרגיל של הקליפ כבר יש סרטון שהמאמן העלה בעצמו (למשל הגרסה המתוקנת, דרך ההגדרות):
+     אין מה לתקן ואין מה לפרסם, "פרסם הכול" לא דורס סרטון של המאמן */
+  function covered(c) {
+    var names = PUBLISH[c.src] || []; if (CLIP_BLOCK[c.src] || !names.length) return false;
+    var m = (window.S && window.S.settings && window.S.settings.exVideos) || {};
+    return names.every(function (n) { var v = m[vkey(n)]; return !!(v && v.url && !v.clip); });
+  }
   /* מה כתוב על כרטיס של טיוטה שלא יוצאת למתאמנים */
   function clipWhy(c) {
     var b = CLIP_BLOCK[c.src];
     if (b) return '🚫 לא יפורסם: ' + (typeof b === 'string' ? b : 'רואים אנשים אחרים בתמונה');
+    if (covered(c)) return '✅ לתרגיל הזה כבר יש סרטון שהעלית בעצמך';
     return waiting(c) ? '✂️ מחכה לתיקון: ' + CLIP_HOLD[c.src] : '';
   }
+  /* מה עושים עם כרטיס כזה: הסיבה לבד לא אומרת לאן מעלים את הסרטון המתוקן */
+  function clipHow(c) {
+    if (CLIP_BLOCK[c.src]) return 'סרטון חדש שרק אתה בו מעלים בהגדרות, בכרטיס "🎥 סרטוני ביצוע"';
+    return waiting(c) && !covered(c) ? 'סרטון מתוקן מעלים בהגדרות, בכרטיס "🎥 סרטוני ביצוע" (או כאן, באותו שם קובץ)' : '';
+  }
+  function nEx(n) { return n === 1 ? 'תרגיל אחד' : n + ' תרגילים'; }
+  function nOwn(n) { return n === 1 ? 'סרטון אחד שהעלית בעצמך נשאר' : n + ' סרטונים שהעלית בעצמך נשארו'; }
+  /* אחרי סנכרון שהושלם בפתיחה הזו, מה שבמכשיר הוא מה שבשרת. לפני זה מכשיר שלא נפתח הרבה זמן מחזיק עותק
+     ישן, ומחיקה ממנו הייתה גוברת בסנכרון על סרטון שהמאמן העלה בינתיים לאותו שם תרגיל במכשיר אחר. */
+  var BOOT_AT = Date.now();
+  function fresh() {
+    var E = window.EBSync;
+    try {
+      if (!E || !E.enabled() || !E.user()) return true;   /* מקומי בלבד: אין עותק בשרת */
+      return E.status().state === 'ok' && Date.parse(localStorage.getItem('ebfit_sync_at') || '') >= BOOT_AT;
+    } catch (e) { return false; }
+  }
   function clipsPurge() {
-    var m = window.S && window.S.settings && window.S.settings.exVideos; if (!m) return 0;
-    var n = 0; Object.keys(m).forEach(function (k) { if (blocked(m[k])) { delete m[k]; n++; } });
+    var m = window.S && window.S.settings && window.S.settings.exVideos; if (!m || !fresh()) return 0;
+    /* רק קליפ עם אנשים אחרים: רשומה כזו לא חוזרת לעולם, ולכן מותר למחוק אותה גם מעותק שלא הסתנכרן.
+       קליפ שמחכה לתיקון נשאר (דף המתאמן מסנן אותו בעצמו): מכשיר עם עותק ישן היה מוחק כך אישור
+       "פרסם בכל זאת" שניתן במכשיר אחר, והמחיקה הייתה גוברת בסנכרון. */
+    var n = 0; Object.keys(m).forEach(function (k) { var v = m[k]; if (v && v.clip && CLIP_BLOCK[v.clip]) { delete m[k]; n++; } });
     if (n && typeof save === 'function') save();
     return n;
   }
@@ -8869,19 +8913,19 @@
         var k = vkey(name), cur = m[k];
         if (cur && cur.url && !cur.clip && cur.path !== c.path) { kept++; return; }
         m[k] = { url: c.url, path: c.path, size: c.size, at: c.at, clip: c.src }; n++;
-        if (CLIP_HOLD[c.src]) m[k].ok = 1;   /* מגיעים לכאן רק אחרי "פרסם בכל זאת" */
+        if (CLIP_HOLD[c.src]) m[k].ok = 1;   /* מגיעים לכאן רק אחרי "פרסם בכל זאת" או העלאה מחדש של קובץ מתוקן */
       });
     });
     if (typeof save === 'function') save();
-    if (typeof toast === 'function') toast('פורסם: ' + n + ' תרגילים עם סרטון אצל המתאמנים' + (kept ? ' · ' + kept + ' סרטונים שהעלית בעצמך נשארו' : ''));
+    if (typeof toast === 'function') toast((n ? 'פורסם: ' + nEx(n) + ' עם סרטון אצל המתאמנים' : 'אין סרטון מוכן לפרסום') + (kept ? ' · ' + nOwn(kept) : ''));
     var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner();
     return n;
   }
   /* "פרסם בכל זאת" על כרטיס שמחכה לתיקון. קליפ עם אנשים אחרים לא עובר כאן. */
   function clipForce(i) {
-    var c = clips()[i]; if (!c || !waiting(c)) return 0;
+    var c = clips()[i]; if (!c || !waiting(c) || covered(c)) return 0;
     var names = PUBLISH[c.src] || []; if (!names.length) return 0;
-    if (!confirm('לפרסם למתאמנים את "' + (c.exercise || c.name || c.src) + '" כמו שהוא?\n\n' + CLIP_HOLD[c.src])) return 0;
+    if (!confirm('לפרסם למתאמנים את הסרטון "' + (c.exercise || c.name || c.src) + '" כמו שהוא?\n\n' + CLIP_HOLD[c.src])) return 0;
     var m = exv(), n = 0, kept = 0;
     names.forEach(function (name) {
       var k = vkey(name), cur = m[k];
@@ -8889,13 +8933,16 @@
       m[k] = { url: c.url, path: c.path, size: c.size, at: c.at, clip: c.src, ok: 1 }; n++;
     });
     if (typeof save === 'function') save();
-    if (typeof toast === 'function') toast(n ? 'פורסם: ' + n + ' תרגילים' + (kept ? ' · ' + kept + ' סרטונים שהעלית בעצמך נשארו' : '') : 'לתרגיל הזה כבר יש סרטון שהעלית בעצמך');
+    if (typeof toast === 'function') toast(n ? 'פורסם: ' + nEx(n) + (kept ? ' · ' + nOwn(kept) : '') : 'לתרגיל הזה כבר יש סרטון שהעלית בעצמך');
     var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner();
     return n;
   }
   function clipsUnpublish() {
-    if (!confirm('להסתיר את כל סרטוני הטיוטה מהמתאמנים? הסרטונים עצמם נשארים כאן.')) return 0;
     var m = exv(), n = 0;
+    /* האישור של "פרסם בכל זאת" שמור ברשומה שמתפרסמת, ולכן ההסתרה מבטלת אותו — אומרים את זה מראש */
+    var anyOk = Object.keys(m).some(function (k) { return m[k] && m[k].clip && m[k].ok && !clips().some(function (c) { return c.redo && c.path === m[k].path; }); });
+    if (!confirm('להסתיר את כל סרטוני הטיוטה מהמתאמנים? הסרטונים עצמם נשארים כאן.'
+      + (anyOk ? '\n\nסרטון שאישרת ב"פרסם בכל זאת" יחכה שוב לאישור.' : ''))) return 0;
     Object.keys(m).forEach(function (k) { if (m[k] && m[k].clip) { delete m[k]; n++; } });
     if (typeof save === 'function') save();
     var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner();
@@ -8915,26 +8962,46 @@
   async function clipsAdd(inp) {
     var files = Array.prototype.slice.call(inp.files || []); inp.value = '';
     if (!files.length || !window.EBVideo || !EBVideo.upload) return;
-    var list = clips().slice(), n = 0;
+    var list = clips().slice(), n = 0, gone = 0;
     for (var i = 0; i < files.length; i++) {
       var f = files[i], src = f.name.replace(/\.[^.]+$/, '');
       var v = await EBVideo.upload(f, 'clips'); if (!v) continue;
       var ex = (PUBLISH[src] || [])[0] || src;
       var old = list.filter(function (c) { return c.src === src; });
       list = list.filter(function (c) { return c.src !== src; });
-      list.push({ url: v.url, path: v.path, size: v.size, at: v.at, exercise: ex, name: ex, src: src });
+      var item = { url: v.url, path: v.path, size: v.size, at: v.at, exercise: ex, name: ex, src: src };
+      /* קובץ אחר באותו שם הוא הגרסה המתוקנת. אותו קובץ בדיוק (אותו גודל) נשאר במצב שהיה בו. */
+      var same = old.filter(function (c) { return c.size === v.size; })[0];
+      if (CLIP_HOLD[src] && !CLIP_BLOCK[src] && (same ? same.redo : 1)) item.redo = 1;
+      list.push(item);
       n++;
-      old.forEach(function (c) { try { if (c.path) EBSync.client().storage.from('videos').remove([c.path]); } catch (e) {} });
+      old.forEach(function (c) {
+        /* מה שפורסם מהקובץ הקודם מצביע על קובץ שנמחק עכשיו: יורד מהמתאמנים עד ל"פרסם הכול" הבא */
+        var m = (window.S && window.S.settings && window.S.settings.exVideos) || {};
+        Object.keys(m).forEach(function (k) { if (c.path && m[k] && m[k].path === c.path) { delete m[k]; gone++; } });
+        try { if (c.path) EBSync.client().storage.from('videos').remove([c.path]); } catch (e) {}
+      });
     }
     if (!n) return;
+    if (gone && typeof save === 'function') save();
     try { await clipsSave(list); } catch (e) { alert('הסרטונים עלו אבל הרשימה לא נשמרה — בדקו את החיבור ונסו שוב.'); return; }
-    if (typeof toast === 'function') toast(n === 1 ? 'הסרטון נוסף לטיוטות' : n + ' סרטונים נוספו לטיוטות');
+    if (typeof toast === 'function') toast((n === 1 ? 'הסרטון נוסף לטיוטות' : n + ' סרטונים נוספו לטיוטות') + (gone ? ' · המתאמנים יראו את החדש אחרי "פרסם הכול"' : ''));
     var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner();
   }
+  /* מה שכבר גלוי למתאמנים נספר בנפרד ממה שרק מוכן, ואחד נכתב כאחד */
   function clipsSum(list) {
-    var r = 0, h = 0, b = 0;
-    list.forEach(function (c) { if (CLIP_BLOCK[c.src]) b++; else if (waiting(c)) h++; else if (namesFor(c).length) r++; });
-    return r + ' מוכנים לפרסום' + (h ? ' · ' + h + ' מחכים לתיקון' : '') + (b ? ' · ' + b + ' לא יפורסמו (אנשים אחרים בתמונה)' : '');
+    var v = 0, r = 0, h = 0, b = 0, u = 0, o = 0;
+    list.forEach(function (c) {
+      if (CLIP_BLOCK[c.src]) b++; else if (covered(c)) o++; else if (waiting(c)) h++; else if (!namesFor(c).length) u++; else if (publishedCount(c)) v++; else r++;
+    });
+    var one = function (n, s1, sn) { return n === 1 ? s1 : n + ' ' + sn; }, p = [];
+    if (v) p.push(one(v, 'סרטון אחד גלוי למתאמנים', 'גלויים למתאמנים'));
+    if (r) p.push(one(r, 'סרטון אחד מוכן לפרסום', 'מוכנים לפרסום'));
+    if (h) p.push(one(h, 'סרטון אחד מחכה לתיקון', 'מחכים לתיקון'));
+    if (o) p.push(one(o, 'סרטון אחד שכבר יש לו תחליף שלך', 'שכבר יש להם תחליף שלך'));
+    if (b) p.push(one(b, 'סרטון אחד לא יפורסם (אנשים אחרים בתמונה)', 'לא יפורסמו (אנשים אחרים בתמונה)'));
+    if (u) p.push(one(u, 'סרטון אחד בלי תרגיל משויך', 'בלי תרגיל משויך'));
+    return p.join(' · ');
   }
   function clipsInner() {
     var list = clips();
@@ -8943,16 +9010,16 @@
     var h = '<div class="card" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
       + '<h3 style="flex:1;font-size:16px;margin:0">🎬 הסרטונים שלי · טיוטה</h3>'
       + (list.some(function (c) { return publishedCount(c); })
-        ? '<span style="font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid #3F7D4E;color:#7FC28E">✅ מפורסם למתאמנים</span>'
+        ? '<span style="font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--ok,#3F7D4E);color:var(--ok,#7FC28E)">✅ מפורסם למתאמנים</span>'
           + '<button onclick="EBAnim.clipsUnpublish()" style="font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer;background:transparent;border:1px solid var(--line,#47372A);color:var(--mut,#9A8A7C)">הסתרה מהמתאמנים</button>'
         : '<span style="font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--line,#47372A);color:var(--mut,#9A8A7C)">🔒 לא גלוי למתאמנים</span>')
       + '<button onclick="EBAnim.clipsPublish()" style="font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;background:#E4622F;border:0;color:#fff">📢 פרסם הכול למתאמנים</button>'
       + addBtn() + '<span style="font-size:12px;color:var(--mut,#9A8A7C)">' + list.length + ' סרטונים · ' + mb.toFixed(1) + 'MB</span></div>'
       + '<div data-clipsum style="font-size:12.5px;color:var(--mut,#9A8A7C);margin:-4px 0 10px">' + clipsSum(list) + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">';
-    /* קודם מה שמוכן לפרסום, אחריו מה שמחכה לתיקון, ובסוף מה שלא יפורסם.
+    /* קודם מה שמוכן לפרסום, אחריו מה שמחכה לתיקון, אחריו מה שכבר יש לו סרטון של המאמן, ובסוף מה שלא יפורסם.
        המספר שבכפתורים נשאר המקום ברשימה השמורה. */
-    var rank = function (c) { return CLIP_BLOCK[c.src] ? 2 : waiting(c) ? 1 : 0; };
+    var rank = function (c) { return CLIP_BLOCK[c.src] ? 3 : covered(c) ? 2 : waiting(c) ? 1 : 0; };
     list.map(function (c, i) { return i; }).sort(function (a, b) { return rank(list[a]) - rank(list[b]) || a - b; }).forEach(function (i) {
       var c = list[i];
       h += '<div style="background:var(--ink,#1C150F);border:1px solid var(--line,#47372A);border-radius:12px;padding:8px">'
@@ -8960,9 +9027,12 @@
         + '<div style="display:flex;align-items:center;gap:6px;margin-top:7px"><div style="flex:1;min-width:0">'
         + '<div style="font-weight:700;font-size:13.5px">' + esc(c.exercise || c.name) + '</div>'
         + '<div style="font-size:11.5px;color:var(--mut,#9A8A7C)">' + esc(c.at || '') + (c.src ? ' · ' + esc(c.src) : '')
-        + (publishedCount(c) ? ' · <span style="color:#7FC28E">גלוי ב-' + publishedCount(c) + ' שמות תרגיל</span>' : (clipWhy(c) || namesFor(c).length ? '' : ' · לא משויך לתרגיל בתוכניות')) + '</div>'
-        + (clipWhy(c) ? '<div data-clipwhy style="font-size:12px;line-height:1.45;margin-top:3px;color:' + (CLIP_BLOCK[c.src] ? '#E58A7A' : '#E0B36A') + '">' + esc(clipWhy(c)) + '</div>' : '')
-        + (waiting(c) && (PUBLISH[c.src] || []).length ? '<button data-clipforce onclick="EBAnim.clipForce(' + i + ')" style="font:inherit;font-size:12px;margin-top:5px;padding:4px 10px;border-radius:8px;cursor:pointer;'
+        + (publishedCount(c) ? ' · <span data-clipseen style="color:var(--ok,#7FC28E)">' + (publishedCount(c) === 1 ? 'גלוי בשם תרגיל אחד' : 'גלוי ב-' + publishedCount(c) + ' שמות תרגיל') + '</span>'
+          : (CLIP_BLOCK[c.src] || (PUBLISH[c.src] || []).length ? '' : ' · לא משויך לתרגיל בתוכניות')) + '</div>'
+        /* צבעים מערכת הנושא: בערכה הבהירה צבע קבוע בהיר כמעט לא נראה על הרקע */
+        + (clipWhy(c) ? '<div data-clipwhy style="font-size:12px;line-height:1.45;margin-top:3px' + (CLIP_BLOCK[c.src] ? ';color:var(--bad,#E58A7A)' : '') + '">' + esc(clipWhy(c)) + '</div>'
+          + (clipHow(c) ? '<div data-cliphow style="font-size:11.5px;line-height:1.45;margin-top:2px;color:var(--mut,#9A8A7C)">' + esc(clipHow(c)) + '</div>' : '') : '')
+        + (waiting(c) && !covered(c) && (PUBLISH[c.src] || []).length ? '<button data-clipforce onclick="EBAnim.clipForce(' + i + ')" style="font:inherit;font-size:12px;margin-top:5px;padding:4px 10px;border-radius:8px;cursor:pointer;'
           + 'background:transparent;border:1px solid var(--line,#47372A);color:inherit">פרסם בכל זאת</button>' : '') + '</div>'
         + '<button onclick="EBAnim.clipDelete(' + i + ')" style="font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer;'
         + 'background:transparent;border:1px solid var(--line,#47372A);color:var(--mut,#9A8A7C)">מחיקה</button></div></div>';
@@ -8976,10 +9046,11 @@
     var m = (window.S.settings || {}).exVideos || {};
     Object.keys(m).forEach(function (k) { if (m[k] && m[k].path === c.path) delete m[k]; });
     if (typeof save === 'function') save();
-    try { await clipsSave(list); } catch (e) { alert('המחיקה לא נשמרה — בדקו את החיבור ונסו שוב.'); return; }
+    var redraw = function () { var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner(); };
+    try { await clipsSave(list); } catch (e) { redraw(); alert('המחיקה לא נשמרה — בדקו את החיבור ונסו שוב.'); return; }
+    /* מציירים מיד: המספר שבכפתורים הוא המקום ברשימה השמורה, והיא כבר התקצרה */
+    redraw();
     try { if (c.path) await EBSync.client().storage.from('videos').remove([c.path]); } catch (e) {}
-    var box = document.querySelector('[data-animclips]');
-    if (box) box.innerHTML = clipsInner();
   }
   /* חלון הספרייה בדף המתאמן */
   function openLibrary() {

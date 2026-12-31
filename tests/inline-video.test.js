@@ -14,9 +14,11 @@ let pass = 0, fail = 0;
 const t = (n, ok, i) => { ok ? pass++ : fail++; console.log((ok ? '✓ ' : '✗ ') + n + (ok ? '' : '  → ' + i)); };
 const ex = (name, extra) => Object.assign({ name: name, sets: '3', reps: '10', rest: '60' }, extra || {});
 
-async function open(b, w, D, vids) {
+async function open(b, w, D, vids, noAnim) {
   const c = await b.newContext({ viewport: { width: w, height: 760 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  /* רשת חלשה: קובץ ההדמיות (ובו רשימת הסרטונים החסומים) לא נטען */
+  if (noAnim) await p.route(/\/anim\.js/, rt => rt.abort());
   await p.route(/supabase\.co/, rt => {
     const fn = (rt.request().url().split('/rpc/')[1] || '').split('?')[0]; let body = 'null';
     if (fn === 'trainee_program') body = JSON.stringify([D]);
@@ -150,6 +152,29 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
   t('בלי סרטונים: אין "צפייה בביצוע", ו"צפייה בהדמיה" נשאר', k.every(x => !x.btn) && k.filter(x => x.anim).length >= 6, JSON.stringify(k.map(x => [x.btn, x.anim])));
   t('אין שגיאות', !errs.length, errs.join(' | '));
   await c.close();
+
+  /* סרטוני טיוטה שרשומים אצל המאמן: מה מהם המתאמן רואה. הבדיקה של 31.12.2026 סימנה קליפים עם אנשים
+     אחרים בתמונה (לא יוצאים לעולם) וקליפים שמחכים לתיקון (יוצאים רק אם המאמן אישר, ok). */
+  console.log('=== סרטוני טיוטה: מה המתאמן רואה ===');
+  const DN = ['מתח L-sit', 'לחיצת רגליים בישיבה', 'פשיטת ברך', 'סקוואט', 'כפיפת מרפקים במוט EZ'];
+  const D2 = JSON.parse(JSON.stringify(D)); D2.program.days[0].exercises = DN.map(n => ex(n));
+  const V2 = {};
+  V2['מתח L-sit'] = { url: base + 'clip-portrait.webm?people=1', clip: 'IMG_0074', ok: 1 };      /* אנשים אחרים: גם עם סימון אישור */
+  V2['לחיצת רגליים בישיבה'] = { url: base + 'clip-portrait.webm?hold=1', clip: 'IMG_0260' };   /* מחכה לתיקון, בלי אישור */
+  V2['פשיטת ברך'] = { url: base + 'clip-portrait.webm?forced=1', clip: 'IMG_0257', ok: 1 };    /* מחכה לתיקון, המאמן אישר */
+  V2['סקוואט'] = { url: base + 'clip-portrait.webm?own=2' };                                   /* סרטון של המאמן */
+  V2['כפיפת מרפקים במוט EZ'] = { url: base + 'clip-portrait.webm?ready=1', clip: 'IMG_5096' }; /* טיוטה נקייה */
+  const seen = async (noAnim) => { const o = await open(b, 390, D2, V2, noAnim); const kk = await cards(o.p); const e2 = o.errs.slice(); await o.c.close();
+    return { box: kk.map(x => x.box), btn: kk.map(x => x.btn), names: kk.map(x => x.name), errs: e2 }; };
+  const s1 = await seen(false);
+  t('קליפ עם אנשים אחרים לא מוצג, גם אם הרשומה מסומנת כמאושרת', !s1.box[0] && !s1.btn[0], JSON.stringify(s1));
+  t('קליפ שמחכה לתיקון לא מוצג', !s1.box[1] && !s1.btn[1], JSON.stringify(s1));
+  t('קליפ שמחכה לתיקון והמאמן אישר מוצג', s1.box[2] && s1.btn[2], JSON.stringify(s1));
+  t('סרטון של המאמן וטיוטה נקייה מוצגים', s1.box[3] && s1.btn[3] && s1.box[4] && s1.btn[4], JSON.stringify(s1));
+  t('אין שגיאות (טיוטות)', !s1.errs.length, s1.errs.join(' | '));
+  const s2 = await seen(true);
+  t('בלי קובץ ההדמיות: אף סרטון טיוטה לא מוצג', !s2.box[0] && !s2.box[1] && !s2.box[2] && !s2.box[4] && !s2.btn[0] && !s2.btn[1] && !s2.btn[2] && !s2.btn[4], JSON.stringify(s2));
+  t('בלי קובץ ההדמיות: הסרטון של המאמן עדיין מוצג', s2.box[3] && s2.btn[3], JSON.stringify(s2));
 
   await b.close(); srv.close();
   console.log('\n' + (fail ? '✗ ' : '✓ ') + 'סרטון פתוח בכרטיס התרגיל: ' + pass + ' עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));

@@ -79,7 +79,7 @@ const TRAINEE_DATA = {
     await page.waitForFunction(() => typeof vDash === 'function' && window.EBExUI && window.EBLibUI && window.EBMeals && window.EBTeam, null, { timeout: 30000 });
     const r = await page.evaluate(async (P) => {
       const wait = ms => new Promise(x => setTimeout(x, ms));
-      const out = { views: {}, tabs: [], modals: {} };
+      const out = { views: {}, nav: {}, tabs: [], modals: {} };
       if (window.EBSync) { EBSync.enabled = () => false; EBSync.schedule = () => {}; }
       window.save = () => {};
       const iso = b => addDays(todayISO(), -b);
@@ -101,10 +101,13 @@ const TRAINEE_DATA = {
                                catch (e) { out.views[k] = 'ERR ' + e.message; } }
       /* כל מסך שבתפריט, דרך render — לא רק רשימה שנכתבה ביד. מסך "ספריית הדמיות"
          הציג את המילה false במשך 19 יום (12-31.12.2026) כי הוא לא היה ברשימה. */
-      NAV.forEach(n => { if (n.id in views || n.id === 'custom') return;
-        try { VIEW = n.id; ARG = null; window.render(); const tx = V.innerText.trim();
-          out.views[n.id] = tx.length > 20 && !/^(false|undefined|null|NaN)$/.test(tx); }
-        catch (e) { out.views[n.id] = 'ERR ' + e.message; } });
+      /* בודקים את הכותרת של המסך עצמו, לא רק "יש טקסט": כך גם מסך אחר שנפתח במקומו,
+         הודעת שגיאה, או false באמצע העמוד נתפסים. וכל המסכים עוברים, גם אלה שברשימה למעלה. */
+      const BAD = /(^|\s)(false|undefined|null|NaN)(\s|$)/;
+      NAV.forEach(n => { if (n.id === 'custom') return;
+        try { VIEW = n.id; ARG = null; window.render(); const tx = V.innerText.trim(), h1 = V.querySelector('h1');
+          out.nav[n.id] = !!h1 && (n.id === 'dash' || h1.textContent.trim() === n.t) && !BAD.test(tx); }
+        catch (e) { out.nav[n.id] = 'ERR ' + e.message; } });
       for (const tb of ['details', 'program', 'measures', 'history', 'pay', 'meals', 'nutri', 'health', 'metrics', 'report', 'track', 'cardio']) {
         try { VIEW = 'trainee'; ARG = 'a1'; SUBTAB = tb; V.innerHTML = vTrainee('a1'); }
         catch (e) { out.tabs.push(tb + ': ' + e.message); }
@@ -511,6 +514,8 @@ const TRAINEE_DATA = {
       return out;
     }, PROGRAM);
     for (const k in r.views) t('מסך ' + k, r.views[k] === true, String(r.views[k]));
+    for (const k in r.nav) t('מסך מהתפריט: ' + k, r.nav[k] === true, String(r.nav[k]));
+    t('כל מסכי התפריט נבדקו', Object.keys(r.nav).length >= 13, String(Object.keys(r.nav).length));
     t('כל הלשוניות בתיק', !r.tabs.length, r.tabs.join(' | '));
     for (const k in r.modals) t('חלון ' + k, r.modals[k] === 'ok', r.modals[k]);
     t('אין ציור מחדש באמצע הקלדה', r.noRenderWhileTyping);

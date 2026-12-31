@@ -5109,7 +5109,10 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       const { data, error } = await sb.rpc('trainee_videos', { p_token: TOKEN });
       if (error || !data || typeof data !== 'object') return;
       /* סרטון שנחסם (אדם אחר בפריים) לא מוצג, גם אם עדיין רשום אצל המאמן */
-      if (window.EBAnim && EBAnim.blocked) Object.keys(data).forEach(k => { if (EBAnim.blocked(data[k])) delete data[k]; });
+      /* בלי anim.js (קובץ שלא נטען ברשת חלשה) אין רשימת חסימות: אז לא מוצג אף סרטון טיוטה,
+         רק סרטונים שהמאמן העלה בעצמו */
+      const blk = window.EBAnim && EBAnim.blocked;
+      Object.keys(data).forEach(k => { const v = data[k]; if (blk ? blk(v) : !!(v && v.clip)) delete data[k]; });
       if (JSON.stringify(data) === JSON.stringify(VIDEOS)) return;
       VIDEOS = data;
       if (DATA && !EDIT_W) paint();
