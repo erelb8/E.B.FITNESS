@@ -103,11 +103,12 @@ const TRAINEE_DATA = {
          הציג את המילה false במשך 19 יום (12-31.12.2026) כי הוא לא היה ברשימה. */
       /* בודקים את הכותרת של המסך עצמו, לא רק "יש טקסט": כך גם מסך אחר שנפתח במקומו,
          הודעת שגיאה, או false באמצע העמוד נתפסים. וכל המסכים עוברים, גם אלה שברשימה למעלה. */
-      const BAD = /(^|\s)(false|undefined|null|NaN)(\s|$)/;
+      const BAD = /false|undefined|null|NaN/;   /* גם כשזה דבוק: NaN%, ₪undefined, (null) */
       NAV.forEach(n => { if (n.id === 'custom') return;
         try { VIEW = n.id; ARG = null; window.render(); const tx = V.innerText.trim(), h1 = V.querySelector('h1');
           out.nav[n.id] = !!h1 && (n.id === 'dash' || h1.textContent.trim() === n.t) && !BAD.test(tx); }
         catch (e) { out.nav[n.id] = 'ERR ' + e.message; } });
+      out.navCount = NAV.filter(n => n.id !== 'custom').length;
       for (const tb of ['details', 'program', 'measures', 'history', 'pay', 'meals', 'nutri', 'health', 'metrics', 'report', 'track', 'cardio']) {
         try { VIEW = 'trainee'; ARG = 'a1'; SUBTAB = tb; V.innerHTML = vTrainee('a1'); }
         catch (e) { out.tabs.push(tb + ': ' + e.message); }
@@ -515,7 +516,7 @@ const TRAINEE_DATA = {
     }, PROGRAM);
     for (const k in r.views) t('מסך ' + k, r.views[k] === true, String(r.views[k]));
     for (const k in r.nav) t('מסך מהתפריט: ' + k, r.nav[k] === true, String(r.nav[k]));
-    t('כל מסכי התפריט נבדקו', Object.keys(r.nav).length >= 13, String(Object.keys(r.nav).length));
+    t('כל מסכי התפריט נבדקו', r.navCount >= 13 && Object.keys(r.nav).length === r.navCount, Object.keys(r.nav).length + ' מתוך ' + r.navCount);
     t('כל הלשוניות בתיק', !r.tabs.length, r.tabs.join(' | '));
     for (const k in r.modals) t('חלון ' + k, r.modals[k] === 'ok', r.modals[k]);
     t('אין ציור מחדש באמצע הקלדה', r.noRenderWhileTyping);

@@ -299,7 +299,7 @@ t('מסך ספריית ההדמיות של המאמן מחזיר HTML, לא fals
 t('החלפת זווית לא דורסת את המסך', typeof A.angle, 'function');
 t('אין שני מפתחות באותו שם בייצוא של EBAnim', (() => {
   /* הערות יוצאות קודם: מפתח שבא אחרי הערה לא נתפס בביטוי, וכפילות כזו עברה בלי שנראתה */
-  const ex = src.slice(src.indexOf('window.EBAnim = {')).replace(/\/\*[\s\S]*?\*\//g, ''), keys = (ex.slice(0, ex.indexOf('\n  };') > -1 ? ex.indexOf('\n  };') : ex.length).match(/(?:[{,]\s*)([A-Za-z_$][\w$]*)\s*:/g) || []).map(k => k.replace(/[{,\s:]/g, ''));
+  const ex = src.slice(src.indexOf('window.EBAnim = {')).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''), keys = (ex.slice(0, ex.indexOf('\n  };') > -1 ? ex.indexOf('\n  };') : ex.length).match(/(?:[{,]\s*)([A-Za-z_$][\w$]*)\s*:/g) || []).map(k => k.replace(/[{,\s:]/g, ''));
   const seen = {}, dup = []; keys.forEach(k => { if (seen[k]) dup.push(k); seen[k] = 1; });
   return dup;
 })(), []);
