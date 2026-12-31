@@ -32,7 +32,7 @@
   'use strict';
 
   var W = (typeof window !== 'undefined') ? window : {};
-  (W.EB_MOD = W.EB_MOD || {})['brief'] = 'v316';
+  (W.EB_MOD = W.EB_MOD || {})['brief'] = 'v317';
 
   var DAY = 86400000;
   var HE_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
