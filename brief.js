@@ -92,7 +92,7 @@
       sc.push({ id: 'end', title: 'מתחילים', tone: '',
         say: ['ברגע שיתווסף המתאמן הראשון, יופיע כאן דוח מצב מלא.'],
         panel: { type: 'end', line: 'הצעד הראשון: להוסיף מתאמן.', cta: { label: 'מתאמן חדש', fn: 'new' } } });
-      return { scenes: sc, topics: 0 };
+      return { scenes: sc, topics: 0, empty: true };
     }
     intro.push(topics ? 'יש היום ' + cnt(topics, 'נושא אחד', 'שני נושאים', 'נושאים') + ' על הפרק.'
                       : 'הכול מסודר. אין היום שום דבר דחוף.');
@@ -241,7 +241,7 @@
     var bye = hr < 5 ? 'לילה טוב.' : hr < 12 ? 'שיהיה יום חזק.' : hr < 17 ? 'המשך יום חזק.' : hr < 21 ? 'ערב טוב.' : 'לילה טוב.';
     sc.push({ id: 'end', title: 'סיכום', tone: '', say: [line, 'זה הדוח. ' + bye], panel: { type: 'end', line: line, cta: cta } });
 
-    return { scenes: sc, topics: topics };
+    return { scenes: sc, topics: topics, empty: false };
   }
 
   /* כל הדוח כטקסט אחד — לבדיקות, ולמי שרוצה להעתיק */
@@ -282,7 +282,7 @@
     try { F.planned = dashPlanned(actv); } catch (e) {}
 
     try {
-      F.sessionsToday = (st.sessions || []).filter(function (s) { return s.date === t && byId[s.traineeId]; })
+      F.sessionsToday = (st.sessions || []).filter(function (s) { return s.date === t && s.status !== 'cancelled' && byId[s.traineeId]; })
         .sort(function (a, b) { return String(a.time || '').localeCompare(String(b.time || '')); })
         .map(function (s) { return row(byId[s.traineeId], { time: s.time || '', status: s.status || '' }); });
     } catch (e) {}
@@ -842,6 +842,9 @@
   }
   function onHide() { if (P && document.visibilityState === 'hidden' && P.playing) toggle(); }
 
+  /* השורה הקטנה מתחת לברכה */
+  function subLine(S0) { return S0.empty ? 'דוח מצב' : S0.topics ? cnt(S0.topics, 'נושא אחד', 'שני נושאים', 'נושאים') + ' על הפרק' : 'הכול מסודר'; }
+
   /* opts.instant — בלי השהיות ובלי קול (בדיקות); opts.facts — עובדות מוכנות במקום collect */
   function open(opts) {
     if (typeof document === 'undefined') return;
@@ -859,7 +862,7 @@
       + '<button class="bf-ib" id="bfX" onclick="EBBrief.close()" aria-label="סגירה">' + IC.x + '</button></header>'
       + '<div class="bf-hint" id="bfHint"></div>'
       + '<div class="bf-stage" id="bfStage"><div class="bf-side" id="bfSide"><div class="bf-core">' + coreSVG() + '</div>'
-      + '<div class="bf-hello">' + E(helloOf(num(F.hour)) + (F.coach ? ', ' + F.coach : '')) + '<small>' + E(S0.topics ? cnt(S0.topics, 'נושא אחד', 'שני נושאים', 'נושאים') + ' על הפרק' : 'הכול מסודר') + '</small></div></div>'
+      + '<div class="bf-hello">' + E(helloOf(num(F.hour)) + (F.coach ? ', ' + F.coach : '')) + '<small id="bfSub">' + E(subLine(S0)) + '</small></div></div>'
       + '<div class="bf-panels" id="bfPanels"></div></div>'
       + '<footer class="bf-bot"><div class="bf-cap" id="bfCap" aria-live="polite"></div>'
       + '<div class="bf-prog" id="bfProg">' + S0.scenes.map(function (s, k) { return '<i onclick="EBBrief.jump(' + k + ')" title="' + E(s.title) + '"></i>'; }).join('') + '</div>'
@@ -897,6 +900,7 @@
       if (!opts.facts && F.logsReady === false) {
         var F2 = collect();
         if (F2.logsReady !== false) { var S2 = script(F2); P.scenes = S2.scenes; P.facts = F2;
+          var sub = $('bfSub'); if (sub) sub.textContent = subLine(S2);
           $('bfProg').innerHTML = S2.scenes.map(function (s, k) { return '<i onclick="EBBrief.jump(' + k + ')" title="' + E(s.title) + '"></i>'; }).join(''); }
       }
       enter(0);

@@ -38,12 +38,14 @@ function seed() {
   const prog = () => ({ days: [{ name: 'יום A', exercises: [{ name: 'סקוואט', sets: '4', reps: '8' }] }, { name: 'יום B', exercises: [{ name: 'לחיצת חזה במוט', sets: '4', reps: '8' }] }] });
   const mk = (id, name, gender, o) => Object.assign({ id, name, gender, status: 'active', joined: iso(120), height: 175, birth: '1996-05-14',
     phone: '0500000000', goal: 'חיטוב', program: prog(), meals: [], weighins: [], pkg: { k: 'coach', price: 987 } }, o || {});
-  S.settings.trainer = 'מאמן בדיקה'; S.settings.business = 'עסק בדיקה'; S.settings.biz = { payDay: 0 };
+  /* payDay שלילי: "אחרי יום התשלום" נכון בכל יום בחודש, כדי שהבדיקה לא תלויה בתאריך שבו היא רצה */
+  S.settings.trainer = 'מאמן בדיקה'; S.settings.business = 'עסק בדיקה'; S.settings.biz = { payDay: -1 };
   S.trainees = [mk('a1', 'דנה בדיקה', 'נקבה'), mk('b1', 'יוסי בדיקה', 'זכר'), mk('c1', 'רון בדיקה', 'זכר'),
                 mk('d1', 'מאיה בדיקה', 'נקבה'), mk('e1', 'תומר בדיקה', 'זכר')];
   S.trainees[1].program.planStart = iso(70); S.trainees[1].program.planWeeks = 8;   // הסתיימה
   S.payments = [{ id: 'p', traineeId: 'a1', date: todayISO(), amount: 987, method: 'ביט', category: 'ליווי אונליין חודשי' }];
-  S.sessions = [{ id: 's', traineeId: 'a1', date: todayISO(), time: '23:59', type: 'אימון אישי', status: 'scheduled' }];
+  S.sessions = [{ id: 's', traineeId: 'a1', date: todayISO(), time: '23:59', type: 'אימון אישי', status: 'scheduled' },
+                { id: 'sx', traineeId: 'c1', date: todayISO(), time: '08:00', type: 'אימון אישי', status: 'cancelled' }];
   S.prs = []; S.measures = []; S.daily = [];
   const logs = [];
   [0, 2, 4].forEach(b => logs.push({ trainee_id: 'a1', date: iso(b), created_at: iso(b) + 'T18:00:00+00', day_name: 'יום A', entries: [1, 2], feel: 'בסדר', note: '' }));
@@ -131,6 +133,7 @@ function fakeSpeech(he) {
     t('הדף נעול לגלילה כשהדוח פתוח', r.lock === 'hidden', r.lock);
     t('במצב מיידי לא נאמר כלום', r.said === 0, String(r.said));
     t('ההערה על הכאב מוצגת', /כואבת לי הכתף/.test(r.text));
+    t('אימון שבוטל לא נספר ביומן של היום', await page.evaluate(() => document.querySelectorAll('.bf-p[data-id="today"] .bf-time').length) === 1);
 
     /* חזרה אחורה מסירה את הפאנלים שאחרי */
     await page.evaluate(() => { EBBrief.toggle(); EBBrief.jump(2); EBBrief.toggle(); });   // קופצים לסצנה 2 ועוצרים עליה
