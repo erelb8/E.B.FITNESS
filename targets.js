@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['targets'] = 'v318';
+  (window.EB_MOD = window.EB_MOD || {})['targets'] = 'v319';
 
   var KEYS = ['kcal', 'protein', 'carbs', 'fat', 'water', 'steps'];
   var DAY_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -179,6 +179,33 @@
     return program;
   }
 
+  /* האם ארבעת היעדים מסתדרים זה עם זה: חלבון ופחמימה 4 קק״ל לגרם, שומן 9.
+     החישוב האוטומטי מסתדר תמיד (31.12.2026: 24 מ-24 מתאמנים, עד 2%). כשמקלידים
+     ביד זה כבר לא מובטח: מתאמן עם 2,200 קק״ל שהוקלדו, ולצדם 120 ג׳ חלבון, 140 ג׳
+     פחמימה ו-60 ג׳ שומן — שהם 1,580 קק״ל. המתאמן רואה את כל המספרים, ואי אפשר
+     לעמוד בכולם. טווח נמדד באמצע שלו. מחזיר null כשחסר נתון או כשהפער עד 10%. */
+  function macroGap(v) {
+    v = v || {};
+    var k = midVal(v.kcal), p = midVal(v.protein), c = midVal(v.carbs), f = midVal(v.fat);
+    if (!(k && p && c && f)) return null;
+    var from = Math.round(p * 4 + c * 4 + f * 9), diff = from - k;
+    if (Math.abs(diff) <= 0.1 * k) return null;
+    return { kcal: Math.round(k), protein: Math.round(p), carbs: Math.round(c), fat: Math.round(f),
+             fromMacros: from, diff: Math.round(diff) };
+  }
+  /* …אצל מתאמן: רק כשלפחות אחד מהארבעה הוקלד ביד */
+  function mismatch(t) {
+    var ov = (t && t.program && t.program.targetsOverride) || {};
+    var any = ['kcal', 'protein', 'carbs', 'fat'].some(function (k) { return !!midVal(ov[k]); });
+    return any ? macroGap(daily(t)) : null;
+  }
+  function n1(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  /* המשפט שמסביר את הפער, אחד לכל המסכים */
+  function gapText(g) {
+    return g.protein + ' ג׳ חלבון, ' + g.carbs + ' ג׳ פחמימה ו-' + g.fat + ' ג׳ שומן הם כ-' + n1(g.fromMacros)
+      + ' קק״ל, ויעד הקלוריות הוא ' + n1(g.kcal) + ': פער של כ-' + n1(Math.abs(g.diff)) + ' קק״ל';
+  }
+
   window.EBTargets = {
     KEYS: KEYS, DAY_HE: DAY_HE,
     weekdayOf: weekdayOf, dayName: dayName,
@@ -186,6 +213,7 @@
     daysWithOverride: daysWithOverride,
     setDayValue: setDayValue, clearDay: clearDay,
     parseVal: parseVal, normVal: normVal, fmtVal: fmtVal,
-    midVal: midVal, inTarget: inTarget, daily: daily
+    midVal: midVal, inTarget: inTarget, daily: daily,
+    macroGap: macroGap, mismatch: mismatch, gapText: gapText
   };
 })();

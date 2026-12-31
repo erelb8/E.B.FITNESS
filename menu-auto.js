@@ -47,7 +47,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v318';
+  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v319';
 
   /* משבצות לכל דיאטה. pool: מאיזה חלק בספרייה; types: אילו סוגי ארוחה
      מתאימים למשבצת (הראשון קודם); ובצום — גם תבנית לשם, כדי ש"ארוחה
@@ -421,6 +421,12 @@
         + (ST.reach ? '. ״הצעה אחרת״ תביא יום שמגיע ליעד' + (up || down ? '; אפשר גם ״החלפה״ לארוחה ' + (up ? 'גדולה' : 'קטנה') + ' יותר.' : '.')
           : ', ואין כאן יום שמגיע אליו.' + (up ? ' אחרי ״הוספה לתפריט״ אפשר להוסיף עוד ארוחה מ״ספריית ארוחות״.' : down ? ' אחרי ״הוספה לתפריט״ אפשר למחוק ארוחה אחת.' : ''));
     }
+    /* יעדים שהוקלדו ביד ולא מסתדרים זה עם זה (targets.js): התפריט נבנה לקלוריות, ולכן
+       החלבון, הפחמימה והשומן לא יכולים לצאת כולם על היעד. המאמן צריך לדעת למה. ביום טעינה
+       הפחמימה והשומן הם של הטעינה, ושם ההשוואה הזאת לא נכונה. */
+    var gapT = !ST.refeed && window.EBTargets && EBTargets.mismatch ? EBTargets.mismatch(t) : null;
+    var mix = gapT ? '<div data-mn-mix style="font-size:12.5px;line-height:1.5;margin-bottom:6px;color:var(--cop)">היעדים שהוקלדו ביד לא מסתדרים: '
+      + esc(EBTargets.gapText(gapT)) + '. התפריט נבנה ליעד הקלוריות, ולכן החלבון, הפחמימה והשומן לא יצאו כולם על היעד.</div>' : '';
     var lim = said(t, 'diet'), med = said(t, 'medical'), more = extras(t), mine = coachNote(t);
     var asked = lim || med || more.length;
     var heed = asked || mine
@@ -447,6 +453,7 @@
           + ' פי ' + (Math.round(ST.scale * 100) / 100) + (up ? ' — זה המקסימום.' : down ? ' — זה המינימום.' : note ? '.' : ' כדי להגיע ליעד הקלוריות.')
           + ' הגרמים בתפריט כבר מעודכנים.</div>' : '')
       + (note ? '<div data-mn-gap style="font-size:12.5px;margin-bottom:6px;color:var(--cop)">' + note + '</div>' : '')
+      + mix
       + (/^keto/.test(ST.key) && !ST.refeed ? '<div class="muted" style="font-size:12px;margin-bottom:6px">הפחמימה כאן כוללת את הסיבים מהירקות — הפחמימה הנטו נמוכה יותר.</div>' : '')
       + rows
       + (hasMeals ? '<label style="display:block;margin-top:12px;font-size:13px"><input type="checkbox" id="mn_replace"' + (ST.replace ? ' checked' : '') + '> '

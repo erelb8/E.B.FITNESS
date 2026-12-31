@@ -25,7 +25,7 @@
   'use strict';
 
   var W = (typeof window !== 'undefined') ? window : {};
-  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v318';
+  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v319';
 
   var DAY = 86400000;
   var WORKERS = [
@@ -458,6 +458,25 @@
     if (noMenu.length) f.push(mk('coaching', 'co_nomenu', 'wait', 'משלמים על תזונה ועדיין בלי תפריט',
       nT(noMenu.length) + ': ' + namesOf(noMenu, 8) + '. היעדים כבר מחושבים. בכרטיס המתאמן: תזונה ← תפריט ← "תפריט אוטומטי" בונה יום שלם לפיהם.',
       noMenu, null, true));
+
+    /* יעדים שהוקלדו ביד ולא מסתדרים זה עם זה: המתאמן רואה 2,200 קק״ל לצד חלבון,
+       פחמימה ושומן שהם 1,580, ואי אפשר לעמוד בשניהם. הכלל עצמו (4/4/9, פער של
+       יותר מ-10%) יושב ב-targets.js; בלי המודול הממצא פשוט לא מופיע. */
+    var TG = (typeof window !== 'undefined' && window.EBTargets) || null;
+    if (TG && TG.macroGap && TG.gapText) {
+      var mix = [];
+      act.forEach(function (t) {
+        var ov = (t.program && t.program.targetsOverride) || {};
+        if (!['kcal', 'protein', 'carbs', 'fat'].some(function (k) { return ov[k] != null && ov[k] !== ''; })) return;
+        var g = TG.macroGap((t.program || {}).targets);
+        if (g) mix.push({ t: t, g: g });
+      });
+      if (mix.length) f.push(mk('coaching', 'co_tgtmix', 'wait', 'יעדים שהוקלדו ביד ולא מסתדרים',
+        mix.slice(0, 4).map(function (x) { return (x.t.name || 'בלי שם') + ': ' + TG.gapText(x.g); }).join('. ')
+        + (mix.length > 4 ? '. ועוד ' + (mix.length - 4) : '')
+        + '. המתאמן רואה את כל המספרים. מתקנים בכרטיס המתאמן: תוכנית אימון ← הגדרות התוכנית ← יעדים יומיים.',
+        mix.map(function (x) { return x.t; }), null, true));
+    }
 
     var noW = [], staleW = [];
     act.forEach(function (t) {

@@ -119,5 +119,34 @@ t('חישוב בלי קלוריות',          T.daily({ program: {} }), {});
 t('מתאמן ריק',                  T.daily(null), {});
 delete global.window.EBMetrics;
 
+/* ---------- יעדים שהוקלדו ביד ולא מסתדרים ----------
+   31.12.2026: מתאמן עם 2,200 קק״ל שהוקלדו, ולצדם 120 ג׳ חלבון, 140 ג׳ פחמימה
+   ו-60 ג׳ שומן — שהם 1,580 קק״ל. הוא רואה את כל המספרים בדף שלו. */
+console.log('=== יעדים שלא מסתדרים (macroGap, mismatch) ===');
+const GAP = { kcal: 2200, protein: 120, carbs: 140, fat: 60, fromMacros: 1580, diff: -620 };
+t('המקרה האמיתי',               T.macroGap({ kcal: 2200, protein: 120, carbs: 140, fat: 60 }), GAP);
+t('מסתדר',                      T.macroGap({ kcal: 2318, protein: 189, carbs: 233, fat: 70 }), null);
+t('פער של 10% בדיוק: בסדר',     T.macroGap({ kcal: 2000, protein: 150, carbs: 150, fat: 67 }) === null && 150 * 4 + 150 * 4 + 67 * 9 === 1803, true);
+t('…ומעט יותר: לא',             T.macroGap({ kcal: 2000, protein: 150, carbs: 150, fat: 66 }).diff, -206);
+t('מאקרו גבוה מהקלוריות',       T.macroGap({ kcal: 1500, protein: 150, carbs: 200, fat: 70 }).diff, 530);
+t('טווחים נמדדים באמצע',        T.macroGap({ kcal: '2100-2300', protein: '140–160', carbs: '200-240', fat: 70 }), null);
+t('טווח שלא מסתדר',             T.macroGap({ kcal: '2100-2300', protein: 120, carbs: 140, fat: 60 }).fromMacros, 1580);
+t('חסר אחד מהארבעה: אין מה להשוות', [T.macroGap({ kcal: 2200, protein: 120, carbs: 140 }), T.macroGap({ protein: 120, carbs: 140, fat: 60 }), T.macroGap(null), T.macroGap({ kcal: 'abc', protein: 1, carbs: 1, fat: 1 })], [null, null, null, null]);
+t('המשפט',                      T.gapText(GAP), '120 ג׳ חלבון, 140 ג׳ פחמימה ו-60 ג׳ שומן הם כ-1,580 קק״ל, ויעד הקלוריות הוא 2,200: פער של כ-620 קק״ל');
+t('המשפט, מעל היעד',            T.gapText(T.macroGap({ kcal: 900, protein: 150, carbs: 200, fat: 70 })), '150 ג׳ חלבון, 200 ג׳ פחמימה ו-70 ג׳ שומן הם כ-2,030 קק״ל, ויעד הקלוריות הוא 900: פער של כ-1,130 קק״ל');
+const typedAll = { program: { targetsOverride: { kcal: 2200, protein: 120, carbs: 140, fat: 60 } } };
+t('מתאמן: הכול הוקלד ולא מסתדר', T.mismatch(typedAll), GAP);
+t('מתאמן: רק קלוריות, בלי חישוב', T.mismatch({ program: { targetsOverride: { kcal: 2200 } } }), null);
+t('מתאמן: בלי הקלדה',            T.mismatch({ program: {} }), null);
+t('מתאמן ריק',                   T.mismatch(null), null);
+global.window.EBMetrics = { compute: () => ({ kcal: 2069, protein: 149, carbs: 228, fatG: 62 }) };
+t('רק קלוריות הוקלדו, רחוק מהחישוב', T.mismatch({ program: { targetsOverride: { kcal: 2800 } } }), { kcal: 2800, protein: 149, carbs: 228, fat: 62, fromMacros: 2066, diff: -734 });
+t('רק קלוריות הוקלדו, קרוב לחישוב',  T.mismatch({ program: { targetsOverride: { kcal: 2200 } } }), null);
+t('רק חלבון הוקלד, בתוך 10%',        T.mismatch({ program: { targetsOverride: { protein: 180 } } }), null);
+t('רק מים הוקלדו: לא נבדק',          T.mismatch({ program: { targetsOverride: { water: 3 } } }), null);
+global.window.EBMetrics = { compute: () => ({ kcal: 3000, protein: 100, carbs: 100, fatG: 50 }) };
+t('חישוב שלא מסתדר, בלי הקלדה: לא מתריעים על מה שהמאמן לא הקליד', T.mismatch({ program: {} }), null);
+delete global.window.EBMetrics;
+
 console.log(fail ? '\nנכשלו: ' + fail : '\nהכל עבר  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);

@@ -111,6 +111,26 @@ t('בליווי, עם יעדים ובלי תפריט', get(A, 'co_nomenu').ids.j
   t('טווח נמוך מדי: מסומן', idsOf(T.analyze(S10, env()), 'co_kcal'), 'a');
   const S11 = state(); S11.trainees[0].program.targets.kcal = 'לא יודע';
   t('טקסט שאינו יעד: חסרים יעדים', /a/.test(idsOf(T.analyze(S11, env()), 'co_notarget')), true); }
+/* יעדים שהוקלדו ביד ולא מסתדרים זה עם זה. 31.12.2026: מתאמן עם 2,200 קק״ל שהוקלדו לצד
+   120 ג׳ חלבון, 140 ג׳ פחמימה ו-60 ג׳ שומן (1,580 קק״ל). הכלל עצמו יושב ב-targets.js. */
+{ const idsOf = (X, id) => (get(X, id) || { ids: [] }).ids.join();
+  const mixed = (tg, ov) => { const S = state(); S.trainees[0].program.targets = tg; if (ov) S.trainees[0].program.targetsOverride = ov; return S; };
+  const BAD = { kcal: 2200, protein: 120, carbs: 140, fat: 60 };
+  t('בלי targets.js הממצא לא מופיע, ושום דבר לא נופל', has(T.analyze(mixed(BAD, BAD), env()), 'co_tgtmix'), false);
+  eval(fs.readFileSync(__dirname + '/../targets.js', 'utf8'));
+  const X = T.analyze(mixed(BAD, BAD), env()), F = get(X, 'co_tgtmix');
+  t('הוקלדו ולא מסתדרים: מופיע', idsOf(X, 'co_tgtmix'), 'a');
+  t('…עם המספרים', /דנה כהן: 120 ג׳ חלבון, 140 ג׳ פחמימה ו-60 ג׳ שומן הם כ-1,580 קק״ל, ויעד הקלוריות הוא 2,200: פער של כ-620 קק״ל\. המתאמן רואה את כל המספרים\. מתקנים בכרטיס המתאמן: תוכנית אימון ← הגדרות התוכנית ← יעדים יומיים\.$/.test(F.text), true);
+  t('…בלי שמות בכותרת, ואפשר לסמן כטופל', /דנה/.test(F.title) === false && F.ok === true && F.sev === 'wait', true);
+  t('מסתדרים: לא מופיע', has(T.analyze(mixed({ kcal: 2318, protein: 189, carbs: 233, fat: 70 }, { kcal: 2318 }), env()), 'co_tgtmix'), false);
+  t('לא מסתדרים אבל לא הוקלדו ביד: לא מופיע', has(T.analyze(mixed(BAD, null), env()), 'co_tgtmix'), false);
+  t('הוקלדו רק מים וצעדים: לא מופיע', has(T.analyze(mixed(BAD, { water: 3, steps: 9000 }), env()), 'co_tgtmix'), false);
+  t('רק קלוריות הוקלדו, והשאר מהחישוב: מופיע', idsOf(T.analyze(mixed({ kcal: 2800, protein: 149, carbs: 228, fat: 62 }, { kcal: 2800 }), env()), 'co_tgtmix'), 'a');
+  t('טווח נמדד באמצע', has(T.analyze(mixed({ kcal: '2100-2300', protein: '140-160', carbs: '200-240', fat: 70 }, { kcal: '2100-2300' }), env()), 'co_tgtmix'), false);
+  t('חסר אחד מהארבעה: לא מופיע', has(T.analyze(mixed({ kcal: 2200, protein: 120 }, { kcal: 2200 }), env()), 'co_tgtmix'), false);
+  const S2x = mixed(BAD, BAD); S2x.trainees[0].status = 'archived';
+  t('מתאמן בארכיון: לא מופיע', has(T.analyze(S2x, env()), 'co_tgtmix'), false);
+  delete global.window.EBTargets; }
 const AP = T.analyze(state(), env({ logs: [{ trainee_id: 'c', date: '2026-11-12', note: 'כואב לי בברך' }] }));
 t('כאב ביומן', get(AP, 'co_pain').ids.join(), 'c');
 

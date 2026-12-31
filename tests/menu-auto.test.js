@@ -299,6 +299,22 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
           closeModal(); } });
       tq.program = keep; tq.meals = []; return o; })();
 
+    /* יעדים שהוקלדו ביד ולא מסתדרים זה עם זה (מתאמן אמיתי, 31.12.2026: 2,200 קק״ל לצד 120/140/60 = 1,580):
+       התרעה בכרטיס היעדים ובחלון התפריט, ורק שם */
+    out.mix = (() => { const tq = set('s4'), keep = tq.program, o = {};
+      const card = () => { const d = document.createElement('div'); d.innerHTML = targetsCard(tq); const g = d.querySelector('[data-tg-gap]'); return g ? g.textContent.replace(/\s+/g, ' ').trim() : null; };
+      const winMix = (diet, refeed) => { if (diet) tq.diet = diet; EBMenu.open('s4', refeed); const g = document.querySelector('#modal [data-mn-mix]'); const r = g ? g.innerText.replace(/\s+/g, ' ').trim() : null;
+        closeModal(); if (diet) delete tq.diet; return r; };
+      o.plainCard = card(); o.plainWin = winMix();
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2200, protein: 120, carbs: 140, fat: 60 } });
+      o.badCard = card(); o.badWin = winMix();
+      EBMenu.open('s4'); EBMenu.swap(0); EBMenu.again(); o.badAfter = !!document.querySelector('#modal [data-mn-mix]'); const w = win(); o.kcal = w.kcal; o.goal = w.goal; closeModal();
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2200, protein: 150, carbs: 240, fat: 70 } });   // 600 + 960 + 630 = 2,190
+      o.okCard = card(); o.okWin = winMix();
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 1500, carbs: 20 } });   // קיטו: השומן המחושב שייך ליעד קלוריות אחר
+      o.ketoWin = winMix('keto_cyc', false); o.refeedWin = winMix('keto_cyc', true);
+      tq.program = keep; tq.meals = []; return o; })();
+
     /* אותו יעד מוקלד גם בסיכום השבועי שנשלח למתאמן, בפיד של המאמן ובקובץ התוכנית */
     out.typedElsewhere = (() => { const tq = set('s2'), keep = tq.program; tq.program = Object.assign({}, keep, { targetsOverride: { kcal: '2700-2900', protein: 180 } });
       tq.foodLog = {}; tq.foodLog[todayISO()] = [{ name: 'בדיקה', k: 2750 }];
@@ -531,6 +547,12 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('…ובלי פס אדום כשהתפריט על היעד', TB.typed.bars.length === 4 && !TB.typed.bars[0].red && / \/ 2800/.test(TB.typed.bars[0].txt) && / \/ 180 /.test(TB.typed.bars[1].txt), TB.typed.bars);
   t('…ובלי הקלדה — מול החישוב, כמו קודם', TB.plain.winGoal === TB.plain.calc && TB.plain.daily.kcal === TB.plain.calc && TB.plain.showsCalc && !TB.plain.bars[0].red, TB.plain);
   t('כשההערה מבטיחה ש"הצעה אחרת" תביא יום שמגיע ליעד — הלחיצה הבאה מביאה אותו (גם ב-5,000 קק״ל)', r.promise.made >= 6 && r.promise.kept === r.promise.made, r.promise);
+  const MX = r.mix, mixTxt = '120 ג׳ חלבון, 140 ג׳ פחמימה ו-60 ג׳ שומן הם כ-1,580 קק״ל, ויעד הקלוריות הוא 2,200: פער של כ-620 קק״ל';
+  t('יעדים שהוקלדו ולא מסתדרים: התרעה בכרטיס היעדים, עם המספרים', !!MX.badCard && MX.badCard.indexOf('המספרים לא מסתדרים. ' + mixTxt + '. המתאמן רואה את כולם') === 0, MX.badCard);
+  t('…ובחלון התפריט, עם ההסבר שהתפריט נבנה לקלוריות', !!MX.badWin && MX.badWin.indexOf('היעדים שהוקלדו ביד לא מסתדרים: ' + mixTxt + '. התפריט נבנה ליעד הקלוריות') === 0, MX.badWin);
+  t('…היא נשארת אחרי "החלפה" ו"הצעה אחרת", והתפריט עדיין על יעד הקלוריות', MX.badAfter === true && MX.goal === 2200 && Math.abs(MX.kcal - 2200) / 2200 <= 0.05, MX);
+  t('בלי הקלדה, או כשהמספרים מסתדרים: אין התרעה', MX.plainCard === null && MX.plainWin === null && MX.okCard === null && MX.okWin === null, MX);
+  t('ביום טעינה ההתרעה לא מוצגת (הפחמימה והשומן שם אחרים), וביום קיטו רגיל כן', MX.refeedWin === null && !!MX.ketoWin, [MX.ketoWin, MX.refeedWin]);
   const TE = r.typedElsewhere, calcTxt = TE.calc.toLocaleString('he-IL');
   t('הסיכום השבועי למתאמן מזכיר את היעד שהוקלד (2,800), לא את החישוב', /היעד 2,800\)/.test(TE.summary) && TE.summary.indexOf(calcTxt) < 0 && TE.calc < 2300, TE);
   t('בפיד של המאמן: "2,750 מתוך 2,800", ובלי סימון חריגה', /2,750 מתוך 2,800 קק״ל \| ok$/.test(TE.feed), TE.feed);
