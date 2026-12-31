@@ -232,6 +232,29 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       afterSwap: heedOf({ diet: 'ללא גלוטן' }, () => { EBMenu.swap(0); EBMenu.again(); })
     };
 
+    /* שורות מהשאלון שהקליטה לא זיהתה (intake.extra), והערות הבריאות שבכרטיס המתאמן. בודק עצמאי, 31.12.2026:
+       "אלרגיות: בוטנים" בשורה משלה לא הוצגה בכלל, וגם לא מה שהמאמן עצמו כתב בכרטיס */
+    const heedMore = mut => { const tq = set('s2'); mut(tq); EBMenu.open('s2'); const el = document.querySelector('#modal [data-mn-heed]');
+      const o = el ? { txt: el.innerText, tags: el.querySelectorAll('b b, i, script, img').length } : null; closeModal(); delete tq.intake; delete tq.healthNote; return o; };
+    out.heedMore = {
+      extra: heedMore(tq => { tq.intake = { answers: {}, extra: [{ label: 'אלרגיות', value: 'בוטנים' }, { label: '', value: 'תזונה, אורח חיים והתאוששות' },
+        { label: 'האם מבוצע שימוש בתוספי תזונה', value: 'קריאטין' }, { label: '', value: 'מרגיש טוב בדרך כלל' }, { label: '', value: 'רגישות ללקטוז' },
+        { label: 'אלרגיה לתרופות', value: 'אין' }, null, { label: 'x' }] }; }),
+      many: heedMore(tq => { tq.intake = { extra: [1, 2, 3, 4, 5].map(i => ({ label: '', value: 'אלרגיה מספר ' + i })) }; }),
+      note: heedMore(tq => { tq.intake = { answers: { injuries: 'ברך ימין', medical: 'אסתמה', pain: 'אין' } }; tq.healthNote = 'פציעות: ברך ימין\nרקע רפואי: אסתמה\nאלרגי לאגוזים'; }),
+      noteOnly: heedMore(tq => { tq.healthNote = 'נוטל תרופה לבלוטת התריס'; }),
+      copyOnly: heedMore(tq => { tq.intake = { answers: { injuries: 'ברך ימין' } }; tq.healthNote = 'פציעות:  ברך   ימין'; }),
+      edited: heedMore(tq => { tq.intake = { answers: { injuries: 'ברך ימין' } }; tq.healthNote = 'פציעות: ברך ימין, וגם רגיש לגלוטן'; }),
+      noneNote: heedMore(tq => { tq.healthNote = ' אין. '; }),
+      html: heedMore(tq => { tq.intake = { extra: [{ label: '<b>אלרגיות</b>', value: '<img src=x onerror=alert(1)>בוטנים' }] }; tq.healthNote = '<i>צליאק</i>'; })
+    };
+
+    /* המתאמן נמחק (במכשיר אחר) בזמן שהחלון פתוח: כל כפתור סוגר את החלון, בלי שגיאה */
+    out.gone = ['swap', 'again', 'apply'].map(fn => { const o = { fn, threw: '' }; const tmp = Object.assign({}, who('s2'), { id: 'gone1', meals: [] }); S.trainees.push(tmp);
+      const drop = () => { const ix = S.trainees.indexOf(tmp); if (ix >= 0) S.trainees.splice(ix, 1); }, tn = toasts.length;   // מוחקים מאותו מערך: שאר הבדיקה מחזיקה אותו
+      try { EBMenu.open('gone1'); o.opened = isOpen(); drop(); EBMenu[fn](0); } catch (e) { o.threw = e.message; }
+      o.openAfter = isOpen(); o.toast = toasts.slice(tn).join(' | '); o.saved = tmp.meals.length; if (isOpen()) closeModal(); drop(); return o; });
+
     /* ---------- בלי נתונים אין תפריט, ואין שגיאה ---------- */
     const bare = { id: 'x0', name: 'חסר', status: 'active', program: { days: [] }, meals: [] }; S.trainees.push(bare);
     const tn = toasts.length; let threw = ''; try { EBMenu.open('x0'); } catch (e) { threw = e.message; }
@@ -247,6 +270,45 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       tq.program = keep; tq.meals = []; if (diet) delete tq.diet;
       return { err, opened, goal: w && w.goal, kcal: w && w.kcal, rows: w && w.rows.length, slots: w && w.rows.map(x => x.slot).join(','), cells, saved, toast: toasts.slice(tn2).join(' | '),
         calc: m && m.kcal ? Math.round(m.kcal) : null, refeedCarbs: m && m.refeed ? Math.round(m.refeed.carbs) : null }; };
+    /* לשונית התפריט אחרי "הוספה": הסיכום מול היעד שהמתאמן רואה, לא מול החישוב */
+    const tabOf = (id, ov) => { const tq = set(id), keep = tq.program; tq.program = Object.assign({}, keep, ov ? { targetsOverride: ov } : {});
+      const calc = Math.round(EBMetrics.compute(tq).kcal), day = EBTargets.daily(tq); EBMenu.open(id); const w = win(); EBMenu.apply();
+      const en = EBSync.enabled, us = EBSync.user; EBSync.enabled = () => true; EBSync.user = () => ({ id: 'u-test' });
+      let html = ''; try { html = EBMeals.tab(tq); } finally { EBSync.enabled = en; EBSync.user = us; }
+      const box = document.createElement('div'); box.innerHTML = html; const txt = box.innerText || box.textContent;
+      const bars = [...box.querySelectorAll('div[style*="min-width:120px"]')].map(b => ({ txt: b.textContent.replace(/\s+/g, ' ').trim(), red: /var\(--bad\)/.test(b.innerHTML) }));
+      const sum = kcalOf(tq); tq.program = keep; tq.meals = [];
+      return { calc, daily: day, winGoal: w.goal, sum, bars, shows: g => new RegExp('(^|\\D)' + sum + ' / ' + g + '(\\D|$)').test(txt.replace(/\s+/g, ' ')) }; };
+    const tabTyped = tabOf('s2', { kcal: '2700-2900', protein: 180 }), tabPlain = tabOf('s2', null);
+    out.tab = { typed: { calc: tabTyped.calc, daily: tabTyped.daily, winGoal: tabTyped.winGoal, sum: tabTyped.sum, bars: tabTyped.bars, showsTyped: tabTyped.shows(2800), showsCalc: tabTyped.shows(tabTyped.calc) },
+      plain: { calc: tabPlain.calc, daily: tabPlain.daily, winGoal: tabPlain.winGoal, sum: tabPlain.sum, bars: tabPlain.bars, showsCalc: tabPlain.shows(tabPlain.calc) } };
+
+    /* ההערה לא מבטיחה מה שהלחיצה הבאה לא מקיימת. ביעד בקצה (4,900–5,200 קק״ל) הדגימה האקראית מוצאת
+       יום שמגיע ליעד פעם כן ופעם לא; בלי לזכור את מה שנמצא, "הצעה אחרת תביא יום שמגיע ליעד" נשבר */
+    out.promise = (() => { const o = { made: 0, kept: 0, tries: 0, presses: [], bad: [] }; const tq = set('x6'), keep = tq.program, rnd = Math.random;
+      [4500, 4700, 4900, 5000].forEach((kc, ix) => { tq.program = Object.assign({}, keep, { targetsOverride: { kcal: kc } }); let made = 0;
+        for (let a = 0; a < 14 && made < 2; a++) { o.tries++; reseed(SEED + 9000 + ix * 100 + a); EBMenu.open('x6');
+          if (win().gap) { closeModal(); continue; }   // צריך יום פתיחה שמגיע ליעד: כך ידוע שיש כזה
+          const n = win().rows.length; let k = 0, found = false;
+          for (; k < 400 && !found; k++) { EBMenu.swap(k % n); found = /תביא יום שמגיע ליעד/.test(win().gap); }   // מחליפים עד שהיום יוצא מהיעד וההערה מבטיחה
+          if (!found) { closeModal(); continue; }
+          made++; o.made++; o.presses.push(k);
+          Math.random = () => 0;   // הדגימה הבאה "עיוורת": כל ההגרלות נותנות אותו יום, שלא מגיע ליעד
+          try { EBMenu.again(); } finally { Math.random = rnd; }
+          const w = win(); if (!w.gap && Math.abs(w.kcal - w.goal) / w.goal <= 0.05) o.kept++; else if (o.bad.length < 3) o.bad.push(kc + ': ' + w.kcal + '/' + w.goal + ' · ' + w.gap.slice(0, 70));
+          closeModal(); } });
+      tq.program = keep; tq.meals = []; return o; })();
+
+    /* אותו יעד מוקלד גם בסיכום השבועי שנשלח למתאמן, בפיד של המאמן ובקובץ התוכנית */
+    out.typedElsewhere = (() => { const tq = set('s2'), keep = tq.program; tq.program = Object.assign({}, keep, { targetsOverride: { kcal: '2700-2900', protein: 180 } });
+      tq.foodLog = {}; tq.foodLog[todayISO()] = [{ name: 'בדיקה', k: 2750 }];
+      const o = { calc: Math.round(EBMetrics.compute(tq).kcal) };
+      try { o.summary = weeklySummary(tq).split('\n').filter(l => /תזונה/.test(l))[0] || ''; } catch (e) { o.summary = 'ERR ' + e.message; }
+      try { const ev = dashEvents().filter(e => e.t === tq && e.kind === 'food')[0]; o.feed = ev ? ev.what + ' | ' + ev.delta : ''; } catch (e) { o.feed = 'ERR ' + e.message; }
+      try { const d = document.createElement('div'); d.innerHTML = EBExport.build(tq).replace(/<script[\s\S]*?<\/script>/g, ''); o.pills = [...d.querySelectorAll('.pill')].map(x => x.textContent.replace(/\s+/g, ' ').trim()); } catch (e) { o.pills = ['ERR ' + e.message]; }
+      tq.program = keep; o.pillsPlain = (() => { try { const d = document.createElement('div'); d.innerHTML = EBExport.build(tq).replace(/<script[\s\S]*?<\/script>/g, ''); return [...d.querySelectorAll('.pill')].map(x => x.textContent.replace(/\s+/g, ' ').trim()); } catch (e) { return ['ERR ' + e.message]; } })();
+      delete tq.foodLog; return o; })();
+
     S.trainees.push({ id: 'x1', name: 'בלי חישוב', status: 'active', program: { days: [] }, meals: [] });
     out.typed = {
       kcal: typedOf('s4', { kcal: 2200 }), up: typedOf('s2', { kcal: 2800 }), range: typedOf('s4', { kcal: '2100-2300' }),
@@ -453,6 +515,27 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('מה שנכתב מוצג כטקסט, לא כקוד', !!H.html && H.html.tags === 0 && /<i>טבעוני<\/i>/.test(H.html.txt), H.html);
   t('תשובה ארוכה מאוד מקוצרת', !!H.long && /א{140}…/.test(H.long.txt) && !/א{141}/.test(H.long.txt), H.long && H.long.txt.length);
   t('התזכורת נשארת אחרי "החלפה" ו"הצעה אחרת"', !!H.afterSwap && /ללא גלוטן/.test(H.afterSwap.txt), H.afterSwap);
+  const HM = r.heedMore;
+  t('שורה מהשאלון שלא זוהתה ("אלרגיות: בוטנים", "רגישות ללקטוז") מוצגת בתזכורת', !!HM.extra && /מהשאלון של המתאמן/.test(HM.extra.txt) && /אלרגיות: בוטנים/.test(HM.extra.txt) && /רגישות ללקטוז/.test(HM.extra.txt), HM.extra);
+  t('…וכותרת של השאלון, תשובה על תוספים, "מרגיש טוב" ותשובת "אין" — לא', !!HM.extra && !/אורח חיים|קריאטין|מרגיש|אלרגיה לתרופות/.test(HM.extra.txt), HM.extra);
+  t('…לכל היותר שלוש שורות כאלה', !!HM.many && /אלרגיה מספר 3/.test(HM.many.txt) && !/אלרגיה מספר 4/.test(HM.many.txt), HM.many);
+  t('הערות הבריאות שבכרטיס מוצגות, בלי לחזור על מה שהועתק מהשאלון', !!HM.note && (HM.note.txt.match(/אסתמה/g) || []).length === 1 && /הערות בריאות בכרטיס: אלרגי לאגוזים/.test(HM.note.txt) && !/פציעות|ברך/.test(HM.note.txt), HM.note);
+  t('רק הערה בכרטיס, בלי שאלון: "מהכרטיס של המתאמן"', !!HM.noteOnly && /מהכרטיס של המתאמן/.test(HM.noteOnly.txt) && !/מהשאלון/.test(HM.noteOnly.txt) && /נוטל תרופה לבלוטת התריס/.test(HM.noteOnly.txt) && /לא מסנן לפי זה/.test(HM.noteOnly.txt), HM.noteOnly);
+  t('הערה שהיא רק העתק של תשובת הפציעות, או "אין": אין תזכורת', HM.copyOnly === null && HM.noneNote === null, [HM.copyOnly, HM.noneNote]);
+  t('שורה שהמאמן הוסיף לה משהו מוצגת כולה', !!HM.edited && /פציעות: ברך ימין, וגם רגיש לגלוטן/.test(HM.edited.txt), HM.edited);
+  t('גם השורות האלה מוצגות כטקסט, לא כקוד', !!HM.html && HM.html.tags === 0 && /<b>אלרגיות<\/b>: <img/.test(HM.html.txt) && /<i>צליאק<\/i>/.test(HM.html.txt), HM.html);
+  t('המתאמן נמחק כשהחלון פתוח: "החלפה", "הצעה אחרת" ו"הוספה" סוגרות את החלון, בלי שגיאה ובלי לשמור',
+    r.gone.length === 3 && r.gone.every(o => o.opened && o.threw === '' && !o.openAfter && /כבר לא ברשימה/.test(o.toast) && o.saved === 0), r.gone);
+  const TB = r.tab;
+  t('לשונית התפריט מסכמת מול היעד שהוקלד (2,800), לא מול החישוב', TB.typed.winGoal === 2800 && TB.typed.daily.kcal === 2800 && TB.typed.daily.protein === 180 && TB.typed.calc < 2300 && TB.typed.showsTyped && !TB.typed.showsCalc, TB.typed);
+  t('…ובלי פס אדום כשהתפריט על היעד', TB.typed.bars.length === 4 && !TB.typed.bars[0].red && / \/ 2800/.test(TB.typed.bars[0].txt) && / \/ 180 /.test(TB.typed.bars[1].txt), TB.typed.bars);
+  t('…ובלי הקלדה — מול החישוב, כמו קודם', TB.plain.winGoal === TB.plain.calc && TB.plain.daily.kcal === TB.plain.calc && TB.plain.showsCalc && !TB.plain.bars[0].red, TB.plain);
+  t('כשההערה מבטיחה ש"הצעה אחרת" תביא יום שמגיע ליעד — הלחיצה הבאה מביאה אותו (גם ב-5,000 קק״ל)', r.promise.made >= 6 && r.promise.kept === r.promise.made, r.promise);
+  const TE = r.typedElsewhere, calcTxt = TE.calc.toLocaleString('he-IL');
+  t('הסיכום השבועי למתאמן מזכיר את היעד שהוקלד (2,800), לא את החישוב', /היעד 2,800\)/.test(TE.summary) && TE.summary.indexOf(calcTxt) < 0 && TE.calc < 2300, TE);
+  t('בפיד של המאמן: "2,750 מתוך 2,800", ובלי סימון חריגה', /2,750 מתוך 2,800 קק״ל \| ok$/.test(TE.feed), TE.feed);
+  t('בקובץ התוכנית: היעד כמו שהוקלד, גם כטווח', TE.pills.some(x => /^יעד יומי ?2700–2900 קק״ל$/.test(x)) && TE.pills.some(x => /^חלבון ?180 ג׳$/.test(x)), TE.pills);
+  t('…ובלי הקלדה — החישוב, כמו קודם', TE.pillsPlain.some(x => new RegExp('^יעד יומי ?' + TE.calc + ' קק״ל$').test(x)), TE.pillsPlain);
   t('מתאמן בלי משקל וגובה: הודעה, בלי חלון ובלי שגיאה', r.bare.threw === '' && /אין יעד קלורי/.test(r.bare.toast) && !r.bare.open && r.bare.meals === 0, r.bare);
   /* 31.12.2026: התפריט נבנה לחישוב האוטומטי גם כשהמאמן הקליד יעד אחר, והמתאמן ראה בדף שלו מספר אחד ותפריט של מספר אחר */
   const Y = r.typed, within = (o, g) => !!o.saved && Math.abs(o.saved.kcal - g) / g <= 0.04;

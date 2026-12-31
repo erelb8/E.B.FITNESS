@@ -33,8 +33,15 @@
     if (M.weight)            stats.push(['משקל', M.weight.v + ' ק״ג']);
     if (t.goal)              stats.push(['מטרה', t.goal]);
     if (days.length)         stats.push(['ימי אימון', String(days.length)]);
-    if (M.kcal)              stats.push(['יעד יומי', M.kcal + ' קק״ל']);
-    if (M.protein)           stats.push(['חלבון', M.protein + ' ג׳']);
+    /* היעד שהמתאמן רואה בדף שלו: מה שהמאמן הקליד ביד (גם טווח) גובר על החישוב */
+    var ovT = (t.program || {}).targetsOverride || {};
+    var shownT = function (k, auto) {
+      var typed = window.EBTargets && EBTargets.fmtVal ? EBTargets.fmtVal(ovT[k]) : '';
+      return typed || (auto ? String(auto) : '');
+    };
+    var kcT = shownT('kcal', M.kcal), prT = shownT('protein', M.protein);
+    if (kcT)                 stats.push(['יעד יומי', kcT + ' קק״ל']);
+    if (prT)                 stats.push(['חלבון', prT + ' ג׳']);
 
     var pills = stats.map(function (s) {
       return '<div class="pill"><span>' + esc2(s[0]) + '</span><b>' + esc2(s[1]) + '</b></div>';

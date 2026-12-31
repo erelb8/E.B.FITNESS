@@ -189,6 +189,12 @@
     var list = t.meals || [];
     var T = totals(list);
     var goals = window.EBMetrics ? EBMetrics.compute(t) : {};
+    /* היעד שהמתאמן רואה — כולל מה שהמאמן הקליד ביד (targets.js). בלי זה התפריט
+       האוטומטי בנה ל-2,800 שהוקלדו, והסיכום כאן הראה פס אדום מול 2,069 מחושבים. */
+    if (window.EBTargets && EBTargets.daily) {
+      var dz = EBTargets.daily(t);
+      goals = { kcal: dz.kcal, protein: dz.protein, carbs: dz.carbs, fatG: dz.fat };
+    }
 
     var h = '<div class="row" style="margin-bottom:12px">'
       + '<h3 style="flex:1;font-size:16px">תפריט · ' + (list.length === 1 ? 'ארוחה אחת' : list.length + ' ארוחות') + '</h3>'

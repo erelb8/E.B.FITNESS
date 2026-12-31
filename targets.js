@@ -89,6 +89,19 @@
   /* מספר בודד להשוואות ולחישובים */
   function midVal(v) { var p = parseVal(v); return p ? p.mid : null; }
 
+  /* היעד היומי כמספרים: החישוב האוטומטי, ומעליו מה שהמאמן הקליד ביד לכל השבוע
+     (טווח = האמצע שלו). זה מה שהמתאמן רואה בדף שלו ומה שהתפריט האוטומטי בונה
+     אליו. מי שמשווה "כמה יש מול היעד" קורא מכאן ולא ישר מ-EBMetrics.compute:
+     אחרת מתאמן עם יעד מוקלד של 2,800 מקבל פס אדום מול 2,069 שאף אחד לא רואה. */
+  function daily(t) {
+    var m = null;
+    try { m = window.EBMetrics ? window.EBMetrics.compute(t) : null; } catch (e) { m = null; }
+    var out = m && m.kcal ? { kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fatG } : {};
+    var ov = (t && t.program && t.program.targetsOverride) || {};
+    ['kcal', 'protein', 'carbs', 'fat'].forEach(function (k) { var v = midVal(ov[k]); if (v) out[k] = v; });
+    return out;
+  }
+
   /* האם ערך שנמדד נמצא בתוך היעד. בטווח — בין הקצוות ועד כולל.
      ביחיד — סטייה של עד 5% נחשבת עמידה, אחרת כל מספר הוא פספוס. */
   function inTarget(measured, target) {
@@ -173,6 +186,6 @@
     daysWithOverride: daysWithOverride,
     setDayValue: setDayValue, clearDay: clearDay,
     parseVal: parseVal, normVal: normVal, fmtVal: fmtVal,
-    midVal: midVal, inTarget: inTarget
+    midVal: midVal, inTarget: inTarget, daily: daily
   };
 })();

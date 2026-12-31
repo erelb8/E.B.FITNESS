@@ -1914,7 +1914,7 @@ function dashEvents(){
     live.forEach(t=>{
       if(!t.habitsLog && !t.foodLog) return;
       const known=EBMeals.knownMeals(t);
-      let goal=0; try{ goal=(window.EBMetrics&&EBMetrics.compute(t).kcal)||0; }catch(e){}
+      let goal=0; try{ goal=(window.EBTargets&&EBTargets.daily ? EBTargets.daily(t).kcal : (window.EBMetrics&&EBMetrics.compute(t).kcal))||0; }catch(e){}   // היעד שהמתאמן רואה, כולל יעד שהוקלד ביד
       for(let b=0;b<14;b++){
         const iso=addDays(todayISO(),-b), d=EBMeals.dayEaten(t,iso,known);
         if(!d.any) continue;
@@ -4178,7 +4178,7 @@ function weeklySummary(t){
     const known=EBMeals.knownMeals(t);
     for(let b=0;b<7;b++){ const d=EBMeals.dayEaten(t,addDays(T,-b),known); if(d.any){ fDays++; fSum+=d.k; } }
   }
-  let goal=0; try{ goal=(window.EBMetrics&&EBMetrics.compute(t).kcal)||0; }catch(e){}
+  let goal=0; try{ goal=(window.EBTargets&&EBTargets.daily ? EBTargets.daily(t).kcal : (window.EBMetrics&&EBMetrics.compute(t).kcal))||0; }catch(e){}   // היעד שהמתאמן רואה, כולל יעד שהוקלד ביד
   const L=['היי '+n+'! סיכום השבוע שלך 💪',''];
   L.push('🏋️ אימונים: '+wk+(pw||wk?' (שבוע שעבר: '+pw+')':''));
   if(lastW && lastW.d>=from){

@@ -184,12 +184,15 @@
      של קיטו ב-1,400 קק״ל יצא 6% מעל היעד בלי שום הערה.) עוברים על הצירופים
      מהטוב לפחות טוב ולוקחים את חמשת הראשונים שמגיעים ליעד ועוד לא הוצגו; כשאף
      אחד לא מגיע — הקרובים ביותר. shown: ימים שכבר הוצגו בחלון הזה, ש"הצעה אחרת"
-     לא תחזור עליהם. רנדומליות קלה בין הטובים, כדי שכל פתיחה תיתן יום אחר. */
-  function best(pools, tg, shown) {
+     לא תחזור עליהם. רנדומליות קלה בין הטובים, כדי שכל פתיחה תיתן יום אחר.
+     known: ימים שכבר נמצאו כמגיעים ליעד בחלון הזה. בתפריט רגיל הדגימה אקראית,
+     וביעד בקצה (4,800 קק״ל) היא מוצאת יום כזה פעם כן ופעם לא — בלי לזכור אותו,
+     ההערה הבטיחה ש"הצעה אחרת" תביא יום שמגיע ליעד, והלחיצה הבאה אמרה שאין כזה. */
+  function best(pools, tg, shown, known) {
     var T = pools.map(function (p) { return p.map(tot); });
     var n = pools.length, res = [], seen = {}, total = 1;
     pools.forEach(function (p) { total *= p.length; });
-    function take(pick) {
+    function take(pick, old) {
       var sum = { k: 0, p: 0, c: 0, f: 0 }, big = 0;
       for (var j = 0; j < n; j++) {
         for (var q = 0; q < j; q++) if (pools[q][pick[q]] === pools[j][pick[j]]) return;   // אותה ארוחה לא חוזרת באותו יום
@@ -197,7 +200,7 @@
         if (t.k > big) big = t.k;
       }
       var key = pick.join(','); if (seen[key]) return; seen[key] = 1;
-      var sc = score(sum, tg, big, n); res.push({ pick: pick.slice(), key: key, s: sc.s, kv: sc.kv, v: sc.v });
+      var sc = score(sum, tg, big, n); res.push({ pick: pick.slice(), key: key, s: sc.s, kv: sc.kv, v: sc.v, old: !!old });
     }
     var exact = total <= ALL;
     if (exact) {          // דיאטות: המאגרים קטנים, עוברים על כל הצירופים
@@ -206,6 +209,7 @@
         for (var i = 0; i < pools[j].length; i++) rec(j + 1, acc.concat([i]));
       })(0, []);
     } else {              // תפריט רגיל: מאות ארוחות לכל סוג
+      (known || []).forEach(function (pk) { take(pk, true); });
       for (var r = 0; r < TRIES; r++) take(pools.map(function (p) { return Math.floor(Math.random() * p.length); }));
     }
     if (!res.length) return null;
@@ -215,26 +219,29 @@
       if (r.d === undefined) { var f = fit(r.pick.map(function (i, j) { return pools[j][i]; }), tg.kcal); r.d = f.d; r.s = f.s; }
       return r.d;
     }
-    var lim = exact ? res.length : Math.min(res.length, SCAN), top = [], reach = false, i;
-    for (i = 0; i < lim && top.length < 5; i++) {
+    var lim = exact ? res.length : Math.min(res.length, SCAN), top = [], reach = false, lands = [], i;
+    var scan = res.slice(0, lim);
+    for (i = lim; i < res.length; i++) if (res[i].old) scan.push(res[i]);   // ימים שכבר ידוע שמגיעים ליעד נבדקים תמיד
+    for (i = 0; i < scan.length && top.length < 5; i++) {
       /* מאגר גדול: מי שרחוק ב-13% גם בקצה המותר לא נבדק — העיגול לא יביא אותו ל-5%.
          בדיאטות (עשרות צירופים) בודקים את כולם, בלי הנחות */
-      if (res.length > 400 && res[i].kv > LAND + 0.08) continue;
-      if (far(res[i]) > LAND) continue;
-      reach = true;
-      if (!(shown && shown[res[i].key])) top.push(res[i]);
+      if (res.length > 400 && scan[i].kv > LAND + 0.08) continue;
+      if (far(scan[i]) > LAND) continue;
+      reach = true; lands.push(scan[i].pick);
+      if (!(shown && shown[scan[i].key])) top.push(scan[i]);
     }
     if (!top.length) {
-      if (reach) return { same: true };   // כל הימים שמגיעים ליעד כבר הוצגו
+      if (reach) return { same: true, reach: true, lands: lands };   // כל הימים שמגיעים ליעד כבר הוצגו
       /* אף יום לא מגיע ליעד: הקרובים אליו ביותר (עד 2% מהקרוב מכולם), והטובים שבהם */
       var near = res.slice(0, lim).sort(function (a, b) { return a.kv - b.kv; }).slice(0, 400), least = Infinity;
       near.forEach(function (r) { least = Math.min(least, far(r)); });
       top = near.filter(function (r) { return r.d <= least + 0.02 && !(shown && shown[r.key]); })
         .sort(function (a, b) { return a.v - b.v; }).slice(0, 5);
-      if (!top.length) return { same: true };
+      if (!top.length) return { same: true, reach: false, lands: lands };
     }
     var b = top[Math.floor(Math.random() * top.length)];
     b.reach = reach;   // האם יש במאגרים יום שמגיע ליעד
+    b.lands = lands;
     return b;
   }
 
@@ -250,7 +257,8 @@
     var b = best(L.pools, tg);
     if (!b) { toast('אין מספיק ארוחות לדיאטה הזאת'); return; }
     var keep = !!(ST && ST.tid === tid && live() && ticked());   // מעבר בין יום קיטו ליום טעינה באותו חלון: הסימון נשאר
-    ST = { tid: tid, key: key, refeed: !!refeed, slots: L.slots, added: L.added, pools: L.pools, pick: b.pick, scale: b.s, target: tg, reach: b.reach, shown: {}, seen: {}, replace: keep };
+    ST = { tid: tid, key: key, refeed: !!refeed, slots: L.slots, added: L.added, pools: L.pools, pick: b.pick, scale: b.s, target: tg, reach: b.reach, shown: {}, seen: {}, replace: keep, lands: [], landKeys: {} };
+    learn(b);
     ST.shown[b.key] = 1;
     rescale(); paint(true);
   }
@@ -263,7 +271,15 @@
      (נמדד כמו ב-best: אחרי עיגול, עד 5%). אין כזאת — זו שאיתה היום הכי קרוב ליעד.
      כשכל המאגר כבר הוצג, מתחילים מחדש. כך עוברים על כל הארוחות, ולא קופצים
      הלוך ושוב בין שתיים. */
+  /* המתאמן נמחק (למשל במכשיר אחר) בזמן שהחלון פתוח: סוגרים, לא נתקעים על כפתור מת */
+  function gone() {
+    if (ST && tById(ST.tid)) return false;
+    if (live()) closeModal();
+    toast('המתאמן כבר לא ברשימה');
+    return true;
+  }
   function swap(j) {
+    if (gone()) return;
     var pool = ST.pools[j], cur = ST.pick[j], taken = list();
     var seen = ST.seen[j] || (ST.seen[j] = {}); seen[cur] = 1;
     function find() {
@@ -286,12 +302,25 @@
     var mb = box(), li = mb && mb.querySelectorAll ? mb.querySelectorAll('.line-item')[j] : null, bt = li && li.querySelector('button');
     if (bt) try { bt.focus({ preventScroll: true }); } catch (e) {}
   }
+  /* זוכרים (עד 60) ימים שנמצאו כמגיעים ליעד, ש-best יבדוק אותם שוב בלחיצה הבאה */
+  function learn(b) {
+    ((b && b.lands) || []).forEach(function (pk) {
+      var k = pk.join(',');
+      if (ST.landKeys[k] || ST.lands.length >= 60) return;
+      ST.landKeys[k] = 1; ST.lands.push(pk.slice());
+    });
+  }
   function again() {
-    var b = best(ST.pools, ST.target, ST.shown);
+    if (gone()) return;
+    var b = best(ST.pools, ST.target, ST.shown, ST.lands); learn(b);
     if (b && b.same) {   // כל הימים שמגיעים ליעד כבר הוצגו: מתחילים את הסבב מחדש
       var cur = ST.pick.join(','); ST.shown = {}; ST.shown[cur] = 1;
-      b = best(ST.pools, ST.target, ST.shown);
-      if (b && b.same) { toast('אין כאן יום אחר שקרוב ליעד כמו זה. אפשר להחליף ארוחה ב״החלפה״'); return; }
+      b = best(ST.pools, ST.target, ST.shown, ST.lands); learn(b);
+      if (b && b.same) {
+        /* ההערה בחלון לא תמשיך להבטיח ש"הצעה אחרת" תביא יום שמגיע ליעד כשאין כזה */
+        if (ST.reach !== b.reach) { ST.reach = b.reach; paint(); }
+        toast('אין כאן יום אחר שקרוב ליעד כמו זה. אפשר להחליף ארוחה ב״החלפה״'); return;
+      }
     }
     if (b) { ST.pick = b.pick; ST.scale = b.s; ST.reach = b.reach; ST.shown[b.key] = 1; ST.seen = {}; rescale(); }
     paint();
@@ -302,12 +331,42 @@
      אותן לפני "הוספה". בלי פרשנות: תשובה ריקה או "אין" פשוט לא מוצגת, וכל השאר
      מוצג כמו שנכתב. */
   var NONE = /^(אין|לא|ללא|-|כלום|שום דבר|הכל|אין לי|(אין|ללא) מגבלות( תזונתיות)?( בכלל)?|אוכלת? הכל|(אין|ללא) בעיות( רפואיות)?|בריאה?( לחלוטין)?)$/;
-  function said(t, k) {
-    var raw = ((t.intake || {}).answers || {})[k];
+  function clip(raw) {
     if (typeof raw !== 'string' && typeof raw !== 'number') return '';   // רק מה שנכתב כטקסט
     var v = String(raw).replace(/\s+/g, ' ').trim();
     if (!v || NONE.test(v.replace(/[.!]+$/, ''))) return '';
     return v.length > 140 ? v.slice(0, 140) + '…' : v;
+  }
+  function said(t, k) { return clip(((t.intake || {}).answers || {})[k]); }
+  /* שורות מהשאלון שהקליטה לא זיהתה (intake.extra): "אלרגיות: בוטנים" נשמרת שם ולא
+     בתשובת התזונה. מציגים רק שורה שמזכירה אלרגיה, רגישות, סוג תזונה, מחלה שנוגעת
+     לאוכל או תרופות — רוב השורות שם הן כותרות של השאלון ("תזונה, אורח חיים
+     והתאוששות") ותשובות על תוספים, ואלה רק היו מלמדות את המאמן לדלג על התיבה.
+     "רגיש" בתחילת מילה בלבד, כדי ש"מרגיש טוב" לא ייחשב רגישות. */
+  var HEED = /אלרג|(^|[\s,.;:(\-])[הובלש]{0,2}רגיש|סביל|צליאק|גלוטן|לקטוז|צמחונ|טבעונ|כשרות|סוכרת|תרופ/;
+  function extras(t) {
+    var out = [];
+    (((t.intake || {}).extra) || []).forEach(function (u) {
+      if (!u || out.length >= 3) return;
+      var label = clip(u.label), value = clip(u.value);
+      if (!value || !HEED.test(label + ' ' + value)) return;
+      out.push((label ? (label.length > 40 ? label.slice(0, 40) + '…' : label) + ': ' : '') + value);
+    });
+    return out;
+  }
+  /* הערות הבריאות שבכרטיס המתאמן ("מגבלות, פציעות, תרופות"). קליטת השאלון ממלאת
+     אותן בהעתק של שלוש תשובות (intake.js): הרקע הרפואי כבר מוצג כאן, ופציעות
+     וכאבים במאמץ לא נוגעים לתפריט — העתק מדויק שלהן לא מוצג שוב. כל שורה שהמאמן
+     שינה או הוסיף מוצגת כמו שהיא. */
+  function coachNote(t) {
+    var raw = t.healthNote || (typeof t.health === 'string' ? t.health : '');
+    if (typeof raw !== 'string' || !raw.trim()) return '';
+    var a = (t.intake || {}).answers || {};
+    var one = function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); };
+    var copied = [a.medical && 'רקע רפואי: ' + one(a.medical), a.injuries && 'פציעות: ' + one(a.injuries),
+                  a.pain && 'כאבים במאמץ: ' + one(a.pain)].filter(Boolean);
+    var keep = raw.split(/\n+/).map(one).filter(function (x) { return x && copied.indexOf(x) < 0; });
+    return clip(keep.join(' · '));
   }
 
   function scaled(m) { return scaledAt(m, ST.scale); }
@@ -362,12 +421,15 @@
         + (ST.reach ? '. ״הצעה אחרת״ תביא יום שמגיע ליעד' + (up || down ? '; אפשר גם ״החלפה״ לארוחה ' + (up ? 'גדולה' : 'קטנה') + ' יותר.' : '.')
           : ', ואין כאן יום שמגיע אליו.' + (up ? ' אחרי ״הוספה לתפריט״ אפשר להוסיף עוד ארוחה מ״ספריית ארוחות״.' : down ? ' אחרי ״הוספה לתפריט״ אפשר למחוק ארוחה אחת.' : ''));
     }
-    var lim = said(t, 'diet'), med = said(t, 'medical');
-    var heed = lim || med
+    var lim = said(t, 'diet'), med = said(t, 'medical'), more = extras(t), mine = coachNote(t);
+    var asked = lim || med || more.length;
+    var heed = asked || mine
       ? '<div data-mn-heed style="font-size:12.5px;line-height:1.5;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-inline-start:3px solid var(--cop);border-radius:10px">'
-        + '<b>מהשאלון של המתאמן</b>'
+        + '<b>' + (asked ? 'מהשאלון של המתאמן' : 'מהכרטיס של המתאמן') + '</b>'
         + (lim ? '<div>תזונה ומגבלות: ' + esc(lim) + '</div>' : '')
         + (med ? '<div>רקע רפואי: ' + esc(med) + '</div>' : '')
+        + more.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('')
+        + (mine ? '<div>הערות בריאות בכרטיס: ' + esc(mine) + '</div>' : '')
         + '<div class="muted" style="font-size:12px;margin-top:2px">התפריט האוטומטי לא מסנן לפי זה. לעבור על הארוחות לפני ההוספה.</div></div>'
       : '';
     var hasMeals = (t.meals || []).length;
@@ -402,7 +464,8 @@
     mb.scrollTop = top;
   }
   function apply() {
-    var t = tById(ST.tid); if (!t) return;
+    if (gone()) return;
+    var t = tById(ST.tid);
     if (ticked()) t.meals = [];
     t.meals = t.meals || [];
     var tag = ST.refeed ? ' (יום טעינה)' : '';

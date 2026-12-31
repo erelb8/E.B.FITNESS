@@ -102,5 +102,22 @@ t('מעל הטווח',          T.inTarget(2400, '2100-2300'), false);
 t('מספר יחיד בסטייה',   T.inTarget(2150, 2200), true);
 t('מספר יחיד רחוק',     T.inTarget(2500, 2200), false);
 
+/* ---------- היעד היומי כמספרים: חישוב, ומעליו מה שהוקלד ---------- */
+console.log('=== היעד היומי (daily) ===');
+t('בלי חישוב ובלי הקלדה',      T.daily({ program: {} }), {});
+t('רק הקלדה',                   T.daily({ program: { targetsOverride: { kcal: '2100-2300', protein: 150 } } }), { kcal: 2200, protein: 150 });
+global.window.EBMetrics = { compute: () => ({ kcal: 2069, protein: 149, carbs: 228, fatG: 62 }) };
+t('רק חישוב',                   T.daily({ program: {} }), { kcal: 2069, protein: 149, carbs: 228, fat: 62 });
+t('הקלדה גוברת, שדה-שדה',       T.daily({ program: { targetsOverride: { kcal: 2800 } } }), { kcal: 2800, protein: 149, carbs: 228, fat: 62 });
+t('טווח נכנס כאמצע',            T.daily({ program: { targetsOverride: { kcal: '2700–2900', fat: '70-80' } } }), { kcal: 2800, protein: 149, carbs: 228, fat: 75 });
+t('ערך ריק או שבור לא דורס',    T.daily({ program: { targetsOverride: { kcal: '', protein: 'abc', carbs: 0 } } }), { kcal: 2069, protein: 149, carbs: 228, fat: 62 });
+t('יעד ליום בשבוע לא נכנס',     T.daily({ program: { targetsByDay: { '1': { kcal: 3000 } } } }).kcal, 2069);
+global.window.EBMetrics = { compute: () => { throw new Error('x'); } };
+t('חישוב שנופל לא מפיל',        T.daily({ program: { targetsOverride: { kcal: 2500 } } }), { kcal: 2500 });
+global.window.EBMetrics = { compute: () => ({ kcal: 0, missing: ['משקל'] }) };
+t('חישוב בלי קלוריות',          T.daily({ program: {} }), {});
+t('מתאמן ריק',                  T.daily(null), {});
+delete global.window.EBMetrics;
+
 console.log(fail ? '\nנכשלו: ' + fail : '\nהכל עבר  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);
