@@ -88,6 +88,17 @@ t('מגבלת גב ודדליפט', get(A, 'co_limit').ids.join(), 'a');
 t('קלוריות נמוכות', get(A, 'co_kcal').ids.join(), 'a');
 t('בלי תוכנית', get(A, 'co_noprog').ids.join(), 'b');
 t('משקל נגד המטרה', get(A, 'co_trend').ids.join(), 'a');
+t('בליווי, עם יעדים ובלי תפריט', get(A, 'co_nomenu').ids.join(), 'a');
+{ const S5 = state(); S5.trainees[0].meals = [{ id: 'm1', name: 'ארוחת בוקר', kcal: 400 }];
+  t('יש תפריט: לא מופיע', has(T.analyze(S5, env()), 'co_nomenu'), false);
+  const S6 = state(); S6.trainees[0].pkg = { k: 'train', price: 300 };
+  t('חבילת אימונים בלבד: לא מופיע', has(T.analyze(S6, env()), 'co_nomenu'), false);
+  const S7 = state(); S7.trainees[0].pkg = { k: 'trainfood', price: 400 };
+  t('אימונים + ייעוץ תזונה: מופיע', get(T.analyze(S7, env()), 'co_nomenu').ids.join(), 'a');
+  const S8 = state(); delete S8.trainees[0].program.targets;
+  t('בלי יעדים: קודם יעדים, לא תפריט', has(T.analyze(S8, env()), 'co_nomenu'), false);
+  t('אפשר לסמן כטופל', get(A, 'co_nomenu').ok, true);
+  t('בלי שמות בכותרת', /דנה/.test(get(A, 'co_nomenu').title), false); }
 const AP = T.analyze(state(), env({ logs: [{ trainee_id: 'c', date: '2026-11-12', note: 'כואב לי בברך' }] }));
 t('כאב ביומן', get(AP, 'co_pain').ids.join(), 'c');
 

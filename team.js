@@ -437,6 +437,17 @@
     if (noTarget.length) f.push(mk('coaching', 'co_notarget', 'wait', 'חסרים יעדי תזונה',
       namesOf(noTarget) + '. בדרך כלל חסר משקל, גובה, תאריך לידה או מין בכרטיס.', noTarget));
 
+    /* חבילה שכוללת תזונה (ליווי, או אימונים + ייעוץ תזונה), יש יעדים, ואין תפריט.
+       התפריט האוטומטי בונה יום שלם מהיעדים בלחיצה אחת, אז זה פער של דקה למתאמן.
+       "טופל" משאיר מקום למי שהמאמן החליט שלא צריך תפריט כתוב. */
+    var noMenu = act.filter(function (t) {
+      return t.pkg && (t.pkg.k === 'coach' || t.pkg.k === 'trainfood')
+        && num(t.program && t.program.targets && t.program.targets.kcal) && !(t.meals || []).length;
+    });
+    if (noMenu.length) f.push(mk('coaching', 'co_nomenu', 'wait', 'משלמים על תזונה ועדיין בלי תפריט',
+      nT(noMenu.length) + ': ' + namesOf(noMenu, 8) + '. היעדים כבר מחושבים. בכרטיס המתאמן: תזונה ← תפריט ← "תפריט אוטומטי" בונה יום שלם לפיהם.',
+      noMenu, null, true));
+
     var noW = [], staleW = [];
     act.forEach(function (t) {
       var w = weightsOf(t, st);

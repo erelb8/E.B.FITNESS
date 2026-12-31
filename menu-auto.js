@@ -26,6 +26,9 @@
    · ארוחה שהספרייה מסמנת כ"ארוחה חופשית" או "פעם בשבוע" (המבורגר עם צ׳יפס,
      פיצה, פלאפל, כבד) לא נכנסת לתפריט היומי לבד.
 
+   · מה שהמתאמן כתב בשאלון על תזונה, מגבלות ורקע רפואי מוצג בראש החלון. התפריט
+     לא מסנן לפיו — זו תזכורת למאמן לפני שהוא מוסיף.
+
    כל משבצת אפשר להחליף בלחיצה, ושום דבר לא נכנס לתפריט עד "הוספה".
    הגרמים מעוגלים ל-5 — אף אחד לא שוקל 37 גרם אורז.
    ===================================================================== */
@@ -230,6 +233,17 @@
     paint();
   }
 
+  /* מה שהמתאמן כתב בשאלון על תזונה ומגבלות ועל רקע רפואי. התפריט האוטומטי לא מסנן
+     לפי זה (אלרגיה, צמחונות, מחלה), לכן המילים שלו מוצגות מעל הארוחות, שהמאמן יראה
+     אותן לפני "הוספה". בלי פרשנות: תשובה ריקה או "אין" פשוט לא מוצגת, וכל השאר
+     מוצג כמו שנכתב. */
+  var NONE = /^(אין|לא|ללא|-|כלום|שום דבר|הכל|אין לי|(אין|ללא) מגבלות( תזונתיות)?( בכלל)?|אוכלת? הכל|(אין|ללא) בעיות( רפואיות)?|בריאה?( לחלוטין)?)$/;
+  function said(t, k) {
+    var v = String((((t.intake || {}).answers || {})[k]) || '').replace(/\s+/g, ' ').trim();
+    if (!v || NONE.test(v.replace(/[.!]+$/, ''))) return '';
+    return v.length > 140 ? v.slice(0, 140) + '…' : v;
+  }
+
   function scaled(m) { return scaledAt(m, ST.scale); }
   function paint() {
     var t = tById(ST.tid), D = (window.EBMetrics && EBMetrics.DIETS) || {};
@@ -263,12 +277,21 @@
         + (ST.reach ? '. ״החלפה״ לארוחה ' + (up ? 'גדולה' : 'קטנה') + ' יותר, או ״הצעה אחרת״, יביאו יום שמגיע ליעד.'
                     : ', ואין כאן יום שמגיע אליו. אחרי ״הוספה לתפריט״ אפשר ' + (up ? 'להוסיף עוד ארוחה בכפתור ״+ ארוחה״.' : 'למחוק ארוחה אחת.'));
     }
+    var lim = said(t, 'diet'), med = said(t, 'medical');
+    var heed = lim || med
+      ? '<div data-mn-heed style="font-size:12.5px;line-height:1.5;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-inline-start:3px solid var(--cop);border-radius:10px">'
+        + '<b>מהשאלון של המתאמן</b>'
+        + (lim ? '<div>תזונה ומגבלות: ' + esc(lim) + '</div>' : '')
+        + (med ? '<div>רקע רפואי: ' + esc(med) + '</div>' : '')
+        + '<div class="muted" style="font-size:12px;margin-top:2px">התפריט האוטומטי לא מסנן לפי זה. לעבור על הארוחות לפני ההוספה.</div></div>'
+      : '';
     var hasMeals = (t.meals || []).length;
     openModal('<div class="mh"><h3>תפריט אוטומטי · ' + esc(title) + '</h3><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">'
       + (ST.key === 'keto_cyc'
           ? '<div class="row" style="gap:6px;margin-bottom:10px">'
             + '<button class="btn sm ' + (ST.refeed ? 'ghost' : '') + '" onclick="EBMenu.open(\'' + ST.tid + '\',false)">יום קיטו</button>'
             + '<button class="btn sm ' + (ST.refeed ? '' : 'ghost') + '" onclick="EBMenu.open(\'' + ST.tid + '\',true)">יום טעינה</button></div>' : '')
+      + heed
       + '<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px">'
       + cell('קלוריות', T.k, tg.kcal, '') + cell('חלבון', T.p, tg.protein, ' ג׳') + cell('פחמימה', T.c, tg.carbs, ' ג׳') + cell('שומן', T.f, tg.fat, ' ג׳')
       + '</div>'

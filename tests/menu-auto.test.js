@@ -159,6 +159,22 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     out.replace = { first, second, n1, n2, n3, ids: new Set(tr.meals.map(m => m.id)).size, closed: !isOpen(),
       by5: tr.meals.every(m => m.items.every(x => x[1] % 5 === 0 && x[1] >= 5)), desc: tr.meals.map(m => m.desc.split(' · ')[0]) };
 
+    /* ---------- מה שהמתאמן כתב בשאלון מוצג בראש החלון ---------- */
+    const heedOf = (ans, act) => { const tq = set('s2'); if (ans) tq.intake = { answers: ans }; else delete tq.intake; EBMenu.open('s2'); if (act) act();
+      const el = document.querySelector('#modal [data-mn-heed]'); const o = el ? { txt: el.innerText, tags: el.querySelectorAll('i, script, img').length } : null; closeModal(); delete tq.intake; return o; };
+    out.heed = {
+      none: heedOf(null), empty: heedOf({ diet: '', medical: '  ' }),
+      neg: ['אין', 'לא', 'ללא', '-', 'אין.', 'אין מגבלות', 'אין מגבלות תזונתיות', 'אין מגבלות תזונתיות בכלל', 'ללא מגבלות', 'אוכל הכל', 'אוכלת הכל', 'הכל', 'כלום']
+        .map(v => heedOf({ diet: v, medical: 'בריא לחלוטין' })).filter(Boolean).length,
+      diet: heedOf({ diet: 'צמחונית, בלי לקטוז', medical: 'אין' }),
+      med: heedOf({ diet: 'אין', medical: 'סוכרת סוג 2' }),
+      both: heedOf({ diet: 'אלרגיה לבוטנים', medical: 'לחץ דם גבוה' }),
+      butNot: heedOf({ diet: 'אין אלרגיות חוץ מבוטנים', medical: 'לא נוטל תרופות, אבל יש כולסטרול גבוה' }),
+      html: heedOf({ diet: '<i>טבעוני</i><img src=x onerror=alert(1)>' }),
+      long: heedOf({ diet: 'א'.repeat(400) }),
+      afterSwap: heedOf({ diet: 'ללא גלוטן' }, () => { EBMenu.swap(0); EBMenu.again(); })
+    };
+
     /* ---------- בלי נתונים אין תפריט, ואין שגיאה ---------- */
     const bare = { id: 'x0', name: 'חסר', status: 'active', program: { days: [] }, meals: [] }; S.trainees.push(bare);
     const tn = toasts.length; let threw = ''; try { EBMenu.open('x0'); } catch (e) { threw = e.message; }
@@ -243,6 +259,16 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('תפריט ראשון: בלי תיבת "להחליף"; כשכבר יש ארוחות — יש', r.replace.first === false && r.replace.second === true, r.replace);
   t('בלי סימון הארוחות נוספות, עם סימון הן מחליפות, והחלון נסגר', r.replace.n1 === 4 && r.replace.n2 === 8 && r.replace.n3 === 4 && r.replace.ids === 4 && r.replace.closed, r.replace);
   t('הגרמים בתפריט מעוגלים ל-5, ולכל ארוחה כתוב לאיזו שעה ביום', r.replace.by5 === true && r.replace.desc.join(',') === 'בוקר,צהריים,ערב,ביניים', r.replace);
+  const H = r.heed;
+  t('בלי שאלון, או שאלון ריק: אין תזכורת', H.none === null && H.empty === null, H);
+  t('"אין", "ללא מגבלות", "אוכל הכל", "בריא לחלוטין": אין תזכורת', H.neg === 0, H.neg);
+  t('מגבלה תזונתית מהשאלון מוצגת בראש החלון, במילים של המתאמן', !!H.diet && /תזונה ומגבלות: צמחונית, בלי לקטוז/.test(H.diet.txt) && !/רקע רפואי/.test(H.diet.txt), H.diet);
+  t('רקע רפואי מהשאלון מוצג', !!H.med && /רקע רפואי: סוכרת סוג 2/.test(H.med.txt) && !/תזונה ומגבלות/.test(H.med.txt), H.med);
+  t('שניהם יחד, ועם ההסבר שהתפריט לא מסנן', !!H.both && /אלרגיה לבוטנים/.test(H.both.txt) && /לחץ דם גבוה/.test(H.both.txt) && /לא מסנן לפי זה/.test(H.both.txt), H.both);
+  t('משפט שמתחיל ב"אין" או "לא" אבל אומר משהו — מוצג', !!H.butNot && /חוץ מבוטנים/.test(H.butNot.txt) && /כולסטרול גבוה/.test(H.butNot.txt), H.butNot);
+  t('מה שנכתב מוצג כטקסט, לא כקוד', !!H.html && H.html.tags === 0 && /<i>טבעוני<\/i>/.test(H.html.txt), H.html);
+  t('תשובה ארוכה מאוד מקוצרת', !!H.long && /א{140}…/.test(H.long.txt) && !/א{141}/.test(H.long.txt), H.long && H.long.txt.length);
+  t('התזכורת נשארת אחרי "החלפה" ו"הצעה אחרת"', !!H.afterSwap && /ללא גלוטן/.test(H.afterSwap.txt), H.afterSwap);
   t('מתאמן בלי משקל וגובה: הודעה, בלי חלון ובלי שגיאה', r.bare.threw === '' && /אין יעד קלורי/.test(r.bare.toast) && !r.bare.open && r.bare.meals === 0, r.bare);
   t('אין שגיאות בדף', errs.length === 0, errs);
 
