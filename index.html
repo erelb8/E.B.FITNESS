@@ -2311,7 +2311,7 @@ function vDash(){
   if(!PHONE){
     const sec=(k,html)=>html?'<div class="dsec ds-'+k+'">'+html+'</div>':'';
     return '<div class="dash">'
-      +head(hello+', '+firstName, dayTxt+' · '+fmtFull(t)+'<span class="dh-sum'+(nAl?' warn':'')+'">'+sumTxt+'</span>', themeSw()+acts)
+      +head(hello+', '+firstName, dayTxt+' · '+fmtFull(t)+'<span class="dh-sum'+(nAl?' warn':'')+'">'+sumTxt+'</span>', themeSw()+(window.EBBrief?EBBrief.button('sm'):'')+acts)
       +kpis
       +'<div class="dgrid"><div class="dcol">'+sec('al',alertCard)+sec('feed',feed)+sec('unp',unp)+sec('chart',chart)+'</div>'
       +'<div class="dcol">'+sec('today',todayCard)+sec('pulse',pulse)+sec('week',week)+sec('team',teamCard)+sec('ck',ck)+sec('np',np)+sec('gen',gfix)+'</div></div>'
@@ -2372,6 +2372,8 @@ function vDash(){
     +'<div class="dh-row"><span class="dh-date">'+dayTxt+' · '+fmtDate(t)+'</span>'+themeSw()+'</div>'
     +'<div class="dh-hi">'+hello+', '+firstName+'</div>'
     +'<div class="dh-sum'+(nAl?' warn':'')+'">'+sumTxt+'</div>'
+    /* דוח מצב קולי (brief.js): שורה משלו מעל שתי הפעולות */
+    +(window.EBBrief?'<div class="dh-brief">'+EBBrief.button('hero')+'</div>':'')
     +'<div class="dh-acts">'+acts+'</div></div>';
   const cur=tiles.find(x=>x.k===DASH.tile);
   /* הכותרת של האריח הפתוח כבר למעלה, ליד הסגירה — הכרטיס שמתחתיה לא חוזר עליה (.one) */
@@ -5265,6 +5267,7 @@ if (location.protocol === 'file:') {
 <script src="reports.js?v=v316"></script>
 <script src="business.js?v=v316"></script>
 <script src="team.js?v=v316"></script>
+<script src="brief.js?v=v316"></script>
 <script src="intake.js?v=v316"></script>
 <script src="files.js?v=v316"></script>
 <script src="builder.js?v=v316"></script>
@@ -5711,7 +5714,7 @@ async function toggleAccess(id,active){
         metrics נשאר בגרסה ישנה כי לא הופיע ברשימה קבועה.
      2. הרשימה — תופסת מודול שלא נטען כלל ולכן גם לא הספיק להירשם. */
   const stale  = Object.keys(got).filter(k => got[k] !== EB_VERSION);
-  const need   = ['files','intake','builder','import','sync','tracking','metrics','meals','library','libraryUi','exportPlan','cardio','cardioUi','exLibrary','exUi','video','videoPrep','anim','team','templates','wlog'];
+  const need   = ['files','intake','builder','import','sync','tracking','metrics','meals','library','libraryUi','exportPlan','cardio','cardioUi','exLibrary','exUi','video','videoPrep','anim','team','brief','templates','wlog'];
   const absent = need.filter(k => got[k] === undefined);
   const bad    = stale.concat(absent);
   if(!bad.length) return;

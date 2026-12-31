@@ -23,6 +23,7 @@ const SHELL_FILES = [
   './reports.js?v=v316',
   './business.js?v=v316',
   './team.js?v=v316',
+  './brief.js?v=v316',
   './intake.js?v=v316',
   './files.js?v=v316',
   './builder.js?v=v316',

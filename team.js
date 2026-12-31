@@ -973,7 +973,7 @@
 
     var h = (typeof head === 'function')
       ? head('הצוות שלי', 'חמישה עובדים שעוברים על העסק כל בוקר. הבדיקות רצות במכשיר, בלי עלות.',
-          '<button class="btn ghost" onclick="EBTeam.settings()">פרטי העסק</button>')
+          (W.EBBrief ? W.EBBrief.button('sm') : '') + '<button class="btn ghost" onclick="EBTeam.settings()">פרטי העסק</button>')
       : '<h1>הצוות שלי</h1>';
 
     h += '<div class="card"><h3 style="font-size:15px;margin:0 0 4px">ישיבת בוקר</h3>';
