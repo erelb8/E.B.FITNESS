@@ -60,9 +60,10 @@
 
   function r5(g) { return Math.max(5, Math.round(g / 5) * 5); }
   /* ארוחות שהספרייה עצמה מסמנת כ"לא לכל יום": ארוחה חופשית, פעם בשבוע, מדי פעם,
-     ארוחת שבת. התפריט הוא מה שהמתאמן אוכל כל יום, אז הן לא נכנסות אליו לבד —
-     המאמן יכול להוסיף אותן ידנית מהספרייה. */
-  var RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא כל יום|מדי פעם|ארוחת שבת/;
+     ארוחת שבת, סוף שבוע. התפריט הוא מה שהמתאמן אוכל כל יום, אז הן לא נכנסות אליו
+     לבד — המאמן יכול להוסיף אותן ידנית מהספרייה. הרשימה המלאה נעולה בבדיקה
+     (tests/menu-auto.test.js): הערה חדשה שמכניסה או מוציאה ארוחה תיעצר שם. */
+  var RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא כל יום|מדי פעם|ארוחת שבת|סוף שבוע/;
   function daily(m) { return !RARE.test(m.name + ' ' + (m.note || '')); }
   function mealsOf(pool) {
     return EBLib.MEALS.filter(function (m) {
@@ -239,7 +240,9 @@
      מוצג כמו שנכתב. */
   var NONE = /^(אין|לא|ללא|-|כלום|שום דבר|הכל|אין לי|(אין|ללא) מגבלות( תזונתיות)?( בכלל)?|אוכלת? הכל|(אין|ללא) בעיות( רפואיות)?|בריאה?( לחלוטין)?)$/;
   function said(t, k) {
-    var v = String((((t.intake || {}).answers || {})[k]) || '').replace(/\s+/g, ' ').trim();
+    var raw = ((t.intake || {}).answers || {})[k];
+    if (typeof raw !== 'string' && typeof raw !== 'number') return '';   // רק מה שנכתב כטקסט
+    var v = String(raw).replace(/\s+/g, ' ').trim();
     if (!v || NONE.test(v.replace(/[.!]+$/, ''))) return '';
     return v.length > 140 ? v.slice(0, 140) + '…' : v;
   }
@@ -295,8 +298,8 @@
       + '<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:10px">'
       + cell('קלוריות', T.k, tg.kcal, '') + cell('חלבון', T.p, tg.protein, ' ג׳') + cell('פחמימה', T.c, tg.carbs, ' ג׳') + cell('שומן', T.f, tg.fat, ' ג׳')
       + '</div>'
-      + (ST.added ? '<div class="muted" data-mn-more style="font-size:12px;margin-bottom:6px">היעד גבוה, לכן יש כאן ' + ms.length
-          + ' ארוחות ביום ולא מנות גדולות יותר.</div>' : '')
+      + (ST.added ? '<div class="muted" data-mn-more style="font-size:12px;margin-bottom:6px">' + ms.length
+          + ' ארוחות ביום, כדי להגיע ליעד בלי מנות גדולות מדי.</div>' : '')
       + (Math.abs(ST.scale - 1) > 0.04 ? '<div class="muted" style="font-size:12px;margin-bottom:6px">המנות ' + (ST.scale > 1 ? 'הוגדלו' : 'הוקטנו')
           + ' פי ' + (Math.round(ST.scale * 100) / 100) + (note ? (up ? ' — זה המקסימום.' : ' — זה המינימום.') : ' כדי להגיע ליעד הקלוריות.')
           + ' הגרמים בתפריט כבר מעודכנים.</div>' : '')

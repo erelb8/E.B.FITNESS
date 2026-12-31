@@ -51,7 +51,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     const off = (t, goal) => Math.abs(kcalOf(t) - goal) / goal;
     const byId = {}; EBLib.MEALS.forEach(m => { byId[m.id] = m; });
     /* מה שהספרייה מסמנת כ"לא לכל יום" */
-    const RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא כל יום|מדי פעם|ארוחת שבת/;
+    const RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא כל יום|מדי פעם|ארוחת שבת|סוף שבוע/;
     const rare = m => RARE.test(m.name + ' ' + (m.note || ''));
     /* אילו ארוחות מתאימות למשבצת: כשרות, לכל יום, מהחלק של הדיאטה ומהסוג של המשבצת */
     const poolOf = (plan, sl) => { let all = []; plan.pools.forEach(pl => { all = all.concat(EBLib.MEALS.filter(m => EBLib.kosherOf(m) === 'ok' && !rare(m) && (pl ? m.section === pl : !m.section))); });
@@ -72,7 +72,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       for (let k = 0; k < others.length; k++) { EBMenu.swap(j); const nm = win().names[j]; if (nm === prev) stuck++; seen[nm] = (seen[nm] || 0) + 1; prev = nm; }
       if (!others.length) { EBMenu.swap(j); if (win().names[j] !== prev) stuck++; }   // אין כפתור — וגם לחיצה לא משנה כלום
       return { button: true, others: others.length, stuck, missing: others.filter(n => !seen[n]).length, twice: Object.values(seen).filter(v => v > 1).length }; };
-    const out = { rare: EBLib.MEALS.filter(m => !m.section && rare(m)).map(m => m.name), reg: [], diet: [], notes: {}, toasts };
+    const out = { rare: EBLib.MEALS.filter(m => rare(m) && EBLib.kosherOf(m) === 'ok').map(m => (m.section ? m.section + ': ' : '') + m.name).sort(), reg: [], diet: [], notes: {}, toasts };
 
     /* ---------- תפריט רגיל: מיעד נמוך עד גבוה מאוד ---------- */
     for (const id of ['c1', 's1', 's2', 's3', 's4', 's5', 'x6']) {
@@ -163,7 +163,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     const heedOf = (ans, act) => { const tq = set('s2'); if (ans) tq.intake = { answers: ans }; else delete tq.intake; EBMenu.open('s2'); if (act) act();
       const el = document.querySelector('#modal [data-mn-heed]'); const o = el ? { txt: el.innerText, tags: el.querySelectorAll('i, script, img').length } : null; closeModal(); delete tq.intake; return o; };
     out.heed = {
-      none: heedOf(null), empty: heedOf({ diet: '', medical: '  ' }),
+      none: heedOf(null), empty: heedOf({ diet: '', medical: '  ' }), odd: heedOf({ diet: { a: 1 }, medical: null }),
       neg: ['אין', 'לא', 'ללא', '-', 'אין.', 'אין מגבלות', 'אין מגבלות תזונתיות', 'אין מגבלות תזונתיות בכלל', 'ללא מגבלות', 'אוכל הכל', 'אוכלת הכל', 'הכל', 'כלום']
         .map(v => heedOf({ diet: v, medical: 'בריא לחלוטין' })).filter(Boolean).length,
       diet: heedOf({ diet: 'צמחונית, בלי לקטוז', medical: 'אין' }),
@@ -183,7 +183,12 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   }, { SEED, REPS });
 
   const pc = x => Math.round(x * 1000) / 10 + '%';
-  t('בספרייה יש ארוחות שמסומנות "לא לכל יום" (אחרת הבדיקה ריקה)', r.rare.length >= 8 && r.rare.includes('המבורגר עם צ׳יפס וסלט') && r.rare.includes('פיצה מרגריטה'), r.rare);
+  /* הרשימה נעולה בכוונה. ההחלטה מי "לא לכל יום" נקבעת לפי ההערה של הארוחה בספרייה, ומילה כמו
+     "פעמיים בשבוע" יכולה להיות גם המלצה ("דג — מומלץ פעמיים בשבוע"). אם הרשימה השתנתה — לבדוק
+     שהארוחה שנכנסה או יצאה באמת לא מתאימה לכל יום, ואז לעדכן כאן. */
+  const RARE_LIST = ['בורקס עם ביצה וסלט', 'בורקס תפוחי אדמה עם ביצה וסלט', 'גלידה כארוחה חופשית', 'המבורגר עם צ׳יפס וסלט', 'חמין', 'כבד בקר עם בצל ואורז', 'כבד עוף עם אורז ובצל מטוגן',
+    'כבד עוף עם פתיתים ובצל', 'מרגז עם קוסקוס', 'פיצה מרגריטה', 'פלאפל בפיתה עם חומוס', 'פלאפל בפיתה עם סלט', 'שווארמה בקר בלאפה'].sort();
+  t('הארוחות שלא נכנסות לתפריט היומי לבד: בדיוק הרשימה המוכרת', r.rare.join(' | ') === RARE_LIST.join(' | '), r.rare.filter(x => !RARE_LIST.includes(x)).concat(RARE_LIST.filter(x => !r.rare.includes(x)).map(x => 'חסר: ' + x)));
 
   const goals = r.reg.map(x => x.goal);
   t('המתאמנים בבדיקה מכסים יעד נמוך וגבוה', Math.min(...goals) < 1500 && Math.max(...goals) > 3800, goals);
@@ -260,7 +265,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('בלי סימון הארוחות נוספות, עם סימון הן מחליפות, והחלון נסגר', r.replace.n1 === 4 && r.replace.n2 === 8 && r.replace.n3 === 4 && r.replace.ids === 4 && r.replace.closed, r.replace);
   t('הגרמים בתפריט מעוגלים ל-5, ולכל ארוחה כתוב לאיזו שעה ביום', r.replace.by5 === true && r.replace.desc.join(',') === 'בוקר,צהריים,ערב,ביניים', r.replace);
   const H = r.heed;
-  t('בלי שאלון, או שאלון ריק: אין תזכורת', H.none === null && H.empty === null, H);
+  t('בלי שאלון, שאלון ריק, או ערך שאינו טקסט: אין תזכורת', H.none === null && H.empty === null && H.odd === null, H);
   t('"אין", "ללא מגבלות", "אוכל הכל", "בריא לחלוטין": אין תזכורת', H.neg === 0, H.neg);
   t('מגבלה תזונתית מהשאלון מוצגת בראש החלון, במילים של המתאמן', !!H.diet && /תזונה ומגבלות: צמחונית, בלי לקטוז/.test(H.diet.txt) && !/רקע רפואי/.test(H.diet.txt), H.diet);
   t('רקע רפואי מהשאלון מוצג', !!H.med && /רקע רפואי: סוכרת סוג 2/.test(H.med.txt) && !/תזונה ומגבלות/.test(H.med.txt), H.med);
