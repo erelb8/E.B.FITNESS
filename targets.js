@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['targets'] = 'v319';
+  (window.EB_MOD = window.EB_MOD || {})['targets'] = 'v320';
 
   var KEYS = ['kcal', 'protein', 'carbs', 'fat', 'water', 'steps'];
   var DAY_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -200,6 +200,20 @@
     return any ? macroGap(daily(t)) : null;
   }
   function n1(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  /* היעד של יום מסוים, כמו שהמתאמן רואה אותו באותו יום: קודם מה שהוקלד ליום הזה בשבוע
+     (targetsByDay), אחריו מה שהוקלד לכל השבוע, ואחריו החישוב. מחזיר { lo, hi, mid, range }
+     — טווח נשאר טווח — או null כשאין יעד. מי שמשווה "כמה נאכל ביום X מול היעד" קורא מכאן:
+     הפיד של המאמן השווה 3,000 שנאכלו ביום שהיעד שלו 3,000 מול 2,069 של שאר השבוע, וסימן חריגה. */
+  function goalOn(t, date, key) {
+    var k = key || 'kcal', p = (t && t.program) || {};
+    var dv = dayOverrides(p, weekdayOf(date));
+    var v = parseVal(dv ? dv[k] : null) || parseVal((p.targetsOverride || {})[k]);
+    if (v) return v;
+    var d = daily(t)[k];
+    return d ? parseVal(Math.round(d)) : null;
+  }
+  /* "2,800" או "2,700–2,900" */
+  function goalText(g) { return g ? (g.range ? n1(g.lo) + '–' + n1(g.hi) : n1(g.mid)) : ''; }
   /* המשפט שמסביר את הפער, אחד לכל המסכים */
   function gapText(g) {
     return g.protein + ' ג׳ חלבון, ' + g.carbs + ' ג׳ פחמימה ו-' + g.fat + ' ג׳ שומן הם כ-' + n1(g.fromMacros)
@@ -214,6 +228,7 @@
     setDayValue: setDayValue, clearDay: clearDay,
     parseVal: parseVal, normVal: normVal, fmtVal: fmtVal,
     midVal: midVal, inTarget: inTarget, daily: daily,
-    macroGap: macroGap, mismatch: mismatch, gapText: gapText
+    macroGap: macroGap, mismatch: mismatch, gapText: gapText,
+    goalOn: goalOn, goalText: goalText
   };
 })();

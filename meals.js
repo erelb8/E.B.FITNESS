@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v319';
+  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v320';
 
   var BUCKET = 'programs';
   var MAXW   = 900;          // רוחב מרבי אחרי הקטנה
@@ -163,12 +163,16 @@
       var items = ids.map(function (id) { return known[id] || { name: id.split('|').slice(1).join('|'), k: 0 }; }).concat(free);
       var k = items.reduce(function (a, x) { return a + (x.k || 0); }, 0);
       var d = new Date(iso + 'T00:00');
+      /* מול היעד של אותו יום (יעד ליום בשבוע, יעד שהוקלד — גם טווח — ואחריהם החישוב) */
+      var g = null;
+      try { g = window.EBTargets && EBTargets.goalOn ? EBTargets.goalOn(t, iso, 'kcal') : null; } catch (e) { g = null; }
+      if (!g && goals && goals.kcal) g = { lo: goals.kcal, hi: goals.kcal, mid: goals.kcal, range: false };
       rows.push('<div class="row" style="padding:7px 0;border-top:1px solid var(--line);font-size:13px;align-items:flex-start">'
         + '<span class="muted" style="min-width:62px">' + (b === 0 ? 'היום' : b === 1 ? 'אתמול' : d.getDate() + '.' + (d.getMonth() + 1)) + '</span>'
         + '<span style="flex:1;min-width:0">' + (items.length ? items.map(function (x) { return esc(x.name); }).join(' · ')
             : '<span class="muted">' + (t.gender === 'נקבה' ? 'סימנה' : 'סימן') + ' "אכלתי לפי התוכנית"</span>') + '</span>'
         + (k ? '<span style="font-family:Heebo;font-weight:700;white-space:nowrap">' + Math.round(k)
-            + (goals && goals.kcal ? '<span class="muted" style="font-weight:400"> / ' + Math.round(goals.kcal) + '</span>' : '') + '</span>' : '')
+            + (g ? '<span class="muted" style="font-weight:400"> / ' + (g.range ? Math.round(g.lo) + '–' + Math.round(g.hi) : Math.round(g.mid)) + '</span>' : '') + '</span>' : '')
         + '</div>');
     }
     var h = '<div class="card" style="margin-bottom:14px">'
@@ -195,6 +199,9 @@
       var dz = EBTargets.daily(t);
       goals = { kcal: dz.kcal, protein: dz.protein, carbs: dz.carbs, fatG: dz.fat };
     }
+    /* יעדים שהוקלדו ולא מסתדרים (targets.js): ההסבר מופיע ליד הפסים האדומים */
+    var mixGap = null;
+    try { mixGap = window.EBTargets && EBTargets.mismatch ? EBTargets.mismatch(t) : null; } catch (e) { mixGap = null; }
 
     var h = '<div class="row" style="margin-bottom:12px">'
       + '<h3 style="flex:1;font-size:16px">תפריט · ' + (list.length === 1 ? 'ארוחה אחת' : list.length + ' ארוחות') + '</h3>'
@@ -251,6 +258,8 @@
         + (goals.kcal
             ? '<div class="muted" style="font-size:12px;margin-top:10px;line-height:1.6">סך כל הארוחות בתפריט מול היעד היומי. '
               + 'אם נתת כמה אפשרויות לאותה ארוחה, זה יותר ממה שייאכל ביום — מה שנאכל בפועל מופיע למטה.</div>'
+              + (mixGap ? '<div data-ml-mix style="font-size:12px;margin-top:6px;line-height:1.6;color:var(--cop)">היעדים שהוקלדו ביד לא מסתדרים: '
+                  + esc(EBTargets.gapText(mixGap)) + '. לכן לא כל הפסים יכולים לצאת על היעד. מתקנים בתוכנית אימון ← הגדרות התוכנית ← יעדים יומיים.</div>' : '')
             : '<div class="muted" style="font-size:12px;margin-top:10px">אין יעדים מחושבים — חסרים משקל, גובה, גיל או מין.</div>')
         + '</div>';
     }

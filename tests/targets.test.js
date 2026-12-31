@@ -148,5 +148,36 @@ global.window.EBMetrics = { compute: () => ({ kcal: 3000, protein: 100, carbs: 1
 t('חישוב שלא מסתדר, בלי הקלדה: לא מתריעים על מה שהמאמן לא הקליד', T.mismatch({ program: {} }), null);
 delete global.window.EBMetrics;
 
+/* ---------- היעד של יום מסוים ----------
+   מי שמשווה "כמה נאכל ביום X מול היעד" צריך את היעד של אותו יום, כמו שהמתאמן
+   רואה אותו: יעד ליום בשבוע, אחריו מה שהוקלד לכל השבוע (טווח נשאר טווח), ואחריו
+   החישוב. 31.12.2026: הפיד של המאמן השווה 3,000 שנאכלו ביום שהיעד שלו 3,000 מול
+   2,069 של שאר השבוע, וסימן חריגה. */
+console.log('=== היעד של יום מסוים (goalOn, goalText) ===');
+global.window.EBMetrics = { compute: () => ({ kcal: 2069.4, protein: 149, carbs: 228, fatG: 62 }) };
+const G = (prog, date, key) => T.goalOn({ program: prog }, date, key);
+const SUN = '2026-09-13', MON = '2026-09-14', SAT = '2026-09-12';
+t('בלי הקלדה: החישוב, מעוגל',            G({}, SUN), { lo: 2069, hi: 2069, mid: 2069, range: false });
+t('יעד שהוקלד לשבוע',                    G({ targetsOverride: { kcal: 2500 } }, SUN).mid, 2500);
+t('טווח שהוקלד נשאר טווח',               G({ targetsOverride: { kcal: '2700-2900' } }, SUN), { lo: 2700, hi: 2900, mid: 2800, range: true });
+const BYDAY = { targetsOverride: { kcal: 2500 }, targetsByDay: { 0: { kcal: 3000 } } };
+t('יעד ליום בשבוע גובר — רק ביום שלו',   [G(BYDAY, SUN).mid, G(BYDAY, MON).mid, G(BYDAY, SAT).mid], [3000, 2500, 2500]);
+t('יום עם טווח משלו, בלי הקלדה לשבוע',   [G({ targetsByDay: { 6: { kcal: '2900-3100' } } }, SAT), G({ targetsByDay: { 6: { kcal: '2900-3100' } } }, SUN).mid],
+                                          [{ lo: 2900, hi: 3100, mid: 3000, range: true }, 2069]);
+const PDAY = { targetsOverride: { kcal: 2500 }, targetsByDay: { 0: { protein: 200 } } };
+t('יום עם חלבון משלו: הקלוריות של השבוע', G(PDAY, SUN).mid, 2500);
+t('…והחלבון של היום, ובשאר הימים החישוב', [G(PDAY, SUN, 'protein').mid, G(PDAY, MON, 'protein').mid], [200, 149]);
+t('פחמימה ושומן מהחישוב',                [G({}, SUN, 'carbs').mid, G({}, SUN, 'fat').mid], [228, 62]);
+t('תאריך כאובייקט',                      T.goalOn({ program: BYDAY }, new Date(2026, 8, 13)).mid, 3000);
+t('ערך לא תקין ליום: כאילו לא נכתב',     G({ targetsOverride: { kcal: 2500 }, targetsByDay: { 0: { kcal: 'abc' } } }, SUN).mid, 2500);
+t('אותו יעד כמו שהמתאמן רואה ב-forDay',  G(BYDAY, SUN).mid, T.forDay({ targets: { kcal: 2500 }, targetsByDay: BYDAY.targetsByDay }, SUN).values.kcal);
+delete global.window.EBMetrics;
+t('בלי חישוב ובלי הקלדה: אין יעד',       G({}, SUN), null);
+t('בלי חישוב, עם הקלדה',                 G({ targetsOverride: { kcal: 1800 } }, SUN).mid, 1800);
+t('מתאמן ריק',                           T.goalOn(null, SUN), null);
+t('הטקסט: מספר',                         T.goalText({ lo: 2800, hi: 2800, mid: 2800, range: false }), '2,800');
+t('הטקסט: טווח',                         T.goalText({ lo: 2700, hi: 2900, mid: 2800, range: true }), '2,700–2,900');
+t('הטקסט: אין יעד',                      T.goalText(null), '');
+
 console.log(fail ? '\nנכשלו: ' + fail : '\nהכל עבר  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);

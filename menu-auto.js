@@ -41,13 +41,23 @@
    · הכמויות באות מהספרייה. מנה לא הגיונית שם (דבש 120 ג׳) תגיע למתאמן פי
      1.5 — תקרות המנה נעולות בבדיקה (tests/menu-auto.test.js).
 
+   ואחרי הדוח המלא שלו (גרסה 320):
+   · התזכורת מהשאלון: "להרגיש" ו"הרגיש" הם לא רגישות; שורה על אלרגיה או אי-סבילות
+     עולה ראשונה; כשיש יותר שורות ממה שמוצג — כתוב כמה. הערת המאמן מקוצרת שורה-שורה.
+   · בתפריט רגיל הצירופים נדגמים, ולכן ההערה אומרת "לא נמצא כאן יום שמגיע ליעד"
+     ולא "אין כאן". "אין" כתוב רק כשזה ודאי: בדיאטות, שבהן עוברים על כל הצירופים,
+     או כשגם המנות שבקצה לא מגיעות ליעד.
+   · יום שהמאמן הגיע אליו ב"החלפה" והוא מגיע ליעד נזכר, כמו יום ש"הצעה אחרת" מצאה.
+   · שלוש-עשרה ארוחות "לפני/אחרי אימון" שנוצרו מתבנית ולא נאכלות כך (טונה עם בננה)
+     לא נבחרות לבד (ODD).
+
    כל משבצת אפשר להחליף בלחיצה, ושום דבר לא נכנס לתפריט עד "הוספה".
    הגרמים מעוגלים ל-5 — אף אחד לא שוקל 37 גרם אורז.
    ===================================================================== */
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v319';
+  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v320';
 
   /* משבצות לכל דיאטה. pool: מאיזה חלק בספרייה; types: אילו סוגי ארוחה
      מתאימים למשבצת (הראשון קודם); ובצום — גם תבנית לשם, כדי ש"ארוחה
@@ -66,7 +76,7 @@
   };
 
   /* החלון הפתוח: { tid, key, refeed, slots, added: כמה ארוחות נוספו, pools: [[meal...]...],
-     pick: [i...], scale, target, reach: יש יום שמגיע ליעד, shown: ימים שכבר הוצגו,
+     pick: [i...], scale, target, reach: יש יום שמגיע ליעד, sure: כשאין — זה ודאי, shown: ימים שכבר הוצגו,
      seen: מה כל משבצת כבר הראתה, replace: "להחליף את הארוחות שכבר בתפריט" מסומן } */
   var ST = null;
 
@@ -76,7 +86,13 @@
      לבד — המאמן יכול להוסיף אותן ידנית מהספרייה. הרשימה המלאה נעולה בבדיקה
      (tests/menu-auto.test.js): הערה חדשה שמכניסה או מוציאה ארוחה תיעצר שם. */
   var RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא ל?כל יום|מי?די פעם|ארוחת שבת|סוף שבוע|צ[׳']יט/;
-  function daily(m) { return !RARE.test(m.name + ' ' + (m.note || '')); }
+  /* 48 שורות "לפני/אחרי אימון" בספרייה נוצרו מתבנית של "מזון א עם מזון ב". רובן הגיוניות
+     (שייק חלבון עם בננה, טונה עם לחם), ושלוש-עשרה לא נאכלות כך: טונה עם בננה, חזה עוף עם
+     שיבולת שועל, חמאת בוטנים עם דבש בלי לחם, אורז עם חמאת שקדים. הן נשארות בספרייה —
+     המאמן יכול להוסיף אותן ביד — והתפריט האוטומטי לא בוחר בהן לבד. במתאמן של שש ארוחות
+     אחת מהן הופיעה בכ-6% מהימים. הרשימה נעולה בבדיקה, עם השמות. */
+  var ODD = { lib285: 1, lib302: 1, lib308: 1, lib309: 1, lib321: 1, lib332: 1, lib338: 1, lib345: 1, lib350: 1, lib357: 1, lib362: 1, lib367: 1, lib378: 1 };
+  function daily(m) { return !ODD[m.id] && !RARE.test(m.name + ' ' + (m.note || '')); }
   function mealsOf(pool) {
     return EBLib.MEALS.filter(function (m) {
       if (EBLib.kosherOf(m) !== 'ok' || !daily(m)) return false;
@@ -130,6 +146,25 @@
   var LAND = 0.05;          // יום "מגיע ליעד" כשמה שיישמר — אחרי עיגול הגרמים — עד 5% ממנו
   var SCAN = 300;           // בתפריט רגיל: כמה מהצירופים הטובים בודקים אחרי עיגול
   var SHARE = 0.4;          // ארוחה אחת לא אמורה להיות יותר מ-40% מהקלוריות של היום (בשלוש ארוחות: חצי)
+  /* דיאטות: מאגרים קטנים, עוברים על כל הצירופים. תפריט רגיל: דוגמים */
+  function small(pools) { var total = 1; pools.forEach(function (p) { total *= p.length; }); return total <= ALL; }
+  /* האם בכלל אפשר להגיע ליעד מהמאגרים האלה. הכי הרבה: הארוחה הגדולה בכל משבצת, במנה
+     הכי גדולה, כמו שתישמר (אחרי עיגול הגרמים); הכי מעט: הקטנה בכל משבצת במנה הכי קטנה.
+     העיגול עולה עם המנה, ולכן אף יום לא יוצא מהטווח הזה. יעד שמחוץ לו ב-5% — אין יום
+     שמגיע אליו, גם בלי לעבור על כל הצירופים. */
+  function span(pools) {
+    var hi = 0, lo = 0;
+    pools.forEach(function (p) {
+      var a = -Infinity, b = Infinity;
+      p.forEach(function (m) {
+        a = Math.max(a, Math.round(EBLib.calc(scaledAt(m, HI)).total.k));
+        b = Math.min(b, Math.round(EBLib.calc(scaledAt(m, LO)).total.k));
+      });
+      hi += a; lo += b;
+    });
+    return { hi: hi, lo: lo };
+  }
+  function never(pools, kcal) { var sp = span(pools); return sp.hi < kcal * (1 - LAND) || sp.lo > kcal * (1 + LAND); }
   /* ערכי הארוחה כמו שהיא בספרייה, לפני הגדלה או הקטנה */
   function tot(m) { return EBLib.calc(m.items).total; }
   function clamp(s) { return Math.min(HI, Math.max(LO, s)); }
@@ -190,8 +225,7 @@
      ההערה הבטיחה ש"הצעה אחרת" תביא יום שמגיע ליעד, והלחיצה הבאה אמרה שאין כזה. */
   function best(pools, tg, shown, known) {
     var T = pools.map(function (p) { return p.map(tot); });
-    var n = pools.length, res = [], seen = {}, total = 1;
-    pools.forEach(function (p) { total *= p.length; });
+    var n = pools.length, res = [], seen = {};
     function take(pick, old) {
       var sum = { k: 0, p: 0, c: 0, f: 0 }, big = 0;
       for (var j = 0; j < n; j++) {
@@ -202,7 +236,7 @@
       var key = pick.join(','); if (seen[key]) return; seen[key] = 1;
       var sc = score(sum, tg, big, n); res.push({ pick: pick.slice(), key: key, s: sc.s, kv: sc.kv, v: sc.v, old: !!old });
     }
-    var exact = total <= ALL;
+    var exact = small(pools);
     if (exact) {          // דיאטות: המאגרים קטנים, עוברים על כל הצירופים
       (function rec(j, acc) {
         if (j === n) { take(acc); return; }
@@ -246,7 +280,9 @@
   }
 
   function open(tid, refeed) {
-    var t = tById(tid); if (!t) return;
+    var t = tById(tid);
+    /* "יום קיטו" / "יום טעינה" בחלון של מתאמן שנמחק בינתיים: סוגרים, כמו בשאר הכפתורים */
+    if (!t) { if (ST && ST.tid === tid && live()) gone(); return; }
     var has = Object.prototype.hasOwnProperty;
     var key = window.EBMetrics && EBMetrics.DIETS && has.call(EBMetrics.DIETS, t.diet) && has.call(PLANS, t.diet) ? t.diet : '';   // דיאטה בלי משבצות כאן = תפריט רגיל, גם בכותרת
     var plan = PLANS[key];
@@ -257,7 +293,7 @@
     var b = best(L.pools, tg);
     if (!b) { toast('אין מספיק ארוחות לדיאטה הזאת'); return; }
     var keep = !!(ST && ST.tid === tid && live() && ticked());   // מעבר בין יום קיטו ליום טעינה באותו חלון: הסימון נשאר
-    ST = { tid: tid, key: key, refeed: !!refeed, slots: L.slots, added: L.added, pools: L.pools, pick: b.pick, scale: b.s, target: tg, reach: b.reach, shown: {}, seen: {}, replace: keep, lands: [], landKeys: {} };
+    ST = { tid: tid, key: key, refeed: !!refeed, slots: L.slots, added: L.added, pools: L.pools, pick: b.pick, scale: b.s, target: tg, reach: b.reach, sure: small(L.pools) || never(L.pools, tg.kcal), shown: {}, seen: {}, replace: keep, lands: [], landKeys: {} };
     learn(b);
     ST.shown[b.key] = 1;
     rescale(); paint(true);
@@ -279,6 +315,7 @@
     return true;
   }
   function swap(j) {
+    if (!ST || !live()) return;   // החלון סגור: אין מה להחליף (קריאה מהקוד, לא מהמסך)
     if (gone()) return;
     var pool = ST.pools[j], cur = ST.pick[j], taken = list();
     var seen = ST.seen[j] || (ST.seen[j] = {}); seen[cur] = 1;
@@ -297,7 +334,11 @@
     var next = find();
     if (next < 0) { seen = ST.seen[j] = {}; seen[cur] = 1; next = find(); }
     if (next >= 0) { ST.pick[j] = next; seen[next] = 1; ST.shown[ST.pick.join(',')] = 1; }
-    rescale(); paint();
+    /* יום שהגיעו אליו ב"החלפה" והוא מגיע ליעד נזכר כמו יום ש"הצעה אחרת" מצאה. בלי זה
+       ההערה אמרה "לא נמצא כאן יום שמגיע ליעד" רגע אחרי שהמאמן עמד על יום כזה. */
+    var f = fit(list(), ST.target.kcal); ST.scale = f.s;
+    if (f.d <= LAND) { ST.reach = true; learn({ lands: [ST.pick] }); }
+    paint();
     /* הכפתור שנלחץ נבנה מחדש: המיקוד חוזר אליו, שמי שעובד במקלדת יוכל ללחוץ שוב */
     var mb = box(), li = mb && mb.querySelectorAll ? mb.querySelectorAll('.line-item')[j] : null, bt = li && li.querySelector('button');
     if (bt) try { bt.focus({ preventScroll: true }); } catch (e) {}
@@ -311,14 +352,13 @@
     });
   }
   function again() {
+    if (!ST || !live()) return;
     if (gone()) return;
     var b = best(ST.pools, ST.target, ST.shown, ST.lands); learn(b);
     if (b && b.same) {   // כל הימים שמגיעים ליעד כבר הוצגו: מתחילים את הסבב מחדש
       var cur = ST.pick.join(','); ST.shown = {}; ST.shown[cur] = 1;
       b = best(ST.pools, ST.target, ST.shown, ST.lands); learn(b);
       if (b && b.same) {
-        /* ההערה בחלון לא תמשיך להבטיח ש"הצעה אחרת" תביא יום שמגיע ליעד כשאין כזה */
-        if (ST.reach !== b.reach) { ST.reach = b.reach; paint(); }
         toast('אין כאן יום אחר שקרוב ליעד כמו זה. אפשר להחליף ארוחה ב״החלפה״'); return;
       }
     }
@@ -330,7 +370,7 @@
      לפי זה (אלרגיה, צמחונות, מחלה), לכן המילים שלו מוצגות מעל הארוחות, שהמאמן יראה
      אותן לפני "הוספה". בלי פרשנות: תשובה ריקה או "אין" פשוט לא מוצגת, וכל השאר
      מוצג כמו שנכתב. */
-  var NONE = /^(אין|לא|ללא|-|כלום|שום דבר|הכל|אין לי|(אין|ללא) מגבלות( תזונתיות)?( בכלל)?|אוכלת? הכל|(אין|ללא) בעיות( רפואיות)?|בריאה?( לחלוטין)?)$/;
+  var NONE = /^(אין|לא|ללא|-|כלום|שום דבר|הכל|אין לי|(אין|ללא) מגבלות( תזונתיות)?( בכלל)?|אוכלת? הכל|(אין|ללא) בעיות( רפואיות)?|בריאה?( לחלוטין)?|(אין|ללא)( לי)? (אלרגיות|רגישויות|אלרגיה|רגישות)( ידוע(ות|ה))?( למזון| לאוכל| לתרופות)?( ידוע(ות|ה))?|לא ידוע( לי)?|(לא (נוטלת?|לוקחת?)|אין|ללא)( לי)? תרופות( קבועות)?|לא (נוטלת?|לוקחת?)|לא רלוונטי)$/;
   function clip(raw) {
     if (typeof raw !== 'string' && typeof raw !== 'number') return '';   // רק מה שנכתב כטקסט
     var v = String(raw).replace(/\s+/g, ' ').trim();
@@ -339,25 +379,38 @@
   }
   function said(t, k) { return clip(((t.intake || {}).answers || {})[k]); }
   /* שורות מהשאלון שהקליטה לא זיהתה (intake.extra): "אלרגיות: בוטנים" נשמרת שם ולא
-     בתשובת התזונה. מציגים רק שורה שמזכירה אלרגיה, רגישות, סוג תזונה, מחלה שנוגעת
-     לאוכל או תרופות — רוב השורות שם הן כותרות של השאלון ("תזונה, אורח חיים
-     והתאוששות") ותשובות על תוספים, ואלה רק היו מלמדות את המאמן לדלג על התיבה.
-     "רגיש" בתחילת מילה בלבד, כדי ש"מרגיש טוב" לא ייחשב רגישות. */
-  var HEED = /אלרג|(^|[\s,.;:(\-])[הובלש]{0,2}רגיש|סביל|צליאק|גלוטן|לקטוז|צמחונ|טבעונ|כשרות|סוכרת|תרופ/;
+     בתשובת התזונה. מציגים רק שורה שמזכירה אלרגיה, רגישות, סוג תזונה, משהו שהמתאמן לא
+     אוכל, מחלה שנוגעת לאוכל, הריון או תרופות — רוב השורות שם הן כותרות של השאלון
+     ("תזונה, אורח חיים והתאוששות") ותשובות על תוספים, ואלה רק היו מלמדות את המאמן
+     לדלג על התיבה.
+     "רגיש" רק כמילה (רגיש, רגישה, רגישות, גם עם ו/ש/ב לפניה): "להרגיש", "הרגיש"
+     ו"מרגיש" הם פעלים, ושלוש שורות כאלה דחקו החוצה את "אלרגיות: בוטנים". */
+  var W = '(^|[^א-ת])';
+  var HEED = new RegExp('אלרג|' + W + '([ושב]?רגיש|[ושבלכה]{0,2}רגישו[תי])|סביל|צליאק|גלוטן|לקטוז|צמחונ|טבעונ|כשרות|סוכרת|תרופ'
+    + '|' + W + '(לא|אינני|איני) (אוכל|אוכלת|צורך|צורכת|שותה)([^א-ת]|$)|אסור לי|' + W + '[ושה]?נמנעת? מ|מעי רגיז'
+    + '|' + W + '[בוהל]{0,2}הריון|מניקה|הנקה|קרוהן|קוליטיס|רפלוקס|בוטנים|אגוזים|שומשום|סויה|פירות ים');
+  /* אלה מוצגות ראשונות: אלרגיה או אי-סבילות שכתובה במפורש */
+  var FIRST = /אלרג|צליאק|גלוטן|לקטוז|סביל/;
+  var MAXX = 3, MAXN = 3;   // כמה שורות מהשאלון, וכמה שורות מהערת המאמן
+  function firstUp(list, textOf) {
+    return list.filter(function (x) { return FIRST.test(textOf(x)); }).concat(list.filter(function (x) { return !FIRST.test(textOf(x)); }));
+  }
   function extras(t) {
-    var out = [];
+    var hit = [];
     (((t.intake || {}).extra) || []).forEach(function (u) {
-      if (!u || out.length >= 3) return;
+      if (!u) return;
       var label = clip(u.label), value = clip(u.value);
       if (!value || !HEED.test(label + ' ' + value)) return;
-      out.push((label ? (label.length > 40 ? label.slice(0, 40) + '…' : label) + ': ' : '') + value);
+      hit.push((label ? (label.length > 40 ? label.slice(0, 40) + '…' : label) + ': ' : '') + value);
     });
-    return out;
+    hit = firstUp(hit, function (x) { return x; });
+    return { lines: hit.slice(0, MAXX), more: Math.max(0, hit.length - MAXX) };
   }
   /* הערות הבריאות שבכרטיס המתאמן ("מגבלות, פציעות, תרופות"). קליטת השאלון ממלאת
      אותן בהעתק של שלוש תשובות (intake.js): הרקע הרפואי כבר מוצג כאן, ופציעות
      וכאבים במאמץ לא נוגעים לתפריט — העתק מדויק שלהן לא מוצג שוב. כל שורה שהמאמן
-     שינה או הוסיף מוצגת כמו שהיא. */
+     שינה או הוסיף מוצגת כמו שהיא, מקוצרת בנפרד: הערה ארוכה על פציעה חתכה את
+     "אלרגיה לבוטנים" שנכתבה אחריה. שורה על אלרגיה או רגישות עולה ראשונה. */
   function coachNote(t) {
     var raw = t.healthNote || (typeof t.health === 'string' ? t.health : '');
     if (typeof raw !== 'string' || !raw.trim()) return '';
@@ -365,8 +418,12 @@
     var one = function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); };
     var copied = [a.medical && 'רקע רפואי: ' + one(a.medical), a.injuries && 'פציעות: ' + one(a.injuries),
                   a.pain && 'כאבים במאמץ: ' + one(a.pain)].filter(Boolean);
-    var keep = raw.split(/\n+/).map(one).filter(function (x) { return x && copied.indexOf(x) < 0; });
-    return clip(keep.join(' · '));
+    var keep = raw.split(/\n+/).map(one).filter(function (x) { return x && copied.indexOf(x) < 0; }).map(clip).filter(Boolean);
+    var rank = function (x) { return FIRST.test(x) ? 0 : HEED.test(x) ? 1 : 2; };
+    keep = keep.map(function (x, i) { return { x: x, r: rank(x), i: i }; })
+      .sort(function (p, q) { return p.r - q.r || p.i - q.i; }).map(function (o) { return o.x; });
+    var more = keep.length - MAXN;
+    return keep.slice(0, MAXN).join(' · ') + (more > 0 ? ' · ועוד ' + (more === 1 ? 'שורה אחת' : more + ' שורות') + ' בכרטיס' : '');
   }
 
   function scaled(m) { return scaledAt(m, ST.scale); }
@@ -410,7 +467,9 @@
        · המנות לא בקצה — העיגול ל-5 גרם הזיז את הסכום (קורה בעיקר בקיטו, עם הרבה
          מרכיבים של 10–30 גרם).
        כשיש במאגרים יום שמגיע ליעד, "הצעה אחרת" מביאה אותו. כשאין, ומנות בקצה —
-       רק ארוחה נוספת או ארוחה פחות יסגרו את הפער. */
+       רק ארוחה נוספת או ארוחה פחות יסגרו את הפער. "אין" נכתב רק כשזה ודאי: עברנו
+       על כל הצירופים (דיאטות), או שגם המנות שבקצה לא מגיעות ליעד (never). בתפריט
+       רגיל דוגמים, ושם כתוב "לא נמצא" ו"הצעה אחרת" מחפשת שוב. */
     var miss = Math.abs(T.k - tg.kcal), under = T.k < tg.kcal, note = '';
     var up = ST.scale >= HI - 0.001 && under, down = ST.scale <= LO + 0.001 && !under;
     if (miss > LAND * tg.kcal) {
@@ -418,8 +477,8 @@
       note = (up ? 'גם במנות הכי גדולות (פי ' + HI + ') חסרות כ-' + by + ' קק״ל ליעד'
             : down ? 'גם במנות הכי קטנות (פי ' + LO + ') יש כ-' + by + ' קק״ל מעל היעד'
             : 'אחרי עיגול הגרמים היום הזה יוצא כ-' + by + ' קק״ל ' + (under ? 'מתחת ליעד' : 'מעל היעד'))
-        + (ST.reach ? '. ״הצעה אחרת״ תביא יום שמגיע ליעד' + (up || down ? '; אפשר גם ״החלפה״ לארוחה ' + (up ? 'גדולה' : 'קטנה') + ' יותר.' : '.')
-          : ', ואין כאן יום שמגיע אליו.' + (up ? ' אחרי ״הוספה לתפריט״ אפשר להוסיף עוד ארוחה מ״ספריית ארוחות״.' : down ? ' אחרי ״הוספה לתפריט״ אפשר למחוק ארוחה אחת.' : ''));
+        + (ST.reach ? '. ״הצעה אחרת״ תביא יום שמגיע ליעד.'
+          : (ST.sure ? ', ואין כאן יום שמגיע אליו.' : ', ולא נמצא כאן יום שמגיע אליו. ״הצעה אחרת״ מחפשת שוב.') + (up ? ' אחרי ״הוספה לתפריט״ אפשר להוסיף עוד ארוחה מ״ספריית ארוחות״.' : down ? ' אחרי ״הוספה לתפריט״ אפשר למחוק ארוחה אחת.' : ''));
     }
     /* יעדים שהוקלדו ביד ולא מסתדרים זה עם זה (targets.js): התפריט נבנה לקלוריות, ולכן
        החלבון, הפחמימה והשומן לא יכולים לצאת כולם על היעד. המאמן צריך לדעת למה. ביום טעינה
@@ -427,7 +486,7 @@
     var gapT = !ST.refeed && window.EBTargets && EBTargets.mismatch ? EBTargets.mismatch(t) : null;
     var mix = gapT ? '<div data-mn-mix style="font-size:12.5px;line-height:1.5;margin-bottom:6px;color:var(--cop)">היעדים שהוקלדו ביד לא מסתדרים: '
       + esc(EBTargets.gapText(gapT)) + '. התפריט נבנה ליעד הקלוריות, ולכן החלבון, הפחמימה והשומן לא יצאו כולם על היעד.</div>' : '';
-    var lim = said(t, 'diet'), med = said(t, 'medical'), more = extras(t), mine = coachNote(t);
+    var lim = said(t, 'diet'), med = said(t, 'medical'), ex = extras(t), more = ex.lines, mine = coachNote(t);
     var asked = lim || med || more.length;
     var heed = asked || mine
       ? '<div data-mn-heed style="font-size:12.5px;line-height:1.5;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-inline-start:3px solid var(--cop);border-radius:10px">'
@@ -435,6 +494,8 @@
         + (lim ? '<div>תזונה ומגבלות: ' + esc(lim) + '</div>' : '')
         + (med ? '<div>רקע רפואי: ' + esc(med) + '</div>' : '')
         + more.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('')
+        + (ex.more ? '<div class="muted" data-mn-heed-more style="font-size:12px">' + (ex.more === 1 ? 'ועוד שורה אחת כזאת' : 'ועוד ' + ex.more + ' שורות כאלה')
+            + ' בשאלון (כרטיס המתאמן ← מנהלה ← שאלון).</div>' : '')
         + (mine ? '<div>הערות בריאות בכרטיס: ' + esc(mine) + '</div>' : '')
         + '<div class="muted" style="font-size:12px;margin-top:2px">התפריט האוטומטי לא מסנן לפי זה. לעבור על הארוחות לפני ההוספה.</div></div>'
       : '';
@@ -471,6 +532,7 @@
     mb.scrollTop = top;
   }
   function apply() {
+    if (!ST || !live()) return;   // החלון סגור: לא מוסיפים שוב את אותו יום
     if (gone()) return;
     var t = tById(ST.tid);
     if (ticked()) t.meals = [];
@@ -491,5 +553,5 @@
     toast(list().length + ' ארוחות נוספו לתפריט');
   }
 
-  window.EBMenu = { open: open, swap: swap, again: again, apply: apply, PLANS: PLANS };
+  window.EBMenu = { open: open, swap: swap, again: again, apply: apply, PLANS: PLANS, daily: daily };
 })();
