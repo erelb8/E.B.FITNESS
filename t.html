@@ -5126,6 +5126,10 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   }
   /* מספר קבוע לכל סרטון, ולא מתאפס בציור: חלון קטגוריה שנשאר פתוח
      לא מצטייר מחדש, והכפתורים שבו חייבים להמשיך להצביע על אותו סרטון */
+  /* קליפ מהמכון (נרשם עם clip) מגיע עם רעש המכון ולפעמים עם מוזיקה: נפתח
+     מושתק, והמתאמן מדליק קול בפקדים אם רוצה. סרטון שהמאמן העלה בעצמו —
+     עם קול, כמו תמיד (31.12.2026) */
+  function vidQuiet(url) { return Object.keys(VIDEOS).some(k => VIDEOS[k] && VIDEOS[k].url === url && !!VIDEOS[k].clip); }
   function vidIdx(e, url) {
     let n = VID_LIST.findIndex(v => v.url === url && v.name === exShow(e.name));
     if (n < 0) { VID_LIST.push({ url: url, name: exShow(e.name) }); n = VID_LIST.length - 1; }
@@ -5223,7 +5227,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     modal.innerHTML = '<div class="category-dialog" role="dialog" aria-modal="true">'
       + '<div class="category-dialog-head"><div style="flex:1"><h2 style="font-size:18px">' + esc(v.name) + '</h2></div>'
       + '<button class="category-close" aria-label="סגירה" onclick="__vidClose()">×</button></div>'
-      + '<video src="' + esc(v.url) + '" controls playsinline autoplay loop preload="metadata" '
+      + '<video src="' + esc(v.url) + '" controls playsinline autoplay loop ' + (vidQuiet(v.url) ? 'muted ' : '') + 'preload="metadata" '
       + 'style="width:100%;max-height:70vh;border-radius:12px;background:#000;margin-top:10px"></video></div>';
     modal.addEventListener('click', ev => { if (ev.target === modal) __vidClose(); });
     document.body.appendChild(modal);

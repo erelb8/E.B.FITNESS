@@ -99,6 +99,12 @@ const TRAINEE_DATA = {
                       progress: vProgress, lab: vLab, team: () => EBTeam.view() };
       for (const k in views) { try { VIEW = k; V.innerHTML = views[k](); out.views[k] = V.innerText.length > 20; }
                                catch (e) { out.views[k] = 'ERR ' + e.message; } }
+      /* כל מסך שבתפריט, דרך render — לא רק רשימה שנכתבה ביד. מסך "ספריית הדמיות"
+         הציג את המילה false במשך 19 יום (12-31.12.2026) כי הוא לא היה ברשימה. */
+      NAV.forEach(n => { if (n.id in views || n.id === 'custom') return;
+        try { VIEW = n.id; ARG = null; window.render(); const tx = V.innerText.trim();
+          out.views[n.id] = tx.length > 20 && !/^(false|undefined|null|NaN)$/.test(tx); }
+        catch (e) { out.views[n.id] = 'ERR ' + e.message; } });
       for (const tb of ['details', 'program', 'measures', 'history', 'pay', 'meals', 'nutri', 'health', 'metrics', 'report', 'track', 'cardio']) {
         try { VIEW = 'trainee'; ARG = 'a1'; SUBTAB = tb; V.innerHTML = vTrainee('a1'); }
         catch (e) { out.tabs.push(tb + ': ' + e.message); }

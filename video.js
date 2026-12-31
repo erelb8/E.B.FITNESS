@@ -368,9 +368,9 @@
     'clip-05-kneeling-pulldown': 'משיכת פולי עליון בכריעה יד אחת',
     'clip-06-incline-db-press-side': OTHERS,
     'clip-07-incline-db-press-front': OTHERS,
-    'clip-08-dips': 'דיפס שכמות במקבילים',
+    'clip-08-dips': OTHERS,            /* מישהו הולך ברקע מאחורי הגדר — נמצא בבדיקה של 31.12.2026 */
     'clip-09-parallel-leg-raise': 'הרמות רגליים במקבילים',
-    'clip-10-l-sit-pullup': 'מתח L-sit',
+    'clip-10-l-sit-pullup': OTHERS,    /* שחקני כדורגל רחוק ברקע */
     'clip-11-stiff-leg-deadlift': 'דדליפט רגליים ישרות במוט (Stiff leg)',
     'clip-12-pushup-pause-side': OTHERS,
     'clip-13-pushup-pause-front': OTHERS,
@@ -379,7 +379,7 @@
     'clip-16-diamond-pushup': OTHERS,
     'clip-18-l-sit-bar': 'L-sit',
     'clip-19-straight-bar-dips': OTHERS,
-    'clip-20-smith-lunge': 'לאנג׳ בסמית׳',
+    'clip-20-smith-lunge': OTHERS,     /* מתאמנים ברקע, וגם רואים בו סקוואט ולא לאנג׳ */
     'clip-21-band-pull-apart-a': 'פתיחת גומייה לצדדים',
     'clip-22-band-pull-apart-b': DUP,
     'clip-25-seated-leg-press': 'לחיצת רגליים בישיבה',

@@ -3617,7 +3617,7 @@
     [/^הרמות ברך ונדנודי רגל/, 'hipcar:swing'],
     [/^הרמת כדור כוח מהרצפה/, 'squat:ballfloor'],
     [/^כדור כוח מהרצפה לכתף/, 'squat:ballsh'],
-    [/^פשיטת ברך בישיבה על ארגז/, 'legext:box'],
+    [/^פשיטת ברך (בישיבה )?על ארגז/, 'legext:box'],
     /* ===== דחיפה, ידיים, כתפיים ואגרוף — 30.12.2026 =====
        תרגילים שונים שצוירו עד עכשיו באותה תנועה בדיוק (רחבה = יהלום = ארצ׳ר,
        פטישים = זוטמן, כל מכה בשק = ג׳אב). כל שורה כאן תופסת רק את השם שלה.
@@ -8059,7 +8059,7 @@
     'pullup:band': ['קופצים מלמטה|הגומייה עושה את כל העבודה', 'גומייה עבה יותר', 'גומייה דקה יותר'],
     'pullup:scap': ['מכופפים מרפקים|תנופה', 'תלייה רגילה בלבד', 'עצירה של 2 שניות בכל כיווץ'],
     hang: ['כתפיים עולות לאוזניים|תנופה', 'כפות הרגליים על הרצפה לעזרה', 'יותר זמן, או יד אחת'],
-    curl: ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר, יד אחת בכל פעם בישיבה', 'ירידה של 3 שניות, או עצירה של שנייה למעלה'],
+    curl: ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר', 'ירידה של 3 שניות, או עצירה של שנייה למעלה'],
     'curl:preacher': ['מקפיצים מלמטה ביישור מלא|הכתפיים עוזבות את הכרית', 'משקל קל ועצירה לפני יישור מלא', 'ירידה איטית של 3-4 שניות'],
     'curl:incline': ['המרפקים נדחפים קדימה|הכתפיים עוזבות את הספסל', 'שיפוע זקוף יותר', 'שיפוע נמוך יותר, יותר מתיחה'],
     'curl:conc': ['מרימים עם הכתף|המרפק זז מהירך', 'משקל קל יותר', 'עצירה של שנייה בשיא'],
@@ -8157,7 +8157,7 @@
     itstretch: ['הגו נוטה קדימה במקום לצד|האגן לא נדחף', 'יד על הקיר לשיווי משקל', 'להעמיק מעט עם כל נשיפה'],
     'stretchhip:warrior': ['הברך הקדמית עוברת את הקרסול או קורסת פנימה|הגו נוטה קדימה', 'עמידה צרה וגבוהה יותר', 'לרדת עד שהירך הקדמית מקבילה לרצפה'],
     'stretchhip:split': ['האגן מסתובב לצד במקום להישאר ישר|יורדים מהר מדי', 'ידיים על קוביות או על ספסל', 'לרדת עוד סנטימטר בנשיפה, הגו זקוף'],
-    'stretchhip:halfsplit': ['הגב מתעגל במקום הטיה מהאגן|הישבן יורד על העקב', 'ידיים על קוביות, ברך קדמית מעט כפופה', 'בהונות אל הפנים וחזה אל השוק'],
+    'stretchhip:halfsplit': ['הגב מתעגל במקום הטיה מהאגן|נועלים את הברך הקדמית בכוח', 'ידיים על קוביות, ברך קדמית מעט כפופה', 'בהונות אל הפנים וחזה אל השוק'],
     'stretchhip:flow': ['הברך האחורית זזה|הגב מתעגל', 'ידיים על הרצפה או על קוביות', 'עצירה של 3 שניות בכל קצה'],
     'openbook:twist': ['הכתף הנגדית מתרוממת מהרצפה|מושכים את הברך בכוח', 'כרית מתחת לברכיים', 'נשיפה ארוכה והברכיים שוקעות עוד קצת'],
     'openbook:brettzel': ['האגן מתגלגל אחורה עם הגו|מושכים את כף הרגל בכוח', 'גומייה סביב כף הרגל, כרית מתחת לראש', 'נשיפה ארוכה בקצה והכתף שוקעת לרצפה'],
@@ -8216,6 +8216,24 @@
   ['burpee:sprawl'].forEach(function (k) { TIPS[k] = TIPS.burpee; });
   ['swim:back', 'swim:breast', 'swim:kick'].forEach(function (k) { TIPS[k] = TIPS.swim; });
   ['nordic:rev'].forEach(function (k) { TIPS[k] = ['האגן נשבר ומתכופף|נשענים אחורה מהר מדי', 'טווח קצר', 'נשענים רחוק יותר אחורה']; });
+  /* על ארגז ובמשקל גוף אין מושב ואין משקל להוריד — הטעויות והדרגות אחרות מהמכונה (31.12.2026) */
+  TIPS['legext:box'] = ['נשענים אחורה כדי להרים את הרגל|זורקים את הרגל בתנופה', 'טווח קצר יותר, או אוחזים בצדי הארגז', 'עצירה של 3 שניות למעלה, או משקולת קרסול'];
+  /* בדיקת הסרטונים מול הטקסט, 31.12.2026: תרגילי משקל גוף קיבלו "משקל קל יותר",
+     טיפוס חבל קיבל שורות של ניידות ("בלי כאב", "טווח קטן"), ולחיצת כתפיים במשקולות
+     קיבלה טעות של מוט ("המוט רחוק מהפנים") ושל עמידה ("הברכיים מקפיצות") */
+  TIPS.lsitpull = ['הרגליים צונחות באמצע החזרה|מתנדנדים כדי לעלות', 'ברכיים כפופות אל החזה במקום רגליים ישרות', 'עצירה של 2 שניות למעלה, או ירידה של 4 שניות'];
+  TIPS.scapdip = ['המרפקים מתכופפים|הכתפיים נשארות ליד האוזניים', 'כפות הרגליים על ארגז או על הרצפה, כדי להוריד עומס', 'עצירה של 2 שניות למעלה'];
+  TIPS.ropeclimb = ['מחליקים למטה במקום לרדת יד אחר יד|מושכים רק בידיים בלי לנעול את החבל ברגליים', 'שתיים-שלוש משיכות ויורדים, או רק מישיבה לעמידה', 'בלי עזרה מהרגליים'];
+  TIPS['tuck:rock'] = ['מתגלגלים עד הצוואר|הגוף נפתח באמצע הגלגול', 'גלגול קצר, הידיים אוחזות מאחורי הירכיים', 'חוזרים לישיבה בלי שכפות הרגליים נוגעות ברצפה'];
+  TIPS['ohext:wall'] = ['המרפקים נפתחים לצדדים|האגן צונח', 'עומדים קרוב יותר לקיר', 'עומדים רחוק יותר מהקיר, או ידיים על משטח נמוך'];
+  TIPS['ohp:db'] = ['קשת בגב התחתון|המשקולות בורחות קדימה|נעילה בכוח של המרפקים', 'משקולות קלות יותר, או יד אחת בכל פעם', 'עצירה של שנייה למעלה וירידה של 3 שניות'];
+  /* שורה לפי ציוד (תבנית@ציוד): "יד אחת בכל פעם" אפשר רק במשקולות ולא במוט או בכבל,
+     "גב צמוד לקיר" מתאים למוט בעמידה, ובגומייה אין "משקל קל יותר". השורה חלה גם על
+     הגרסאות של התבנית שאין להן שורה משלהן (פטישים, אחיזה הפוכה, בישיבה). */
+  TIPS['curl@db'] = ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר, יד אחת בכל פעם בישיבה', 'ירידה של 3 שניות, או עצירה של שנייה למעלה'];
+  TIPS['curl@kb'] = TIPS['curl@db'];
+  TIPS['curl@bar'] = ['מניפים עם הגב|המרפקים זזים קדימה', 'משקל קל יותר, או גב צמוד לקיר', 'ירידה של 3 שניות, או עצירה של שנייה למעלה'];
+  TIPS['curl@band'] = ['מניפים עם הגב|המרפקים זזים קדימה', 'גומייה דקה יותר', 'גומייה עבה יותר, או ירידה של 3 שניות'];
   /* שורת המשפחה — לפי סוג הניתוח */
   /* ניתוח, הסבר וטעויות לגרסאות של 30.12.2026. גרסה שלא מופיעה כאן מקבלת את השורה
      של התבנית שלה (שכיבת סמיכה רחבה = שכיבת סמיכה) */
@@ -8279,7 +8297,10 @@
       'kick:knee': ['הידיים עוזבות את השק|הגב נשען לאחור יותר מדי', 'לאט, בלי שק', 'ברכיים לסירוגין ברצף'],
       'kick:front': ['בועטים בלי להרים את הברך קודם|הידיים יורדות', 'גובה נמוך יותר', 'שתי בעיטות ברצף באותה רגל']
     });
-    ['hammer', 'cross', 'rev', 'wide', 'narrow', 'one'].forEach(function (v) { TIPS['curl:' + v] = TIPS.curl; });
+    /* אחיזה הפוכה, רחבה, צרה, יד אחת ולרוחב הגוף לא מקבלות כאן שורה: הן יורדות לשורת
+       הציוד של התבנית (curl@db, curl@bar) ואחריה לשורה הכללית. פטישים עושים במשקולות
+       גם כשהשם לא אומר את זה. */
+    TIPS['curl:hammer'] = TIPS['curl@db'];
     ['inchammer', 'inczott'].forEach(function (v) { TIPS['curl:' + v] = TIPS['curl:incline']; }); TIPS['curl:preacher1'] = TIPS['curl:preacher'];
     TIPS['pushup:piketrx'] = TIPS['pushup:pike']; TIPS['press:floorn'] = TIPS['press:floor']; TIPS['press:lowinc'] = TIPS['press:incline']; TIPS['press:stand1'] = TIPS['press:stand']; TIPS['reardelt:ytrx'] = TIPS['reardelt:y'];
     TIPS['ohp:seated1'] = TIPS['ohp:cabseat'] = TIPS['ohp:seated'];
@@ -8372,15 +8393,21 @@
   var CORE = { plank: 1, superman: 1, legraise: 1, hangraise: 1, woodchop: 1, deadbug: 1, birddog: 1, twist: 1, crunch: 1, hollow: 1, getup: 1, tuck: 1, fsidewalk: 1, carryover: 1 };
   /* שמות בתוך תבנית רחבה שצריכים שורה משלהם */
   var TIPS_NAME = [[/חקלאי|נשיאת|מלצר/, ['הגו נוטה לצד או קדימה|כתפיים עולות לאוזניים', 'משקל קל יותר או מרחק קצר', 'משקל כבד יותר, או יד אחת']]];
+  /* תנועת כוח שמצוירת כמחזור (יד אחר יד) — לא מקבלת את שורת הנשימה של ניידות */
+  var BREATH = { ropeclimb: 'נשיפה בכל משיכה, שאיפה כשמחליפים יד. לא עוצרים את הנשימה באמצע החבל.' };
+  /* מתיחות ששתי הרגליים או שתי הידיים עושות יחד — אין בהן "בכל צד" */
+  var STR_BOTH = { childpose: 1, 'childpose:frog': 1, cobra: 1, 'cobra:camel': 1, 'cobra:child': 1, 'doorchest:ball': 1, downdog: 1, fbutterfly: 1, 'fbutterfly:wide': 1,
+    'neck:fwd': 1, 'squat:deep': 1, 'squat:pry': 1, 'stephams:fold': 1, 'stephams:brick': 1, 'stretchup:reach': 1, 'tuck:hug': 1, 'wallcalf:squat': 1, 'latstretch:kneel': 1 };
   function tipsOf(c, s, name) {
-    var key = c.p + (c.v ? ':' + c.v : ''), k = s && s.an ? s.an[0] : 'dyn', row = TIPS[key] || TIPS[c.p];
+    var key = c.p + (c.v ? ':' + c.v : ''), k = s && s.an ? s.an[0] : 'dyn', row = TIPS[key + '@' + c.e] || TIPS[key] || TIPS[c.p + '@' + c.e] || TIPS[c.p];
     TIPS_NAME.forEach(function (x) { if (name && x[0].test(name)) row = x[1]; });
     var fam = k === 'cyc' && !CARDIO[c.p] && !CORE[c.p] ? 'mob' : k === 'cyc' ? 'dyn' : k;
     if (!row) row = TIPS_KIND[fam] || TIPS_KIND.dyn;
     /* נשימה וקצב */
     var b, sp = s && s.an;
-    if (k === 'iso') b = 'נשימה רגילה ורציפה לאורך כל ההחזקה, בלי לעצור את הנשימה.';
-    else if (k === 'str') b = 'נשיפה ארוכה ושחרור, להעמיק מעט עם כל נשיפה. 20-40 שניות בכל צד.';
+    if (BREATH[key] || BREATH[c.p]) b = BREATH[key] || BREATH[c.p];
+    else if (k === 'iso') b = 'נשימה רגילה ורציפה לאורך כל ההחזקה, בלי לעצור את הנשימה.';
+    else if (k === 'str') b = 'נשיפה ארוכה ושחרור, להעמיק מעט עם כל נשיפה. 20-40 שניות' + (STR_BOTH[key] ? '.' : ' בכל צד.');
     else if (k === 'rel') b = 'נשימה איטית. על נקודה רגישה עוצרים 20-30 שניות ונושמים.';
     else if (EXPLO[c.p]) b = 'נשיפה חזקה ברגע הפיצוץ, שאיפה בחזרה. מהיר ומתפרץ, נחיתה רכה ושקטה.';
     else if (k === 'cyc' && CARDIO[c.p]) b = 'נשימה קצבית. בקצב קל אפשר לדבר במשפטים קצרים.';
@@ -8765,13 +8792,10 @@
     'IMG_1615': ['לחיצת רגליים', 'לחיצת רגליים במכונה', 'לחיצת רגליים בשיפוע'],
     'IMG_0257': ['פשיטת ברך במכונה', 'פשיטת ברך'],
     'IMG_0268': ['משיכת פולי עליון בכריעה יד אחת'],
-    'IMG_0084': ['דיפס שכמות במקבילים'],
     'IMG_0075': ['הרמות רגליים במקבילים'],
-    'IMG_0074': ['מתח L-sit'],
     'IMG_1077': ['דדליפט רגליים ישרות (Stiff leg)'],
     'IMG_0094': ['טיפוס חבל'],
     'A97-a': ['L-sit'],
-    'IMG_0253': ['לאנג׳ בסמית׳'],
     'IMG_1511': ['פתיחת גומייה לצדדים'],
     'IMG_0260': ['לחיצת רגליים בישיבה'],
     'IMG_5096': ['כפיפת מרפקים במוט EZ', 'כפיפות מרפק במוט EZ'],
@@ -8788,8 +8812,42 @@
      המתאמן מסנן אותם גם אם הם עדיין רשומים ב-exVideos, והאפליקציה של
      המאמן מוחקת אותם משם כשנפתחת ספריית ההדמיות. */
   var CLIP_BLOCK = { 'IMG_0553': 1, 'IMG_1079': 1, 'IMG_1081': 1, 'IMG_5651': 1, 'IMG_5652': 1,
-                     'IMG_1865-a': 1, 'IMG_1865-b': 1, 'A97-b': 1, 'IMG_5093': 1 };
-  function blocked(v) { return !!(v && v.clip && CLIP_BLOCK[v.clip]); }
+                     'IMG_1865-a': 1, 'IMG_1865-b': 1, 'A97-b': 1, 'IMG_5093': 1,
+    /* בדיקה חוזרת של כל 54 הסרטונים, 31.12.2026 (שלושה מעברים: צפייה, ספירת אנשים
+       אוטומטית בכל פריים, והגדלה של כל חשד). שלושה שעוד היו ב-PUBLISH: */
+    'IMG_0253': 'מתאמנים אחרים ברקע, וגם רואים סקוואט בסמית׳ ולא לאנג׳',
+    'IMG_0084': 'מישהו הולך ברקע מאחורי הגדר (שניות 3 עד 8)',
+    'IMG_0074': 'שחקני כדורגל רחוק ברקע, מאחורי הגדר' };
+  /* מחכים לתיקון: רק אראל בתמונה, אבל הצילום או החיתוך לא מראים את התרגיל כמו
+     שצריך. לא יוצאים ב"פרסם הכול", והסיבה כתובה על הכרטיס — כדי שיהיה ברור מה
+     לחתוך או לצלם מחדש. סרטון מתוקן עולה כ"סרטון כללי" בשם התרגיל. דף המתאמן
+     מסנן גם אותם, למקרה שפורסמו לפני הבדיקה.
+     זו החלטה של איכות ולא של פרטיות, ולכן המאמן יכול לפרסם בכל זאת (clipForce):
+     הרשומה שמתפרסמת נושאת ok, והסינון מכבד אותה. לקליפ עם אנשים אחרים אין עקיפה. */
+  var CLIP_HOLD = {
+    'IMG_0260': 'יותר מחצי סרטון יושבים בלי תנועה. לחתוך ל-7 השניות הראשונות',
+    'IMG_0257': 'ההדמיה מכסה את כפות הרגליים, ורואים את הפשיטה רק חלקית',
+    '91A01D94-b': 'ההדמיה מכסה את הרגליים בחלק התחתון של התנועה',
+    '91A01D94-a': 'רואים סקוואט קפיצה מהיר ולא סקוואט גבי בשליטה',
+    'IMG_1511': 'רואים משיכה ביד אחת ולא פתיחה בשתי ידיים, ויש חפיסת סיגריות בקדמת התמונה',
+    'IMG_1512': 'רואים משיכה ביד אחת ולא פתיחה בשתי ידיים',
+    'IMG_3448-a': 'צילום קרוב מדי: לא רואים את האגן ואת הרגל האחורית',
+    'IMG_3449-a': 'צילום קרוב מדי: יוצאים מהתמונה בעמידה ולא רואים רגליים'
+  };
+  function blocked(v) { return !!(v && v.clip && (CLIP_BLOCK[v.clip] || (CLIP_HOLD[v.clip] && !v.ok))); }
+  /* המאמן פרסם בכל זאת קליפ שמחכה לתיקון */
+  function forced(c) {
+    if (CLIP_BLOCK[c.src] || !CLIP_HOLD[c.src]) return false;
+    var m = (window.S && window.S.settings && window.S.settings.exVideos) || {};
+    return (PUBLISH[c.src] || []).some(function (n) { var v = m[vkey(n)]; return !!(v && v.ok && v.clip === c.src && v.path === c.path); });
+  }
+  function waiting(c) { return !CLIP_BLOCK[c.src] && !!CLIP_HOLD[c.src] && !forced(c); }
+  /* מה כתוב על כרטיס של טיוטה שלא יוצאת למתאמנים */
+  function clipWhy(c) {
+    var b = CLIP_BLOCK[c.src];
+    if (b) return '🚫 לא יפורסם: ' + (typeof b === 'string' ? b : 'רואים אנשים אחרים בתמונה');
+    return waiting(c) ? '✂️ מחכה לתיקון: ' + CLIP_HOLD[c.src] : '';
+  }
   function clipsPurge() {
     var m = window.S && window.S.settings && window.S.settings.exVideos; if (!m) return 0;
     var n = 0; Object.keys(m).forEach(function (k) { if (blocked(m[k])) { delete m[k]; n++; } });
@@ -8798,7 +8856,7 @@
   }
   function vkey(n) { return String(n || '').replace(/\s+/g, ' ').trim(); }
   function exv() { var st = window.S.settings; return (st.exVideos = st.exVideos || {}); }
-  function namesFor(c) { return PUBLISH[c.src] || []; }
+  function namesFor(c) { return CLIP_BLOCK[c.src] || waiting(c) ? [] : (PUBLISH[c.src] || []); }
   function publishedCount(c) {
     var m = (window.S && window.S.settings && window.S.settings.exVideos) || {};
     return namesFor(c).filter(function (n) { var v = m[vkey(n)]; return v && v.path === c.path; }).length;
@@ -8811,10 +8869,27 @@
         var k = vkey(name), cur = m[k];
         if (cur && cur.url && !cur.clip && cur.path !== c.path) { kept++; return; }
         m[k] = { url: c.url, path: c.path, size: c.size, at: c.at, clip: c.src }; n++;
+        if (CLIP_HOLD[c.src]) m[k].ok = 1;   /* מגיעים לכאן רק אחרי "פרסם בכל זאת" */
       });
     });
     if (typeof save === 'function') save();
     if (typeof toast === 'function') toast('פורסם: ' + n + ' תרגילים עם סרטון אצל המתאמנים' + (kept ? ' · ' + kept + ' סרטונים שהעלית בעצמך נשארו' : ''));
+    var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner();
+    return n;
+  }
+  /* "פרסם בכל זאת" על כרטיס שמחכה לתיקון. קליפ עם אנשים אחרים לא עובר כאן. */
+  function clipForce(i) {
+    var c = clips()[i]; if (!c || !waiting(c)) return 0;
+    var names = PUBLISH[c.src] || []; if (!names.length) return 0;
+    if (!confirm('לפרסם למתאמנים את "' + (c.exercise || c.name || c.src) + '" כמו שהוא?\n\n' + CLIP_HOLD[c.src])) return 0;
+    var m = exv(), n = 0, kept = 0;
+    names.forEach(function (name) {
+      var k = vkey(name), cur = m[k];
+      if (cur && cur.url && !cur.clip && cur.path !== c.path) { kept++; return; }
+      m[k] = { url: c.url, path: c.path, size: c.size, at: c.at, clip: c.src, ok: 1 }; n++;
+    });
+    if (typeof save === 'function') save();
+    if (typeof toast === 'function') toast(n ? 'פורסם: ' + n + ' תרגילים' + (kept ? ' · ' + kept + ' סרטונים שהעלית בעצמך נשארו' : '') : 'לתרגיל הזה כבר יש סרטון שהעלית בעצמך');
     var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner();
     return n;
   }
@@ -8856,6 +8931,11 @@
     if (typeof toast === 'function') toast(n === 1 ? 'הסרטון נוסף לטיוטות' : n + ' סרטונים נוספו לטיוטות');
     var box = document.querySelector('[data-animclips]'); if (box) box.innerHTML = clipsInner();
   }
+  function clipsSum(list) {
+    var r = 0, h = 0, b = 0;
+    list.forEach(function (c) { if (CLIP_BLOCK[c.src]) b++; else if (waiting(c)) h++; else if (namesFor(c).length) r++; });
+    return r + ' מוכנים לפרסום' + (h ? ' · ' + h + ' מחכים לתיקון' : '') + (b ? ' · ' + b + ' לא יפורסמו (אנשים אחרים בתמונה)' : '');
+  }
   function clipsInner() {
     var list = clips();
     if (!list.length) return '<div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:8px"><h3 style="flex:1;font-size:16px;margin:0">🎬 הסרטונים שלי · טיוטה</h3>' + addBtn() + '</div>';
@@ -8868,14 +8948,22 @@
         : '<span style="font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid var(--line,#47372A);color:var(--mut,#9A8A7C)">🔒 לא גלוי למתאמנים</span>')
       + '<button onclick="EBAnim.clipsPublish()" style="font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;background:#E4622F;border:0;color:#fff">📢 פרסם הכול למתאמנים</button>'
       + addBtn() + '<span style="font-size:12px;color:var(--mut,#9A8A7C)">' + list.length + ' סרטונים · ' + mb.toFixed(1) + 'MB</span></div>'
+      + '<div data-clipsum style="font-size:12.5px;color:var(--mut,#9A8A7C);margin:-4px 0 10px">' + clipsSum(list) + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">';
-    list.forEach(function (c, i) {
+    /* קודם מה שמוכן לפרסום, אחריו מה שמחכה לתיקון, ובסוף מה שלא יפורסם.
+       המספר שבכפתורים נשאר המקום ברשימה השמורה. */
+    var rank = function (c) { return CLIP_BLOCK[c.src] ? 2 : waiting(c) ? 1 : 0; };
+    list.map(function (c, i) { return i; }).sort(function (a, b) { return rank(list[a]) - rank(list[b]) || a - b; }).forEach(function (i) {
+      var c = list[i];
       h += '<div style="background:var(--ink,#1C150F);border:1px solid var(--line,#47372A);border-radius:12px;padding:8px">'
         + '<video src="' + esc(c.url) + '" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000;display:block"></video>'
         + '<div style="display:flex;align-items:center;gap:6px;margin-top:7px"><div style="flex:1;min-width:0">'
         + '<div style="font-weight:700;font-size:13.5px">' + esc(c.exercise || c.name) + '</div>'
         + '<div style="font-size:11.5px;color:var(--mut,#9A8A7C)">' + esc(c.at || '') + (c.src ? ' · ' + esc(c.src) : '')
-        + (publishedCount(c) ? ' · <span style="color:#7FC28E">גלוי ב-' + publishedCount(c) + ' שמות תרגיל</span>' : (namesFor(c).length ? '' : ' · לא משויך לתרגיל בתוכניות')) + '</div></div>'
+        + (publishedCount(c) ? ' · <span style="color:#7FC28E">גלוי ב-' + publishedCount(c) + ' שמות תרגיל</span>' : (clipWhy(c) || namesFor(c).length ? '' : ' · לא משויך לתרגיל בתוכניות')) + '</div>'
+        + (clipWhy(c) ? '<div data-clipwhy style="font-size:12px;line-height:1.45;margin-top:3px;color:' + (CLIP_BLOCK[c.src] ? '#E58A7A' : '#E0B36A') + '">' + esc(clipWhy(c)) + '</div>' : '')
+        + (waiting(c) && (PUBLISH[c.src] || []).length ? '<button data-clipforce onclick="EBAnim.clipForce(' + i + ')" style="font:inherit;font-size:12px;margin-top:5px;padding:4px 10px;border-radius:8px;cursor:pointer;'
+          + 'background:transparent;border:1px solid var(--line,#47372A);color:inherit">פרסם בכל זאת</button>' : '') + '</div>'
         + '<button onclick="EBAnim.clipDelete(' + i + ')" style="font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;cursor:pointer;'
         + 'background:transparent;border:1px solid var(--line,#47372A);color:var(--mut,#9A8A7C)">מחיקה</button></div></div>';
     });
@@ -8938,10 +9026,12 @@
   function noDemo(name) { return NO_DEMO.test(String(name || '')); }
   window.EBAnim = { classify: classify, mount: mount, mountAll: mountAll, has: has, noDemo: noDemo, label: label,
                     open: open, close: close, view: libView, search: search, muscle: muscle, more: more,
-                    openLibrary: openLibrary, closeLibrary: closeLibrary, muscles: muscles, MUSCLES: MUS_HE, clipDelete: clipDelete, clipsPublish: clipsPublish, clipsUnpublish: clipsUnpublish, clipsLoad: clipsLoad, clipsSave: clipsSave, clips: clips, blocked: blocked, clipsPurge: clipsPurge, clipsAdd: clipsAdd, libFig: libFig, figure: function (g) { if (FIGS[g]) FIG_DEF = g; return FIG_DEF; },
+                    openLibrary: openLibrary, closeLibrary: closeLibrary, muscles: muscles, MUSCLES: MUS_HE, clipDelete: clipDelete, clipsPublish: clipsPublish, clipsUnpublish: clipsUnpublish, clipForce: clipForce, clipsLoad: clipsLoad, clipsSave: clipsSave, clips: clips, blocked: blocked, clipsPurge: clipsPurge, clipsAdd: clipsAdd, libFig: libFig, figure: function (g) { if (FIGS[g]) FIG_DEF = g; return FIG_DEF; },
                     PATTERNS: P, _vframe: function (s, t, v) { return vframe(s, t, v); }, _frame: frame, _build: build, _draw: draw, _tips: function (name) { var c = classify(name); return c ? tipsOf(c, build(c, name), name) : null; }, _rest: restTimes, _near: libNear, note: noteOf,
                     /* מנוע התנועה, לבדיקות: סוג התנועה, איזה מעבר הוא המאמץ, ואיזו רגל/יד נמדדה */
                     analysis: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); if (!s || !s.an) return null;
                       return { kind: s.an[0], conc: s.conc, rows: s.an[3], ls: s.ls, as: s.as }; },
-                    view: view, VIEWS: VIEWS, views: function (name) { var c = classify(name); return c ? viewsOf(build(c, name)) : []; }, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? s.view0 || nativeView(s) : null; } };
+                    /* עד 31.12.2026 המפתח הזה נקרא view, כמו מסך הספרייה שלמעלה — והשני דרס את
+                       הראשון: מסך "ספריית הדמיות" של המאמן הציג את המילה false מאז 12.12.2026 */
+                    angle: view, VIEWS: VIEWS, views: function (name) { var c = classify(name); return c ? viewsOf(build(c, name)) : []; }, nativeView: function (name) { var c = classify(name); if (!c) return null; var s = build(c, name); return s ? s.view0 || nativeView(s) : null; } };
 })();

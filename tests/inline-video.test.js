@@ -55,7 +55,8 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
   V['סקוואט'] = { url: base + 'clip-portrait.webm?a=1' };
   V['לחיצת חזה במוט'] = { url: base + 'clip-landscape.webm?a=2' };
   V['פלאנק'] = { url: base + 'clip-portrait.webm?general=1' };
-  V['כפיפות מרפק עם משקולות יד בישיבה על ספסל'] = { url: base + 'clip-portrait.webm?a=3' };
+  /* קליפ מהמכון שפורסם מהטיוטה: רשום עם clip, ומגיע עם רעש המכון */
+  V['כפיפות מרפק עם משקולות יד בישיבה על ספסל'] = { url: base + 'clip-portrait.webm?a=3', clip: 'IMG_TEST' };
   V['דדליפט'] = { url: base + 'missing.webm' };
   V['פשיטת מרפקים בפולי'] = { url: base + 'clip-portrait.webm?last=1' };
 
@@ -105,6 +106,13 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#categoryModa
     const run = await p.evaluate(() => { const m = document.getElementById('vidModal'), v = m && m.querySelector('video');
       return { open: !!m, controls: !!(v && v.controls), muted: v ? v.muted : null, loop: v ? v.loop : null, title: m ? m.querySelector('h2').innerText : '' }; });
     t('"צפייה בביצוע" פותח את הסרטון של התרגיל גדול, עם קול ובלולאה', run.open && run.controls && run.muted === false && run.title === 'לחיצת חזה במוט' && run.loop === true, JSON.stringify(run));
+    await p.evaluate(() => __vidClose()); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelectorAll('#categoryModal .dayc.on .ex')[4].querySelector('[data-watch="run"]').click()); await p.waitForTimeout(400);
+    const gym = await p.evaluate(() => { const m = document.getElementById('vidModal'), v = m && m.querySelector('video');
+      return { open: !!m, controls: !!(v && v.controls), muted: v ? v.muted : null, loop: v ? v.loop : null }; });
+    t('קליפ מהמכון (clip) נפתח גדול ומושתק, עם פקדים להדלקת הקול', gym.open && gym.controls && gym.muted === true && gym.loop === true, JSON.stringify(gym));
+    await p.evaluate(() => __vidClose()); await p.waitForTimeout(200);
+    await p.tap('#categoryModal .dayc.on .ex >> nth=1 >> [data-watch="run"]'); await p.waitForTimeout(400);
     /* הסרטון בלולאה ועם קול: נעילת הטלפון עוצרת אותו, ו"חזור" סוגר אותו ולא את האימון */
     const hid = await p.evaluate(async () => { const v = document.querySelector('#vidModal video'); v.muted = true; try { await v.play(); } catch (er) {}
       const was = !v.paused; Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
