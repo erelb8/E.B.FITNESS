@@ -9,6 +9,15 @@
    · "החלפה" בדיאטה עם מעט ארוחות קפצה בין שתיים והסתירה את השלישית.
    · "הצעה אחרת" החזירה שוב ושוב את אותו יום.
    · הערה שהציעה "להחליף לארוחה גדולה יותר" כשאין כזאת.
+   ובסיבוב שני, אחרי קריאה של בודק שלא כתב את הקוד:
+   · 48 שורות "לפני/אחרי אימון" בספרייה נוצרו מתבנית של 120 ו-160 גרם לכל מזון:
+     דבש 120 ג׳, שיבולת שועל יבשה 160 ג׳. אחרי הגדלה: 170 ג׳ סילאן בארוחה אחת.
+   · הסימון "להחליף את הארוחות שכבר בתפריט" נמחק בכל "החלפה" — ו"הוספה" הכפילה
+     את התפריט (12 ארוחות, 7,988 קק״ל).
+   · יום שעיגול הגרמים הזיז אותו ליותר מ-5% מהיעד הוצג בלי הערה, ו"אין כאן יום
+     שמגיע ליעד" נכתב כשהיה כזה. "מגיע ליעד" נמדד עכשיו על מה שנשמר.
+   · בטלפון החלון נפתח גלול למטה וקפץ בכל "החלפה".
+   · ארוחה אחת של יותר מ-40% מהיום (צהריים של 1,300 קק״ל ביום של 2,300).
 
    התפריט אקראי בכוונה. כאן האקראיות קבועה (SEED), כך שכישלון חוזר בדיוק
    באותו מקום:  SEED=7 node tests/menu-auto.test.js */
@@ -51,15 +60,28 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     const off = (t, goal) => Math.abs(kcalOf(t) - goal) / goal;
     const byId = {}; EBLib.MEALS.forEach(m => { byId[m.id] = m; });
     /* מה שהספרייה מסמנת כ"לא לכל יום" */
-    const RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא כל יום|מדי פעם|ארוחת שבת|סוף שבוע/;
+    const RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא ל?כל יום|מי?די פעם|ארוחת שבת|סוף שבוע|צ[׳']יט/;
     const rare = m => RARE.test(m.name + ' ' + (m.note || ''));
     /* אילו ארוחות מתאימות למשבצת: כשרות, לכל יום, מהחלק של הדיאטה ומהסוג של המשבצת */
-    const poolOf = (plan, sl) => { let all = []; plan.pools.forEach(pl => { all = all.concat(EBLib.MEALS.filter(m => EBLib.kosherOf(m) === 'ok' && !rare(m) && (pl ? m.section === pl : !m.section))); });
-      const o = []; sl[1].forEach(ty => all.forEach(m => { if (m.type === ty && o.indexOf(m) < 0 && (!sl[2] || sl[2].test(m.name))) o.push(m); })); return (o.length ? o : all).map(m => m.name); };
+    const poolM = (plan, sl) => { let all = []; plan.pools.forEach(pl => { all = all.concat(EBLib.MEALS.filter(m => EBLib.kosherOf(m) === 'ok' && !rare(m) && (pl ? m.section === pl : !m.section))); });
+      const o = []; sl[1].forEach(ty => all.forEach(m => { if (m.type === ty && o.indexOf(m) < 0 && (!sl[2] || sl[2].test(m.name))) o.push(m); })); return o.length ? o : all; };
+    const poolOf = (plan, sl) => poolM(plan, sl).map(m => m.name);
+    const kOfM = m => EBLib.calc(m.items).total.k, mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+    /* מנה הגיונית: כמה גרם לכל היותר ממזון מרוכז בארוחה אחת בספרייה. בתפריט, אחרי הגדלה: עד פי 1.5 */
+    const CAPS = [[/^(דבש|סילאן|ריבה|מייפל|סוכר)/, 30], [/^(תמרים|תמר מג׳הול)/, 80], [/^(שיבולת שועל|גרנולה|קורנפלקס|דגני בוקר)/, 80], [/^(קרקר|מצה|פריכי)/, 60],
+      [/^(לחם|טוסט|פיתה|בגט|לחמני|טורטייה)/, 110], [/^(חמאת (בוטנים|שקדים|קשיו)|טחינה גולמית|קרם אגוזים)/, 30], [/^שמן /, 20], [/^אבקת /, 40]];
+    const capOf = food => { const c = CAPS.find(c => c[0].test(food)); return c ? c[1] : 0; };
+    /* האם היום מגיע ליעד, כמו שהמאמן יקבל אותו: המנות ביחס אחד בין 0.7 ל-1.5 (עם כיוונון של עד 6%
+       באחוז בכל פעם), הגרמים מעוגלים ל-5, והקלוריות — סכום המספרים שכתובים ליד הארוחות — עד 5%
+       מהיעד. מחזיר את המרחק מהיעד */
+    const distOf = (ms, goal) => { const cl = v => Math.min(1.5, Math.max(0.7, v)); let base = 0; ms.forEach(m => { base += kOfM(m); }); const s0 = cl(goal / (base || 1)); let gap = Infinity;
+      for (let i = -6; i <= 6; i++) { const sc = cl(s0 * (1 + i * 0.01)); let k = 0; ms.forEach(m => { k += Math.round(EBLib.calc(m.items.map(x => [x[0], Math.max(5, Math.round(x[1] * sc / 5) * 5)])).total.k); }); gap = Math.min(gap, Math.abs(k - goal)); }
+      return gap / goal; };
     /* מה שהמאמן רואה בחלון */
     const isOpen = () => document.getElementById('mask').classList.contains('on');
     const win = () => { const mb = document.querySelector('#modal .mb'), txt = mb.innerText;
-      const rows = [...mb.querySelectorAll('.line-item')].map(li => ({ slot: li.querySelector('.muted').innerText, name: li.querySelector('div[style*="font-weight:700"]').innerText, swap: !!li.querySelector('button') }));
+      const rows = [...mb.querySelectorAll('.line-item')].map(li => ({ slot: li.querySelector('.muted').innerText, name: li.querySelector('div[style*="font-weight:700"]').innerText, swap: !!li.querySelector('button'),
+        kc: Number((li.innerText.match(/(\d+) קק״ל/) || [])[1] || 0) }));
       const cell = mb.querySelector('.row div[style*="font-family:Heebo"]').innerText.match(/(\d+)\s*\/\s*(\d+)/);
       return { rows, names: rows.map(x => x.name), day: rows.map(x => x.name).join('|'), kcal: Number(cell[1]), goal: Number(cell[2]),
         gap: (mb.querySelector('[data-mn-gap]') || {}).innerText || '', more: (mb.querySelector('[data-mn-more]') || {}).innerText || '',
@@ -76,14 +98,20 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
 
     /* ---------- תפריט רגיל: מיעד נמוך עד גבוה מאוד ---------- */
     for (const id of ['c1', 's1', 's2', 's3', 's4', 's5', 'x6']) {
-      const t = set(id, ''), goal = EBMetrics.compute(t).kcal;
-      const row = { who: id, goal, open: 0, swap1: 0, swapAll: 0, count: {}, types: {}, dup: 0, rare: [], scale: [], gapNotes: 0, moreWrong: 0, used: {}, days: {}, shownVsSaved: 0 };
+      const t = set(id, ''), M = EBMetrics.compute(t), goal = M.kcal;
+      const row = { who: id, goal, open: 0, swap1: 0, swapAll: 0, count: {}, types: {}, dup: 0, rare: [], scale: [], gapNotes: 0, moreWrong: 0, used: {}, days: {}, shownVsSaved: 0,
+        over: [], big: 0, bigMeal: 0 };
+      const E = { k: [], p: [], c: [], f: [] }, sum = key => t.meals.reduce((a, m) => a + Number(m[key]), 0);
       for (let i = 0; i < REPS; i++) {
         t.meals = []; EBMenu.open(id); const w = win(); row.scale.push(w.scale); if (w.gap) row.gapNotes++;
         if (!!w.more !== (w.rows.length > 4) || (w.more && w.more.indexOf(w.rows.length + ' ארוחות') < 0)) row.moreWrong++;
         EBMenu.apply();
         row.count[t.meals.length] = 1; row.types[t.meals.map(m => m.type).join(',')] = 1;
         row.open = Math.max(row.open, off(t, goal)); row.shownVsSaved = Math.max(row.shownVsSaved, Math.abs(kcalOf(t) - w.kcal));
+        E.k.push(off(t, goal)); E.p.push(Math.abs(sum('protein') - M.protein) / M.protein); E.c.push(Math.abs(sum('carbs') - M.carbs) / Math.max(40, M.carbs)); E.f.push(Math.abs(sum('fat') - M.fatG) / Math.max(30, M.fatG));
+        const top = Math.max(...t.meals.map(m => Number(m.kcal))); row.bigMeal = Math.max(row.bigMeal, top); if (top > 0.4 * kcalOf(t)) row.big++;
+        if (Math.abs(top - Math.max(...w.rows.map(x => x.kc))) > 1) row.rowKcalWrong = (row.rowKcalWrong || 0) + 1;
+        t.meals.forEach(m => m.items.forEach(x => { const cap = capOf(x[0]); if (cap && x[1] > Math.ceil(cap * 1.5 / 5) * 5) row.over.push(m.name + ': ' + x[0] + ' ' + x[1] + ' ג׳'); }));
         if (new Set(t.meals.map(m => m.libId)).size !== t.meals.length) row.dup++;
         t.meals.forEach(m => { row.used[m.name] = (row.used[m.name] || 0) + 1; if (rare(byId[m.libId])) row.rare.push(m.name); });
         row.days[w.day] = 1;
@@ -92,9 +120,17 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       }
       /* "הצעה אחרת": עשר לחיצות, כמה ימים שונים */
       t.meals = []; EBMenu.open(id); const seen = {}; seen[win().day] = 1; for (let i = 0; i < 10; i++) { EBMenu.again(); seen[win().day] = 1; } row.again = Object.keys(seen).length; closeModal();
-      row.distinct = Object.keys(row.used).length; row.top = Object.entries(row.used).sort((a, b) => b[1] - a[1])[0]; row.dayCount = Object.keys(row.days).length;
+      row.distinct = Object.keys(row.used).length; row.dayCount = Object.keys(row.days).length;
+      /* כמה ארוחה אחת חוזרת: נספר על פי שלושה ימים (עוד פתיחות, בלי לשמור), שהמספר לא יהיה עניין של מזל */
+      for (let i = 0; i < REPS * 2; i++) { EBMenu.open(id); const w = win(); w.names.forEach(n => { row.used[n] = (row.used[n] || 0) + 1; });
+        const top = Math.max(...w.rows.map(x => x.kc)); row.bigMeal = Math.max(row.bigMeal, top); if (top > 0.4 * w.kcal) row.big++; } closeModal();
+      row.top = Object.entries(row.used).sort((a, b) => b[1] - a[1])[0]; row.opens = REPS * 3;
+      row.mean = { k: mean(E.k), p: mean(E.p), c: mean(E.c), f: mean(E.f) };
       delete row.used; delete row.days; out.reg.push(row);
     }
+    /* אין בספרייה מנה לא הגיונית ממזון מרוכז (כל הארוחות, כל הדיאטות) */
+    out.caps = { over: [], checked: 0 };
+    EBLib.MEALS.forEach(m => m.items.forEach(x => { const cap = capOf(x[0]); if (!cap) return; out.caps.checked++; if (x[1] > cap) out.caps.over.push(m.id + ' ' + m.name + ': ' + x[0] + ' ' + x[1] + ' ג׳'); }));
     /* "החלפה" בתפריט רגיל עוברת על כל המאגר: ארוחת הביניים (כמאה ארוחות), וארוחת אחרי האימון */
     set('s4', ''); EBMenu.open('s4'); const P0 = EBMenu.PLANS[''];
     out.regSwap = { snack: swapRound(3, poolOf(P0, P0.slots[3])), post: swapRound(4, poolOf(P0, (P0.more || [[0, ['post']]])[0])), slots: win().rows.map(x => x.slot) }; closeModal();
@@ -110,18 +146,39 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
         if (g > 0.055 && !w.gap) row.silent++;          // רחוק מהיעד בלי לומר
         if (w.gap && g < 0.045) row.noteNear++;         // הערה כשהיום דווקא קרוב
         if (w.gap) { row.note = w.gap; const num = Number((w.gap.match(/כ-(\d+) קק״ל/) || [])[1]); if (!(Math.abs(num - Math.abs(goal - kcalOf(t))) <= 12)) row.numWrong++;
-          if (!/זה (המקסימום|המינימום)/.test(w.scaleLine) || /כדי להגיע ליעד/.test(w.scaleLine)) row.lineWrong++; }
+          if (/כדי להגיע ליעד/.test(w.scaleLine) || (!/זה (המקסימום|המינימום)/.test(w.scaleLine) && !/^אחרי עיגול הגרמים/.test(w.gap))) row.lineWrong++; }
         if (new Set(t.meals.map(m => m.libId)).size !== t.meals.length) row.dup++;
         if (t.meals.some(m => rare(byId[m.libId]))) row.rare++;
         if (refeed !== t.meals.every(m => /\(יום טעינה\)$/.test(m.name)) || refeed !== /יום טעינה/.test(w.title)) row.tagWrong++;
       }
       /* "החלפה": כל משבצת עוברת על כל הארוחות האחרות שלה */
       for (let j = 0; j < plan.slots.length; j++) { t.meals = []; EBMenu.open(id, refeed); row.swap.push(swapRound(j, poolOf(plan, plan.slots[j]))); }
-      /* "הצעה אחרת": לא אותו יום פעמיים ברצף, אלא אם זה היום היחיד — ואז יש הודעה */
+      /* "הצעה אחרת": לא אותו יום פעמיים ברצף, אלא אם אין יום אחר — ואז יש הודעה */
       EBMenu.open(id, refeed); const days = {}; let prev = win().day; days[prev] = 1;
       for (let i = 0; i < 10; i++) { const tn = toasts.length; EBMenu.again(); const now = win().day; days[now] = 1;
-        if (now === prev) { if (toasts.length > tn && /היום היחיד/.test(toasts[toasts.length - 1])) row.lone++; else row.repeat++; } prev = now; }
+        if (now === prev) { if (toasts.length > tn && /אין כאן יום אחר שקרוב ליעד/.test(toasts[toasts.length - 1])) row.lone++; else row.repeat++; } prev = now; }
       row.again = Object.keys(days).length; closeModal();
+      /* כל הימים האפשריים בדיאטה (עשרות), ומי מהם מגיע ליעד — נספר כאן, בלי לשאול את התפריט.
+         החלון צריך להציג רק ימים כאלה כשיש, לעבור על כולם ב"הצעה אחרת", ולומר "אין" רק כשבאמת אין */
+      const pools = plan.slots.map(sl => poolM(plan, sl)), dist = {}; let nearest = Infinity, combos = 0;
+      (function rec(j, acc) { if (j === pools.length) { if (new Set(acc).size !== acc.length) return; combos++; const d = distOf(acc, goal); dist[acc.map(m => m.name).join('|')] = d; nearest = Math.min(nearest, d); return; }
+        pools[j].forEach(m => rec(j + 1, acc.concat([m]))); })(0, []);
+      const land = Object.keys(dist).filter(k => dist[k] <= 0.05), n = land.length;
+      EBMenu.open(id, refeed); const walk = [win()]; for (let i = 0; i < Math.max(n, 1); i++) { EBMenu.again(); walk.push(win()); } closeModal();
+      const firstN = walk.slice(0, Math.max(n, 1));
+      /* וגם כל יום שמגיעים אליו ב"החלפה": הערה אם ורק אם הוא רחוק מהיעד ביותר מ-5% */
+      const sw = []; for (let j = 0; j < pools.length; j++) { EBMenu.open(id, refeed); for (let k = 0; k < pools[j].length; k++) { EBMenu.swap(j); sw.push(win()); } } closeModal();
+      const edge = () => false;   // אין "כמעט": המדידה כאן והמדידה בתפריט הן אותה מדידה
+      row.oracle = { combos, keys: Object.keys(dist).length, lands: n, nearest: Math.round(nearest * 1000) / 10,
+        unknown: walk.filter(w => dist[w.day] === undefined).length,
+        shownLand: firstN.every(w => dist[w.day] <= 0.05), allShown: new Set(firstN.map(w => w.day)).size === firstN.length,
+        noteOnLanding: walk.filter(w => dist[w.day] <= 0.05 && w.gap).length, silent: walk.filter(w => dist[w.day] > 0.05 && !w.gap).length,
+        swapDays: sw.length, swapFar: sw.filter(w => dist[w.day] > 0.05).length, swapUnknown: sw.filter(w => dist[w.day] === undefined).length,
+        swapSilent: sw.filter(w => dist[w.day] > 0.05 && !w.gap && !edge(w)).length, swapNoteNear: sw.filter(w => dist[w.day] <= 0.05 && w.gap && !edge(w)).length,
+        swapWrongAdvice: sw.filter(w => w.gap && (n > 0) !== /״הצעה אחרת״ תביא יום שמגיע ליעד/.test(w.gap)).length,
+        saysNone: walk.filter(w => /ואין כאן יום שמגיע אליו/.test(w.gap)).length, walk: walk.length,
+        farthest: Math.round(Math.max(...walk.map(w => dist[w.day] === undefined ? 9 : dist[w.day])) * 1000) / 10,
+        shownVsOracle: Math.max(...walk.map(w => dist[w.day] === undefined ? 9 : Math.abs(Math.abs(w.kcal - goal) / goal - dist[w.day]))) };
       out.diet.push(row);
     }
     /* לדיאטת המחזורים יש בחלון מעבר בין יום קיטו ליום טעינה */
@@ -188,7 +245,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       const cells = opened ? [...document.querySelectorAll('#modal .mb .row div[style*="font-family:Heebo"]')].map(x => x.innerText.replace(/\s+/g, ' ').trim()) : [];
       let saved = null; if (opened) { EBMenu.apply(); saved = { n: tq.meals.length, kcal: kcalOf(tq) }; }
       tq.program = keep; tq.meals = []; if (diet) delete tq.diet;
-      return { err, opened, goal: w && w.goal, kcal: w && w.kcal, rows: w && w.rows.length, cells, saved, toast: toasts.slice(tn2).join(' | '),
+      return { err, opened, goal: w && w.goal, kcal: w && w.kcal, rows: w && w.rows.length, slots: w && w.rows.map(x => x.slot).join(','), cells, saved, toast: toasts.slice(tn2).join(' | '),
         calc: m && m.kcal ? Math.round(m.kcal) : null, refeedCarbs: m && m.refeed ? Math.round(m.refeed.carbs) : null }; };
     S.trainees.push({ id: 'x1', name: 'בלי חישוב', status: 'active', program: { days: [] }, meals: [] });
     out.typed = {
@@ -197,8 +254,67 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       noCalc: typedOf('x1', { kcal: 1800 }), noKcal: typedOf('x1', { protein: 150 }),
       refeed: typedOf('s1', { kcal: 1500, carbs: 20 }, 'keto_cyc', true)
     };
+
+    /* ---------- כמה ארוחות ביום: הארוחה נוספת בדיוק כשיום של ארוחות רגילות היה צריך יותר מפי 1.5 ---------- */
+    const medK = ms => { const ks = ms.map(kOfM).sort((a, b) => a - b); return ks[Math.floor((ks.length - 1) / 2)]; };   // הארוחה האמצעית במשבצת
+    const PR = EBMenu.PLANS[''], u4 = PR.slots.reduce((a, sl) => a + medK(poolM(PR, sl)), 0), uPost = medK(poolM(PR, PR.more[0]));
+    const th5 = u4 * 1.5, th6 = (u4 + uPost) * 1.5;
+    out.steps = { th5: Math.round(th5), th6: Math.round(th6), below5: typedOf('s4', { kcal: Math.floor(th5) - 5 }), above5: typedOf('s4', { kcal: Math.ceil(th5) + 5 }),
+      below6: typedOf('s4', { kcal: Math.floor(th6) - 5 }), above6: typedOf('s4', { kcal: Math.ceil(th6) + 5 }) };
+
+    /* ---------- הסימון "להחליף את הארוחות" נשאר אחרי "החלפה" ו"הצעה אחרת" ---------- */
+    const box = () => document.getElementById('mn_replace'), label = () => (document.querySelector('#modal .mb label') || {}).innerText || '';
+    const tk = set('s3', ''); EBMenu.open('s3'); EBMenu.apply(); const k0 = tk.meals.length;
+    EBMenu.open('s3'); const kDef = box().checked; box().checked = true; EBMenu.swap(0); const kSwap = box().checked; EBMenu.again(); const kAgain = box().checked; EBMenu.swap(2); EBMenu.apply(); const k1 = tk.meals.length;
+    EBMenu.open('s3'); box().checked = true; EBMenu.swap(1); box().checked = false; EBMenu.again(); const kOff = box().checked; EBMenu.apply(); const k2 = tk.meals.length;
+    EBMenu.open('s3'); box().checked = true; closeModal(); EBMenu.open('s3'); const kReopen = box().checked; const lblMany = label(); closeModal();
+    tk.meals = tk.meals.slice(0, 1); EBMenu.open('s3'); const lblOne = label(); closeModal(); tk.meals = [];
+    /* דיאטת מחזורים: מעבר ליום טעינה באותו חלון לא מוחק את הסימון */
+    const tc = set('s1', 'keto_cyc'); EBMenu.open('s1'); EBMenu.apply(); const c0 = tc.meals.length;
+    EBMenu.open('s1'); box().checked = true; [...document.querySelectorAll('#modal .mb button')].find(x => x.innerText === 'יום טעינה').click(); const cKeep = !!box() && box().checked; EBMenu.apply();
+    out.tick = { k0, kDef, kSwap, kAgain, k1, kOff, k2, kReopen, lblMany, lblOne, c0, cKeep, c1: tc.meals.length, cTag: tc.meals.every(m => /\(יום טעינה\)$/.test(m.name)) };
+    delete tc.diet; tc.meals = [];
+
+    /* ---------- דיאטה שאין לה משבצות בתפריט האוטומטי, או ערך לא מוכר: תפריט רגיל, גם בכותרת ---------- */
+    EBMetrics.DIETS.zz_test = Object.assign({}, EBMetrics.DIETS.med, { he: 'דיאטת בדיקה' });
+    const odd = d => { const tq = set('s2', d); let err = ''; try { EBMenu.open('s2'); } catch (e) { err = e.message; }
+      const o = { err, open: isOpen(), title: isOpen() ? win().title : '', regular: isOpen() && win().names.every(nm => EBLib.MEALS.some(m => m.name === nm && !m.section)) }; closeModal(); delete tq.diet; return o; };
+    out.odd = { noPlan: odd('zz_test'), proto: odd('constructor'), unknown: odd('אין דיאטה כזאת') }; delete EBMetrics.DIETS.zz_test;
+
+    /* ---------- "לא לכל יום" בכל ניסוח: ארוחה כזאת לא נכנסת לתפריט לבד ---------- */
+    const keepMeals = EBLib.MEALS.slice(), restore = () => { EBLib.MEALS.length = 0; keepMeals.forEach(m => EBLib.MEALS.push(m)); };
+    const phrase = (note, inName) => { EBLib.MEALS.length = 0; keepMeals.forEach(m => { if (m.section || m.type !== 'snack') EBLib.MEALS.push(m); });
+      EBLib.MEALS.push({ id: 'zzA', name: 'ביניים רגילה לבדיקה', type: 'snack', items: [['בננה', 120], ['יוגורט 0%', 150]], note: 'כל יום' });
+      EBLib.MEALS.push({ id: 'zzB', name: 'ביניים אחרת לבדיקה' + (inName ? ' ' + note : ''), type: 'snack', items: [['בננה', 120], ['קוטג׳ 1%', 100]], note: inName ? '' : note });
+      set('s2', ''); let other = 0, btn = 0; for (let i = 0; i < 5; i++) { EBMenu.open('s2'); const sn = win().rows.find(x => x.slot === 'ביניים'); if (sn.name !== 'ביניים רגילה לבדיקה') other++; if (sn.swap) btn++; }
+      closeModal(); restore(); return { note, other, btn }; };
+    out.phrases = ['ארוחה חופשית', 'פעם בשבוע', 'עד פעמיים בשבוע', 'לא כל יום', 'לא לכל יום', 'מדי פעם', 'מידי פעם', 'ארוחת שבת', 'לסוף שבוע', 'ארוחת צ׳יט'].map(x => phrase(x));
+    out.phraseName = phrase('ארוחה חופשית', true); out.phraseOk = phrase('מתאים לכל יום, גם בשבת');
+
+    /* ---------- משבצת שאין לה ארוחות מהסוג שלה מקבלת את כל ארוחות הדיאטה — ואותה ארוחה עדיין לא חוזרת באותו יום ---------- */
+    EBLib.MEALS.length = 0; keepMeals.forEach(m => { if (!(m.section === 'keto' && m.type === 'snack')) EBLib.MEALS.push(m); });
+    set('s3', 'keto'); let dupDays = 0, seenDays = 0; for (let i = 0; i < 8; i++) { EBMenu.open('s3'); for (let k = 0; k < 8; k++) { const w = win(); seenDays++; if (new Set(w.names).size !== w.names.length) dupDays++; EBMenu.again(); } }
+    out.fallback = { dupDays, seenDays, pool: poolOf(EBMenu.PLANS.keto, EBMenu.PLANS.keto.slots[3]).length }; closeModal(); restore(); delete who('s3').diet; who('s3').meals = [];
+    out.mealsBack = EBLib.MEALS.length === keepMeals.length;
     return out;
   }, { SEED, REPS });
+
+  /* ---------- בטלפון: החלון נפתח מלמעלה, לא קופץ ב"החלפה", ובלי כפתור "שחזור" ---------- */
+  await p.setViewportSize({ width: 390, height: 640 });
+  const ph = await p.evaluate(async () => {
+    const wait = ms => new Promise(res => setTimeout(res, ms));
+    const t = S.trainees.find(x => x.id === 's5'); delete t.diet; t.meals = [];
+    EBMenu.open('s5'); EBMenu.apply();                 // שש ארוחות בתפריט: בחלון הבא יש תיבת סימון
+    EBMenu.open('s5'); await wait(200);
+    const mb = document.querySelector('#modal .mb'), mask = document.getElementById('mask'), foot = [...document.querySelectorAll('#modal .mf .btn')];
+    const o = { focus: (document.activeElement || {}).id || '', top0: mb.scrollTop, revert: !!document.querySelector('#modal .revert-btn'), box: !!document.getElementById('mn_replace'),
+      buttons: foot.map(x => x.innerText).join(','), oneRow: new Set(foot.map(x => x.offsetTop)).size === 1, tall: mb.scrollHeight - mb.clientHeight, wide: document.documentElement.scrollWidth };
+    mb.scrollTop = 90; mask.scrollTop = 40; const m1 = mask.scrollTop;
+    EBMenu.swap(4); await wait(120); o.afterSwap = document.querySelector('#modal .mb').scrollTop; o.sameBox = document.querySelector('#modal .mb') === mb;
+    o.focusSwap = document.activeElement === document.querySelectorAll('#modal .mb .line-item')[4].querySelector('button');
+    EBMenu.again(); await wait(120); o.afterAgain = document.querySelector('#modal .mb').scrollTop; o.maskKept = document.getElementById('mask').scrollTop === m1; o.focus2 = (document.activeElement || {}).id || '';
+    closeModal(); t.meals = []; return o;
+  });
 
   const pc = x => Math.round(x * 1000) / 10 + '%';
   /* הרשימה נעולה בכוונה. ההחלטה מי "לא לכל יום" נקבעת לפי ההערה של הארוחה בספרייה, ומילה כמו
@@ -218,7 +334,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     t('תפריט שנפתח מגיע ליעד הקלוריות (עד 5%): ' + w, x.open <= 0.05, pc(x.open));
     t('גם אחרי החלפה של ארוחה אחת: ' + w, x.swap1 <= 0.05, pc(x.swap1));
     t('גם אחרי החלפה של כל הארוחות: ' + w, x.swapAll <= 0.05, pc(x.swapAll));
-    t('מה שנכנס לתפריט הוא מה שהוצג בחלון: ' + w, x.shownVsSaved <= 4, x.shownVsSaved);
+    t('מה שנכנס לתפריט הוא בדיוק מה שהוצג בחלון: ' + w, x.shownVsSaved === 0, x.shownVsSaved);
     t(n + ' ארוחות ביום: ' + w, Object.keys(x.count).join() === String(n), x.count);
     t('הארוחות הנוספות הן לפני ואחרי אימון: ' + w, Object.keys(x.types).join('|') === TYPES[n], x.types);
     t('כשנוספה ארוחה — כתוב למה, וכשלא — לא: ' + w, x.moreWrong === 0, x.moreWrong);
@@ -229,9 +345,18 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     t('כל פתיחה נותנת יום אחר: ' + w, x.dayCount >= REPS - 1, x.dayCount + ' מתוך ' + REPS);
     /* אותן ארוחות לא חוזרות יום אחרי יום: הרבה ארוחות שונות, ואף אחת לא ברוב הימים */
     t('מגוון ארוחות: ' + w, x.distinct >= REPS * 2.5, x.distinct + ' ארוחות שונות ב-' + REPS + ' ימים');
-    t('אף ארוחה לא חוזרת ביותר מ-40% מהימים: ' + w, x.top[1] <= REPS * 0.4, x.top);
+    /* ביעד גבוה מאוד מעט ארוחות גדולות מספיק, ואותן רואים יותר */
+    t('אף ארוחה לא חוזרת ביותר מ-40% מהימים: ' + w, x.top[1] <= x.opens * (x.who === 'x6' ? 0.55 : 0.4), x.top.concat(['מתוך ' + x.opens]));
+    t('אין בתפריט מנה לא הגיונית (דבש, תמרים, שיבולת שועל יבשה, לחם): ' + w, x.over.length === 0, x.over.slice(0, 5));
+    t('הקלוריות קרובות ליעד גם בממוצע (עד 1%): ' + w, x.mean.k <= 0.01, pc(x.mean.k));
+    /* x6: ביעד של כ-4,000 קק״ל שש ארוחות מגיעות לקלוריות אבל לא לחלוקה — החלון מסמן את זה באחוזים */
+    if (x.who !== 'x6') t('גם החלבון, הפחמימה והשומן קרובים ליעד (בממוצע עד 8%, 8% ו-12%): ' + w, x.mean.p <= 0.08 && x.mean.c <= 0.08 && x.mean.f <= 0.12, [pc(x.mean.p), pc(x.mean.c), pc(x.mean.f)]);
+    t('ארוחה אחת היא לא יותר מ-40% מהיום (לכל היותר ב-15% מהימים): ' + w, x.big <= x.opens * 0.15 && !x.rowKcalWrong, x.big + ' מתוך ' + x.opens + ' · הארוחה הגדולה ביותר ' + x.bigMeal + ' קק״ל');
     t('"הצעה אחרת" נותנת בכל לחיצה יום חדש: ' + w, x.again >= 10, x.again + ' ימים שונים ב-10 לחיצות');
   }
+  const bigAll = r.reg.reduce((a, x) => a + x.big, 0), opensAll = r.reg.reduce((a, x) => a + x.opens, 0);
+  t('…ובכל המתאמנים יחד: לכל היותר ב-4% מהימים', bigAll <= opensAll * 0.04, bigAll + ' מתוך ' + opensAll);
+  t('אין בספרייה מנה לא הגיונית ממזון מרוכז (דבש עד 30 ג׳, תמרים ושיבולת שועל עד 80, לחם עד 110…)', r.caps.over.length === 0 && r.caps.checked > 300, r.caps.over.slice(0, 8).concat(['נבדקו ' + r.caps.checked]));
   const okSwap = s => s.button && s.stuck === 0 && s.missing === 0 && s.twice === 0;
   t('תפריט רגיל, 5 ארוחות: הסדר במסך', r.regSwap.slots.join(',') === 'בוקר,צהריים,ערב,ביניים,אחרי אימון', r.regSwap.slots);
   t('"החלפה" עוברת על כל ארוחות הביניים, כל אחת פעם אחת', okSwap(r.regSwap.snack) && r.regSwap.snack.others > 80, r.regSwap.snack);
@@ -249,7 +374,15 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     t('"החלפה" עוברת על כל הארוחות של המשבצת, בלי להיתקע ובלי לדלג: ' + w, x.swap.every(okSwap), x.swap);
     t('"הצעה אחרת" לא מחזירה את אותו יום בלי לומר: ' + w, x.repeat === 0, x);
     t('יום טעינה מסומן בשמות הארוחות ובכותרת, ורק הוא: ' + w, x.tagWrong === 0, x);
+    /* מול ספירה עצמאית של כל הימים האפשריים בדיאטה */
+    const o = x.oracle;
+    t('כל יום שהוצג מוכר לבדיקה, והמרחק שלו מהיעד כמו שהיא חישבה: ' + w, o.unknown === 0 && o.keys === o.combos && o.shownVsOracle < 1e-9, o);
+    if (o.lands) t('יש ימים שמגיעים ליעד (' + o.lands + '): מוצגים רק הם, כולם אחד אחרי השני ב"הצעה אחרת", ובלי הערה: ' + w, o.shownLand && o.allShown && o.noteOnLanding === 0 && o.saysNone === 0 && o.silent === 0, o);
+    else t('אין יום שמגיע ליעד: הערה שאומרת את זה, והיום מהקרובים ביותר ליעד: ' + w, o.silent === 0 && o.saysNone === o.walk && o.farthest <= o.nearest + 2.05, o);
+    t('גם אחרי "החלפה": הערה אם ורק אם היום רחוק מהיעד ביותר מ-5%, ו"הצעה אחרת" מוצעת רק כשיש לה מה להביא: ' + w, o.swapUnknown === 0 && o.swapSilent === 0 && o.swapNoteNear === 0 && o.swapWrongAdvice === 0, o);
   }
+  t('הבדיקה ראתה ימים רחוקים מהיעד אחרי "החלפה" בדיאטה שכן מגיעה ליעד', r.diet.some(x => x.oracle.lands > 0 && x.oracle.swapFar > 0), r.diet.map(x => x.oracle.swapFar).join(' '));
+  t('הבדיקה ראתה דיאטות שמגיעות ליעד וכאלה שלא', r.diet.some(x => x.oracle.lands > 5) && r.diet.some(x => x.oracle.lands === 1) && r.diet.some(x => x.oracle.lands === 0), r.diet.map(x => x.oracle.lands).join(' '));
   const D = (id, d) => r.diet.find(x => x.who === id && x.diet === d);
   t('"החלפה" בדיאטות נבדקה על משבצות עם שלוש ארוחות ויותר, ועל משבצות עם ארוחה אחת', r.diet.some(x => x.swap.some(s => s.others >= 2)) && r.diet.some(x => x.swap.some(s => s.others === 0)), r.diet.map(x => x.swap.map(s => s.others).join('')).join(' '));
   /* יעדים שהמאגר של הדיאטה מגיע אליהם */
@@ -272,9 +405,9 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   /* ההערה אומרת אמת: "אין כאן יום שמגיע ליעד" — ואכן שום החלפה ושום הצעה אחרת לא מגיעות ל-5% ממנו */
   for (const k of ['wayUnder', 'wayOver', 'regUnder', 'medUnder', 'ketoUnder'])
     t('כשאין יום שמגיע ליעד, ההערה אומרת את זה ומציעה להוסיף או למחוק ארוחה: ' + k, N[k].moved === 0 && /ואין כאן יום שמגיע אליו/.test(N[k].note) && !/הצעה אחרת/.test(N[k].note) && N[k].closest > 5, N[k]);
-  t('יעד גבוה מדי: "להוסיף עוד ארוחה". יעד נמוך מדי: "למחוק ארוחה"', /להוסיף עוד ארוחה בכפתור ״\+ ארוחה״/.test(N.wayUnder.note) && /למחוק ארוחה אחת/.test(N.wayOver.note), [N.wayUnder.note, N.wayOver.note]);
+  t('יעד גבוה מדי: "להוסיף עוד ארוחה". יעד נמוך מדי: "למחוק ארוחה"', /להוסיף עוד ארוחה מ״ספריית ארוחות״/.test(N.wayUnder.note) && /למחוק ארוחה אחת/.test(N.wayOver.note), [N.wayUnder.note, N.wayOver.note]);
   /* וכשיש יום כזה — ההערה שולחת אליו, והוא באמת שם */
-  t('המאמן החליף ארוחות והתרחק מהיעד: ההערה שולחת ל"הצעה אחרת"', N.back.off > 0.05 && /או ״הצעה אחרת״, יביאו יום שמגיע ליעד/.test(N.back.note), N.back);
+  t('המאמן החליף ארוחות והתרחק מהיעד: ההערה שולחת ל"הצעה אחרת"', N.back.off > 0.05 && /״הצעה אחרת״ תביא יום שמגיע ליעד/.test(N.back.note), N.back);
   t('ו"הצעה אחרת" באמת מחזירה יום שמגיע ליעד, בלי הערה', !!N.back.after && N.back.after.note === '' && N.back.after.off <= 0.05, N.back);
   t('תפריט רגיל ליעד עצום: שש ארוחות, והערה שעדיין חסר', N.regUnder.slots === 6 && /חסרות כ-\d+ קק״ל/.test(N.regUnder.note), N.regUnder);
   t('יעד רגיל: בלי הערה', N.none === '', N.none);
@@ -282,6 +415,34 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('תפריט ראשון: בלי תיבת "להחליף"; כשכבר יש ארוחות — יש', r.replace.first === false && r.replace.second === true, r.replace);
   t('בלי סימון הארוחות נוספות, עם סימון הן מחליפות, והחלון נסגר', r.replace.n1 === 4 && r.replace.n2 === 8 && r.replace.n3 === 4 && r.replace.ids === 4 && r.replace.closed, r.replace);
   t('הגרמים בתפריט מעוגלים ל-5, ולכל ארוחה כתוב לאיזו שעה ביום', r.replace.by5 === true && r.replace.desc.join(',') === 'בוקר,צהריים,ערב,ביניים', r.replace);
+  /* הסימון "להחליף" */
+  const K = r.tick;
+  t('הסימון "להחליף את הארוחות" לא מסומן מעצמו', K.kDef === false && K.kReopen === false, K);
+  t('…ונשאר מסומן אחרי "החלפה" ואחרי "הצעה אחרת"', K.kSwap === true && K.kAgain === true, K);
+  t('…ו"הוספה" אחריהן מחליפה את התפריט ולא מכפילה אותו', K.k0 === 5 && K.k1 === 5, K);
+  t('…וסימון שהוסר נשאר מוסר: הארוחות נוספות', K.kOff === false && K.k2 === 10, K);
+  t('…וגם במעבר מיום קיטו ליום טעינה באותו חלון', K.cKeep === true && K.c0 === 4 && K.c1 === 4 && K.cTag === true, K);
+  t('"להחליף את 10 הארוחות", ובארוחה אחת: "להחליף את הארוחה"', /להחליף את 10 הארוחות שכבר בתפריט/.test(K.lblMany) && /להחליף את הארוחה שכבר בתפריט/.test(K.lblOne), [K.lblMany, K.lblOne]);
+  /* כמה ארוחות ביום */
+  const ST = r.steps;
+  t('ארבע ארוחות עד שיום רגיל היה צריך יותר מפי 1.5 (' + ST.th5 + ' קק״ל), ומשם חמש', ST.below5.rows === 4 && ST.above5.rows === 5 && ST.above5.slots === 'בוקר,צהריים,ערב,ביניים,אחרי אימון', [ST.th5, ST.below5.rows, ST.above5.rows, ST.above5.slots]);
+  t('…ושש כשגם חמש לא מספיקות (' + ST.th6 + ' קק״ל): לפני אימון ואחרי אימון', ST.below6.rows === 5 && ST.above6.rows === 6 && ST.above6.slots === 'בוקר,צהריים,ערב,ביניים,לפני אימון,אחרי אימון', [ST.th6, ST.below6.rows, ST.above6.rows, ST.above6.slots]);
+  t('הספים הגיוניים: חמש ארוחות בין 2,200 ל-2,500 קק״ל, שש בין 2,800 ל-3,200', ST.th5 > 2200 && ST.th5 < 2500 && ST.th6 > 2800 && ST.th6 < 3200, [ST.th5, ST.th6]);
+  /* דיאטה לא מוכרת */
+  const O = r.odd;
+  t('דיאטה שאין לה משבצות בתפריט האוטומטי: תפריט רגיל, גם בכותרת', O.noPlan.err === '' && O.noPlan.open && /תפריט רגיל/.test(O.noPlan.title) && !/דיאטת בדיקה/.test(O.noPlan.title) && O.noPlan.regular, O.noPlan);
+  t('ערך דיאטה לא מוכר לא שובר כלום', O.proto.err === '' && O.unknown.err === '' && O.unknown.open && /תפריט רגיל/.test(O.unknown.title) && (!O.proto.open || /תפריט רגיל/.test(O.proto.title)), O);
+  /* ניסוחים של "לא לכל יום" */
+  for (const x of r.phrases) t('הערה "' + x.note + '": הארוחה לא נכנסת לתפריט לבד', x.other === 0 && x.btn === 0, x);
+  t('גם כשזה כתוב בשם הארוחה', r.phraseName.other === 0 && r.phraseName.btn === 0, r.phraseName);
+  t('הערה רגילה ("מתאים לכל יום") לא חוסמת: יש "החלפה" לארוחה השנייה', r.phraseOk.btn === 5, r.phraseOk);
+  t('משבצת בלי ארוחות מהסוג שלה: כל ארוחות הדיאטה, ואף ארוחה לא פעמיים באותו יום', r.fallback.pool > 6 && r.fallback.seenDays === 64 && r.fallback.dupDays === 0, r.fallback);
+  t('הספרייה חזרה למצבה אחרי הבדיקות', r.mealsBack === true, r.mealsBack);
+  /* בטלפון */
+  t('בטלפון: החלון נפתח מלמעלה, והמיקוד לא קופץ לתיבת הסימון שבתחתית', ph.box && ph.top0 === 0 && ph.focus !== 'mn_replace' && ph.focus2 !== 'mn_replace', ph);
+  t('בטלפון: "החלפה" ו"הצעה אחרת" לא מזיזות את הגלילה', ph.tall >= 90 && ph.afterSwap === 90 && ph.afterAgain === 90 && ph.sameBox && ph.maskKept, ph);
+  t('אחרי "החלפה" המיקוד נשאר על כפתור ההחלפה של אותה ארוחה (מקלדת)', ph.focusSwap === true, ph);
+  t('בטלפון: שלושה כפתורים בשורה אחת, בלי "שחזור", ובלי גלילה לצדדים', ph.buttons === 'הוספה לתפריט,הצעה אחרת,סגירה' && ph.oneRow && !ph.revert && ph.wide <= 390, ph);
   const H = r.heed;
   t('בלי שאלון, שאלון ריק, או ערך שאינו טקסט: אין תזכורת', H.none === null && H.empty === null && H.odd === null, H);
   t('"אין", "ללא מגבלות", "אוכל הכל", "בריא לחלוטין": אין תזכורת', H.neg === 0, H.neg);

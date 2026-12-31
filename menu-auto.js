@@ -30,6 +30,17 @@
      לא מסנן לפיו — זו תזכורת למאמן לפני שהוא מוסיף.
    · היעד הוא מה שהמתאמן רואה בדף שלו: גם יעד שהמאמן הקליד ביד, לא רק החישוב.
 
+   אחרי קריאה של בודק שלא כתב את הקוד (31.12.2026):
+   · "מגיע ליעד" נמדד על מה שיישמר — אחרי עיגול הגרמים, עד 5% — באותה מדידה
+     שלפיה מוצגת ההערה. לפני כן יום של קיטו יצא 6% מעל היעד בלי הערה, ו"אין
+     כאן יום שמגיע ליעד" נכתב כשהיה כזה.
+   · יום מאוזן: ארוחה אחת של יותר מ-40% מהיום מפסידה ליום שבו הקלוריות מפוזרות.
+   · "החלפה" ו"הצעה אחרת" מחליפות רק את תוכן החלון. כשהחלון נפתח מחדש בכל
+     לחיצה, הסימון "להחליף את הארוחות שכבר בתפריט" נמחק ו"הוספה" הכפילה את
+     התפריט, ובטלפון המסך קפץ לתחתית.
+   · הכמויות באות מהספרייה. מנה לא הגיונית שם (דבש 120 ג׳) תגיע למתאמן פי
+     1.5 — תקרות המנה נעולות בבדיקה (tests/menu-auto.test.js).
+
    כל משבצת אפשר להחליף בלחיצה, ושום דבר לא נכנס לתפריט עד "הוספה".
    הגרמים מעוגלים ל-5 — אף אחד לא שוקל 37 גרם אורז.
    ===================================================================== */
@@ -56,15 +67,15 @@
 
   /* החלון הפתוח: { tid, key, refeed, slots, added: כמה ארוחות נוספו, pools: [[meal...]...],
      pick: [i...], scale, target, reach: יש יום שמגיע ליעד, shown: ימים שכבר הוצגו,
-     seen: מה כל משבצת כבר הראתה } */
+     seen: מה כל משבצת כבר הראתה, replace: "להחליף את הארוחות שכבר בתפריט" מסומן } */
   var ST = null;
 
   function r5(g) { return Math.max(5, Math.round(g / 5) * 5); }
   /* ארוחות שהספרייה עצמה מסמנת כ"לא לכל יום": ארוחה חופשית, פעם בשבוע, מדי פעם,
-     ארוחת שבת, סוף שבוע. התפריט הוא מה שהמתאמן אוכל כל יום, אז הן לא נכנסות אליו
+     ארוחת שבת, סוף שבוע, צ׳יט. התפריט הוא מה שהמתאמן אוכל כל יום, אז הן לא נכנסות אליו
      לבד — המאמן יכול להוסיף אותן ידנית מהספרייה. הרשימה המלאה נעולה בבדיקה
      (tests/menu-auto.test.js): הערה חדשה שמכניסה או מוציאה ארוחה תיעצר שם. */
-  var RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא כל יום|מדי פעם|ארוחת שבת|סוף שבוע/;
+  var RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא ל?כל יום|מי?די פעם|ארוחת שבת|סוף שבוע|צ[׳']יט/;
   function daily(m) { return !RARE.test(m.name + ' ' + (m.note || '')); }
   function mealsOf(pool) {
     return EBLib.MEALS.filter(function (m) {
@@ -116,7 +127,9 @@
   var LO = 0.7, HI = 1.5;   // כמה מותר להקטין או להגדיל מנה
   var ALL = 5000;           // עד כמה צירופים עוברים על כולם
   var TRIES = 6000;         // וכמה צירופים אקראיים בודקים כשיש יותר
-  var REACH = 0.03;         // יום "מגיע ליעד" כשהוא עד 3% ממנו, לפני עיגול הגרמים
+  var LAND = 0.05;          // יום "מגיע ליעד" כשמה שיישמר — אחרי עיגול הגרמים — עד 5% ממנו
+  var SCAN = 300;           // בתפריט רגיל: כמה מהצירופים הטובים בודקים אחרי עיגול
+  var SHARE = 0.4;          // ארוחה אחת לא אמורה להיות יותר מ-40% מהקלוריות של היום (בשלוש ארוחות: חצי)
   /* ערכי הארוחה כמו שהיא בספרייה, לפני הגדלה או הקטנה */
   function tot(m) { return EBLib.calc(m.items).total; }
   function clamp(s) { return Math.min(HI, Math.max(LO, s)); }
@@ -140,33 +153,54 @@
   }
 
   function rel(a, g, floor) { return g > 0 ? Math.abs(a - g) / Math.max(g, floor || 0) : 0; }
-  function score(T, tg) {
+  /* T: סכום היום לפני הגדלה או הקטנה. big: הארוחה הגדולה ביום, n: מספר הארוחות */
+  function score(T, tg, big, n) {
     var s = clamp(tg.kcal / (T.k || 1));
     var kv = Math.abs(T.k * s - tg.kcal) / tg.kcal;
     /* קודם כול להגיע לקלוריות: צירוף שגם אחרי הגדלה או הקטנה נשאר רחוק מהיעד
        מפסיד לצירוף שמגיע אליו, וכשאף צירוף לא מגיע (מאגר קטן, יעד גבוה) מנצח
        הקרוב ביותר — אחוז אחד של קלוריות שוקל כמו 17% של חלבון. בין אלה שמגיעים
        החלק הזה הוא אפס, ומכריעים החלבון, ואחריו פחמימה ושומן במשקל נמוך יותר
-       (בקיטו הם מה שמבדיל יום של 25 ג׳ פחמימה מיום של 45) */
-    return { s: s, kv: kv, v: 25 * kv + 1.5 * rel(T.p * s, tg.protein) + 0.8 * rel(T.c * s, tg.carbs, 40) + 0.6 * rel(T.f * s, tg.fat, 30) };
+       (בקיטו הם מה שמבדיל יום של 25 ג׳ פחמימה מיום של 45).
+       ובסוף היום צריך להיות מאוזן: ארוחה אחת שהיא יותר מ-40% מהיום (צהריים של
+       1,300 קק״ל ביום של 2,300) מפסידה ליום שבו הקלוריות מפוזרות. */
+    var over = big && T.k ? Math.max(0, big / T.k - (n <= 3 ? 0.5 : SHARE)) : 0;
+    return { s: s, kv: kv, v: 25 * kv + 1.5 * rel(T.p * s, tg.protein) + 0.8 * rel(T.c * s, tg.carbs, 40) + 0.6 * rel(T.f * s, tg.fat, 30) + 5 * over };
   }
-  /* הצירוף הטוב ביותר. shown: ימים שכבר הוצגו בחלון הזה — "הצעה אחרת" לא חוזרת
-     עליהם כל עוד יש יום אחר שקרוב ליעד באותה מידה. רנדומליות קלה בין הטובים,
-     כדי שכל פתיחה תיתן יום אחר. */
+  /* היחס שמביא את הארוחות ליעד — ואז כיוונון קטן סביבו, כי הגרמים מתעגלים ל-5
+     והסכום זז. מחזיר את היחס ואת המרחק מהיעד של מה שבאמת יישמר (d, חלק מהיעד):
+     הסכום של הקלוריות שכתובות ליד כל ארוחה, כמו שהמתאמן יראה בדף שלו. */
+  function fit(ms, kcal) {
+    var s0 = clamp(kcal / (totalsOf(ms, 1).k || 1)), bestS = s0, gap = Infinity;
+    for (var i = 0; i <= 12; i++) {
+      var step = (i % 2 ? 1 : -1) * Math.ceil(i / 2), s = clamp(s0 * (1 + step * 0.01)), k = 0;   // 0, +1%, -1%, +2%...
+      ms.forEach(function (m) { k += Math.round(EBLib.calc(scaledAt(m, s)).total.k); });
+      if (Math.abs(k - kcal) < gap) { gap = Math.abs(k - kcal); bestS = s; }   // שוויון: נשאר היחס הקרוב יותר ליחס הישר
+    }
+    return { s: bestS, d: gap / kcal };
+  }
+  /* הצירוף הטוב ביותר. "מגיע ליעד" נמדד על מה שיישמר: אחרי עיגול הגרמים, עד 5%
+     מהיעד — אותה מדידה שלפיה החלון מציג הערה. (עד v317 זה נמדד לפני העיגול, ויום
+     של קיטו ב-1,400 קק״ל יצא 6% מעל היעד בלי שום הערה.) עוברים על הצירופים
+     מהטוב לפחות טוב ולוקחים את חמשת הראשונים שמגיעים ליעד ועוד לא הוצגו; כשאף
+     אחד לא מגיע — הקרובים ביותר. shown: ימים שכבר הוצגו בחלון הזה, ש"הצעה אחרת"
+     לא תחזור עליהם. רנדומליות קלה בין הטובים, כדי שכל פתיחה תיתן יום אחר. */
   function best(pools, tg, shown) {
     var T = pools.map(function (p) { return p.map(tot); });
     var n = pools.length, res = [], seen = {}, total = 1;
     pools.forEach(function (p) { total *= p.length; });
     function take(pick) {
-      var sum = { k: 0, p: 0, c: 0, f: 0 };
+      var sum = { k: 0, p: 0, c: 0, f: 0 }, big = 0;
       for (var j = 0; j < n; j++) {
         for (var q = 0; q < j; q++) if (pools[q][pick[q]] === pools[j][pick[j]]) return;   // אותה ארוחה לא חוזרת באותו יום
         var t = T[j][pick[j]]; sum.k += t.k; sum.p += t.p; sum.c += t.c; sum.f += t.f;
+        if (t.k > big) big = t.k;
       }
       var key = pick.join(','); if (seen[key]) return; seen[key] = 1;
-      var sc = score(sum, tg); res.push({ pick: pick.slice(), key: key, s: sc.s, kv: sc.kv, v: sc.v });
+      var sc = score(sum, tg, big, n); res.push({ pick: pick.slice(), key: key, s: sc.s, kv: sc.kv, v: sc.v });
     }
-    if (total <= ALL) {   // דיאטות: המאגרים קטנים, עוברים על כל הצירופים
+    var exact = total <= ALL;
+    if (exact) {          // דיאטות: המאגרים קטנים, עוברים על כל הצירופים
       (function rec(j, acc) {
         if (j === n) { take(acc); return; }
         for (var i = 0; i < pools[j].length; i++) rec(j + 1, acc.concat([i]));
@@ -176,61 +210,70 @@
     }
     if (!res.length) return null;
     res.sort(function (a, b) { return a.v - b.v; });
-    /* ימים שמגיעים ליעד: עד 3% ממנו, או — כשאף יום לא מגיע — עד 2 נקודות מהקרוב ביותר */
-    var least = res.reduce(function (m, r) { return Math.min(m, r.kv); }, Infinity);
-    var near = Math.max(REACH, least + 0.02);
-    var ok = res.filter(function (r) { return !(r.kv > near); });
-    var fresh = shown ? ok.filter(function (r) { return !shown[r.key]; }) : ok;
-    if (!fresh.length) return { same: true };
-    var top = fresh.slice(0, 5), b = top[Math.floor(Math.random() * top.length)];
-    b.reach = least <= REACH;   // האם יש במאגרים יום שמגיע ליעד
+    /* המרחק מהיעד של מה שיישמר (אחרי עיגול), והיחס שנותן אותו */
+    function far(r) {
+      if (r.d === undefined) { var f = fit(r.pick.map(function (i, j) { return pools[j][i]; }), tg.kcal); r.d = f.d; r.s = f.s; }
+      return r.d;
+    }
+    var lim = exact ? res.length : Math.min(res.length, SCAN), top = [], reach = false, i;
+    for (i = 0; i < lim && top.length < 5; i++) {
+      /* מאגר גדול: מי שרחוק ב-13% גם בקצה המותר לא נבדק — העיגול לא יביא אותו ל-5%.
+         בדיאטות (עשרות צירופים) בודקים את כולם, בלי הנחות */
+      if (res.length > 400 && res[i].kv > LAND + 0.08) continue;
+      if (far(res[i]) > LAND) continue;
+      reach = true;
+      if (!(shown && shown[res[i].key])) top.push(res[i]);
+    }
+    if (!top.length) {
+      if (reach) return { same: true };   // כל הימים שמגיעים ליעד כבר הוצגו
+      /* אף יום לא מגיע ליעד: הקרובים אליו ביותר (עד 2% מהקרוב מכולם), והטובים שבהם */
+      var near = res.slice(0, lim).sort(function (a, b) { return a.kv - b.kv; }).slice(0, 400), least = Infinity;
+      near.forEach(function (r) { least = Math.min(least, far(r)); });
+      top = near.filter(function (r) { return r.d <= least + 0.02 && !(shown && shown[r.key]); })
+        .sort(function (a, b) { return a.v - b.v; }).slice(0, 5);
+      if (!top.length) return { same: true };
+    }
+    var b = top[Math.floor(Math.random() * top.length)];
+    b.reach = reach;   // האם יש במאגרים יום שמגיע ליעד
     return b;
   }
 
   function open(tid, refeed) {
     var t = tById(tid); if (!t) return;
-    var key = window.EBMetrics && EBMetrics.DIETS && EBMetrics.DIETS[t.diet] ? t.diet : '';
-    var plan = PLANS[key] || PLANS[''];
+    var has = Object.prototype.hasOwnProperty;
+    var key = window.EBMetrics && EBMetrics.DIETS && has.call(EBMetrics.DIETS, t.diet) && has.call(PLANS, t.diet) ? t.diet : '';   // דיאטה בלי משבצות כאן = תפריט רגיל, גם בכותרת
+    var plan = PLANS[key];
     if (refeed && plan.refeed) plan = plan.refeed;
     var tg = target(t, refeed);
     if (!tg) { toast('אין יעד קלורי — חסרים משקל, גובה, גיל או מין'); return; }
     var L = layout(plan, tg);
     var b = best(L.pools, tg);
     if (!b) { toast('אין מספיק ארוחות לדיאטה הזאת'); return; }
-    ST = { tid: tid, key: key, refeed: !!refeed, slots: L.slots, added: L.added, pools: L.pools, pick: b.pick, scale: b.s, target: tg, reach: b.reach, shown: {}, seen: {} };
+    var keep = !!(ST && ST.tid === tid && live() && ticked());   // מעבר בין יום קיטו ליום טעינה באותו חלון: הסימון נשאר
+    ST = { tid: tid, key: key, refeed: !!refeed, slots: L.slots, added: L.added, pools: L.pools, pick: b.pick, scale: b.s, target: tg, reach: b.reach, shown: {}, seen: {}, replace: keep };
     ST.shown[b.key] = 1;
-    rescale(); paint();
+    rescale(); paint(true);
   }
   function list() { return ST.pick.map(function (i, j) { return ST.pools[j][i]; }); }
   function scaledAt(m, s) { return m.items.map(function (p) { return [p[0], r5(p[1] * s)]; }); }
-  /* היחס שמביא ליעד — ואז כיוונון קטן סביבו, כי הגרמים מתעגלים ל-5 והסכום זז */
-  function rescale() {
-    var ms = list(), kcal = ST.target.kcal, s0 = clamp(kcal / (totalsOf(ms, 1).k || 1)), bestS = s0, bestD = Infinity;
-    for (var i = 0; i <= 12; i++) {
-      var step = (i % 2 ? 1 : -1) * Math.ceil(i / 2), s = clamp(s0 * (1 + step * 0.01)), k = 0;   // 0, +1%, -1%, +2%...
-      ms.forEach(function (m) { k += EBLib.calc(scaledAt(m, s)).total.k; });
-      if (Math.abs(k - kcal) < bestD - 0.5) { bestD = Math.abs(k - kcal); bestS = s; }
-    }
-    ST.scale = bestS;
-  }
+  function rescale() { ST.scale = fit(list(), ST.target.kcal).s; }
   /* האם יש במשבצת ארוחה אחרת שעוד לא ביום */
   function others(j) { var taken = list(); return ST.pools[j].some(function (m) { return taken.indexOf(m) < 0; }); }
   /* החלפה: הארוחה הבאה במאגר שעוד לא הוצגה במשבצת הזאת ושאיתה היום מגיע ליעד
-     הקלוריות בלי להגדיל או להקטין מעבר למותר. אין כזאת — זו שהכי קרובה לכך.
+     (נמדד כמו ב-best: אחרי עיגול, עד 5%). אין כזאת — זו שאיתה היום הכי קרוב ליעד.
      כשכל המאגר כבר הוצג, מתחילים מחדש. כך עוברים על כל הארוחות, ולא קופצים
      הלוך ושוב בין שתיים. */
   function swap(j) {
-    var pool = ST.pools[j], cur = ST.pick[j], taken = list(), rest = 0;
+    var pool = ST.pools[j], cur = ST.pick[j], taken = list();
     var seen = ST.seen[j] || (ST.seen[j] = {}); seen[cur] = 1;
-    taken.forEach(function (m, q) { if (q !== j) rest += tot(m).k; });
     function find() {
       var near = -1, miss = Infinity;
       for (var k = 1; k < pool.length; k++) {
         var i = (cur + k) % pool.length;
         if (taken.indexOf(pool[i]) >= 0 || seen[i]) continue;
-        var s = ST.target.kcal / ((rest + tot(pool[i]).k) || 1);
-        if (s >= LO && s <= HI) return i;
-        var d = s > HI ? s / HI : LO / s;
+        var day = taken.slice(); day[j] = pool[i];
+        var d = fit(day, ST.target.kcal).d;
+        if (d <= LAND) return i;
         if (d < miss) { miss = d; near = i; }
       }
       return near;
@@ -239,15 +282,18 @@
     if (next < 0) { seen = ST.seen[j] = {}; seen[cur] = 1; next = find(); }
     if (next >= 0) { ST.pick[j] = next; seen[next] = 1; ST.shown[ST.pick.join(',')] = 1; }
     rescale(); paint();
+    /* הכפתור שנלחץ נבנה מחדש: המיקוד חוזר אליו, שמי שעובד במקלדת יוכל ללחוץ שוב */
+    var mb = box(), li = mb && mb.querySelectorAll ? mb.querySelectorAll('.line-item')[j] : null, bt = li && li.querySelector('button');
+    if (bt) try { bt.focus({ preventScroll: true }); } catch (e) {}
   }
   function again() {
     var b = best(ST.pools, ST.target, ST.shown);
     if (b && b.same) {   // כל הימים שמגיעים ליעד כבר הוצגו: מתחילים את הסבב מחדש
       var cur = ST.pick.join(','); ST.shown = {}; ST.shown[cur] = 1;
       b = best(ST.pools, ST.target, ST.shown);
-      if (b && b.same) { toast('זה היום היחיד שמתאים ליעד. אפשר להחליף ארוחה ב״החלפה״'); return; }
+      if (b && b.same) { toast('אין כאן יום אחר שקרוב ליעד כמו זה. אפשר להחליף ארוחה ב״החלפה״'); return; }
     }
-    if (b) { ST.pick = b.pick; ST.scale = b.s; ST.shown[b.key] = 1; ST.seen = {}; rescale(); }
+    if (b) { ST.pick = b.pick; ST.scale = b.s; ST.reach = b.reach; ST.shown[b.key] = 1; ST.seen = {}; rescale(); }
     paint();
   }
 
@@ -265,13 +311,25 @@
   }
 
   function scaled(m) { return scaledAt(m, ST.scale); }
-  function paint() {
+  /* החלון שלנו פתוח כרגע? והאם "להחליף את הארוחות" מסומן בו */
+  function box() { return document.querySelector('#modal .mb[data-mn]'); }
+  function live() { var mk = document.getElementById('mask'); return !!(box() && mk && mk.classList.contains('on')); }
+  function ticked() { var rep = document.getElementById('mn_replace'); return !!(rep && rep.checked); }
+  /* מצייר את החלון. בפתיחה (fresh) הוא נפתח מחדש ומתחיל מלמעלה; ב"החלפה" וב"הצעה
+     אחרת" רק התוכן מתחלף, והגלילה נשארת איפה שהמאמן היה. עד v317 כל לחיצה פתחה
+     את החלון מחדש: הסימון "להחליף את הארוחות" נמחק (ו"הוספה" הכפילה את התפריט),
+     ובטלפון המסך קפץ. תיבת הסימון נכנסת אחרי openModal ולא דרכו: openModal ממקד
+     את השדה הראשון (בטלפון זה גלל לתחתית) ומוסיף "שחזור", שאין לו כאן מה לשחזר. */
+  function paint(fresh) {
     var t = tById(ST.tid), D = (window.EBMetrics && EBMetrics.DIETS) || {};
+    var was = live();
+    if (was && !fresh) ST.replace = ticked();
     var ms = list(), rows = '';
     var T = { k: 0, p: 0, c: 0, f: 0 };
     ms.forEach(function (m, j) {
       var c = EBLib.calc(scaled(m)).total;
-      T.k += c.k; T.p += c.p; T.c += c.c; T.f += c.f;
+      /* הסיכום בראש החלון הוא סכום המספרים שכתובים ליד הארוחות — אלה שנשמרים */
+      T.k += Math.round(c.k); T.p += Math.round(c.p); T.c += Math.round(c.c); T.f += Math.round(c.f);
       rows += '<div class="line-item" style="align-items:flex-start;gap:10px">'
         + '<div style="flex:1;min-width:0"><div class="muted" style="font-size:11.5px">' + esc(ST.slots[j][0]) + '</div>'
         + '<div style="font-weight:700;font-size:14px;line-height:1.35">' + esc(m.name) + '</div>'
@@ -288,15 +346,21 @@
         + '<div class="muted" style="font-size:11px">' + l + (Math.abs(off) > 10 ? ' · <span dir="ltr" style="color:var(--cop);unicode-bidi:isolate">' + (off > 0 ? '+' : '') + off + '%</span>' : '') + '</div></div>';
     };
     var title = (ST.key ? D[ST.key].he : 'תפריט רגיל') + (ST.refeed ? ' · יום טעינה' : '');
-    /* היום רחוק מיעד הקלוריות והמנות כבר בקצה המותר: כמה חסר או עודף, ומה עושים.
-       כשיש במאגר יום שמגיע ליעד (המאמן החליף ארוחות והתרחק) — חוזרים אליו;
-       כשאין — רק ארוחה נוספת או ארוחה פחות יסגרו את הפער. */
-    var miss = Math.abs(T.k - tg.kcal), up = ST.scale >= HI - 0.001, down = ST.scale <= LO + 0.001, note = '';
-    if (miss > 0.05 * tg.kcal && (up || down)) {
+    /* היום שעל המסך רחוק מהיעד ביותר מ-5%: כמה חסר או עודף, למה, ומה עושים.
+       · המנות כבר בקצה המותר — אין לאן להגדיל או להקטין.
+       · המנות לא בקצה — העיגול ל-5 גרם הזיז את הסכום (קורה בעיקר בקיטו, עם הרבה
+         מרכיבים של 10–30 גרם).
+       כשיש במאגרים יום שמגיע ליעד, "הצעה אחרת" מביאה אותו. כשאין, ומנות בקצה —
+       רק ארוחה נוספת או ארוחה פחות יסגרו את הפער. */
+    var miss = Math.abs(T.k - tg.kcal), under = T.k < tg.kcal, note = '';
+    var up = ST.scale >= HI - 0.001 && under, down = ST.scale <= LO + 0.001 && !under;
+    if (miss > LAND * tg.kcal) {
       var by = Math.round(miss / 10) * 10;
-      note = (up ? 'גם במנות הכי גדולות (פי ' + HI + ') חסרות כ-' + by + ' קק״ל ליעד' : 'גם במנות הכי קטנות (פי ' + LO + ') יש כ-' + by + ' קק״ל מעל היעד')
-        + (ST.reach ? '. ״החלפה״ לארוחה ' + (up ? 'גדולה' : 'קטנה') + ' יותר, או ״הצעה אחרת״, יביאו יום שמגיע ליעד.'
-                    : ', ואין כאן יום שמגיע אליו. אחרי ״הוספה לתפריט״ אפשר ' + (up ? 'להוסיף עוד ארוחה בכפתור ״+ ארוחה״.' : 'למחוק ארוחה אחת.'));
+      note = (up ? 'גם במנות הכי גדולות (פי ' + HI + ') חסרות כ-' + by + ' קק״ל ליעד'
+            : down ? 'גם במנות הכי קטנות (פי ' + LO + ') יש כ-' + by + ' קק״ל מעל היעד'
+            : 'אחרי עיגול הגרמים היום הזה יוצא כ-' + by + ' קק״ל ' + (under ? 'מתחת ליעד' : 'מעל היעד'))
+        + (ST.reach ? '. ״הצעה אחרת״ תביא יום שמגיע ליעד' + (up || down ? '; אפשר גם ״החלפה״ לארוחה ' + (up ? 'גדולה' : 'קטנה') + ' יותר.' : '.')
+          : ', ואין כאן יום שמגיע אליו.' + (up ? ' אחרי ״הוספה לתפריט״ אפשר להוסיף עוד ארוחה מ״ספריית ארוחות״.' : down ? ' אחרי ״הוספה לתפריט״ אפשר למחוק ארוחה אחת.' : ''));
     }
     var lim = said(t, 'diet'), med = said(t, 'medical');
     var heed = lim || med
@@ -307,8 +371,7 @@
         + '<div class="muted" style="font-size:12px;margin-top:2px">התפריט האוטומטי לא מסנן לפי זה. לעבור על הארוחות לפני ההוספה.</div></div>'
       : '';
     var hasMeals = (t.meals || []).length;
-    openModal('<div class="mh"><h3>תפריט אוטומטי · ' + esc(title) + '</h3><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">'
-      + (ST.key === 'keto_cyc'
+    var body = (ST.key === 'keto_cyc'
           ? '<div class="row" style="gap:6px;margin-bottom:10px">'
             + '<button class="btn sm ' + (ST.refeed ? 'ghost' : '') + '" onclick="EBMenu.open(\'' + ST.tid + '\',false)">יום קיטו</button>'
             + '<button class="btn sm ' + (ST.refeed ? '' : 'ghost') + '" onclick="EBMenu.open(\'' + ST.tid + '\',true)">יום טעינה</button></div>' : '')
@@ -319,21 +382,28 @@
       + (ST.added ? '<div class="muted" data-mn-more style="font-size:12px;margin-bottom:6px">' + ms.length
           + ' ארוחות ביום, כדי להגיע ליעד בלי מנות גדולות מדי.</div>' : '')
       + (Math.abs(ST.scale - 1) > 0.04 ? '<div class="muted" style="font-size:12px;margin-bottom:6px">המנות ' + (ST.scale > 1 ? 'הוגדלו' : 'הוקטנו')
-          + ' פי ' + (Math.round(ST.scale * 100) / 100) + (note ? (up ? ' — זה המקסימום.' : ' — זה המינימום.') : ' כדי להגיע ליעד הקלוריות.')
+          + ' פי ' + (Math.round(ST.scale * 100) / 100) + (up ? ' — זה המקסימום.' : down ? ' — זה המינימום.' : note ? '.' : ' כדי להגיע ליעד הקלוריות.')
           + ' הגרמים בתפריט כבר מעודכנים.</div>' : '')
       + (note ? '<div data-mn-gap style="font-size:12.5px;margin-bottom:6px;color:var(--cop)">' + note + '</div>' : '')
       + (/^keto/.test(ST.key) && !ST.refeed ? '<div class="muted" style="font-size:12px;margin-bottom:6px">הפחמימה כאן כוללת את הסיבים מהירקות — הפחמימה הנטו נמוכה יותר.</div>' : '')
       + rows
-      + (hasMeals ? '<label style="display:block;margin-top:12px;font-size:13px"><input type="checkbox" id="mn_replace"> להחליף את '
-          + hasMeals + ' הארוחות שכבר בתפריט</label>' : '')
-      + '</div><div class="mf"><button class="btn" onclick="EBMenu.apply()">הוספה לתפריט</button>'
-      + '<button class="btn ghost" onclick="EBMenu.again()">הצעה אחרת</button>'
-      + '<button class="btn ghost" onclick="closeModal()">סגירה</button></div>', true);
+      + (hasMeals ? '<label style="display:block;margin-top:12px;font-size:13px"><input type="checkbox" id="mn_replace"' + (ST.replace ? ' checked' : '') + '> '
+          + (hasMeals === 1 ? 'להחליף את הארוחה שכבר בתפריט' : 'להחליף את ' + hasMeals + ' הארוחות שכבר בתפריט') + '</label>' : '');
+    var mb = was && !fresh ? box() : null, top = mb ? mb.scrollTop : 0;
+    if (!mb) {
+      openModal('<div class="mh"><h3></h3><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb" data-mn></div>'
+        + '<div class="mf"><button class="btn" onclick="EBMenu.apply()">הוספה לתפריט</button>'
+        + '<button class="btn ghost" onclick="EBMenu.again()">הצעה אחרת</button>'
+        + '<button class="btn ghost" onclick="closeModal()">סגירה</button></div>', true);
+      mb = box();
+    }
+    document.querySelector('#modal .mh h3').textContent = 'תפריט אוטומטי · ' + title;
+    mb.innerHTML = body;
+    mb.scrollTop = top;
   }
   function apply() {
     var t = tById(ST.tid); if (!t) return;
-    var rep = document.getElementById('mn_replace');
-    if (rep && rep.checked) t.meals = [];
+    if (ticked()) t.meals = [];
     t.meals = t.meals || [];
     var tag = ST.refeed ? ' (יום טעינה)' : '';
     list().forEach(function (m, j) {
