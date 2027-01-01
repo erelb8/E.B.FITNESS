@@ -600,7 +600,7 @@
       hit.push({ l: lab, v: val, r: r, i: hit.length });
     }
     /* תשובה לשאלה על מחלות מוצגת גם כשהמילה עצמה לא ברשימה: "האם יש מחלות? לופוס" */
-    var ILL = /מחל(ה|ות)(?! ?(ב|של ה)?משפח)|בעי(ה|ות|יה) (רפואי|בריאות)|אבחנה/;
+    var ILL = /מחל(ה|ות)(?! ?(ב|של ה)?משפח)|בעי(ה|ות|יה) (רפואי|בריאות)|רקע רפואי|אבחנה/;
     function add(label, raw, other) {
       var lab = plain(label), val = plain(raw), rv, rl, r;
       /* "האם את בריאה? לא", "אוכלת הכול? לא": כאן דווקא "לא" הוא מה שצריך לראות */
@@ -622,6 +622,7 @@
       var x = plain(line), sp = window.EBIntake && window.EBIntake.split ? window.EBIntake.split(x) : null, c = sp ? -1 : x.search(/[:;?]/);
       if (sp) x = sp.line;   // בלי "[12.10, 18:23] דנה:" של וואטסאפ
       var lab = sp ? sp.label : c > -1 ? x.slice(0, c) : '', val = (sp ? sp.raw : x.slice(c + 1)).replace(/^\s*\([^)]*\/[^)]*\)\s*/, '').trim(), r, m, re = new RegExp(HEED_SRC, 'g'), miss = false;
+      if (sp && sp.q && !val && /(^|[^א-ת])(לי|אני)(?![א-ת])/.test(lab)) { val = lab; lab = ''; }   // "יש לי צליאק מאובחן?" היא תשובה בצורת שאלה
       if (!val || isNone(val)) return;
       r = lab && rank(lab) > 1 ? rankFood(val) : rank(val); if (r > 2) return;
       while ((m = re.exec(val))) {
