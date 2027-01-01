@@ -141,7 +141,7 @@
     var cond = /^ו?(אם|במידה)$/.test(ws[0] || ''), sure = cond && /^ו?כן$/.test(ws[1] || ''), text = list || rest.join(' ');
     if (!ws.length) return list;
     if (/^\s*בעבר\s*(או|\/)\s*בהווה\s*$/.test(x) || (!list && rest.length && rest.every(function (w) { return DESC[w]; }))) return '';
-    if (!rest.length) return cond || tell || (ws.some(function (w) { return /^(כן|יש)$/.test(w); }) && ws.some(function (w) { return /^(לא|אין)$/.test(w); })) ? text : null;   // "לא: בריא" היא תשובה
+    if (!rest.length) return cond || tell || ws.some(function (w) { return ASKW[w]; }) || (ws.some(function (w) { return /^(כן|יש)$/.test(w); }) && ws.some(function (w) { return /^(לא|אין)$/.test(w); })) ? text : null;   // "לא: בריא" היא תשובה
     if (/^(למשל|לדוגמ[הא]|כגון|כמו)$/.test(ws[0])) return open && (!YES.test(after) || YESX.test(clean(after))) ? rest.slice(1).join(' ') : null;          // "למשל סוכרת: לא" — של הטופס. "למשל חלב: גזים" — תשובה
     for (var k = 0; k < ws.length - 1 && SOFT[ws[k]]; k++);
     if (!(TELL[ws[k]] || sure || (cond && tell) || (ASKW[ws[k]] && ws.length <= 3))) return null;
