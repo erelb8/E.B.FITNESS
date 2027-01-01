@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['targets'] = 'v320';
+  (window.EB_MOD = window.EB_MOD || {})['targets'] = 'v321';
 
   var KEYS = ['kcal', 'protein', 'carbs', 'fat', 'water', 'steps'];
   var DAY_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
@@ -215,6 +215,24 @@
   /* "2,800" או "2,700–2,900" */
   function goalText(g) { return g ? (g.range ? n1(g.lo) + '–' + n1(g.hi) : n1(g.mid)) : ''; }
   /* המשפט שמסביר את הפער, אחד לכל המסכים */
+  /* אותה בדיקה ליום מסוים בשבוע: היעדים של אותו יום כמו שהמתאמן רואה אותם. יום שנקבעו
+     לו רק קלוריות (3,000 ליום רגליים) מוצג עם החלבון, הפחמימה והשומן של שאר השבוע. */
+  function mismatchOn(t, wd) {
+    var ov = dayOverrides((t && t.program) || {}, wd);
+    if (!ov) return null;
+    var v = daily(t), any = false;
+    ['kcal', 'protein', 'carbs', 'fat'].forEach(function (k) { var m = midVal(ov[k]); if (m) { v[k] = m; any = true; } });
+    return any ? macroGap(v) : null;
+  }
+  /* הכותרת של ההתרעה אומרת מה באמת הוקלד: כשהוקלדו רק קלוריות, "היעדים שהוקלדו ביד"
+     אינו נכון — החלבון, הפחמימה והשומן הם של החישוב. */
+  function gapHead(t) {
+    var ov = (t && t.program && t.program.targetsOverride) || {};
+    var kc = !!midVal(ov.kcal), mac = ['protein', 'carbs', 'fat'].some(function (k) { return !!midVal(ov[k]); });
+    return kc && !mac ? 'יעד הקלוריות שהוקלד ביד לא מסתדר עם החלבון, הפחמימה והשומן שבחישוב'
+         : mac && !kc ? 'מה שהוקלד ביד לא מסתדר עם יעד הקלוריות שבחישוב'
+         : 'היעדים שהוקלדו ביד לא מסתדרים';
+  }
   function gapText(g) {
     return g.protein + ' ג׳ חלבון, ' + g.carbs + ' ג׳ פחמימה ו-' + g.fat + ' ג׳ שומן הם כ-' + n1(g.fromMacros)
       + ' קק״ל, ויעד הקלוריות הוא ' + n1(g.kcal) + ': פער של כ-' + n1(Math.abs(g.diff)) + ' קק״ל';
@@ -228,7 +246,7 @@
     setDayValue: setDayValue, clearDay: clearDay,
     parseVal: parseVal, normVal: normVal, fmtVal: fmtVal,
     midVal: midVal, inTarget: inTarget, daily: daily,
-    macroGap: macroGap, mismatch: mismatch, gapText: gapText,
+    macroGap: macroGap, mismatch: mismatch, mismatchOn: mismatchOn, gapText: gapText, gapHead: gapHead,
     goalOn: goalOn, goalText: goalText
   };
 })();

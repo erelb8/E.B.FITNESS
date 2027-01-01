@@ -23,12 +23,28 @@
    · ארוחה לא כשרה, גרמים שנשמרו בלי ההגדלה, "הוספה" שלא שומרת — שום דבר כאן לא עצר אותם.
    · "אין כאן יום שמגיע ליעד" בתפריט רגיל, שבו הצירופים נדגמים ולא נספרים.
 
-   הבדיקה נבחנה ביותר מ-90 קלקולים מכוונים בקוד. שלושה היא לא תופסת, וזה ידוע —
-   אף אחד מהם לא משנה משהו שאפשר למדוד ב-60 פתיחות:
+   הבדיקה נבחנה ביותר מ-90 קלקולים מכוונים בקוד, ובגרסה 321 ב-135. שניים היא לא תופסת, וזה
+   ידוע — אף אחד מהם לא משנה משהו שאפשר למדוד ב-60 פתיחות:
    · SCAN = 5 במקום 300 (פחות צירופים נבדקים אחרי עיגול הגרמים);
-   · בלי לצרף לסריקה את הימים שכבר נמצאו בחלון (res[i].old);
-   · בחירה מתוך שני המועמדים הטובים במקום חמישה — המגוון מגיע מההגרלה ולא מהבחירה הזאת
-     (נמדד: 58 עד 95 ארוחות שונות ב-20 ימים, עם הקלקול ובלעדיו).
+   · בלי לצרף לסריקה את הימים שכבר נמצאו בחלון (res[i].old).
+   שלישי שעד גרסה 320 לא נתפס — בחירה מתוך שני המועמדים הטובים במקום חמישה — נתפס מגרסה
+   321 בבדיקת הזיכרון של החלון ("נזכרים כמה ימים, לא אחד"), שבה החיפוש החדש מושתק.
+
+   ובסיבוב רביעי (גרסה 321), אחרי הקריאה השנייה שלו — חמישה ממצאים ו-36 קלקולים שעברו:
+   · אלרגיה שנכתבה בתשובה אחרת בשאלון, במטרה או בהערות המאמן לא הגיעה לתזכורת.
+   · תשובה ארוכה נחתכה ב-140 תווים, לפני "אלרגיה לבוטנים" שבסופה.
+   · "אין אלרגיות ואין רגישויות" הוצג כמגבלה ותפס מקום של מגבלה אמיתית.
+   · מה שהחלון זוכר בין לחיצה ללחיצה (ימים שהגיעו ליעד, ההבטחה "תביא יום שמגיע ליעד") לא
+     נבדק לבדו: כל מקור נלמד גם ממקור אחר, והבדיקה הייתה ירוקה בלי כל אחד מהם. עכשיו כל
+     מקור נבדק כשההגרלות של החיפוש החדש קבועות על 0 — כך שרק הזיכרון יכול להביא יום שמגיע.
+   · פונקציה חדשה קיבלה שם של פונקציה קיימת (fit): node --check לא מתריע על זה, והשנייה
+     דורסת את הראשונה בשקט. מכאן הבדיקה "אין שתי פונקציות באותו שם" שבתחילת הקובץ.
+   · השורה על דיאטן קליני נדלקה גם על "אין סוכרת, אין לחץ דם" ועל "לא בהריון". עכשיו רק
+     כשהמצב נכתב בחיוב; לכל כיוון רשימת משפטים (RNEG, RPOS), כולל שלילה שלא נוגעת למצב
+     ("לא אוכלת בשר בהריון") שחייבת להשאיר אותה דולקת.
+   אחרי התיקונים רצו על הקוד 135 קלקולים מכוונים (1.1.2027). נשארו ירוקים רק השניים שמתועדים
+   למעלה. אחד מהקלקולים התברר כשיפור ואומץ: "ו" מחברת חלקים, וכשכל חלק הוא "אין" — התשובה
+   כולה "אין" ("אין אלרגיות ובריאה").
 
    התפריט אקראי בכוונה. כאן האקראיות קבועה (SEED), כך שכישלון חוזר בדיוק
    באותו מקום:  SEED=7 node tests/menu-auto.test.js */
@@ -42,6 +58,14 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 let pass = 0, fail = 0;
 const t = (n, ok, i) => { ok ? pass++ : fail++; if (!ok) console.log('FAIL  ' + n + (i !== undefined ? '\n      ' + (typeof i === 'string' ? i : JSON.stringify(i)) : '')); };
 const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REPS || 20);
+
+/* שתי פונקציות באותו שם באותו קובץ: השנייה דורסת את הראשונה בלי שום הודעה, וגם node --check שותק.
+   נבדקות ההגדרות ברמה העליונה של כל מודול (שני רווחים), בקבצים שהתפריט האוטומטי נשען עליהם. */
+['menu-auto.js', 'targets.js', 'intake.js', 'meals.js', 'team.js'].forEach(f => {
+  const names = (fs.readFileSync(path.join(ROOT, f), 'utf8').match(/^ {2}function [A-Za-z0-9_$]+/gm) || []).map(x => x.replace(/^ {2}function /, ''));
+  const twice = names.filter((n, i) => names.indexOf(n) !== i);
+  t(f + ': אין שתי פונקציות באותו שם (' + names.length + ' פונקציות)', names.length >= 15 && twice.length === 0, twice);
+});
 
 (async () => {
   await new Promise(r => srv.listen(0, r));
@@ -77,7 +101,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     const RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא ל?כל יום|מי?די פעם|ארוחת שבת|סוף שבוע|צ[׳']יט/;
     const rare = m => RARE.test(m.name + ' ' + (m.note || ''));
     /* צירופים מתבנית שלא נאכלים כך (טונה עם בננה): נשארים בספרייה, לא נבחרים לבד */
-    const ODD = ['lib285', 'lib302', 'lib308', 'lib309', 'lib321', 'lib332', 'lib338', 'lib345', 'lib350', 'lib357', 'lib362', 'lib367', 'lib378'], paired = m => !!m && ODD.indexOf(m.id) >= 0;
+    const ODD = ['lib285', 'lib302', 'lib308', 'lib309', 'lib321', 'lib332', 'lib338', 'lib345', 'lib350', 'lib357', 'lib362', 'lib367', 'lib372', 'lib378'], paired = m => !!m && ODD.indexOf(m.id) >= 0;
     /* אילו ארוחות מתאימות למשבצת: כשרות, לכל יום, מהחלק של הדיאטה ומהסוג של המשבצת */
     const poolM = (plan, sl) => { let all = []; plan.pools.forEach(pl => { all = all.concat(EBLib.MEALS.filter(m => EBLib.kosherOf(m) === 'ok' && !rare(m) && !paired(m) && (pl ? m.section === pl : !m.section))); });
       const o = []; sl[1].forEach(ty => all.forEach(m => { if (m.type === ty && o.indexOf(m) < 0 && (!sl[2] || sl[2].test(m.name))) o.push(m); })); return o.length ? o : all; };
@@ -118,7 +142,9 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
         foreign: Object.keys(seen).filter(n => pool.indexOf(n) < 0).length }; };
     const out = { rare: EBLib.MEALS.filter(m => rare(m) && EBLib.kosherOf(m) === 'ok').map(m => (m.section ? m.section + ': ' : '') + m.name).sort(), reg: [], diet: [], notes: {}, toasts,
       /* מה שהקוד מוציא מהתפריט היומי מול מה שהבדיקה מכירה — ארוחה-ארוחה, בלי הגרלה */
-      dailyDiff: EBLib.MEALS.filter(m => EBMenu.daily(m) !== !(rare(m) || paired(m))).map(m => m.id + ' ' + m.name),
+      /* daily(m) עונה "האם הארוחה נבחרת לבד": כשרה, לכל יום, ולא צירוף מתבנית. עד v320 היא ענתה "כן" גם על ארוחה לא כשרה */
+      dailyDiff: EBLib.MEALS.filter(m => EBMenu.daily(m) !== (EBLib.kosherOf(m) === 'ok' && !rare(m) && !paired(m))).map(m => m.id + ' ' + m.name),
+      notKosher: EBLib.MEALS.filter(m => EBLib.kosherOf(m) !== 'ok').length, notKosherDaily: EBLib.MEALS.filter(m => EBLib.kosherOf(m) !== 'ok' && EBMenu.daily(m)).map(m => m.id + ' ' + m.name),
       pairs: ODD.map(id => byId[id] ? byId[id].type + ' · ' + byId[id].name + ' · ' + byId[id].items.map(x => x[0]).join(' + ') : '? ' + id) };
 
     /* ---------- תפריט רגיל: מיעד נמוך עד גבוה מאוד ---------- */
@@ -232,6 +258,130 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
         shownVsOracle: Math.max(...walk.map(w => dist[w.day] === undefined ? 9 : Math.abs(Math.abs(w.kcal - goal) / goal - dist[w.day]))) };
       out.diet.push(row);
     }
+    /* ---------- "הצעה אחרת" בתפריט רגיל שלא מצאה יום חדש: "לא נמצא עכשיו", לא "אין כאן" ----------
+       הבודק העצמאי: ביעד בקצה ההודעה "אין כאן יום אחר" הופיעה 130 פעמים מתוך 130 כשהיה יום אחר.
+       בתפריט רגיל הצירופים נדגמים, ולכן אי אפשר לומר "אין". */
+    out.toastWord = (() => { const o = { reg: [], presses: 0 }; const tq = set('x6'), keep = tq.program, rnd = Math.random;
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 5000 } }); reseed(SEED + 77); EBMenu.open('x6'); o.rows = win().rows.length;
+      for (let i = 0; i < 40 && o.reg.length < 3; i++) { const tn = toasts.length; Math.random = () => 0; try { EBMenu.again(); } finally { Math.random = rnd; } o.presses++;
+        if (toasts.length > tn) o.reg.push(toasts[toasts.length - 1]); }
+      closeModal(); tq.program = keep; tq.meals = []; return o; })();
+
+    /* ---------- "אין כאן יום" מול "לא נמצא" בתפריט הרגיל, בדיוק על הגבול ----------
+       הבודק העצמאי: never() בלי ה-5%, עם 5% לכיוון ההפוך, span() שמודד את הקצה העליון בפי 1.3 או את התחתון בפי 1.0 —
+       ארבעתם עברו. כאן היום הכי גדול והיום הכי קטן מחושבים בנפרד מהקוד, והיעד מונח 3% ו-7% מהם.
+       ב-3% היום הזה מגיע ליעד, ולכן אסור לכתוב "אין כאן יום": כתוב "לא נמצא", וכש"החלפה" מביאה את היום הזה ההערה נעלמת.
+       ב-7% אף יום לא מגיע, וכתוב "אין כאן יום". */
+    out.edge = (() => { const o = {}; const tq = set('x6'), keep = tq.program, PR0 = EBMenu.PLANS[''];
+      const kAt = (m, sc) => Math.round(EBLib.calc(m.items.map(x => [x[0], Math.max(5, Math.round(x[1] * sc / 5) * 5)])).total.k);
+      const slots6 = PR0.slots.concat([PR0.more[1], PR0.more[0]]);   // הסדר במסך: בוקר, צהריים, ערב, ביניים, לפני אימון, אחרי אימון
+      const top = slots6.map(sl => poolM(PR0, sl).reduce((a, m) => (!a || kAt(m, 1.5) > kAt(a, 1.5) ? m : a), null));
+      const low = PR0.slots.map(sl => poolM(PR0, sl).reduce((a, m) => (!a || kAt(m, 0.7) < kAt(a, 0.7) ? m : a), null));
+      const hi = top.reduce((a, m) => a + kAt(m, 1.5), 0), lo = low.reduce((a, m) => a + kAt(m, 0.7), 0);
+      o.hi = hi; o.lo = lo;
+      const run = (goal, ends, slotsN) => { tq.program = Object.assign({}, keep, { targetsOverride: { kcal: goal } }); reseed(SEED + goal); EBMenu.open('x6');
+        const w0 = win(), row = { goal, rows: w0.rows.length, order: w0.rows.map(x => x.slot).join(','), gap0: w0.gap, kcal0: w0.kcal };
+        /* מחליפים בכל משבצת עד שמגיעים לארוחה שבקצה (הכי גדולה או הכי קטנה) */
+        let presses = 0; for (let j = 0; j < ends.length; j++) for (let k = 0; k < 400 && win().names[j] !== ends[j].name; k++) { EBMenu.swap(j); presses++; }
+        const w1 = win(); row.presses = presses; row.atEnd = w1.names.join('|') === ends.map(m => m.name).join('|'); row.kcal1 = w1.kcal; row.gap1 = w1.gap; closeModal(); return row; };
+      o.hi3 = run(Math.round(hi / 0.97), top); o.hi7 = run(Math.round(hi / 0.93), top);
+      o.lo3 = run(Math.round(lo / 1.03), low); o.lo7 = run(Math.round(lo / 1.07), low);
+      tq.program = keep; tq.meals = []; return o; })();
+
+    /* ---------- "החלפה" בוחרת את הארוחה הבאה בתור שאיתה היום מגיע ליעד ----------
+       הבודק העצמאי: "החלפה" שבוחרת תמיד את הארוחה שהכי קרובה ליעד (ולא את הבאה בתור) עברה את כל הבדיקות.
+       כאן הארוחה הצפויה מחושבת בנפרד: הבאה במאגר, בסדר הספרייה, שעוד לא ביום ושאיתה היום עד 5% מהיעד. */
+    out.swapNext = (() => { const o = { tried: 0, wrong: [], nearest: 0 }; const PR0 = EBMenu.PLANS[''];
+      ['s2', 's3', 's4'].forEach((id, ix) => { const tq = set(id, ''), goal = Math.round(EBTargets.daily(tq).kcal);
+        const slots = PR0.slots.concat(goal > 2500 ? [PR0.more[0]] : []);
+        reseed(SEED + 400 + ix); EBMenu.open(id); const w0 = win(); if (w0.rows.length !== slots.length) { o.wrong.push(id + ': ' + w0.rows.length + ' משבצות'); closeModal(); return; }
+        for (let j = 0; j < slots.length; j++) { reseed(SEED + 400 + ix); EBMenu.open(id); const w = win(), pool = poolM(PR0, slots[j]), day = w.names.map((n, q) => poolM(PR0, slots[q]).find(m => m.name === n));
+          const cur = pool.indexOf(day[j]); let want = null, near = null, miss = Infinity;
+          for (let k = 1; k < pool.length && !want; k++) { const m = pool[(cur + k) % pool.length]; if (day.indexOf(m) >= 0) continue; const d2 = day.slice(); d2[j] = m; const d = distOf(d2, goal);
+            if (d <= 0.05) want = m; if (d < miss) { miss = d; near = m; } }
+          if (!want) continue;
+          /* הארוחה שהכי קרובה ליעד מכל המאגר, כדי לוודא שהבדיקה מבחינה בין שתי הדרכים */
+          let bestM = null, bestD = Infinity; pool.forEach(m => { if (day.indexOf(m) >= 0) return; const d2 = day.slice(); d2[j] = m; const d = distOf(d2, goal); if (d < bestD) { bestD = d; bestM = m; } });
+          if (bestM !== want) o.nearest++;
+          EBMenu.swap(j); o.tried++; const got = win().names[j]; if (got !== want.name) o.wrong.push(id + '/' + j + ': ' + got + ' במקום ' + want.name); }
+        closeModal(); tq.meals = []; });
+      return o; })();
+
+    /* ---------- דיאטה שהיום הכי קרוב בה רחוק 5% עד 8% מהיעד: אף "החלפה" לא מבטיחה יום שמגיע ליעד ----------
+       הבודק העצמאי: "החלפה" שזוכרת יום שרחוק 8% מהיעד כיום שמגיע אליו עברה את כל הבדיקות. */
+    out.nearMiss = (() => { const o = { goal: 0, nearest: 0, swaps: 0, promised: [], notes: 0, certain: 0 }; const tq = set('s3', 'med'), keep = tq.program, plan = EBMenu.PLANS.med;
+      const pools = plan.slots.map(sl => poolM(plan, sl)), days = [];
+      (function rec(j, acc) { if (j === pools.length) { if (new Set(acc).size === acc.length) days.push(acc); return; } pools[j].forEach(m => rec(j + 1, acc.concat([m]))); })(0, []);
+      const nearestAt = kc => Math.min(...days.map(d => distOf(d, kc)));
+      for (let kc = 2600; kc <= 4200 && !o.goal; kc += 10) { const n = nearestAt(kc); if (n >= 0.055 && n <= 0.075) { o.goal = kc; o.nearest = Math.round(n * 1000) / 10; } }
+      if (!o.goal) { tq.meals = []; delete tq.diet; return o; }
+      o.within8 = days.filter(d => distOf(d, o.goal) <= 0.08).length;
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: o.goal } });
+      for (let j = 0; j < pools.length; j++) { EBMenu.open('s3'); for (let k = 0; k < pools[j].length + 1; k++) { EBMenu.swap(j); o.swaps++; const w = win();
+        const offW = Math.abs(w.kcal - w.goal) / w.goal; if (offW > 0.05 && offW <= 0.08) o.visited = (o.visited || 0) + 1;
+        if (w.gap) { o.notes++; if (/תביא יום שמגיע ליעד/.test(w.gap)) o.promised.push(w.gap.slice(0, 80)); if (/ואין כאן יום שמגיע אליו/.test(w.gap)) o.certain++; } } }
+      const tn = toasts.length; EBMenu.again(); o.afterAgain = win().gap; o.againToast = toasts.length > tn ? toasts[toasts.length - 1] : '';
+      closeModal(); tq.program = keep; tq.meals = []; delete tq.diet; return o; })();
+
+    /* ---------- מה שהחלון זוכר בין לחיצה ללחיצה ----------
+       הבודק העצמאי: חמישה קלקולים בזיכרון של החלון עברו את כל הבדיקות, כי יום שמגיע ליעד נלמד גם ב"החלפה",
+       והבדיקה הקודמת החליפה עד שההערה הופיעה. כאן כל מקור נבדק לבדו: "עיוורת" = כל ההגרלות 0, כך שהחיפוש
+       החדש לא מוצא שום יום שמגיע ליעד, ורק מה שהחלון זוכר יכול להביא יום כזה. */
+    out.mem = (() => { const o = {}; const tq = set('x6'), keep = tq.program, rnd = Math.random;
+      const blind = fn => { Math.random = () => 0; try { fn(); } finally { Math.random = rnd; } };
+      const lands = w => !w.gap && Math.abs(w.kcal - w.goal) / w.goal <= 0.05;
+      /* (א) יום הפתיחה נזכר: פתיחה שמגיעה ליעד, "החלפה" אחת שמוציאה ממנו, ו"הצעה אחרת" עיוורת מחזירה יום שמגיע */
+      /* מקרה כזה נדיר (רוב ההחלפות נשארות על היעד), וכמה נדיר תלוי בזרע: מחפשים עד ארבעה מקרים, לא מספר קבוע של ניסיונות */
+      o.open = { made: 0, kept: 0, bad: [], tries: 0 };
+      for (let a = 0; a < 300 && o.open.made < 4; a++) { const kc = a % 2 ? 4700 : 4500; tq.program = Object.assign({}, keep, { targetsOverride: { kcal: kc } });
+        for (let j = 0; j < 6; j++) { o.open.tries++; reseed(SEED + 5000 + a); EBMenu.open('x6');
+          if (!lands(win())) { closeModal(); break; }                               // הפתיחה הזאת לא הגיעה ליעד: זרע אחר
+          EBMenu.swap(j); if (!/תביא יום שמגיע ליעד/.test(win().gap)) { closeModal(); continue; }   // ההחלפה נשארה על היעד: משבצת אחרת
+          o.open.made++; blind(() => EBMenu.again()); const w = win(); if (lands(w)) o.open.kept++; else if (o.open.bad.length < 3) o.open.bad.push(kc + '/' + a + '/' + j + ': ' + w.kcal + ' · ' + w.gap.slice(0, 60)); closeModal(); } }
+      /* (ב) נזכרים כמה ימים, לא אחד: שלוש "הצעה אחרת" עיוורות מביאות שלושה ימים אחרים שמגיעים ליעד, בלי הודעה */
+      o.many = { days: 0, landing: 0, toasts: 0 };
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 4300 } }); reseed(SEED + 5300); EBMenu.open('x6');
+      { const seen = {}; seen[win().day] = 1; o.many.first = lands(win()); const tn = toasts.length;
+        for (let i = 0; i < 3; i++) { blind(() => EBMenu.again()); const w = win(); if (!seen[w.day]) o.many.days++; seen[w.day] = 1; if (lands(w)) o.many.landing++; }
+        o.many.toasts = toasts.length - tn; closeModal(); }
+      /* (ג) מה ש"הצעה אחרת" מצאה נזכר: פתיחה עיוורת (לא מגיעה), "הצעה אחרת" אמיתית (מגיעה), ואחריה עיוורת — עוד יום שמגיע */
+      o.again = {};
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 4150 } }); blind(() => EBMenu.open('x6')); o.again.open = lands(win());
+      reseed(SEED + 5400); EBMenu.again(); { const w1 = win(); o.again.real = lands(w1); blind(() => EBMenu.again()); const w2 = win(); o.again.blind = lands(w2); o.again.other = w2.day !== w1.day; closeModal(); }
+      /* (ד) "הצעה אחרת" מעדכנת את ההבטחה: פתיחה עיוורת (לא מגיעה), "הצעה אחרת" שמגיעה, "החלפה" אחת שמוציאה מהיעד —
+             ההערה מבטיחה יום שמגיע ליעד, כי רגע קודם הוא הוצג */
+      o.flag = { made: 0, kept: 0, bad: [], tries: 0 };
+      for (let a = 0; a < 300 && o.flag.made < 4; a++) { const kc = a % 2 ? 4700 : 4500; tq.program = Object.assign({}, keep, { targetsOverride: { kcal: kc } });
+        for (let j = 0; j < 6; j++) { o.flag.tries++; blind(() => EBMenu.open('x6')); if (lands(win())) { closeModal(); break; }
+          reseed(SEED + 5600 + a); EBMenu.again(); if (!lands(win())) { closeModal(); break; }   // החיפוש הזה לא מצא: זרע אחר
+          EBMenu.swap(j); const w = win(); if (!w.gap) { closeModal(); continue; }                           // ההחלפה נשארה על היעד: משבצת אחרת
+          o.flag.made++; if (/״הצעה אחרת״ תביא יום שמגיע ליעד/.test(w.gap)) o.flag.kept++; else if (o.flag.bad.length < 3) o.flag.bad.push(kc + '/' + a + '/' + j + ': ' + w.gap.slice(0, 90)); closeModal(); } }
+      tq.program = keep; tq.meals = [];
+      /* (ה) "הצעה אחרת" מתחילה את ה"החלפה" מחדש: אחרי שבע החלפות בביניים ו"הצעה אחרת", "החלפה" עוברת שוב על כל המאגר */
+      { const P0s = EBMenu.PLANS['']; set('s2', ''); reseed(SEED + 5700); EBMenu.open('s2'); for (let k = 0; k < 7; k++) EBMenu.swap(3); EBMenu.again(); o.seen = swapRound(3, poolOf(P0s, P0s.slots[3])); closeModal(); who('s2').meals = []; }
+      return o; })();
+
+    /* ---------- יום שלפני עיגול הגרמים רחוק 7% מהיעד, ואחרי העיגול 4.7% ----------
+       הבודק העצמאי: לדלג על כל צירוף שרחוק יותר מ-6% לפני העיגול (במקום 13%) עבר את כל הבדיקות. היום הזה נבנה כאן
+       מהספרייה (ארוחות שהעיגול ל-5 גרם מוסיף להן), ומוגרל ראשון; שאר ההגרלות רגילות, וכולן רחוקות יותר מהיעד.
+       הוא היום היחיד שמגיע ליעד: החלון צריך להציג אותו, ואחרי "החלפה" שמוציאה ממנו — להבטיח אותו. */
+    out.round13 = (() => { const o = {}; const tq = set('x6'), keep = tq.program, PR0 = EBMenu.PLANS[''];
+      const kAt = (m, sc) => Math.round(EBLib.calc(m.items.map(x => [x[0], Math.max(5, Math.round(x[1] * sc / 5) * 5)])).total.k);
+      const slots6 = PR0.slots.concat([PR0.more[1], PR0.more[0]]), pools = slots6.map(sl => poolM(PR0, sl));
+      const info = pools.map(p => p.map(m => ({ m, r: kAt(m, 1.5), b: kOfM(m) * 1.5 })));
+      let D = null; for (let lam = 0; lam <= 60 && !D; lam += 0.25) { const day = info.map(p => p.reduce((a, x) => { const f = y => (1 + lam) * y.r - 1.02 * lam * y.b; return !a || f(x) > f(a) ? x : a; }, null));
+        const R = day.reduce((a, x) => a + x.r, 0), B = day.reduce((a, x) => a + x.b, 0); if (R / B >= 1.02) D = { day: day.map(x => x.m), R, B }; }
+      if (!D) return o;
+      const T = Math.round(D.R / 0.953); o.R = D.R; o.T = T; o.after = Math.round((T - D.R) / T * 1000) / 10; o.before = Math.round((1 - D.B / T) * 1000) / 10;
+      o.alts = pools.map((p, j) => p.filter(m => D.day.indexOf(m) < 0 && distOf(D.day.map((x, q) => (q === j ? m : x)), T) <= 0.05).length); o.slot = o.alts.indexOf(0);
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: T } });
+      const vals = D.day.map((m, j) => (pools[j].indexOf(m) + 0.5) / pools[j].length); let fed = 0;
+      reseed(SEED + 1313); const seeded = Math.random; Math.random = () => (fed < vals.length ? vals[fed++] : seeded());
+      try { EBMenu.open('x6'); } finally { Math.random = seeded; }
+      const w = win(); o.rows = w.rows.length; o.shown = w.day === D.day.map(m => m.name).join('|'); o.gap0 = w.gap; o.kcal0 = w.kcal;
+      if (o.slot >= 0) { EBMenu.swap(o.slot); const w2 = win(); o.gap1 = w2.gap; o.off1 = Math.round(Math.abs(w2.kcal - T) / T * 1000) / 10; }
+      closeModal(); tq.program = keep; tq.meals = []; return o; })();
+
     /* לדיאטת המחזורים יש בחלון מעבר בין יום קיטו ליום טעינה */
     set('s1', 'keto_cyc'); EBMenu.open('s1'); out.cycButtons = [...document.querySelectorAll('#modal .mb button')].map(x => x.innerText).filter(x => /^יום (קיטו|טעינה)$/.test(x)); closeModal();
 
@@ -337,11 +487,121 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     const YES = ['אלרגי לדבורים', 'רגיש לחלב', 'רגישה לעגבניות', 'יש לי רגישות לחלב', 'חושב שאני רגיש, לא בטוח למה', 'ורגישה גם לחריף', 'בגלל הרגישות שלי לחלב', 'רגישויות: חלב',
       'אי סבילות לחלב', 'צליאק', 'בלי גלוטן', 'לקטוז מפריע לי', 'צמחוני מגיל 12', 'טבעונית', 'שומר כשרות', 'סוכרת סוג 1', 'תרופות: אלטרוקסין',
       'לא אוכלת דגים', 'לא אוכל בשר אדום', 'לא שותה חלב', 'אינני אוכל חזיר', 'מאכלים שאסור לי: חריף', 'נמנעת מחלב', 'נמנע ממטוגן', 'מעי רגיז, קשה לי עם קטניות',
-      'הריון: שבוע 14', 'אני בהריון', 'מניקה', 'בתקופת הנקה', 'קרוהן', 'קוליטיס', 'רפלוקס בלילה', 'בוטנים', 'אגוזים', 'שומשום', 'סויה', 'פירות ים'];
+      'הריון: שבוע 14', 'אני בהריון', 'מניקה', 'בתקופת הנקה', 'קרוהן', 'קוליטיס', 'רפלוקס בלילה', 'בוטנים', 'אגוזים', 'שומשום', 'סויה', 'פירות ים',
+      /* גרסה 321: כתיבים וניסוחים שהבודק מצא שלא נתפסים, וקידומות שאפשר היה למחוק מהקוד בלי שבדיקה תיכשל */
+      'סובלת מרגישות לחלב', 'סובל מרגישויות למזון', 'לרגישות שלי לחריף', 'מוגדר כרגישות יתר', 'והרגישות לחלב חזרה', 'סכרת', 'סוכרתית', 'אני בהיריון', 'לקראת ההריון', 'אחרי שחזרתי מהריון', 'שבהריון', 'סליאק',
+      'לא אוכלים בשר בבית', 'לא אוכלות חזיר', 'איננה אוכלת בשר', 'איני אוכל בשר', 'אינה אוכלת ביצים', 'אינו אוכל דגים', 'איננו אוכלים חזיר', 'לא צורכת מוצרי חלב', 'לא צורך סוכר', 'אינני שותה חלב', 'לא שותים חלב',
+      'בלי מוצרי חלב', 'ללא ביצים', 'בלי בשר', 'ללא מוצרי חלב', 'ונמנעת מסוכר', 'שנמנע ממלח', 'הנמנעים מבשר', 'נמנעות מחלב', 'ניתוח שרוול קיבה', 'אחרי קיצור קיבה', 'מחלת כליות', 'כליה אחת', 'כבד שומני',
+      'מחלת מעי דלקתית', 'הפרעת אכילה', 'אנורקסיה', 'בולימיה', 'אוזמפיק פעם בשבוע', 'מטפורמין', 'גלוקופאג׳', 'מונג׳ארו', 'ויגובי', 'אינסולין', 'אנפילקסיס', 'מחזיקה אפיפן', 'לא סבילה לחלב', 'חוסר סבילות',
+      /* "ו" מחברת חלקים: מספיק חלק אחד שאינו "אין", והשורה מוצגת */
+      'אין אלרגיות ורגישה ללקטוז', 'בריאה ונוטלת תרופות לבלוטת התריס', 'אוכלת הכל ונמנעת מחלב'];
     const NO = ['רוצה להרגיש טוב', 'הרגיש חלש באימון האחרון', 'מרגישה עייפה בבוקר', 'מרגיש טוב בדרך כלל', 'להרגיש חזקה יותר', 'הרגישו שיפור', 'שהרגיש כבד אחרי האוכל',
       'תזונה, אורח חיים והתאוששות', 'קריאטין', 'שותה 2 ליטר מים', 'אוכל הכל', 'אוכלת בעיקר בבית', 'אין אלרגיות ידועות', 'אין לי אלרגיות', 'אין רגישות למזון', 'ללא רגישויות',
-      'לא נוטלת תרופות', 'לא לוקח תרופות קבועות', 'ללא תרופות', 'אין תרופות קבועות', 'לא נוטל', 'לא ידוע לי', 'לא רלוונטי'];
+      'לא נוטלת תרופות', 'לא לוקח תרופות קבועות', 'ללא תרופות', 'אין תרופות קבועות', 'לא נוטל', 'לא ידוע לי', 'לא רלוונטי',
+      /* גרסה 321: תשובות "אין" בניסוחים נוספים, כמה "אין" במשפט אחד, ומשפטים שאינם מגבלה */
+      'אין לי תרופות', 'אין לי שום תרופות', 'לא לוקחת שום תרופה', 'לא נוטל תרופות באופן קבוע', 'אין כרגע', 'לא שידוע לי', 'אין, תודה', 'אין משהו מיוחד', 'לא ממש', 'אין ולא היו', 'לא בהריון', 'לא בהיריון',
+      'לא מניקה', 'לא סוכרתית', 'לא סוכרתי', 'אין סוכרת', 'אין סכרת', 'אין לי מחלות רקע', 'לא אלרגית', 'לא אלרגי לשום דבר', 'לא רגישה לכלום', 'אין לי שום אלרגיה', 'אין שום רגישות', 'אין אלרגיות ורגישויות',
+      'אין אלרגיות או רגישויות', 'אין אלרגיות/רגישויות', 'אין אלרגיות ואין רגישויות', 'אין אלרגיות ולא רגישויות', 'אין אלרגיות וגם לא רגישויות', 'לא בהריון ולא מניקה', 'אין אלרגיות, לא נוטלת תרופות',
+      'אין אלרגיות ובריאה', 'לא נוטלת תרופות ובריאה לחלוטין', 'לא בהריון ואוכלת הכל',
+      'בריאה, לא נוטלת תרופות', 'אוכלת הכל, אין אלרגיות', 'אין. לא נוטל תרופות.', 'לא שותה מספיק מים', 'לא שותה הרבה', 'לא שותה מים', 'לא שותה כמעט', 'מרגישות טוב', 'מרגישות לא טוב', 'סבילות גבוהה לכאב',
+      'כלים חדשים', 'כבד לי אחרי ארוחות', 'כאבי קיבה', 'נמנעתי'];
     out.words = { yes: YES.length, no: NO.length, missed: YES.filter(v => !lineShown(v)), wrong: NO.filter(v => lineShown(v)) };
+
+    /* ---------- גרסה 321: הקריאה השנייה של הבודק העצמאי ----------
+       · אלרגיה שנכתבה בתשובה לשאלה אחרת (תוספים, מים, מיקום), במטרה או בהערות המאמן לא הגיעה לתיבה.
+       · טקסט ארוך נחתך ב-140 תווים לפני שנבדק מה כתוב בו, והאלרגיה שבסופו נעלמה.
+       · תשובות "אין" בניסוח שלא ברשימה ושורות חלשות תפסו את שלוש השורות ודחקו את "צליאק".
+       מה שהתיבה מציגה נקרא כאן שורה-שורה, כמו שהמאמן רואה אותו. */
+    const heedBox = mut => { const tq = set('s2'), g0 = tq.goal; mut(tq); EBMenu.open('s2'); const el = document.querySelector('#modal [data-mn-heed]');
+      const skip = x => x.hasAttribute('data-mn-refer') || x.hasAttribute('data-mn-heed-cut') || x.hasAttribute('data-mn-heed-more') || /התפריט האוטומטי לא מסנן/.test(x.innerText);
+      const o = el ? { title: el.querySelector('b').innerText, lines: [...el.children].filter(x => x.tagName === 'DIV' && !skip(x)).map(x => x.innerText.replace(/\s+/g, ' ').trim()),
+        refer: el.querySelector('[data-mn-refer]') ? el.querySelector('[data-mn-refer]').innerText.replace(/\s+/g, ' ').trim() : '', cut: el.querySelector('[data-mn-heed-cut]') ? el.querySelector('[data-mn-heed-cut]').innerText.trim() : '',
+        more: el.querySelector('[data-mn-heed-more]') ? el.querySelector('[data-mn-heed-more]').innerText.trim() : '', tail: el.lastElementChild.innerText.trim() } : null;
+      closeModal(); delete tq.intake; delete tq.healthNote; delete tq.notes; if (g0 === undefined) delete tq.goal; else tq.goal = g0; return o; };
+    const LONGX = 'מאוד אוהבת לבשל בבית ולאכול עם המשפחה בערב, בדרך כלל אוכלת ארוחת ערב מאוחרת אחרי העבודה ומשתדלת לא לנשנש בין הארוחות, בסופי שבוע אוכלים אצל ההורים של בעלי. חשוב לדעת שאני אלרגית לאגוזי מלך וקשיו';
+    const LONGM = LONGX.replace('אלרגית לאגוזי מלך וקשיו', 'סוכרתית ומזריקה אינסולין');
+    const NEUT = 'אוהבת לבשל בבית ולאכול עם המשפחה בערב אחרי העבודה ';
+    const SPREAD = 'אלרגית לבוטנים ולאגוזים, רגישה ללקטוז ולכן בלי מוצרי חלב, צמחונית מגיל 15, נמנעת ממטוגן ומחריף, לא אוכלת דגים ופירות ים, וגם סויה עושה לי בעיות בבטן כבר כמה שנים טובות';
+    const LABEL = 'האם יש לך אלרגיות או רגישויות למזון כלשהו שחשוב שנדע עליהן לפני שמתחילים לעבוד';
+    const X = (...v) => v.map(x => typeof x === 'string' ? { label: '', value: x } : { label: x[0], value: x[1] });
+    out.h21 = { lens: { longx: LONGX.length, at: LONGX.indexOf('אלרגית'), spread: SPREAD.length, label: LABEL.length },
+      /* תשובה לשאלה אחרת שכתובה בה אלרגיה */
+      other: heedBox(tq => { tq.intake = { answers: { supplements: 'לא לוקחת. אלרגית לסויה', water: '2 ליטר, רגישה ללקטוז אז בלי חלב', occupation: 'מורה', location: 'מתאמנת בחדר כושר, אלרגית לאגוזים', sleepHours: 7 } }; }),
+      /* …ותשובה רגילה לשאלה אחרת, גם כשיש בה מילה "חלשה": לא מוצגת */
+      otherNoise: heedBox(tq => { tq.intake = { answers: { water: 'לא שותה מספיק', injuries: 'כתף ימין רגישה', supplements: 'חלבון סויה', occupation: 'עובדת עם בוטנים', pain: 'לא אוכלת לפני אימון', sleepQuality: 'אין בעיות' } }; }),
+      otherMed: heedBox(tq => { tq.intake = { answers: { injuries: 'ברך שמאל. סוכרת סוג 2', occupation: 'אחות, בהריון שבוע 12' } }; }),
+      goal: heedBox(tq => { tq.goal = 'חיטוב, ואני סוכרתית סוג 1'; }),
+      goalPlain: heedBox(tq => { tq.goal = 'חיטוב והעלאת מסת שריר בלי סויה'; }),
+      jot: heedBox(tq => { tq.notes = 'משלם בביט\nאחרי שיחה: אלרגית לאגוזים!\nמגיעה בימי שני'; }),
+      jotNoise: heedBox(tq => { tq.notes = 'משלם בביט\nרגישה בכתף\nלא אוכלת בבוקר\nאין אלרגיות\nאוהבת אגוזים'; }),
+      jotMany: heedBox(tq => { tq.notes = 'צמחונית\nסוכרת סוג 2\nאלרגיה לדגים\nטבעונית בעבר'; }),
+      jotWithForm: heedBox(tq => { tq.intake = { answers: { diet: 'צמחונית' } }; tq.healthNote = 'נוטלת אלטרוקסין'; tq.notes = 'צליאק, אמרה בטלפון'; }),
+      /* טקסט ארוך: האלרגיה שבסוף מוצגת, וכתוב שהטקסט קוצר */
+      longExtra: heedBox(tq => { tq.intake = { extra: X(LONGX) }; }),
+      longDiet: heedBox(tq => { tq.intake = { answers: { diet: LONGX } }; }),
+      longMed: heedBox(tq => { tq.intake = { answers: { medical: LONGM } }; }),
+      longNote: heedBox(tq => { tq.healthNote = LONGX; }),
+      longJot: heedBox(tq => { tq.notes = LONGX; }),
+      longOther: heedBox(tq => { tq.intake = { answers: { occupation: LONGX } }; }),
+      longPlain: heedBox(tq => { tq.intake = { answers: { diet: 'ב'.repeat(400) } }; }),
+      longTwo: heedBox(tq => { tq.intake = { answers: { diet: 'אלרגית לבוטנים. ' + 'ג'.repeat(300) + ' וגם צליאק מאובחן מגיל חמש' } }; }),
+      /* מצב רפואי בתחילת טקסט ארוך ואלרגיה אחריו, ואין מקום לשני הקטעים: נשאר הקטע של האלרגיה */
+      longRank: heedBox(tq => { tq.intake = { answers: { medical: NEUT + 'יש לי סוכרת מגיל צעיר ' + NEUT.repeat(4) + 'וחשוב לדעת שאני אלרגית לבוטנים ' + NEUT.repeat(3) } }; }),
+      spread: heedBox(tq => { tq.intake = { answers: { diet: SPREAD } }; }),
+      short: heedBox(tq => { tq.intake = { answers: { diet: 'צמחונית, בלי לקטוז' } }; }),
+      /* תשובות "אין" בניסוח שלא ברשימה, וכמה "אין" במשפט אחד */
+      negs: heedBox(tq => { tq.intake = { extra: X(['אלרגיות', 'אין כרגע'], ['תרופות', 'לא שידוע לי'], ['רגישויות', 'אין, תודה'], ['אלרגיות למזון', 'אין אלרגיות ואין רגישויות'], ['הריון או הנקה', 'לא בהריון ולא מניקה'],
+        ['תרופות קבועות', 'אין לי תרופות'], ['מחלות', 'אין משהו מיוחד'], 'צליאק מאובחן') }; }),
+      /* "הכול בסדר", "תקין", "אוכלת הכול" (בכתיב מלא) הן תשובות "אין" */
+      fine: heedBox(tq => { tq.intake = { answers: { diet: 'אוכלת הכול', medical: 'הכל תקין' }, extra: X(['מצב רפואי ותרופות', 'תקין'], ['אלרגיות', 'הכול בסדר'], ['רגישויות', 'הכול']) }; tq.healthNote = 'תקינה'; }),
+      fineBut: heedBox(tq => { tq.intake = { answers: { diet: 'אוכלת הכול, חוץ מדגים', medical: 'הכל תקין' }, extra: X(['אלרגיות', 'הכול בסדר חוץ מקיווי']) }; }),
+      negsOnly: heedBox(tq => { tq.intake = { answers: { diet: 'אין אלרגיות, אוכלת הכל', medical: 'בריאה, לא נוטלת תרופות' }, extra: X(['אלרגיות', 'לא אלרגית לכלום'], ['סוכרת', 'אין סכרת'], ['הריון', 'לא בהיריון']) }; tq.healthNote = 'אין אלרגיות ואין רגישויות'; tq.notes = 'לא סוכרתית'; }),
+      /* הדירוג: אלרגיה, אחריה מצב רפואי וסוג תזונה, אחריהם הסימנים החלשים, ובסוף "אלרגיות: לא משהו רציני" */
+      ranks: heedBox(tq => { tq.intake = { extra: X(['ארוחת בוקר', 'לא אוכלת בבוקר'], 'נמנעת ממטוגן', 'טבעונית', 'סוכרת סוג 1', ['אלרגיות', 'לא משהו רציני'], 'רגישה ללקטוז') }; }),
+      weak: heedBox(tq => { tq.intake = { extra: X(['אלרגיות', 'לא משהו רציני'], ['ארוחת בוקר', 'לא אוכלת בבוקר'], 'נמנעת ממטוגן') }; }),
+      labelNo: heedBox(tq => { tq.intake = { extra: X(['אלרגיות', 'לא משהו רציני'], ['אלרגיות', 'אין חוץ מקיווי'], ['אלרגיות', 'קיווי']) }; }),
+      dups: heedBox(tq => { tq.intake = { extra: X(['אלרגיות', 'בוטנים'], ['אלרגיות', 'בוטנים'], ['אלרגיות:', 'בוטנים.'], 'צמחונית') }; }),
+      label: heedBox(tq => { tq.intake = { extra: X([LABEL, 'בוטנים']) }; }),
+      label40: heedBox(tq => { tq.intake = { extra: X([LABEL.slice(0, 40), 'בוטנים']) }; }),
+      /* הסדר בין המקורות: קודם התשובות לשאלות אחרות, אחריהן המטרה, ואחריהן השורות שלא זוהו — באותה דרגה */
+      sources: heedBox(tq => { tq.goal = 'חיטוב, סוכרתית'; tq.intake = { answers: { supplements: 'אין. צמחונית' }, extra: X('טבעונית') }; }),
+      /* תשובה שנשמרה כמספר ולא כטקסט (הבודק העצמאי: בלי זה השורה נעלמת) */
+      num: heedBox(tq => { tq.intake = { extra: [{ label: 'כמה אלרגיות ידועות', value: 3 }, { label: 'ארוחות ביום', value: 4 }] }; })
+    };
+    /* השורה על דיאטן קליני או רופא: מופיעה כשאחד המצבים כתוב, מכל מקור שהתיבה קוראת */
+    const referIn = mut => { const o = heedBox(mut); return !!o && /^הריון, סוכרת, מחלת כליות או כבד, הפרעת אכילה וניתוח בריאטרי: במצבים כאלה את התפריט קובע דיאטן קליני או רופא\.$/.test(o.refer); };
+    const RYES = ['בהריון, שבוע 20', 'אני בהיריון', 'לקראת ההריון הבא', 'חזרתי מהריון קשה', 'אישה שבהריון', 'והריון מתוכנן', 'סוכרת סוג 2', 'סכרת הריונית בעבר', 'סוכרתית', 'מזריקה אינסולין', 'מחלת כליות כרונית', 'כליה אחת',
+      'אבנים בכליות', 'כבד שומני', 'מחלת כבד', 'הפרעת אכילה בעבר', 'הפרעות אכילה', 'אנורקסיה בגיל 16', 'בולימיה', 'התקפי בולמוס', 'אחרי ניתוח בריאטרי', 'שרוול קיבה לפני שנתיים', 'ניתוח שרוול', 'קיצור קיבה', 'מעקף קיבה', 'טבעת קיבה', 'דיאליזה'];
+    const RNO = ['צמחונית', 'אלרגיה לבוטנים', 'אסתמה', 'לחץ דם גבוה', 'מניקה', 'קרוהן', 'נוטלת תרופות לבלוטת התריס', 'כלים חדשים בבית, רגישה לחלב', 'כבד לי בבטן אחרי ארוחות, רגישה לחלב', 'כאבי קיבה, רפלוקס', 'צליאק'];
+    /* המצב נכתב בשלילה, או שהוא הריון שעבר: השורה על הדיאטן לא נדלקת (התשובה עצמה מוצגת בתיבה כרגיל) */
+    const RNEG = ['אין סוכרת, אין לחץ דם, בריאה', 'לא בהריון כרגע, מתכננת', 'אין לי סוכרת או מחלת כבד', 'ללא סוכרת במשפחה וללא לחץ דם', 'לא סוכרתית, יש אסתמה', 'מעולם לא הייתה לי הפרעת אכילה, יש אסתמה',
+      'לא עברתי ניתוח בריאטרי, שוקלת', 'סוכרת: לא. לחץ דם: גבוה', 'סוכרת - אין, אסתמה - יש', 'אחרי הריון שני, רוצה לחזור לכושר', 'מאז ההריון עליתי 12 קילו', 'שלילי לסוכרת בבדיקות האחרונות', 'אין בעיות כליות, יש אסתמה',
+      'לא בהריון ולא מניקה, נוטלת ברזל', 'אין סוכרת ואין מחלות כליה, יש אסתמה', 'בעקבות ההריון נשארו 8 קילו', 'לפני ההריון שקלתי 58', 'האם את בהריון? לא, מניקה', 'סוכרת? אין. אסתמה קלה', 'בלי סוכרת, עם אסתמה', 'אף פעם לא אובחנתי בסוכרת, יש אסתמה',
+      'לא ידוע על סוכרת, יש אסתמה', 'אין רקע של סוכרת במשפחה, יש אסתמה', 'לא חולה בסוכרת, יש אסתמה', 'לא סובלת מסוכרת או ממחלת כבד, יש אסתמה', 'אין לי שום מחלת כבד, יש אסתמה', 'לא היו לי בעיות של סוכרת, יש אסתמה', 'לאחר הריון ולידה, אסתמה קלה',
+      'אינני סוכרתית, יש אסתמה', 'אמרו לי שאין לי סוכרת, יש אסתמה', 'מעולם לא סבלתי מהפרעות אכילה, יש אסתמה', 'לא אובחנה אצלי סוכרת, יש אסתמה', 'הריון: לא רלוונטי. אסתמה קלה', 'בהריון? לא כרגע, מניקה', 'סוכרת לא אבל לחץ דם גבוה', 'הריון - לא אך מניקה'];
+    /* …ושלילה שלא נוגעת למצב עצמו לא מכבה אותה */
+    const RPOS = ['סוכרת לא מאוזנת', 'אני לא בכושר ויש לי סוכרת', 'אין אלרגיות, יש סוכרת סוג 2', 'לא לוקחת תרופות, אבל בהריון', 'אין בעיות חוץ מסוכרת', 'לא מעשנת. סוכרת סוג 1', 'בריאה, פרט לכליה אחת', 'אין לי לחץ דם אבל אני סוכרתית',
+      'לא אוכלת בשר בהריון שבוע 9', 'אחרי הריון, מניקה, ושוב בהריון', 'לא יודעת אם אני בהריון', 'אין לי זמן לבשל בגלל ההריון', 'לא לוקחת תרופות לסוכרת', 'לא ישנה טוב בגלל ההריון',
+      'אין לי סוכרת ואני בהריון', 'לא מצליחה לרדת במשקל מאז ניתוח שרוול', 'אין תיאבון מאז שהתחלתי דיאליזה', 'אין לי בעיות עם הסוכרת שלי', 'לא רק סוכרת, גם לחץ דם', 'סוכרת: לא יודעת', 'אין לחץ דם, אבל יש הפרעת אכילה', 'אסתמה או סוכרת', 'סוכרת לא מאוזנת אבל בטיפול', 'אין לי בעיות, רק סוכרת גבולית', 'האם את בהריון? כן', 'יש סוכרת במשפחה ואצלי טרום סוכרת', 'לא יודעת, אולי סוכרת', 'אין לי מושג מה לאכול מאז שאובחנה אצלי סוכרת'];
+    const shownIn = v => { const o = heedBox(tq => { tq.intake = { answers: { medical: v } }; }); return !!o && o.lines.length === 1 && o.lines[0].indexOf('רקע רפואי: ') === 0; };
+    out.referNeg = { neg: RNEG.length, pos: RPOS.length, wrong: RNEG.filter(v => referIn(tq => { tq.intake = { answers: { medical: v } }; })), hidden: RNEG.filter(v => !shownIn(v)),
+      missed: RPOS.filter(v => !referIn(tq => { tq.intake = { answers: { medical: v } }; })),
+      /* בשורה שלא זוהתה הכותרת והתשובה נקראות יחד: "האם את בהריון" + "לא, מניקה" */
+      label: [referIn(tq => { tq.intake = { extra: X(['האם את בהריון', 'לא, מניקה']) }; }), referIn(tq => { tq.intake = { extra: X(['האם את בהריון', 'כן, שבוע 14']) }; }),
+              referIn(tq => { tq.intake = { extra: X(['סוכרת', 'אין במשפחה, אצלי טרום סוכרת']) }; })],
+      note: [referIn(tq => { tq.healthNote = 'אין סוכרת\nאסתמה קלה'; }), referIn(tq => { tq.healthNote = 'אין אלרגיות\nסוכרת סוג 2'; })],
+      jot: [referIn(tq => { tq.notes = 'אמרה בטלפון שהיא לא בהריון, נוטלת תרופות'; }), referIn(tq => { tq.notes = 'אמרה בטלפון שהיא בהריון'; })] };
+    out.refer = { yes: RYES.length, no: RNO.length, missed: RYES.filter(v => !referIn(tq => { tq.intake = { answers: { medical: v } }; })), wrong: RNO.filter(v => referIn(tq => { tq.intake = { answers: { medical: v } }; })),
+      from: { diet: referIn(tq => { tq.intake = { answers: { diet: 'בהריון' } }; }), extra: referIn(tq => { tq.intake = { extra: X(['מצב', 'בהריון, שבוע 20']) }; }), other: referIn(tq => { tq.intake = { answers: { occupation: 'אחות, בהריון שבוע 12' } }; }),
+        goal: referIn(tq => { tq.goal = 'לחזור לכושר אחרי ניתוח שרוול'; }), note: referIn(tq => { tq.healthNote = 'סוכרת סוג 2'; }), jot: referIn(tq => { tq.notes = 'סיפרה בטלפון שהיא בהריון'; }) },
+      none: { neg: heedBox(tq => { tq.intake = { answers: { medical: 'לא בהריון' }, extra: X(['הריון', 'לא'], ['סוכרת', 'אין סוכרת']) }; }), plain: referIn(tq => { tq.intake = { answers: { diet: 'צמחונית', medical: 'אסתמה' } }; }) } };
+    /* אלרגיה ואי-סבילות עולות מעל סוג תזונה ומצב רפואי, מילה-מילה (הבודק: בלי "לקטוז" ו"סביל" ברשימה הראשונה — הכול עבר) */
+    const topOf = v => { const o = heedBox(tq => { tq.intake = { extra: X('צמחונית', 'סוכרת סוג 2', 'שומרת כשרות', v) }; }); return !!o && o.lines[0] === v && o.lines.length === 3 && /ועוד שורה אחת כזאת/.test(o.more); };
+    const TOP = ['אלרגיה לדגים', 'צליאק', 'סליאק', 'בלי גלוטן', 'קשה לי עם לקטוז', 'אי סבילות לפרוקטוז', 'אי-סבילות לחלב', 'חוסר סבילות לחלב', 'לא סביל לחלב', 'אנפילקסיס בעבר', 'נושאת אפיפן'];
+    const NOTTOP = ['רגיש לחלב', 'נמנעת מחלב', 'לא אוכלת דגים', 'בוטנים', 'סבילות גבוהה לכאב'];
+    out.top = { n: TOP.length, missed: TOP.filter(v => !topOf(v)), wrong: NOTTOP.filter(v => topOf(v)) };
+    /* הערות הבריאות שבכרטיס: אלרגיה, אחריה מצב רפואי, אחריו סימן חלש, ובסוף שורות רגילות */
+    out.noteRank = heedBox(tq => { tq.healthNote = 'שורה רגילה\nנמנעת מחלב\nסוכרת סוג 2\nאלרגיה לבוטנים\nעוד שורה'; });
 
     /* המתאמן נמחק (במכשיר אחר) בזמן שהחלון פתוח: כל כפתור סוגר את החלון, בלי שגיאה */
     out.gone = ['swap', 'again', 'apply'].map(fn => { const o = { fn, threw: '' }; const tmp = Object.assign({}, who('s2'), { id: 'gone1', meals: [] }); S.trainees.push(tmp);
@@ -385,10 +645,10 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       const sum = kcalOf(tq), mixEl = box.querySelector('[data-ml-mix]'); tq.program = keep; tq.meals = [];
       return { calc, daily: day, winGoal: w.goal, sum, bars, mix: mixEl ? mixEl.textContent.replace(/\s+/g, ' ').trim() : null, shows: g => new RegExp('(^|\\D)' + sum + ' / ' + g + '(\\D|$)').test(txt.replace(/\s+/g, ' ')) }; };
     const tabTyped = tabOf('s2', { kcal: '2700-2900', protein: 180 }), tabPlain = tabOf('s2', null), tabAll = tabOf('s2', { kcal: 2200, protein: 150, carbs: 240, fat: 70 }),
-      tabMix = tabOf('s2', { kcal: 2200, protein: 120, carbs: 140, fat: 60 });
+      tabMix = tabOf('s2', { kcal: 2200, protein: 120, carbs: 140, fat: 60 }), tabK = tabOf('s2', { kcal: 2800 });
     out.tab = { typed: { calc: tabTyped.calc, daily: tabTyped.daily, winGoal: tabTyped.winGoal, sum: tabTyped.sum, bars: tabTyped.bars, mix: tabTyped.mix, showsTyped: tabTyped.shows(2800), showsCalc: tabTyped.shows(tabTyped.calc) },
       plain: { calc: tabPlain.calc, daily: tabPlain.daily, winGoal: tabPlain.winGoal, sum: tabPlain.sum, bars: tabPlain.bars, mix: tabPlain.mix, showsCalc: tabPlain.shows(tabPlain.calc) },
-      all: { bars: tabAll.bars, mix: tabAll.mix }, mixed: { bars: tabMix.bars, mix: tabMix.mix } };
+      all: { bars: tabAll.bars, mix: tabAll.mix }, mixed: { bars: tabMix.bars, mix: tabMix.mix }, kcalOnly: { mix: tabK.mix } };
 
     /* "מה נאכל" בלשונית התפריט: כל יום מול היעד של אותו יום — יעד ליום בשבוע, יעד שהוקלד (גם טווח), ואחריהם החישוב */
     out.eaten = (() => { const tq = set('s2'), keep = tq.program, o = {}, T0 = todayISO(), Y1 = addDays(T0, -1), wd = EBTargets.weekdayOf(T0), en = EBSync.enabled, us = EBSync.user;
@@ -399,6 +659,8 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2500 } }); o.typed = rowsOf();
       tq.program = Object.assign({}, keep, { targetsOverride: { kcal: '2700-2900' } }); o.range = rowsOf();
       const byDay = {}; byDay[wd] = { kcal: 3000 }; tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2500 }, targetsByDay: byDay }); o.day = rowsOf();
+      /* בלי targets.js (קובץ שלא נטען): היעד שבלשונית עדיין מוצג ליד כל יום, ושום דבר לא נופל */
+      tq.program = keep; { const TG = window.EBTargets; window.EBTargets = undefined; try { o.noTargets = rowsOf(); } catch (e) { o.noTargets = ['ERR ' + e.message]; } finally { window.EBTargets = TG; } }
       tq.program = keep; delete tq.foodLog; return o; })();
 
     /* ההערה לא מבטיחה מה שהלחיצה הבאה לא מקיימת. ביעד בקצה (4,900–5,200 קק״ל) הדגימה האקראית מוצאת
@@ -429,6 +691,9 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       EBMenu.open('s4'); EBMenu.swap(0); EBMenu.again(); o.badAfter = !!document.querySelector('#modal [data-mn-mix]'); const w = win(); o.kcal = w.kcal; o.goal = w.goal; closeModal();
       tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2200, protein: 150, carbs: 240, fat: 70 } });   // 600 + 960 + 630 = 2,190
       o.okCard = card(); o.okWin = winMix();
+      /* רק קלוריות הוקלדו, רחוק מהחישוב: "היעדים שהוקלדו ביד" אינו נכון — הוקלד יעד אחד */
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2200 } }); o.kcalOnlyCard = card(); o.kcalOnlyWin = winMix();
+      tq.program = Object.assign({}, keep, { targetsOverride: { protein: 320 } }); o.protOnlyWin = winMix();
       tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 1500, carbs: 20 } });   // קיטו: השומן המחושב שייך ליעד קלוריות אחר
       o.ketoWin = winMix('keto_cyc', false); o.refeedWin = winMix('keto_cyc', true);
       tq.program = keep; tq.meals = []; return o; })();
@@ -447,7 +712,29 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       log(3050, 2650); o.rangeOut = feed(); log(2900, 2700); o.rangeEdge = feed(); log(2650, 2800); o.rangeToday = feed(); o.rangeSum = sumLine();
       tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2800 } });
       log(3050, 2300); o.single = feed(); log(3100, 2200); o.singleOut = feed(); o.singleSum = sumLine();
-      tq.program = keep; log(o.calc, 0); o.plain = feed(); o.plainSum = sumLine();
+      /* הבודק העצמאי: שלושה קלקולים כאן עברו את כל הבדיקות */
+      log(1500, 0); o.singleToday = feed();                                    // מתחת ליעד היום, כשהיום עוד לא נגמר: בלי סימון
+      tq.program = Object.assign({}, keep, { targetsByDay: (() => { const x = {}; x[wd] = { protein: 200 }; return x; })() });
+      log(o.calc, 0); o.protDay = feed();                                      // יום שיש לו רק חלבון משלו: הקלוריות של שאר השבוע
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: 2500 }, targetsByDay: (() => { const x = {}; x[wd] = { protein: 200 }; return x; })() });
+      log(2500, 0); o.protDayTyped = feed();
+      tq.program = Object.assign({}, keep, { targetsOverride: { kcal: '2700-2900' }, targetsByDay: (() => { const x = {}; x[wd] = { kcal: 2800 }; return x; })() });
+      log(2800, 2800); o.sameMidSum = sumLine();                               // טווח 2,700–2,900 ומספר 2,800: אותו אמצע, לא אותו יעד
+      /* ימים שסומן בהם רק "אכלתי לפי התוכנית" נספרים כימים שנרשמו, ולא נכנסים לממוצע כאפס */
+      tq.program = keep; const planDay = n => { tq.habitsLog = tq.habitsLog || { marks: {} }; tq.habitsLog.marks[addDays(T0, -n)] = { food: true }; };
+      tq.foodLog = {}; [0, 1, 2].forEach(n => { tq.foodLog[addDays(T0, -n)] = [{ name: 'בדיקה', k: o.calc }]; }); [3, 4, 5, 6].forEach(planDay); o.planSum = sumLine();
+      tq.foodLog = {}; tq.foodLog[T0] = [{ name: 'בדיקה', k: o.calc }]; tq.habitsLog = { marks: {} }; planDay(1); o.planOneSum = sumLine();
+      tq.foodLog = {}; tq.habitsLog = { marks: {} }; [0, 1, 2, 3].forEach(planDay); o.planOnlySum = sumLine();
+      tq.foodLog = {}; tq.habitsLog = { marks: {} }; [0, 1, 2].forEach(n => { tq.foodLog[addDays(T0, -n)] = [{ name: 'בדיקה', k: o.calc }]; }); o.allKcalSum = sumLine();
+      delete tq.habitsLog; tq.program = keep; log(o.calc, 0); o.plain = feed(); o.plainSum = sumLine();
+      /* כרטיס היעדים של המאמן: יום בשבוע שיש לו יעד משלו, והמספרים של אותו יום לא מסתדרים */
+      const dayGaps = () => { const d = document.createElement('div'); d.innerHTML = targetsCard(tq);
+        return [...d.querySelectorAll('[data-tg-daygap]')].map(x => x.dataset.tgDaygap + ': ' + x.textContent.replace(/\s+/g, ' ').trim()); };
+      o.gapNone = dayGaps();
+      tq.program = Object.assign({}, keep, { targetsByDay: { 2: { kcal: 3000 }, 5: { kcal: 3100 }, 3: { water: 4 }, 4: { kcal: o.calc + 50 } } }); o.gapKcal = dayGaps();
+      o.gapOther = (() => { const k = TARGET_DAY; TARGET_DAY = 6; const r = dayGaps(); TARGET_DAY = k; return r; })();   // ההתרעה לא תלויה ביום שנבחר בכרטיס
+      tq.program = Object.assign({}, keep, { targetsByDay: { 2: { kcal: 3000, protein: 200, carbs: 380, fat: 75 } } }); o.gapFull = dayGaps();   // 800 + 1,520 + 675 = 2,995
+      tq.program = keep;
       delete tq.foodLog; return o; })();
 
     /* אותו יעד מוקלד גם בסיכום השבועי שנשלח למתאמן, בפיד של המאמן ובקובץ התוכנית */
@@ -521,6 +808,13 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     set('s3', 'keto'); let dupDays = 0, seenDays = 0; for (let i = 0; i < 8; i++) { EBMenu.open('s3'); for (let k = 0; k < 8; k++) { const w = win(); seenDays++; if (new Set(w.names).size !== w.names.length) dupDays++; EBMenu.again(); } }
     out.fallback = { dupDays, seenDays, pool: poolOf(EBMenu.PLANS.keto, EBMenu.PLANS.keto.slots[3]).length }; closeModal(); restore(); delete who('s3').diet; who('s3').meals = [];
     out.mealsBack = EBLib.MEALS.length === keepMeals.length;
+
+    /* ---------- קליטת השאלון: תשובת "אין" לא נכנסת להצהרת הבריאות שבחלון האישור ---------- */
+    const noteOf = txt => { EBIntake.open(); document.getElementById('ik_txt').value = txt; EBIntake.preview(); const e = document.getElementById('ik_health'); const v = e ? e.value : null; closeModal(); return v; };
+    const nTr = S.trainees.length;
+    out.intakeNote = { mixed: noteOf('שם מלא: דנה לוי\nפציעות: ברך ימין\nבעיות רפואיות: אין\nכאבים: לא'), med: noteOf('שם מלא: דנה לוי\nפציעות: אין\nבעיות רפואיות: אסתמה\nכאבים: אין'),
+      pain: noteOf('שם מלא: דנה לוי\nפציעות: לא\nבעיות רפואיות: ללא\nכאבים: בגב התחתון בסקוואט'), none: noteOf('שם מלא: דנה לוי\nפציעות: אין\nבעיות רפואיות: אין\nכאבים: לא'),
+      two: noteOf('שם מלא: דנה לוי\nבעיות רפואיות: אין\nמחלות רקע: סוכרת סוג 2'), added: S.trainees.length - nTr };
     return out;
   }, { SEED, REPS });
 
@@ -554,10 +848,11 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     'post · חזה עוף בגריל עם שיבולת שועל אחרי אימון · חזה עוף בגריל + שיבולת שועל מהיר', 'post · טונה עם בננה אחרי אימון · טונה בשימורים במים + בננה', 'pre · חמאת בוטנים עם סילאן לפני אימון · סילאן + חמאת בוטנים',
     'pre · חמאת שקדים עם סילאן לפני אימון · סילאן + חמאת שקדים', 'post · טונה עם שיבולת שועל אחרי אימון · טונה בשימורים במים + שיבולת שועל מהיר', 'pre · אורז לבן עם יוגורט 0% לפני אימון · אורז לבן מבושל + יוגורט 0%',
     'post · חזה הודו בגריל עם בננה אחרי אימון · חזה הודו בגריל + בננה', 'pre · אורז לבן עם חמאת בוטנים לפני אימון · אורז לבן מבושל + חמאת בוטנים', 'pre · אורז לבן עם חמאת שקדים לפני אימון · אורז לבן מבושל + חמאת שקדים',
-    'post · חזה הודו בגריל עם שיבולת שועל אחרי אימון · חזה הודו בגריל + שיבולת שועל מהיר'];
-  t('הצירופים מתבנית שלא נבחרים לבד: בדיוק שלוש-עשרה השורות המוכרות', r.pairs.join(' | ') === ODD_LIST.join(' | '), r.pairs.filter(x => !ODD_LIST.includes(x)));
+    'pre · אורז לבן עם קוטג׳ 1% לפני אימון · אורז לבן מבושל + קוטג׳ 1%', 'post · חזה הודו בגריל עם שיבולת שועל אחרי אימון · חזה הודו בגריל + שיבולת שועל מהיר'];
+  t('הצירופים מתבנית שלא נבחרים לבד: בדיוק ארבע-עשרה השורות המוכרות', r.pairs.join(' | ') === ODD_LIST.join(' | '), r.pairs.filter(x => !ODD_LIST.includes(x)));
 
-  t('הקוד מוציא מהתפריט היומי בדיוק את הארוחות הנדירות ואת שלושה-עשר הצירופים, ארוחה-ארוחה', r.dailyDiff.length === 0, r.dailyDiff.slice(0, 6));
+  t('הקוד מוציא מהתפריט היומי בדיוק את הארוחות הלא כשרות, את הנדירות ואת ארבעה-עשר הצירופים, ארוחה-ארוחה', r.dailyDiff.length === 0, r.dailyDiff.slice(0, 6));
+  t('…ו-daily(m) לא עונה "כן" על אף ארוחה לא כשרה (יש ' + r.notKosher + ' כאלה בספרייה)', r.notKosher >= 10 && r.notKosherDaily.length === 0, r.notKosherDaily.slice(0, 6));
 
   const goals = r.reg.map(x => x.goal);
   t('המתאמנים בבדיקה מכסים יעד נמוך וגבוה', Math.min(...goals) < 1500 && Math.max(...goals) > 3800, goals);
@@ -698,11 +993,40 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('…וארוחה כשרה באותו מקום כן: יש "החלפה" אליה', KS.ok.kind === 'ok' && KS.ok.known && KS.ok.btn === 5, KS.ok);
   t('משבצת בלי ארוחות מהסוג שלה: כל ארוחות הדיאטה, ואף ארוחה לא פעמיים באותו יום', r.fallback.pool > 6 && r.fallback.seenDays === 64 && r.fallback.dupDays === 0, r.fallback);
   t('הספרייה חזרה למצבה אחרי הבדיקות', r.mealsBack === true, r.mealsBack);
+  const IN = r.intakeNote;
+  t('קליטת השאלון: תשובת "אין" לא נכנסת להצהרת הבריאות שבחלון האישור', IN.mixed === 'פציעות: ברך ימין' && IN.med === 'רקע רפואי: אסתמה' && IN.pain === 'כאבים במאמץ: בגב התחתון בסקוואט', IN);
+  t('…כשכל התשובות "אין" אין הצהרה בכלל, ותשובה שנייה אמיתית מחליפה "אין"', IN.none === null && IN.two === 'רקע רפואי: סוכרת סוג 2' && IN.added === 0, IN);
   /* בטלפון */
   t('בטלפון: החלון נפתח מלמעלה, והמיקוד לא קופץ לתיבת הסימון שבתחתית', ph.box && ph.top0 === 0 && ph.focus !== 'mn_replace' && ph.focus2 !== 'mn_replace', ph);
   t('בטלפון: "החלפה" ו"הצעה אחרת" לא מזיזות את הגלילה', ph.tall >= 90 && ph.afterSwap === 90 && ph.afterAgain === 90 && ph.sameBox && ph.maskKept, ph);
   t('אחרי "החלפה" המיקוד נשאר על כפתור ההחלפה של אותה ארוחה (מקלדת)', ph.focusSwap === true, ph);
   t('בטלפון: שלושה כפתורים בשורה אחת, בלי "שחזור", ובלי גלילה לצדדים', ph.buttons === 'הוספה לתפריט,הצעה אחרת,סגירה' && ph.oneRow && !ph.revert && ph.wide <= 390, ph);
+  /* ---------- גרסה 321: הודעות, גבולות וזיכרון ---------- */
+  const TW = r.toastWord, NEWT = 'לא נמצא עכשיו יום אחר שקרוב ליעד כמו זה. אפשר ללחוץ שוב, או להחליף ארוחה ב״החלפה״';
+  t('תפריט רגיל, "הצעה אחרת" שלא מצאה יום חדש: "לא נמצא עכשיו", לא "אין כאן יום אחר"', TW.rows === 6 && TW.reg.length === 3 && TW.reg.every(x => x === NEWT), TW);
+  const ED = r.edge;
+  t('היום הכי גדול בתפריט הרגיל (שש ארוחות, פי 1.5) והיום הכי קטן (ארבע, פי 0.7), מחושבים כאן בנפרד', ED.hi > 5000 && ED.hi < 6500 && ED.lo > 400 && ED.lo < 650, [ED.hi, ED.lo]);
+  t('יעד 3% מעל היום הכי גדול: "לא נמצא כאן יום", לא "אין כאן יום" — כי יש', ED.hi3.rows === 6 && /חסרות כ-\d+ קק״ל ליעד, ולא נמצא כאן יום שמגיע אליו\. ״הצעה אחרת״ מחפשת שוב\./.test(ED.hi3.gap0) && !/ואין כאן יום/.test(ED.hi3.gap0), ED.hi3);
+  t('…ו"החלפה" מביאה אותו: כל משבצת על הארוחה הכי גדולה שלה, ' + ED.hi + ' קק״ל, בלי הערה', ED.hi3.atEnd && ED.hi3.kcal1 === ED.hi && ED.hi3.gap1 === '', ED.hi3);
+  t('יעד 7% מעל היום הכי גדול: "אין כאן יום שמגיע אליו", גם כשעומדים על היום הכי גדול', /ליעד, ואין כאן יום שמגיע אליו\. אחרי ״הוספה לתפריט״ אפשר להוסיף עוד ארוחה/.test(ED.hi7.gap0) && ED.hi7.atEnd && ED.hi7.kcal1 === ED.hi
+    && /ליעד, ואין כאן יום שמגיע אליו\./.test(ED.hi7.gap1) && !/הצעה אחרת/.test(ED.hi7.gap0 + ED.hi7.gap1), ED.hi7);
+  t('יעד 3% מתחת ליום הכי קטן: "לא נמצא", ו"החלפה" מביאה אותו (' + ED.lo + ' קק״ל, בלי הערה)', ED.lo3.rows === 4 && /מעל היעד, ולא נמצא כאן יום שמגיע אליו\. ״הצעה אחרת״ מחפשת שוב\./.test(ED.lo3.gap0)
+    && ED.lo3.atEnd && ED.lo3.kcal1 === ED.lo && ED.lo3.gap1 === '', ED.lo3);
+  t('יעד 7% מתחת ליום הכי קטן: "אין כאן יום שמגיע אליו"', /מעל היעד, ואין כאן יום שמגיע אליו\. אחרי ״הוספה לתפריט״ אפשר למחוק ארוחה אחת\./.test(ED.lo7.gap0) && ED.lo7.atEnd && ED.lo7.kcal1 === ED.lo && /ואין כאן יום שמגיע אליו/.test(ED.lo7.gap1), ED.lo7);
+  const SN = r.swapNext;
+  t('"החלפה" מביאה את הארוחה הבאה בתור שאיתה היום מגיע ליעד — לא את הקרובה ביותר ליעד (' + SN.tried + ' החלפות, ב-' + SN.nearest + ' מהן אלה ארוחות שונות)', SN.tried >= 12 && SN.nearest >= 8 && SN.wrong.length === 0, SN);
+  const NM = r.nearMiss;
+  t('דיאטה שהיום הכי קרוב בה רחוק ' + NM.nearest + '% מהיעד (' + NM.goal + ' קק״ל): נמצא יעד כזה, וה"החלפות" עמדו על יום כזה', NM.goal > 0 && NM.nearest > 5 && NM.nearest < 8 && NM.swaps >= 10 && NM.visited >= 1, NM);
+  t('…אף "החלפה" לא מבטיחה יום שמגיע ליעד: בכל הערה כתוב "אין כאן יום שמגיע אליו"', NM.notes === NM.swaps && NM.promised.length === 0 && NM.certain === NM.notes && /ואין כאן יום שמגיע אליו/.test(NM.afterAgain), NM);
+  const ME = r.mem;
+  t('יום הפתיחה נזכר: אחרי "החלפה" אחת שהוציאה מהיעד, "הצעה אחרת" מחזירה יום שמגיע ליעד גם כשהחיפוש החדש לא מוצא (' + ME.open.made + ' מקרים)', ME.open.made >= 3 && ME.open.kept === ME.open.made, ME.open);
+  t('נזכרים כמה ימים, לא אחד: שלוש "הצעה אחרת" כאלה מביאות שלושה ימים אחרים שמגיעים ליעד, בלי הודעה', ME.many.first === true && ME.many.days === 3 && ME.many.landing === 3 && ME.many.toasts === 0, ME.many);
+  t('מה ש"הצעה אחרת" מצאה נזכר: אחרי פתיחה שלא הגיעה ולחיצה שהגיעה, הלחיצה הבאה מביאה עוד יום שמגיע', ME.again.open === false && ME.again.real === true && ME.again.blind === true && ME.again.other === true, ME.again);
+  t('"הצעה אחרת" שמצאה יום מעדכנת את ההבטחה: אחרי "החלפה" אחת שהוציאה מהיעד כתוב "״הצעה אחרת״ תביא יום שמגיע ליעד" (' + ME.flag.made + ' מקרים)', ME.flag.made >= 3 && ME.flag.kept === ME.flag.made, ME.flag);
+  t('"הצעה אחרת" מתחילה את ה"החלפה" מחדש: אחרי שבע החלפות ו"הצעה אחרת", "החלפה" עוברת שוב על כל ארוחות הביניים, כל אחת פעם אחת', okSwap(ME.seen) && ME.seen.others >= 100, ME.seen);
+  const R13 = r.round13;
+  t('נבנה יום שלפני עיגול הגרמים רחוק ' + R13.before + '% מהיעד ואחריו ' + R13.after + '%, ויש בו משבצת שכל החלפה בה מוציאה מהיעד', R13.before > 6.3 && R13.before < 13 && R13.after <= 5 && R13.after > 4 && R13.slot >= 0 && R13.rows === 6, R13);
+  t('…החלון מציג אותו בלי הערה, ואחרי "החלפה" שמוציאה ממנו ההערה מבטיחה אותו', R13.shown === true && R13.gap0 === '' && R13.kcal0 === R13.R && R13.off1 > 5 && /״הצעה אחרת״ תביא יום שמגיע ליעד\.$/.test(R13.gap1), R13);
   const H = r.heed;
   t('בלי שאלון, שאלון ריק, או ערך שאינו טקסט: אין תזכורת', H.none === null && H.empty === null && H.odd === null, H);
   t('"אין", "ללא מגבלות", "אוכל הכל", "בריא לחלוטין": אין תזכורת', H.neg === 0, H.neg);
@@ -730,6 +1054,59 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   const WD = r.words;
   t('כל מילה שהתזכורת מחפשת מוצגת בדוגמה משלה (' + WD.yes + ' דוגמאות)', WD.yes >= 35 && WD.missed.length === 0, WD.missed);
   t('…ומשפט שרק נראה דומה ("להרגיש", "אוכל הכל", "אין אלרגיות", "לא נוטלת תרופות") לא פותח תיבה (' + WD.no + ' דוגמאות)', WD.no >= 20 && WD.wrong.length === 0, WD.wrong);
+  t('כל מילה שהתזכורת מחפשת: לפחות 85 דוגמאות להצגה ו-65 לאי-הצגה', WD.yes >= 85 && WD.no >= 65, [WD.yes, WD.no]);
+  /* ---------- גרסה 321 ---------- */
+  const H2 = r.h21, FOOT = 'התפריט האוטומטי לא מסנן לפי זה. לעבור על הארוחות לפני ההוספה.', CUTL = 'טקסט ארוך מוצג כאן מקוצר. הנוסח המלא בכרטיס המתאמן.';
+  const box = (o, title, lines) => !!o && o.title === title && JSON.stringify(o.lines) === JSON.stringify(lines) && o.tail === FOOT;
+  t('אלרגיה שנכתבה בתשובה לשאלה אחרת (תוספים, מים, מיקום האימון) מוצגת עם שם השאלה; "מורה" ו-7 שעות שינה — לא', box(H2.other, 'מהשאלון של המתאמן',
+    ['תוספי תזונה: לא לוקחת. אלרגית לסויה', 'שתיית מים (ליטר): 2 ליטר, רגישה ללקטוז אז בלי חלב', 'מיקום אימון: מתאמנת בחדר כושר, אלרגית לאגוזים']) && !H2.other.refer && !H2.other.cut && !H2.other.more, H2.other);
+  t('…ותשובה רגילה לשאלה אחרת לא פותחת תיבה: "לא שותה מספיק", "כתף ימין רגישה", "חלבון סויה", "עובדת עם בוטנים"', H2.otherNoise === null, H2.otherNoise);
+  t('…מצב רפואי בתשובה לשאלה אחרת מוצג, ואיתו השורה על דיאטן קליני או רופא', box(H2.otherMed, 'מהשאלון של המתאמן', ['פציעות: ברך שמאל. סוכרת סוג 2', 'עיסוק ושגרת יום: אחות, בהריון שבוע 12']) && !!H2.otherMed.refer, H2.otherMed);
+  t('המטרה שבכרטיס: מוצגת כשכתוב בה מצב רפואי ("סוכרתית"), ולא כשכתוב בה רק "בלי סויה"', box(H2.goal, 'מהשאלון של המתאמן', ['מטרה: חיטוב, ואני סוכרתית סוג 1']) && !!H2.goal.refer && H2.goalPlain === null, [H2.goal, H2.goalPlain]);
+  t('הערות המאמן בכרטיס: רק השורה שכתובה בה אלרגיה, בלי "משלם בביט"', box(H2.jot, 'מהכרטיס של המתאמן', ['הערות המאמן בכרטיס: אחרי שיחה: אלרגית לאגוזים!']) && !H2.jot.refer, H2.jot);
+  t('…שורות רגילות בהערות המאמן ("רגישה בכתף", "לא אוכלת בבוקר", "אין אלרגיות", "אוהבת אגוזים") לא פותחות תיבה', H2.jotNoise === null, H2.jotNoise);
+  t('…עד שתי שורות, אלרגיה ראשונה, וכתוב כמה נשארו', box(H2.jotMany, 'מהכרטיס של המתאמן', ['הערות המאמן בכרטיס: אלרגיה לדגים · צמחונית · ועוד 2 שורות בכרטיס']) && !!H2.jotMany.refer, H2.jotMany);
+  t('שאלון, הערות בריאות והערות המאמן יחד: שלוש שורות, כל אחת עם המקור שלה', box(H2.jotWithForm, 'מהשאלון של המתאמן', ['תזונה ומגבלות: צמחונית', 'הערות בריאות בכרטיס: נוטלת אלטרוקסין', 'הערות המאמן בכרטיס: צליאק, אמרה בטלפון']), H2.jotWithForm);
+  const TAILX = '…של בעלי. חשוב לדעת שאני אלרגית לאגוזי מלך וקשיו';
+  t('הטקסט הארוך בבדיקה באמת ארוך, והאלרגיה בו אחרי התו ה-140', H2.lens.longx > 180 && H2.lens.at > 150 && H2.lens.spread > 140 && H2.lens.label > 60, H2.lens);
+  t('שורה ארוכה מהשאלון שהאלרגיה בסופה: האלרגיה מוצגת, וכתוב שהטקסט קוצר ואיפה הוא מלא', box(H2.longExtra, 'מהשאלון של המתאמן', [TAILX]) && H2.longExtra.cut === CUTL, H2.longExtra);
+  t('…וכך גם בתשובה על תזונה, בתשובה לשאלה אחרת, בהערות הבריאות (פסקה אחת) ובהערות המאמן', box(H2.longDiet, 'מהשאלון של המתאמן', ['תזונה ומגבלות: ' + TAILX]) && H2.longDiet.cut === CUTL
+    && box(H2.longOther, 'מהשאלון של המתאמן', ['עיסוק ושגרת יום: ' + TAILX]) && H2.longOther.cut === CUTL && box(H2.longNote, 'מהכרטיס של המתאמן', ['הערות בריאות בכרטיס: ' + TAILX]) && H2.longNote.cut === CUTL
+    && box(H2.longJot, 'מהכרטיס של המתאמן', ['הערות המאמן בכרטיס: ' + TAILX]) && H2.longJot.cut === CUTL, [H2.longDiet, H2.longOther, H2.longNote, H2.longJot]);
+  t('…וברקע הרפואי: "סוכרתית ומזריקה אינסולין" שבסוף מוצג, עם השורה על דיאטן קליני', box(H2.longMed, 'מהשאלון של המתאמן', ['רקע רפואי: …של בעלי. חשוב לדעת שאני סוכרתית ומזריקה אינסולין']) && H2.longMed.cut === CUTL && !!H2.longMed.refer, H2.longMed);
+  t('טקסט ארוך בלי שום מילה מהרשימה: 140 התווים הראשונים, וכתוב שקוצר', !!H2.longPlain && H2.longPlain.lines.length === 1 && /^תזונה ומגבלות: ב{140}…$/.test(H2.longPlain.lines[0]) && H2.longPlain.cut === CUTL, H2.longPlain);
+  t('מצב רפואי בהתחלה ואלרגיה אחריו, ואין מקום לשניהם: נשאר הקטע של האלרגיה, והשורה על הדיאטן עדיין מופיעה', !!H2.longRank && H2.longRank.lines.length === 1
+    && /אלרגית לבוטנים/.test(H2.longRank.lines[0]) && !/סוכרת/.test(H2.longRank.lines[0]) && /^רקע רפואי: ….*…$/.test(H2.longRank.lines[0]) && H2.longRank.lines[0].length < 260 && H2.longRank.cut === CUTL && !!H2.longRank.refer, H2.longRank);
+  t('אלרגיה בהתחלה וצליאק בסוף של טקסט ארוך: שני הקטעים מוצגים', !!H2.longTwo && /^תזונה ומגבלות: אלרגית לבוטנים\. ג+ … וגם צליאק מאובחן מגיל חמש$/.test(H2.longTwo.lines[0]) && H2.longTwo.lines[0].length < 260 && H2.longTwo.cut === CUTL, H2.longTwo);
+  t('כשכל המילים בתוך 140 התווים הראשונים — מוצגת ההתחלה, וגם אז כתוב שקוצר', !!H2.spread && /^תזונה ומגבלות: אלרגית לבוטנים ולאגוזים, רגישה ללקטוז .* וגם סויה עושה לי בע…$/.test(H2.spread.lines[0]) && H2.spread.cut === CUTL, H2.spread);
+  t('טקסט קצר: בלי השורה על קיצור', box(H2.short, 'מהשאלון של המתאמן', ['תזונה ומגבלות: צמחונית, בלי לקטוז']) && H2.short.cut === '', H2.short);
+  t('שבע תשובות "אין" בניסוחים שלא ברשימה לא תופסות מקום: מוצג רק "צליאק מאובחן", בלי "ועוד"', box(H2.negs, 'מהשאלון של המתאמן', ['צליאק מאובחן']) && !H2.negs.more && !H2.negs.refer, H2.negs);
+  t('כשכל מה שנכתב הוא "אין" — בשאלון, בשורות שלא זוהו, בהערות הבריאות ובהערות המאמן — אין תיבה', H2.negsOnly === null, H2.negsOnly);
+  t('הדירוג: אלרגיה או אי-סבילות, אחריהן סוג תזונה ומצב רפואי לפי הסדר; הסימנים החלשים נספרים ב"ועוד"', box(H2.ranks, 'מהשאלון של המתאמן', ['רגישה ללקטוז', 'טבעונית', 'סוכרת סוג 1'])
+    && H2.ranks.more === 'ועוד 3 שורות כאלה בשאלון (כרטיס המתאמן ← מנהלה ← שאלון).' && !!H2.ranks.refer, H2.ranks);
+  t('…סימן חלש לפני שורה שרק הכותרת שלה מזכירה אלרגיה והתשובה נראית כמו "לא"', box(H2.weak, 'מהשאלון של המתאמן', ['ארוחת בוקר: לא אוכלת בבוקר', 'נמנעת ממטוגן', 'אלרגיות: לא משהו רציני']), H2.weak);
+  t('…"אלרגיות: אין חוץ מקיווי" ו"אלרגיות: קיווי" לפני "אלרגיות: לא משהו רציני", גם כשנכתבו אחריה', box(H2.labelNo, 'מהשאלון של המתאמן', ['אלרגיות: אין חוץ מקיווי', 'אלרגיות: קיווי', 'אלרגיות: לא משהו רציני']), H2.labelNo);
+  t('אותה שורה שלוש פעמים נספרת פעם אחת', box(H2.dups, 'מהשאלון של המתאמן', ['אלרגיות: בוטנים', 'צמחונית']) && !H2.dups.more, H2.dups);
+  t('כותרת ארוכה של שאלה מקוצרת ל-40 תווים; כותרת של 40 בדיוק נשארת שלמה', box(H2.label, 'מהשאלון של המתאמן', ['האם יש לך אלרגיות או רגישויות למזון כלשה…: בוטנים'])
+    && box(H2.label40, 'מהשאלון של המתאמן', ['האם יש לך אלרגיות או רגישויות למזון כלשה: בוטנים']), [H2.label, H2.label40]);
+  t('תשובה שנשמרה כמספר מוצגת כשהכותרת שלה מזכירה אלרגיה', box(H2.num, 'מהשאלון של המתאמן', ['כמה אלרגיות ידועות: 3']), H2.num);
+  t('"הכול בסדר", "תקין" ו"אוכלת הכול" לא פותחים תיבה', H2.fine === null, H2.fine);
+  t('…ו"הכול, חוץ מ…" מוצג', box(H2.fineBut, 'מהשאלון של המתאמן', ['תזונה ומגבלות: אוכלת הכול, חוץ מדגים', 'אלרגיות: הכול בסדר חוץ מקיווי']), H2.fineBut);
+  t('באותה דרגה: קודם תשובה לשאלה אחרת, אחריה המטרה, ואחריה שורה שלא זוהתה', box(H2.sources, 'מהשאלון של המתאמן', ['תוספי תזונה: אין. צמחונית', 'מטרה: חיטוב, סוכרתית', 'טבעונית']), H2.sources);
+  const RF = r.refer;
+  t('השורה "במצבים כאלה את התפריט קובע דיאטן קליני או רופא" מופיעה לכל אחד מהמצבים (' + RF.yes + ' ניסוחים)', RF.yes >= 25 && RF.missed.length === 0, RF.missed);
+  t('…ולא מופיעה בלעדיהם: צמחונית, אלרגיה, אסתמה, מניקה, קרוהן, "כלים", "כבד לי בבטן" (' + RF.no + ' ניסוחים)', RF.no >= 10 && RF.wrong.length === 0 && RF.none.plain === false, [RF.wrong, RF.none]);
+  t('…מכל מקור שהתיבה קוראת: תזונה, שורה שלא זוהתה, תשובה לשאלה אחרת, מטרה, הערות בריאות, הערות המאמן', Object.keys(RF.from).length === 6 && Object.values(RF.from).every(v => v === true), RF.from);
+  t('…ו"לא בהריון", "הריון: לא", "אין סוכרת" לא פותחים תיבה בכלל', RF.none.neg === null, RF.none.neg);
+  const RN = r.referNeg;
+  t('מצב שנכתב בשלילה ("אין סוכרת, אין לחץ דם"), או הריון שעבר: השורה על הדיאטן לא נדלקת (' + RN.neg + ' ניסוחים)', RN.neg >= 35 && RN.wrong.length === 0, RN.wrong);
+  t('…והתשובה עצמה עדיין מוצגת בתיבה', RN.hidden.length === 0, RN.hidden);
+  t('…ושלילה שלא נוגעת למצב עצמו לא מכבה אותה: "סוכרת לא מאוזנת", "לא אוכלת בשר בהריון", "לא בכושר ויש לי סוכרת", "אין בעיות חוץ מסוכרת" (' + RN.pos + ' ניסוחים)', RN.pos >= 27 && RN.missed.length === 0, RN.missed);
+  t('…גם כשהכותרת והתשובה בשורות נפרדות, בהערות הבריאות ובהערות המאמן', RN.label.join() === 'false,true,true' && RN.note.join() === 'false,true' && RN.jot.join() === 'false,true', [RN.label, RN.note, RN.jot]);
+  const TP = r.top;
+  t('אלרגיה ואי-סבילות, מילה-מילה, עולות מעל סוג תזונה ומצב רפואי שנכתבו לפניהן (' + TP.n + ' ניסוחים)', TP.n >= 11 && TP.missed.length === 0, TP.missed);
+  t('…וסימן חלש ("רגיש לחלב", "נמנעת מחלב", "בוטנים") או "סבילות גבוהה לכאב" — לא', TP.wrong.length === 0, TP.wrong);
+  t('הערות הבריאות שבכרטיס: אלרגיה, אחריה מצב רפואי, אחריו סימן חלש, ושורות רגילות נספרות בסוף', box(r.noteRank, 'מהכרטיס של המתאמן', ['הערות בריאות בכרטיס: אלרגיה לבוטנים · סוכרת סוג 2 · נמנעת מחלב · ועוד 2 שורות בכרטיס']) && !!r.noteRank.refer, r.noteRank);
   t('הערות הבריאות שבכרטיס מוצגות, בלי לחזור על מה שהועתק מהשאלון', !!HM.note && (HM.note.txt.match(/אסתמה/g) || []).length === 1 && /הערות בריאות בכרטיס: אלרגי לאגוזים/.test(HM.note.txt) && !/פציעות|ברך/.test(HM.note.txt), HM.note);
   t('רק הערה בכרטיס, בלי שאלון: "מהכרטיס של המתאמן"', !!HM.noteOnly && /מהכרטיס של המתאמן/.test(HM.noteOnly.txt) && !/מהשאלון/.test(HM.noteOnly.txt) && /נוטל תרופה לבלוטת התריס/.test(HM.noteOnly.txt) && /לא מסנן לפי זה/.test(HM.noteOnly.txt), HM.noteOnly);
   t('הערה שהיא רק העתק של תשובת הפציעות, או "אין": אין תזכורת', HM.copyOnly === null && HM.noneNote === null, [HM.copyOnly, HM.noneNote]);
@@ -754,6 +1131,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('"מה נאכל" בלשונית התפריט: בלי הקלדה — מול החישוב', EA.plain.join(' | ') === '2750 / ' + EA.calc + ' | 1900 / ' + EA.calc, EA);
   t('…יעד שהוקלד: מולו. טווח: מול הטווח', EA.typed.join(' | ') === '2750 / 2500 | 1900 / 2500' && EA.range.join(' | ') === '2750 / 2700–2900 | 1900 / 2700–2900', EA);
   t('…ויעד ליום הזה בשבוע (3,000): היום מולו, אתמול מול היעד של שאר השבוע', EA.day.join(' | ') === '2750 / 3000 | 1900 / 2500', EA);
+  t('…וכשהקובץ targets.js לא נטען: היעד שבלשונית עדיין מוצג ליד כל יום, ושום דבר לא נופל', EA.noTargets.join(' | ') === '2750 / ' + EA.calc + ' | 1900 / ' + EA.calc, EA.noTargets);
   const DY = r.days, cTxt = DY.calc.toLocaleString('he-IL');
   t('הפיד של המאמן, יעד ליום בשבוע: 3,000 שנאכלו ביום של 3,000 הם "מתוך 3,000", בלי סימון חריגה; אתמול מול החישוב', DY.dayFeed.today === '3,000 מתוך 3,000 קק״ל | ok' && DY.dayFeed.yest === cTxt + ' מתוך ' + cTxt + ' קק״ל | ok' && DY.calc < 2300, DY.dayFeed);
   t('הסיכום השבועי: יעדים שונים בימים שנרשמו — ממוצע שלהם; אותו יעד — היעד עצמו', DY.daySum.indexOf('(היעד בימים האלה: ' + Math.round((3000 + DY.calc) / 2).toLocaleString('he-IL') + ' בממוצע)') > 0 && /\(היעד 3,000\)/.test(DY.dayOnlySum), [DY.daySum, DY.dayOnlySum]);
@@ -763,6 +1141,19 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('הפיד, יעד יחיד (2,800): עד 10% מעל ו-20% מתחת — ביעד; מעבר לזה — מסומן', DY.single.today === '3,050 מתוך 2,800 קק״ל | ok' && DY.single.yest === '2,300 מתוך 2,800 קק״ל | ok'
     && DY.singleOut.today === '3,100 מתוך 2,800 קק״ל | over' && DY.singleOut.yest === '2,200 מתוך 2,800 קק״ל | under' && /\(היעד 2,800\)/.test(DY.singleSum), [DY.single, DY.singleOut, DY.singleSum]);
   t('…ובלי הקלדה — החישוב, כמו קודם', DY.plain.today === cTxt + ' מתוך ' + cTxt + ' קק״ל | ok' && DY.plainSum.indexOf('(היעד ' + cTxt + ')') > 0, [DY.plain, DY.plainSum]);
+  t('הפיד, יעד יחיד: מתחת ליעד היום, כשהיום עוד לא נגמר — בלי סימון', DY.singleToday.today === '1,500 מתוך 2,800 קק״ל | null', DY.singleToday);
+  t('הפיד: יום בשבוע שיש לו רק חלבון משלו נמדד מול הקלוריות של שאר השבוע — החישוב, או מה שהוקלד', DY.protDay.today === cTxt + ' מתוך ' + cTxt + ' קק״ל | ok' && DY.protDayTyped.today === '2,500 מתוך 2,500 קק״ל | ok', [DY.protDay, DY.protDayTyped]);
+  t('הסיכום השבועי: טווח 2,700–2,900 ומספר 2,800 הם לא אותו יעד, גם כשהאמצע שלהם זהה', / · ממוצע 2,800 קק״ל \(היעד בימים האלה: 2,800 בממוצע\)$/.test(DY.sameMidSum), DY.sameMidSum);
+  t('הסיכום השבועי: ארבעה ימים של "אכלתי לפי התוכנית" נספרים כימים שנרשמו, ולא נכנסים לממוצע כאפס',
+    DY.planSum === '🍽 תזונה: רשמת 7 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל ב-3 הימים שנרשמו בהם קלוריות (היעד ' + cTxt + ')', DY.planSum);
+  t('…יום אחד עם קלוריות ויום אחד לפי התוכנית: "ביום האחד שנרשמו בו קלוריות"', DY.planOneSum === '🍽 תזונה: רשמת 2 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל ביום האחד שנרשמו בו קלוריות (היעד ' + cTxt + ')', DY.planOneSum);
+  t('…רק ימים לפי התוכנית: בלי ממוצע ובלי יעד; וכשבכל הימים יש קלוריות — בלי התוספת', DY.planOnlySum === '🍽 תזונה: רשמת 4 מתוך 7 ימים' && DY.allKcalSum === '🍽 תזונה: רשמת 3 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל (היעד ' + cTxt + ')', [DY.planOnlySum, DY.allKcalSum]);
+  t('כרטיס היעדים: בלי יעד ליום בשבוע — אין התרעת יום', DY.gapNone.length === 0, DY.gapNone);
+  t('…3,000 קק״ל ליום שלישי ו-3,100 לשישי, עם החלבון, הפחמימה והשומן של שאר השבוע: התרעה לכל אחד מהם, ולא ליום שיש לו רק מים או קלוריות קרובות',
+    DY.gapKcal.length === 2 && /^2: ביום שלישי המספרים לא מסתדרים\. .* הם כ-[\d,]+ קק״ל, ויעד הקלוריות הוא 3,000: פער של כ-[\d,]+ קק״ל\. ממלאים ליום הזה גם את החלבון, הפחמימה והשומן, או מתקנים את הקלוריות\.$/.test(DY.gapKcal[0])
+    && /^5: ביום שישי המספרים לא מסתדרים\. .*ויעד הקלוריות הוא 3,100: /.test(DY.gapKcal[1]), DY.gapKcal);
+  t('…ההתרעה מוצגת גם כשבכרטיס נבחר יום אחר', DY.gapOther.join('|') === DY.gapKcal.join('|'), DY.gapOther);
+  t('…יום שמולאו בו כל הארבעה והם מסתדרים: בלי התרעה', DY.gapFull.length === 0, DY.gapFull);
   const AT = r.alert;
   t('לוח הבקרה: "אין יעד קלורי" למתאמן בלי משקל וגובה — ולא כשהמאמן הקליד לו יעד קלוריות', AT.err === '' && AT.plain === 1 && AT.typed === 0 && AT.proteinOnly === 1, AT);
   t('…ובלי הקלדה — מול החישוב, כמו קודם', TB.plain.winGoal === TB.plain.calc && TB.plain.daily.kcal === TB.plain.calc && TB.plain.showsCalc && !TB.plain.bars[0].red, TB.plain);
@@ -771,6 +1162,10 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('יעדים שהוקלדו ולא מסתדרים: התרעה בכרטיס היעדים, עם המספרים', !!MX.badCard && MX.badCard.indexOf('המספרים לא מסתדרים. ' + mixTxt + '. המתאמן רואה את כולם') === 0, MX.badCard);
   t('…ובחלון התפריט, עם ההסבר שהתפריט נבנה לקלוריות', !!MX.badWin && MX.badWin.indexOf('היעדים שהוקלדו ביד לא מסתדרים: ' + mixTxt + '. התפריט נבנה ליעד הקלוריות') === 0, MX.badWin);
   t('…היא נשארת אחרי "החלפה" ו"הצעה אחרת", והתפריט עדיין על יעד הקלוריות', MX.badAfter === true && MX.goal === 2200 && Math.abs(MX.kcal - 2200) / 2200 <= 0.05, MX);
+  t('רק קלוריות הוקלדו: הכותרת אומרת "יעד הקלוריות שהוקלד ביד", לא "היעדים"', !!MX.kcalOnlyWin && MX.kcalOnlyWin.indexOf('יעד הקלוריות שהוקלד ביד לא מסתדר עם החלבון, הפחמימה והשומן שבחישוב: ') === 0
+    && /ויעד הקלוריות הוא 2,200: פער של כ-\d+ קק״ל\. התפריט נבנה ליעד הקלוריות/.test(MX.kcalOnlyWin) && !!MX.kcalOnlyCard && MX.kcalOnlyCard.indexOf('המספרים לא מסתדרים. ') === 0, [MX.kcalOnlyWin, MX.kcalOnlyCard]);
+  t('…רק חלבון הוקלד: "מה שהוקלד ביד לא מסתדר עם יעד הקלוריות שבחישוב"', !!MX.protOnlyWin && MX.protOnlyWin.indexOf('מה שהוקלד ביד לא מסתדר עם יעד הקלוריות שבחישוב: 320 ג׳ חלבון, ') === 0, MX.protOnlyWin);
+  t('…ובלשונית התפריט אותה כותרת', !!TB.kcalOnly.mix && TB.kcalOnly.mix.indexOf('יעד הקלוריות שהוקלד ביד לא מסתדר עם החלבון, הפחמימה והשומן שבחישוב: ') === 0 && /ויעד הקלוריות הוא 2,800: /.test(TB.kcalOnly.mix), TB.kcalOnly.mix);
   t('בלי הקלדה, או כשהמספרים מסתדרים: אין התרעה', MX.plainCard === null && MX.plainWin === null && MX.okCard === null && MX.okWin === null, MX);
   t('ביום טעינה ההתרעה לא מוצגת (הפחמימה והשומן שם אחרים), וביום קיטו רגיל כן', MX.refeedWin === null && !!MX.ketoWin, [MX.ketoWin, MX.refeedWin]);
   const TE = r.typedElsewhere, calcTxt = TE.calc.toLocaleString('he-IL');
@@ -794,6 +1189,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('אין שגיאות בדף', errs.length === 0, errs);
 
   if (process.env.EB_VERBOSE) { r.reg.forEach(x => console.log(JSON.stringify(x))); r.diet.forEach(x => console.log(JSON.stringify(x))); console.log(JSON.stringify(r.regSwap), JSON.stringify(r.notes), JSON.stringify(r.replace)); }
+  if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify({ h21: r.h21, refer: r.refer, top: r.top, noteRank: r.noteRank, toastWord: r.toastWord, edge: r.edge, swapNext: r.swapNext, nearMiss: r.nearMiss, days: r.days, mix: r.mix, tabK: r.tab.kcalOnly, mem: r.mem, round13: r.round13, eaten: r.eaten, referNeg: r.referNeg }, null, 1));
   await b.close(); srv.close();
   console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

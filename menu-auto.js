@@ -57,7 +57,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v320';
+  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v321';
 
   /* משבצות לכל דיאטה. pool: מאיזה חלק בספרייה; types: אילו סוגי ארוחה
      מתאימים למשבצת (הראשון קודם); ובצום — גם תבנית לשם, כדי ש"ארוחה
@@ -87,15 +87,18 @@
      (tests/menu-auto.test.js): הערה חדשה שמכניסה או מוציאה ארוחה תיעצר שם. */
   var RARE = /ארוחה חופשית|(פעם|פעמיים) בשבוע|לא ל?כל יום|מי?די פעם|ארוחת שבת|סוף שבוע|צ[׳']יט/;
   /* 48 שורות "לפני/אחרי אימון" בספרייה נוצרו מתבנית של "מזון א עם מזון ב". רובן הגיוניות
-     (שייק חלבון עם בננה, טונה עם לחם), ושלוש-עשרה לא נאכלות כך: טונה עם בננה, חזה עוף עם
-     שיבולת שועל, חמאת בוטנים עם דבש בלי לחם, אורז עם חמאת שקדים. הן נשארות בספרייה —
+     (שייק חלבון עם בננה, טונה עם לחם), וארבע-עשרה לא נאכלות כך: טונה עם בננה, חזה עוף עם
+     שיבולת שועל, חמאת בוטנים עם דבש בלי לחם, אורז עם חמאת שקדים, אורז עם יוגורט או עם
+     קוטג׳. הן נשארות בספרייה —
      המאמן יכול להוסיף אותן ביד — והתפריט האוטומטי לא בוחר בהן לבד. במתאמן של שש ארוחות
-     אחת מהן הופיעה בכ-6% מהימים. הרשימה נעולה בבדיקה, עם השמות. */
-  var ODD = { lib285: 1, lib302: 1, lib308: 1, lib309: 1, lib321: 1, lib332: 1, lib338: 1, lib345: 1, lib350: 1, lib357: 1, lib362: 1, lib367: 1, lib378: 1 };
-  function daily(m) { return !ODD[m.id] && !RARE.test(m.name + ' ' + (m.note || '')); }
+     אחת מהן הופיעה בכ-6% מהימים. הרשימה נעולה בבדיקה, עם השמות.
+     daily(m) עונה על השאלה כולה: האם הארוחה יכולה להיכנס לתפריט יומי אוטומטי — כשרה,
+     לא "מדי פעם", ולא ברשימה הזאת. */
+  var ODD = { lib285: 1, lib302: 1, lib308: 1, lib309: 1, lib321: 1, lib332: 1, lib338: 1, lib345: 1, lib350: 1, lib357: 1, lib362: 1, lib367: 1, lib372: 1, lib378: 1 };
+  function daily(m) { return EBLib.kosherOf(m) === 'ok' && !ODD[m.id] && !RARE.test(m.name + ' ' + (m.note || '')); }
   function mealsOf(pool) {
     return EBLib.MEALS.filter(function (m) {
-      if (EBLib.kosherOf(m) !== 'ok' || !daily(m)) return false;
+      if (!daily(m)) return false;
       return pool ? m.section === pool : !m.section;
     });
   }
@@ -359,7 +362,9 @@
       var cur = ST.pick.join(','); ST.shown = {}; ST.shown[cur] = 1;
       b = best(ST.pools, ST.target, ST.shown, ST.lands); learn(b);
       if (b && b.same) {
-        toast('אין כאן יום אחר שקרוב ליעד כמו זה. אפשר להחליף ארוחה ב״החלפה״'); return;
+        /* "אין" רק כשעברנו על כל הצירופים (דיאטות). בתפריט רגיל דוגמים, ושם כתוב "לא נמצא" */
+        toast(small(ST.pools) ? 'אין כאן יום אחר שקרוב ליעד כמו זה. אפשר להחליף ארוחה ב״החלפה״'
+                              : 'לא נמצא עכשיו יום אחר שקרוב ליעד כמו זה. אפשר ללחוץ שוב, או להחליף ארוחה ב״החלפה״'); return;
       }
     }
     if (b) { ST.pick = b.pick; ST.scale = b.s; ST.reach = b.reach; ST.shown[b.key] = 1; ST.seen = {}; rescale(); }
@@ -370,41 +375,174 @@
      לפי זה (אלרגיה, צמחונות, מחלה), לכן המילים שלו מוצגות מעל הארוחות, שהמאמן יראה
      אותן לפני "הוספה". בלי פרשנות: תשובה ריקה או "אין" פשוט לא מוצגת, וכל השאר
      מוצג כמו שנכתב. */
-  var NONE = /^(אין|לא|ללא|-|כלום|שום דבר|הכל|אין לי|(אין|ללא) מגבלות( תזונתיות)?( בכלל)?|אוכלת? הכל|(אין|ללא) בעיות( רפואיות)?|בריאה?( לחלוטין)?|(אין|ללא)( לי)? (אלרגיות|רגישויות|אלרגיה|רגישות)( ידוע(ות|ה))?( למזון| לאוכל| לתרופות)?( ידוע(ות|ה))?|לא ידוע( לי)?|(לא (נוטלת?|לוקחת?)|אין|ללא)( לי)? תרופות( קבועות)?|לא (נוטלת?|לוקחת?)|לא רלוונטי)$/;
-  function clip(raw) {
-    if (typeof raw !== 'string' && typeof raw !== 'number') return '';   // רק מה שנכתב כטקסט
-    var v = String(raw).replace(/\s+/g, ' ').trim();
-    if (!v || NONE.test(v.replace(/[.!]+$/, ''))) return '';
-    return v.length > 140 ? v.slice(0, 140) + '…' : v;
+  var ALG = '(אלרגי(ות|ה)|רגישו(יות|ת))';
+  var NONE = new RegExp('^(' + [
+    'אין|לא|ללא|-|כלום|שום דבר|הכו?ל|אין לי',
+    'תקין|תקינה|הכו?ל (תקין|בסדר)',
+    '(אין|ללא) מגבלות( תזונתיות)?( בכלל)?',
+    'אוכלת? הכו?ל',
+    '(אין|ללא) בעיות( רפואיות| בריאות(יות)?)?',
+    'בריאה?( לחלוטין)?',
+    '(אין|ללא)( לי)?( שום)? ' + ALG + '(( ו| או | ?\\/ ?| ולא | ואין | וגם לא )' + ALG + ')?( ידוע(ות|ה))?( למזון| לאוכל| לתרופות| לשום דבר| לכלום)?( ידוע(ות|ה))?',
+    'לא (אלרגית?|רגישה?)( לשום דבר| לכלום| למזון| לאוכל| לשום מזון| לשום מאכל)?',
+    'לא ידוע( לי)?',
+    '(לא (נוטלת?|לוקחת?)|אין|ללא)( לי)?( שום)? תרופ(ות|ה)( קבוע(ות|ה))?( באופן קבוע)?',
+    'לא (נוטלת?|לוקחת?)',
+    'לא רלוונטי( לי)?',
+    'לא (ב)?הי?ריון|לא מניקה|לא סוכרתית?',
+    '(אין|ללא)( לי)? (סו?כרת|מחלות( רקע)?)'
+  ].join('|') + ')$');
+  /* "אין" בניסוח שלא ברשימה: מילת שלילה, ואחריה רק מילות מילוי ("אין כרגע", "לא שידוע
+     לי", "אין, תודה"). מספיקה מילה אחת שאינה מילוי, והתשובה מוצגת: "אין חוץ מקיווי". */
+  var NEGW = '(אין|לא|ללא|בלי|שום|כלום|שלילי)';
+  var FILL = '(לי|לנו|כרגע|כעת|כיום|היום|נכון להיום|נכון לעכשיו|לעכשיו|עדיין|בכלל|כלל|ממש|שידוע(ות)?( לי)?|ידוע(ות|ה)?( לי)?'
+    + '|שאני יודעת?( עלי(הן|הם|ו|ה))?|שאני מכירה?|למיטב ידיעתי|עד כמה ש(ידוע לי|אני יודעת?)|תודה( לאל)?|ב״ה|ב"ה|ברוך השם'
+    + '|משהו|שום דבר|דבר|כאלה|כאלו|כזה|כזאת|מיוחד(ות|ים|ת)?|אף פעם|מעולם|ו?לא היו( לי)?|ו?גם לא( היו)?|' + NEGW + ')';
+  var NONE2 = new RegExp('^' + NEGW + '([\\s,.;!־-]+' + FILL + ')*$');
+  function plain(raw) {   // רק מה שנכתב כטקסט, ברווחים רגילים
+    return typeof raw !== 'string' && typeof raw !== 'number' ? '' : String(raw).replace(/\s+/g, ' ').trim();
   }
-  function said(t, k) { return clip(((t.intake || {}).answers || {})[k]); }
-  /* שורות מהשאלון שהקליטה לא זיהתה (intake.extra): "אלרגיות: בוטנים" נשמרת שם ולא
-     בתשובת התזונה. מציגים רק שורה שמזכירה אלרגיה, רגישות, סוג תזונה, משהו שהמתאמן לא
-     אוכל, מחלה שנוגעת לאוכל, הריון או תרופות — רוב השורות שם הן כותרות של השאלון
-     ("תזונה, אורח חיים והתאוששות") ותשובות על תוספים, ואלה רק היו מלמדות את המאמן
-     לדלג על התיבה.
-     "רגיש" רק כמילה (רגיש, רגישה, רגישות, גם עם ו/ש/ב לפניה): "להרגיש", "הרגיש"
-     ו"מרגיש" הם פעלים, ושלוש שורות כאלה דחקו החוצה את "אלרגיות: בוטנים". */
-  var W = '(^|[^א-ת])';
-  var HEED = new RegExp('אלרג|' + W + '([ושב]?רגיש|[ושבלכה]{0,2}רגישו[תי])|סביל|צליאק|גלוטן|לקטוז|צמחונ|טבעונ|כשרות|סוכרת|תרופ'
-    + '|' + W + '(לא|אינני|איני) (אוכל|אוכלת|צורך|צורכת|שותה)([^א-ת]|$)|אסור לי|' + W + '[ושה]?נמנעת? מ|מעי רגיז'
-    + '|' + W + '[בוהל]{0,2}הריון|מניקה|הנקה|קרוהן|קוליטיס|רפלוקס|בוטנים|אגוזים|שומשום|סויה|פירות ים');
-  /* אלה מוצגות ראשונות: אלרגיה או אי-סבילות שכתובה במפורש */
-  var FIRST = /אלרג|צליאק|גלוטן|לקטוז|סביל/;
-  var MAXX = 3, MAXN = 3;   // כמה שורות מהשאלון, וכמה שורות מהערת המאמן
-  function firstUp(list, textOf) {
-    return list.filter(function (x) { return FIRST.test(textOf(x)); }).concat(list.filter(function (x) { return !FIRST.test(textOf(x)); }));
+  /* כמה תשובות "אין" במשפט אחד ("אין אלרגיות ואין רגישויות", "לא בהריון ולא מניקה", "בריאה, לא
+     נוטלת תרופות", "אין אלרגיות ובריאה") הן "אין". מספיק חלק אחד שאינו "אין", והתשובה מוצגת
+     כולה: "אין, חוץ מבוטנים", "אין אלרגיות ורגישה ללקטוז". */
+  var PARTS = /\s*[,;.]\s*|\s+וגם\s+|\s+ו(?=[א-ת])/;
+  function bare(v) { return v.replace(/[\s.!…]+$/, '').replace(/^["'״׳\s]+|["'״׳\s]+$/g, ''); }
+  function none1(x) { return !x || NONE.test(x) || NONE2.test(x); }
+  function isNone(v) {
+    var x = bare(v);
+    if (none1(x)) return true;
+    var parts = x.split(PARTS).map(bare).filter(Boolean);
+    return parts.length > 1 && parts.every(none1);
   }
-  function extras(t) {
-    var hit = [];
-    (((t.intake || {}).extra) || []).forEach(function (u) {
-      if (!u) return;
-      var label = clip(u.label), value = clip(u.value);
-      if (!value || !HEED.test(label + ' ' + value)) return;
-      hit.push((label ? (label.length > 40 ? label.slice(0, 40) + '…' : label) + ': ' : '') + value);
+  /* המילים שהתזכורת מחפשת, בארבע דרגות. מילה נבדקת מתחילתה: "להרגיש" היא לא "רגישות".
+     A — אלרגיה או אי-סבילות שכתובה במפורש. תמיד ראשונה.
+     R — מצב שבו את התפריט קובע דיאטן קליני או רופא (הכלל של העסק, nutrition.md).
+     B — R, ועוד מצב רפואי שנוגע לאוכל, תרופות, וסוג תזונה (צמחוני, טבעוני, כשרות).
+     D — סימן חלש: "רגיש", "לא אוכל…", "נמנע מ…", ומזון שאלרגיה אליו נפוצה. */
+  var W = '(^|[^א-ת])', Z = '([^א-ת]|$)';
+  var A_SRC = 'אלרג|[צס]ליאק|גלוטן|לקטוז|אי[\\s־-]?סביל|חוסר סבילות|לא סביל|אנפילק|אפיפן';
+  var R_SRC = 'סו?כרת|אינסולין|' + W + '[בוהלשמ]{0,2}הי?ריון|' + W + '[בוהלשמ]{0,2}כלי(ות|ה)' + Z + '|דיאליזה|כבד שומני|מחלת כבד'
+    + '|הפרע(ת|ות) אכילה|אנורקס|בולימי|בולמוס|בריאטרי|שרוול קיבה|ניתוח שרוול|קיצור קיבה|מעקף קיבה|טבעת קיבה';
+  var B_SRC = R_SRC + '|מניקה|הנקה|קרוהן|קוליטיס|מעי רגיז|מעי דלקתי|מחלת מעי|רפלוקס|תרופ|מטפורמין|גלוקופאג|אוזמפיק|ויגובי|מונג.?ארו|סקסנדה'
+    + '|ויקטוזה|טרוליסיטי|צמחונ|טבעונ|כשרות';
+  var D_SRC = W + '([ושב]?רגיש|[ושבלכה]{0,2}רגישו[תי])|' + W + 'מרגישו(ת|יות) ל(?!א' + Z + ')'
+    + '|' + W + '(לא|אינני|איני|איננה|אינה|אינו|איננו|אינם) (אוכל|אוכלת|אוכלים|אוכלות|צורך|צורכת|צורכים|צורכות)' + Z
+    + '|' + W + '(לא|אינני|איני|איננה|אינה|אינו) שות(ה|ים|ות)(?![א-ת])(?! (מספיק|הרבה|מים|כמעט))'
+    + '|אסור לי|' + W + '[ושה]?נמנע(ת|ים|ות)? מ'
+    + '|' + W + '(בלי|ללא) (מוצרי )?(חלב|בשר|דגים|ביצים|חיטה|עוף|חזיר|פירות ים)'
+    + '|בוטנים|אגוזים|שומשום|סויה|פירות ים';
+  var FIRST = new RegExp(A_SRC), STRONG = new RegExp(A_SRC + '|' + B_SRC),
+      HEED_SRC = A_SRC + '|' + B_SRC + '|' + D_SRC, HEED = new RegExp(HEED_SRC);
+  function rank(x) { return FIRST.test(x) ? 0 : STRONG.test(x) ? 1 : HEED.test(x) ? 2 : 3; }
+  /* השורה על דיאטן קליני נדלקת רק כשהמצב נכתב בחיוב. "אין סוכרת, אין לחץ דם" ו"לא בהריון" הן
+     מהתשובות הנפוצות בשאלון בריאות, ושורה שנדלקת עליהן מלמדת לדלג עליה. שלילה מבטלת רק כשהיא
+     נוגעת למצב עצמו: מילת השלילה, ואחריה עד המילה רק מילות קישור ("אין לי שום", "לא אובחנתי ב",
+     "ללא בעיות"). "לא אוכלת בשר בהריון", "לא בכושר ויש לי סוכרת" ו"אין לי בעיות עם הסוכרת" נשארות
+     דולקות — כשיש ספק, השורה מופיעה. מבטלים גם: "או" אחרי מצב שנשלל ("אין סוכרת או מחלת כבד"), "לא" או "אין" שסוגרים את
+     הפסוקית מיד אחרי המילה ("סוכרת: לא"; "סוכרת לא מאוזנת" נשארת), והריון שעבר ("אחרי ההריון").
+     פסוקית: עד פסיק, נקודה, "אבל", "חוץ מ". התשובה עצמה מוצגת בתיבה בכל מקרה. */
+  var CARRY = '(לי|לנו|לה|לו|שום|אף|כרגע|עדיין|כיום|ידוע|ידועה|על|בעיות|בעיה|בעיית|מחלות|מחלת|מחלה|רקע|של|היסטוריה|משפחתית'
+    + '|סובלת?|סבלתי|חולה|חולת|אובחנתי|אובחנה|אובחן|אצלי|נמצאה?|קיימת?|עברתי|עברה|עבר|הייתה|היה|היו|ניתוח|ניתוחי|ניתוחים)';
+  var NEGB = new RegExp(W + '[וש]?(אין|ללא|בלי|לא|שלילי|אינני|איני|איננה|אינה|אינו)(\\s+' + CARRY + ')*\\s*[בלמהוכ]{0,2}$');
+  var ORB = /^[א-ת]*\s+או\s*(בעיות|בעיה|בעיית|מחלות|מחלת|מחלה)?\s*[בלמהוכ]{0,2}$/;
+  var NEGA = /^[א-ת]*\s*[:?\-–—]?\s*(אין|לא|ללא|שלילי)(\s+(כרגע|עדיין|כיום|רלוונטי|ידוע|ידועה|קיים|קיימת))?\s*$/;
+  var PASTP = /(^|[^א-ת])(אחרי|לאחר|לפני|מאז|בעקבות|שלפני|שאחרי)$/;
+  function refers(text) {
+    return String(text || '').split(/[.,;!\n()\/]|\s(?:אבל|אך|למעט|חוץ|מלבד|פרט)\s/).some(function (cl) {
+      var re = new RegExp(R_SRC, 'g'), m, negEnd = -1;
+      while ((m = re.exec(cl))) {
+        if (!m[0]) { re.lastIndex++; continue; }
+        var at = m.index, end = at + m[0].length, before = cl.slice(0, at);
+        var neg = NEGB.test(before) || (negEnd >= 0 && ORB.test(cl.slice(negEnd, at))) || NEGA.test(cl.slice(end))
+          || (/ריון/.test(m[0]) && PASTP.test(before.trim()));
+        if (!neg) return true;
+        negEnd = end;
+      }
+      return false;
     });
-    hit = firstUp(hit, function (x) { return x; });
-    return { lines: hit.slice(0, MAXX), more: Math.max(0, hit.length - MAXX) };
+  }
+  var MAXX = 3, MAXN = 3;   // כמה שורות מהשאלון, וכמה שורות מהערות המאמן
+  /* טקסט ארוך לא נחתך לפני שבודקים מה כתוב בו (הבודק העצמאי, 31.12.2026: תשובה של
+     יותר מ-140 תווים שנגמרה ב"אלרגית לאגוזי מלך וקשיו" הוצגה בלי האלרגיה). מוצגים הקטעים
+     שסביב המילים שהתזכורת מחפשת, אלרגיה קודם, והתיבה כותבת שהטקסט קוצר ואיפה הוא מלא. */
+  var MAXC = 140, PRE = 30, POST = 90, ROOM = 230, CUT = 0;
+  function brief(v) {
+    var out = v.length <= MAXC ? v : shorter(v);
+    if (out !== v) CUT++;   // התיבה תכתוב שטקסט קוצר
+    return out;
+  }
+  function shorter(v) {
+    var re = new RegExp(HEED_SRC, 'g'), m, wins = [], end = 0, sp;
+    while ((m = re.exec(v))) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      var at = m.index, s = Math.max(0, at - PRE), e = Math.min(v.length, at + POST);
+      if (s > 0) { sp = v.indexOf(' ', s); if (sp > -1 && sp < at) s = sp + 1; }
+      if (e < v.length) { sp = v.lastIndexOf(' ', e); if (sp > at + 20) e = sp; }
+      wins.push({ s: s, e: e, r: FIRST.test(m[0]) ? 0 : 1 });
+      end = at + m[0].length;
+    }
+    if (!wins.length || end <= MAXC - 10) return v.slice(0, MAXC) + '…';   // אין מה לחפש, או שהכול בהתחלה
+    var mg = [];
+    wins.forEach(function (w) {
+      var p = mg[mg.length - 1];
+      if (p && w.s <= p.e + 15) { p.e = Math.max(p.e, w.e); p.r = Math.min(p.r, w.r); } else mg.push(w);
+    });
+    var keep = [], used = 0, left = 0;
+    mg.slice().sort(function (p, q) { return p.r - q.r || p.s - q.s; }).forEach(function (w) {
+      var len = w.e - w.s;
+      if (!keep.length && len > ROOM) {
+        w.e = w.s + ROOM; sp = v.lastIndexOf(' ', w.e); if (sp > w.s + ROOM / 2) w.e = sp;
+        len = w.e - w.s; left++;
+      }
+      if (keep.length && used + len > ROOM) { left++; return; }
+      keep.push(w); used += len;
+    });
+    keep.sort(function (p, q) { return p.s - q.s; });
+    return (keep[0].s > 0 ? '…' : '') + keep.map(function (w) { return v.slice(w.s, w.e).trim(); }).join(' … ')
+      + (left || keep[keep.length - 1].e < v.length ? '…' : '');
+  }
+  function said(t, k) { var v = plain(((t.intake || {}).answers || {})[k]); return v && !isNone(v) ? v : ''; }
+  /* נראית כתשובת "לא" (ולא "אין חוץ מ…", "לא, רק…") */
+  var BUT = new RegExp('חוץ מ|מלבד|פרט ל|למעט|' + W + '(רק|אבל|אך)' + Z);
+  function looksNo(v) { return /^(אין|לא|ללא|בלי|שום|כלום)([^א-ת]|$)/.test(v) && !BUT.test(v); }
+  /* שאר השאלון: שורות שהקליטה לא זיהתה (intake.extra — "אלרגיות: בוטנים" נשמרת שם), ותשובות
+     שהיא שייכה לשדה אחר ("תוספי תזונה: לא לוקחת. אלרגית לסויה"; שורה חופשית כמו "מתאמנת בחדר
+     כושר, אלרגית לאגוזים" נשמרת כמיקום האימון).
+     - שורה שלא זוהתה מוצגת כשהיא מזכירה משהו מהרשימות שלמעלה. רוב השורות שם הן כותרות של
+       השאלון ותשובות על תוספים, ואלה רק היו מלמדות את המאמן לדלג על התיבה.
+     - תשובה לשאלה אחרת (מים, עיסוק, פציעות) מוצגת רק כשכתובים בה אלרגיה, מצב רפואי או סוג
+       תזונה: "לא שותה מספיק" היא תשובה רגילה לשאלה על מים.
+     - הסדר: אלרגיה, אחריה מצב רפואי וסוג תזונה, אחריהם הסימנים החלשים, ובסוף שורה שרק
+       הכותרת שלה מזכירה אלרגיה והתשובה נראית כמו "לא" ("אלרגיות: לא משהו רציני").
+       כך שלוש תשובות "אין" בניסוח לא מוכר לא דוחקות את "צליאק מאובחן" החוצה.
+     - אותה שורה פעמיים נספרת פעם אחת. */
+  function extras(t) {
+    var k = t.intake || {}, ans = k.answers || {}, hit = [], seen = {}, all = [];
+    var he = (window.EBIntake && window.EBIntake.labels) || {};
+    function add(label, raw, other) {
+      var lab = plain(label), val = plain(raw), rv, rl, r;
+      if (!val || isNone(val)) return;
+      rv = rank(val); rl = lab ? rank(lab) : 3;
+      if (other) { if (rv > 1) return; r = rv; }
+      else if (looksNo(val)) { if (rv < 3) r = rv; else if (rl < 3) r = 4; else return; }
+      else { r = Math.min(rv, rl); if (r > 2) return; }
+      var key = (lab + ':' + val).replace(/[\s.,;:!]+/g, ' ').trim();
+      if (seen[key]) return; seen[key] = 1;
+      all.push(lab + ' ' + val);
+      hit.push({ x: (lab ? (lab.length > 40 ? lab.slice(0, 40) + '…' : lab) + ': ' : '') + brief(val), r: r, i: hit.length });
+    }
+    Object.keys(ans).forEach(function (key) { if (key !== 'diet' && key !== 'medical') add(he[key] || key, ans[key], true); });
+    add('מטרה', t.goal, true);
+    (k.extra || []).forEach(function (u) { if (u) add(u.label, u.value, false); });
+    hit.sort(function (p, q) { return p.r - q.r || p.i - q.i; });
+    return { lines: hit.slice(0, MAXX).map(function (o) { return o.x; }), more: Math.max(0, hit.length - MAXX), all: all.join('\n') };
+  }
+  /* שורות מדורגות, עד max, ואחריהן כמה נשארו בכרטיס */
+  function topLines(list, max) {
+    list = list.map(function (x, i) { return { x: x, r: rank(x), i: i }; }).sort(function (p, q) { return p.r - q.r || p.i - q.i; });
+    var more = list.length - max;
+    return list.slice(0, max).map(function (o) { return brief(o.x); }).join(' · ')
+      + (more > 0 ? ' · ועוד ' + (more === 1 ? 'שורה אחת' : more + ' שורות') + ' בכרטיס' : '');
   }
   /* הערות הבריאות שבכרטיס המתאמן ("מגבלות, פציעות, תרופות"). קליטת השאלון ממלאת
      אותן בהעתק של שלוש תשובות (intake.js): הרקע הרפואי כבר מוצג כאן, ופציעות
@@ -413,17 +551,19 @@
      "אלרגיה לבוטנים" שנכתבה אחריה. שורה על אלרגיה או רגישות עולה ראשונה. */
   function coachNote(t) {
     var raw = t.healthNote || (typeof t.health === 'string' ? t.health : '');
-    if (typeof raw !== 'string' || !raw.trim()) return '';
+    if (typeof raw !== 'string' || !raw.trim()) return { text: '', all: '' };
     var a = (t.intake || {}).answers || {};
-    var one = function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); };
-    var copied = [a.medical && 'רקע רפואי: ' + one(a.medical), a.injuries && 'פציעות: ' + one(a.injuries),
-                  a.pain && 'כאבים במאמץ: ' + one(a.pain)].filter(Boolean);
-    var keep = raw.split(/\n+/).map(one).filter(function (x) { return x && copied.indexOf(x) < 0; }).map(clip).filter(Boolean);
-    var rank = function (x) { return FIRST.test(x) ? 0 : HEED.test(x) ? 1 : 2; };
-    keep = keep.map(function (x, i) { return { x: x, r: rank(x), i: i }; })
-      .sort(function (p, q) { return p.r - q.r || p.i - q.i; }).map(function (o) { return o.x; });
-    var more = keep.length - MAXN;
-    return keep.slice(0, MAXN).join(' · ') + (more > 0 ? ' · ועוד ' + (more === 1 ? 'שורה אחת' : more + ' שורות') + ' בכרטיס' : '');
+    var copied = [a.medical && 'רקע רפואי: ' + plain(a.medical), a.injuries && 'פציעות: ' + plain(a.injuries),
+                  a.pain && 'כאבים במאמץ: ' + plain(a.pain)].filter(Boolean);
+    var keep = raw.split(/\n+/).map(plain).filter(function (x) { return x && copied.indexOf(x) < 0 && !isNone(x); });
+    return { text: topLines(keep, MAXN), all: keep.join('\n') };
+  }
+  /* ההערות הכלליות של המאמן על המתאמן (t.notes) הן לא על תזונה, ולכן מוצגת מהן רק שורה
+     שכתובים בה אלרגיה, מצב רפואי או סוג תזונה: "אלרגית לאגוזים" שנרשמה שם אחרי שיחת טלפון. */
+  function coachJot(t) {
+    if (typeof t.notes !== 'string' || !t.notes.trim()) return { text: '', all: '' };
+    var keep = t.notes.split(/\n+/).map(plain).filter(function (x) { return x && !isNone(x) && rank(x) < 2; });
+    return { text: topLines(keep, 2), all: keep.join('\n') };
   }
 
   function scaled(m) { return scaledAt(m, ST.scale); }
@@ -484,19 +624,25 @@
        החלבון, הפחמימה והשומן לא יכולים לצאת כולם על היעד. המאמן צריך לדעת למה. ביום טעינה
        הפחמימה והשומן הם של הטעינה, ושם ההשוואה הזאת לא נכונה. */
     var gapT = !ST.refeed && window.EBTargets && EBTargets.mismatch ? EBTargets.mismatch(t) : null;
-    var mix = gapT ? '<div data-mn-mix style="font-size:12.5px;line-height:1.5;margin-bottom:6px;color:var(--cop)">היעדים שהוקלדו ביד לא מסתדרים: '
+    var mix = gapT ? '<div data-mn-mix style="font-size:12.5px;line-height:1.5;margin-bottom:6px;color:var(--cop)">' + esc(EBTargets.gapHead ? EBTargets.gapHead(t) : 'היעדים שהוקלדו ביד לא מסתדרים') + ': '
       + esc(EBTargets.gapText(gapT)) + '. התפריט נבנה ליעד הקלוריות, ולכן החלבון, הפחמימה והשומן לא יצאו כולם על היעד.</div>' : '';
-    var lim = said(t, 'diet'), med = said(t, 'medical'), ex = extras(t), more = ex.lines, mine = coachNote(t);
+    CUT = 0;
+    var lim = said(t, 'diet'), med = said(t, 'medical'), ex = extras(t), more = ex.lines, mine = coachNote(t), jot = coachJot(t);
     var asked = lim || med || more.length;
-    var heed = asked || mine
+    /* הכלל של העסק: במצבים האלה את התפריט קובע דיאטן קליני או רופא. החלון לא חוסם, הוא מזכיר. */
+    var refer = refers([lim, med, ex.all, mine.all, jot.all].join('\n'));
+    var heed = asked || mine.text || jot.text
       ? '<div data-mn-heed style="font-size:12.5px;line-height:1.5;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-inline-start:3px solid var(--cop);border-radius:10px">'
         + '<b>' + (asked ? 'מהשאלון של המתאמן' : 'מהכרטיס של המתאמן') + '</b>'
-        + (lim ? '<div>תזונה ומגבלות: ' + esc(lim) + '</div>' : '')
-        + (med ? '<div>רקע רפואי: ' + esc(med) + '</div>' : '')
+        + (lim ? '<div>תזונה ומגבלות: ' + esc(brief(lim)) + '</div>' : '')
+        + (med ? '<div>רקע רפואי: ' + esc(brief(med)) + '</div>' : '')
         + more.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('')
         + (ex.more ? '<div class="muted" data-mn-heed-more style="font-size:12px">' + (ex.more === 1 ? 'ועוד שורה אחת כזאת' : 'ועוד ' + ex.more + ' שורות כאלה')
             + ' בשאלון (כרטיס המתאמן ← מנהלה ← שאלון).</div>' : '')
-        + (mine ? '<div>הערות בריאות בכרטיס: ' + esc(mine) + '</div>' : '')
+        + (mine.text ? '<div>הערות בריאות בכרטיס: ' + esc(mine.text) + '</div>' : '')
+        + (jot.text ? '<div>הערות המאמן בכרטיס: ' + esc(jot.text) + '</div>' : '')
+        + (refer ? '<div data-mn-refer style="margin-top:3px">הריון, סוכרת, מחלת כליות או כבד, הפרעת אכילה וניתוח בריאטרי: במצבים כאלה את התפריט קובע דיאטן קליני או רופא.</div>' : '')
+        + (CUT ? '<div class="muted" data-mn-heed-cut style="font-size:12px">טקסט ארוך מוצג כאן מקוצר. הנוסח המלא בכרטיס המתאמן.</div>' : '')
         + '<div class="muted" style="font-size:12px;margin-top:2px">התפריט האוטומטי לא מסנן לפי זה. לעבור על הארוחות לפני ההוספה.</div></div>'
       : '';
     var hasMeals = (t.meals || []).length;

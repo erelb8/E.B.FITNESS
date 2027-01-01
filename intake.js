@@ -10,7 +10,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['intake'] = 'v320';
+  (window.EB_MOD = window.EB_MOD || {})['intake'] = 'v321';
 
   /* ---------- מילון: תווית בשאלון -> שדה במערכת ---------- */
   /* הסדר משנה — הביטוי הראשון שמתאים מנצח, ולכן ביטויים ארוכים
@@ -34,7 +34,7 @@
     ['goal',        ['המטרה', 'מטרה']],
     ['success3m',   ['הצלחה בתוכנית', 'יחשב מבחינתך להצלחה', 'הצלחה']],
     ['injuries',    ['פציעות עבר', 'פציעות אקטיביות', 'פציעות']],
-    ['medical',     ['בעיות רפואיות', 'מחלות רקע', 'בעיות רפואיות/מחלות רקע']],
+    ['medical',     ['בעיות רפואיות', 'מחלות רקע', 'בעיות רפואיות/מחלות רקע', 'רקע רפואי', 'מצב רפואי']],
     ['pain',        ['כאבים המופיעים', 'כאבים']],
     ['medCert',     ['אישור רפואי']],
     ['experience',  ['הוותק שלך', 'ותק', 'ניסיון']],
@@ -100,6 +100,28 @@
        "היקפים ;" בלעה אותה כערך של עצמה, והיקף הבטן נעלם. */
     var dm = t.match(/^([^0-9\-–—]{2,20})[\-–—]\s*(.+)$/);
     return !!(dm && matchKey(dm[1]));
+  }
+  /* תשובת "אין": לא נכנסת להצהרת הבריאות, ולא גוברת על תשובה אמיתית לאותו שדה */
+  function isNo(v) { return !v || /^(אין|לא|ללא|-|אין מגבלות)\.?$/.test(String(v).trim()); }
+  /* שדות של טקסט חופשי שבשאלון יש להם שתי שאלות: "פציעות עבר" ו"פציעות אקטיביות",
+     "מגבלות תזונתיות" ו"העדפות תזונתיות", "בעיות רפואיות" ו"מחלות רקע". עד v320 התשובה
+     השנייה נזרקה בשקט: "מגבלות תזונתיות: אין" ואחריה "העדפות תזונתיות: טבעונית, אלרגית
+     לבוטנים" נשמרה כ"אין", והאלרגיה לא הגיעה לכרטיס בכלל. */
+  var JOIN = { injuries: 1, medical: 1, pain: 1, diet: 1, supplements: 1 };
+  var DATE_RE = /\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}/;
+  /* תשובה שנכתבה כרשימה, פריט בשורה ("אלרגיות:" ואחריה "בוטנים", "קיווי", "דגים"): רק
+     בשאלות שהתשובה להן היא רשימה, ורק שורות קצרות של מילים — לא טלפון, תאריך או שורה
+     שיש לה שדה משלה. */
+  var LISTY = /אלרג|רגישו|סביל|תרופ|מגבל/;
+  function listMore(lines, i) {
+    var out = [];
+    for (var j = i + 1; j < lines.length && out.length < 6; j++) {
+      if (isLabelLine(lines[j])) break;
+      var v = clean(String(lines[j]).replace(/^[\s*•\-–—]+/, ''));
+      if (!v || v.length > 30 || /[0-9@]/.test(v) || v.split(' ').length > 4 || bareKey(v)) break;
+      out.push(v);
+    }
+    return out;
   }
   // מחפש את הערך בשורות הבאות, אם השורה הנוכחית נשארה ריקה
   function lookAhead(lines, i) {
@@ -265,15 +287,30 @@
       }
 
       value = stripOptTail(value);
+      var fromNext = false;
       if (!value) {
         var nx = lookAhead(lines, i);
-        if (nx) { value = stripOptTail(nx.v); i = nx.i; }
+        if (nx) { value = stripOptTail(nx.v); i = nx.i; fromNext = true; }
       }
       if (!value) continue;
 
-      var key = matchKey(label);
-      if (key) { if (!out[key]) out[key] = value; }
-      else unknown.push({ label: labelKey(label), value: value });
+      var key = matchKey(label), lk = labelKey(label);
+      if (fromNext && (JOIN[key] || (!key && LISTY.test(lk)))) {
+        var rest = listMore(lines, i);
+        if (rest.length) { value += ', ' + rest.join(', '); i += rest.length; }
+      }
+      if (!key) unknown.push({ label: lk, value: value });
+      else if (!out[key]) out[key] = value;
+      else if (String(out[key]) === value) { /* אותה תשובה פעמיים */ }
+      else if (key === 'birthOrAge' && DATE_RE.test(value) && !DATE_RE.test(out[key])) {
+        unknown.push({ label: 'גיל', value: out[key] }); out[key] = value;   // תאריך מלא עדיף על גיל
+      }
+      else if (JOIN[key]) {
+        /* שאלה שנייה לאותו שדה: "אין" לא מוחק תשובה אמיתית, ושתי תשובות אמיתיות נשמרות שתיהן */
+        if (isNo(out[key])) out[key] = value;
+        else if (!isNo(value)) out[key] += ' · ' + lk + ': ' + value;
+      }
+      else unknown.push({ label: lk, value: value });   // שדה של ערך אחד: הראשון נשאר, והשני לא נזרק
     }
 
     /* ---------- שורות חופשיות ----------
@@ -407,10 +444,9 @@
     // בריאות
     // תשובות שליליות ("אין", "לא") לא נכנסות להצהרה — הן רק מרעישות
     // אותה ומקשות לראות את מה שבאמת דורש תשומת לב.
-    var neg = function (v) { return !v || /^(אין|לא|ללא|-|אין מגבלות)\.?$/.test(String(v).trim()); };
-    var health = [!neg(p.injuries) && 'פציעות: ' + p.injuries,
-                  !neg(p.medical)  && 'רקע רפואי: ' + p.medical,
-                  !neg(p.pain)     && 'כאבים במאמץ: ' + p.pain].filter(Boolean).join('\n');
+    var health = [!isNo(p.injuries) && 'פציעות: ' + p.injuries,
+                  !isNo(p.medical)  && 'רקע רפואי: ' + p.medical,
+                  !isNo(p.pain)     && 'כאבים במאמץ: ' + p.pain].filter(Boolean).join('\n');
     if (health) {
       h += '<div class="sep"></div><label class="f">הצהרת בריאות</label>'
         + '<textarea class="f" id="ik_health" style="min-height:80px">' + esc(health) + '</textarea>'

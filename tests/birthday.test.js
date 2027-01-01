@@ -33,12 +33,16 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 
+const NOW = new Date('2026-11-26T10:00:00');
 async function coach(b) {
   for (const [name, w, h, mob] of [['מחשב', 1320, 900, false], ['טלפון 320', 320, 568, true]]) {
     console.log('=== המאמן, ' + name + ' ===');
     const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, serviceWorkers: 'block' });
     await c.addInitScript(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
     const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    /* שעון קבוע: הגילים שלמטה (30, 26) נכונים ל-2026, ו-1 בינואר נחשב "תאריך מילוי" ולא יום
+       הולדת — בלי שעון קבוע הבדיקה נכשלה ב-1.1.2027 בלי שום שינוי בקוד. */
+    await p.clock.install({ time: NOW });
     await p.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await p.goto('http://localhost:' + srv.address().port + '/index.html');
     await p.waitForFunction(() => typeof vDash === 'function' && typeof isBirthday === 'function' && window.EBSync, null, { timeout: 30000 });
@@ -80,7 +84,7 @@ async function coach(b) {
     t('"בירכתי" מוריד את השורה בלי לפתוח כלום', (await bd()).length === 0 && (await p.evaluate(() => window.__opened.length)) === 1);
     await p.evaluate(() => render()); await p.waitForTimeout(150);
     const done = await p.evaluate(() => JSON.parse(localStorage.getItem('eb_bday_done') || '{}'));
-    t('לא חוזר בריענון, ונשמר לפי שנה', (await bd()).length === 0 && done.b1 === String(new Date().getFullYear()) && done.b2 === done.b1, JSON.stringify(done));
+    t('לא חוזר בריענון, ונשמר לפי שנה', (await bd()).length === 0 && done.b1 === String(NOW.getFullYear()) && done.b2 === done.b1, JSON.stringify(done));
     await p.evaluate(() => { localStorage.setItem('eb_bday_done', JSON.stringify({ b1: String(new Date().getFullYear() - 1) })); render(); }); await p.waitForTimeout(150);
     t('סימון משנה שעברה לא מסתיר את השנה', (await bd()).length === 2);
 
@@ -90,6 +94,31 @@ async function coach(b) {
     t('בלי שגיאות', !errs.length, errs.join(' | '));
     await c.close();
   }
+}
+
+/* 1 בינואר: תאריך לידה של 1.1 הוא כמעט תמיד מילוי (גיל שהוקלד בקליטה נשמר כך), ולכן אין ברכה —
+   אלא אם המאמן סימן שהתאריך מדויק. */
+async function newYear(b) {
+  console.log('=== המאמן, 1 בינואר ===');
+  const c = await b.newContext({ viewport: { width: 1320, height: 900 }, serviceWorkers: 'block' });
+  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.clock.install({ time: new Date('2027-01-01T10:00:00') });
+  await p.route(/supabase\.co/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+  await p.goto('http://localhost:' + srv.address().port + '/index.html');
+  await p.waitForFunction(() => typeof vDash === 'function' && typeof isBirthday === 'function' && window.EBSync, null, { timeout: 30000 });
+  const rows = await p.evaluate(() => {
+    if (window.EBSync) { EBSync.enabled = () => false; EBSync.schedule = () => {}; } window.save = () => {};
+    const mk = (id, name, birth, more) => Object.assign({ id, name, gender: 'זכר', status: 'active', birth, phone: '0500000002', program: { days: [{ name: 'A', exercises: [{ name: 'סקוואט', sets: '3', reps: '5' }] }] }, meals: [],
+      weighins: [{ date: addDays(todayISO(), -1), weight: 80 }] }, more || {});
+    S.features.whatsapp = true; S.settings.trainer = 'אראל באואר'; S.payments = []; S.sessions = [];
+    S.trainees = [mk('j1', 'גיל מילוי', '1996-01-01'), mk('j2', 'נועם מדויק', '1990-01-01', { birthExact: true }), mk('j3', 'עומר משוער', '1992-01-01', { birthApprox: true })];
+    DASH.logs = []; DASH.at = Date.now() + 1e9; DASH.alOpen = true; localStorage.removeItem('eb_bday_done'); VIEW = 'dash'; render();
+    return { today: todayISO(), rows: [].map.call(document.querySelectorAll('.dash-alerts .al-row'), e => e.innerText.replace(/\s+/g, ' ').trim()).filter(x => /יום הולדת היום/.test(x)) };
+  });
+  t('השעון של הדף על 1.1.2027', rows.today === '2027-01-01', rows.today);
+  t('תאריך לידה של 1.1 בלי סימון: אין ברכה. עם "התאריך מדויק": ברכה, עם הגיל', rows.rows.length === 1 && /לנועם מדויק/.test(rows.rows[0]) && /בן 37/.test(rows.rows[0]), JSON.stringify(rows.rows));
+  t('בלי שגיאות', !errs.length, errs.join(' | '));
+  await c.close();
 }
 
 async function trainee(b) {
@@ -147,7 +176,7 @@ async function trainee(b) {
   else {
     await new Promise(r => srv.listen(0, r));
     let b; try { b = await chromium.launch(); } catch (e) { try { b = await chromium.launch({ channel: 'chrome' }); } catch (e2) { b = null; console.log('דילוג: אין דפדפן ל-playwright'); } }
-    if (b) { await coach(b); await trainee(b); await b.close(); }
+    if (b) { await coach(b); await newYear(b); await trainee(b); await b.close(); }
     srv.close();
   }
   console.log((fail ? '✗' : '✓') + ' ימי הולדת: ' + pass + ' עברו' + (fail ? ', ' + fail + ' נכשלו' : ''));

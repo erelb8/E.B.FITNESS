@@ -17,7 +17,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['find'] = 'v320';
+  (window.EB_MOD = window.EB_MOD || {})['find'] = 'v321';
 
   var FINAL = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
   var SOUND = { 'ת': 'ט', 'כ': 'ק' };

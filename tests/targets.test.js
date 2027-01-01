@@ -146,6 +146,39 @@ t('רק חלבון הוקלד, בתוך 10%',        T.mismatch({ program: { tar
 t('רק מים הוקלדו: לא נבדק',          T.mismatch({ program: { targetsOverride: { water: 3 } } }), null);
 global.window.EBMetrics = { compute: () => ({ kcal: 3000, protein: 100, carbs: 100, fatG: 50 }) };
 t('חישוב שלא מסתדר, בלי הקלדה: לא מתריעים על מה שהמאמן לא הקליד', T.mismatch({ program: {} }), null);
+/* הבודק העצמאי, 31.12.2026: "להתריע רק כשהוקלדו קלוריות" עבר את כל הבדיקות */
+global.window.EBMetrics = { compute: () => ({ kcal: 2069, protein: 149, carbs: 228, fatG: 62 }) };
+t('רק חלבון הוקלד, רחוק: מתריעים גם בלי שהוקלדו קלוריות', T.mismatch({ program: { targetsOverride: { protein: 300 } } }), { kcal: 2069, protein: 300, carbs: 228, fat: 62, fromMacros: 2670, diff: 601 });
+t('רק שומן הוקלד, רחוק',             T.mismatch({ program: { targetsOverride: { fat: 130 } } }).diff, 149 * 4 + 228 * 4 + 130 * 9 - 2069);
+t('רק פחמימה הוקלדה, רחוק',          T.mismatch({ program: { targetsOverride: { carbs: 400 } } }).diff, 149 * 4 + 400 * 4 + 62 * 9 - 2069);
+
+/* הכותרת של ההתרעה אומרת מה הוקלד: כשהוקלדו רק קלוריות, "היעדים שהוקלדו ביד" אינו נכון */
+console.log('=== כותרת ההתרעה (gapHead) ===');
+t('הכול הוקלד',                  T.gapHead(typedAll), 'היעדים שהוקלדו ביד לא מסתדרים');
+t('רק קלוריות',                  T.gapHead({ program: { targetsOverride: { kcal: 2800 } } }), 'יעד הקלוריות שהוקלד ביד לא מסתדר עם החלבון, הפחמימה והשומן שבחישוב');
+t('רק קלוריות, כטווח',           T.gapHead({ program: { targetsOverride: { kcal: '2700-2900', water: 3 } } }), 'יעד הקלוריות שהוקלד ביד לא מסתדר עם החלבון, הפחמימה והשומן שבחישוב');
+t('רק חלבון',                    T.gapHead({ program: { targetsOverride: { protein: 300 } } }), 'מה שהוקלד ביד לא מסתדר עם יעד הקלוריות שבחישוב');
+t('שומן ופחמימה, בלי קלוריות',   T.gapHead({ program: { targetsOverride: { fat: 130, carbs: 100 } } }), 'מה שהוקלד ביד לא מסתדר עם יעד הקלוריות שבחישוב');
+t('קלוריות וחלבון',              T.gapHead({ program: { targetsOverride: { kcal: 2800, protein: 200 } } }), 'היעדים שהוקלדו ביד לא מסתדרים');
+t('מתאמן ריק',                   T.gapHead(null), 'היעדים שהוקלדו ביד לא מסתדרים');
+
+/* אותה בדיקה ליום בשבוע שיש לו יעד משלו: 3,000 קק״ל ליום רגליים, עם המאקרו של שאר השבוע */
+console.log('=== יום בשבוע שלא מסתדר (mismatchOn) ===');
+const DAYK = { program: { targetsByDay: { 2: { kcal: 3000 } } } };
+t('יום עם קלוריות בלבד',         T.mismatchOn(DAYK, 2), { kcal: 3000, protein: 149, carbs: 228, fat: 62, fromMacros: 2066, diff: -934 });
+t('בשאר הימים אין מה לבדוק',     [T.mismatchOn(DAYK, 1), T.mismatchOn(DAYK, 3), T.mismatchOn({ program: {} }, 2)], [null, null, null]);
+t('יום שמולא כולו ומסתדר',       T.mismatchOn({ program: { targetsByDay: { 2: { kcal: 3000, protein: 200, carbs: 380, fat: 75 } } } }, 2), null);
+t('יום עם חלבון בלבד, בתוך 10%', T.mismatchOn({ program: { targetsByDay: { 2: { protein: 180 } } } }, 2), null);
+t('יום עם חלבון בלבד, רחוק',     T.mismatchOn({ program: { targetsByDay: { 2: { protein: 300 } } } }, 2).diff, 601);
+t('מעל יעד שבועי שהוקלד',        T.mismatchOn({ program: { targetsOverride: { kcal: 2500, protein: 180, carbs: 280, fat: 70 }, targetsByDay: { 5: { kcal: 3200 } } } }, 5).diff, 180 * 4 + 280 * 4 + 70 * 9 - 3200);
+t('יום עם מים בלבד: לא נבדק',    T.mismatchOn({ program: { targetsByDay: { 2: { water: 4 } } } }, 2), null);
+{ /* …גם כשהיעדים של השבוע עצמם לא מסתדרים: על זה מתריעים פעם אחת, לא שוב על כל יום שיש בו רק מים */
+  const WK = { program: { targetsOverride: { kcal: 2200, protein: 120, carbs: 140, fat: 60 }, targetsByDay: { 2: { water: 4 }, 4: { kcal: 2900 } } } };
+  t('שבוע שלא מסתדר + יום עם מים בלבד', [!!T.mismatch(WK), T.mismatchOn(WK, 2), !!T.mismatchOn(WK, 4)], [true, null, true]);
+}
+t('טווח נמדד באמצע',             T.mismatchOn({ program: { targetsByDay: { 2: { kcal: '2900-3100' } } } }, 2).kcal, 3000);
+t('היעד השבועי לא נגע',          T.mismatch(DAYK), null);
+t('מתאמן ריק',                   T.mismatchOn(null, 2), null);
 delete global.window.EBMetrics;
 
 /* ---------- היעד של יום מסוים ----------
@@ -178,6 +211,21 @@ t('מתאמן ריק',                           T.goalOn(null, SUN), null);
 t('הטקסט: מספר',                         T.goalText({ lo: 2800, hi: 2800, mid: 2800, range: false }), '2,800');
 t('הטקסט: טווח',                         T.goalText({ lo: 2700, hi: 2900, mid: 2800, range: true }), '2,700–2,900');
 t('הטקסט: אין יעד',                      T.goalText(null), '');
+
+/* ---------- תאריך כטקסט נקרא בשעון המקומי ----------
+   "2026-09-13" בלי שעה נקרא בדפדפן כחצות UTC. בישראל זה אותו יום (02:00 או 03:00), ולכן הבדיקות למעלה
+   עוברות גם עם הטעות; ממערב לגריניץ׳ (מתאמן בחו״ל, מאמן בטיסה) זה ערב היום הקודם, והיעד של ראשון
+   מוצג בשבת. כאן אותו קוד רץ באזור זמן כזה. */
+{ const cp = require('child_process');
+  const code = "global.window={};eval(require('fs').readFileSync(" + JSON.stringify(__dirname + '/../targets.js') + ",'utf8'));const T=global.window.EBTargets;"
+    + "process.stdout.write(JSON.stringify([T.weekdayOf('2026-09-13'),T.weekdayOf('2026-09-12'),T.forDay({targets:{kcal:2000},targetsByDay:{0:{kcal:3000}}},'2026-09-13').values.kcal,"
+    + "T.goalOn({program:{targetsOverride:{kcal:2500},targetsByDay:{0:{kcal:3000}}}},'2026-09-13').mid,new Date('2026-09-13').getDay()]))";
+  const run = tz => { try { return JSON.parse(cp.execFileSync(process.execPath, ['-e', code], { env: Object.assign({}, process.env, { TZ: tz }), encoding: 'utf8' })); } catch (e) { return 'ERR ' + e.message.slice(0, 120); } };
+  const LA = run('America/Los_Angeles');
+  t('לוס אנג׳לס: ראשון הוא ראשון, והיעד של ראשון ביום ראשון', Array.isArray(LA) ? LA.slice(0, 4) : LA, [0, 6, 3000, 3000]);
+  t('…והבדיקה באמת רצה באזור זמן שבו חצות UTC היא אתמול', Array.isArray(LA) && LA[4], 6);
+  t('ירושלים: אותו דבר', (r => (Array.isArray(r) ? r.slice(0, 4) : r))(run('Asia/Jerusalem')), [0, 6, 3000, 3000]);
+  t('אוקלנד (הכי מזרח): אותו דבר', (r => (Array.isArray(r) ? r.slice(0, 4) : r))(run('Pacific/Auckland')), [0, 6, 3000, 3000]); }
 
 console.log(fail ? '\nנכשלו: ' + fail : '\nהכל עבר  |  עברו: ' + pass);
 process.exit(fail ? 1 : 0);

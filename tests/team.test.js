@@ -130,6 +130,34 @@ t('בליווי, עם יעדים ובלי תפריט', get(A, 'co_nomenu').ids.j
   t('חסר אחד מהארבעה: לא מופיע', has(T.analyze(mixed({ kcal: 2200, protein: 120 }, { kcal: 2200 }), env()), 'co_tgtmix'), false);
   const S2x = mixed(BAD, BAD); S2x.trainees[0].status = 'archived';
   t('מתאמן בארכיון: לא מופיע', has(T.analyze(S2x, env()), 'co_tgtmix'), false);
+  /* הבודק העצמאי, 31.12.2026 — שלושה קלקולים שעברו את כל הבדיקות: להתריע רק כשהוקלדו קלוריות, להציג רק את
+     המתאמן הראשון בלי "ועוד", ולקרוא את ההעתק השמור גם כשהחישוב כבר אחר. */
+  t('רק חלבון הוקלד, והשאר מהחישוב: מופיע', idsOf(T.analyze(mixed({ kcal: 2069, protein: 300, carbs: 228, fat: 62 }, { protein: 300 }), env()), 'co_tgtmix'), 'a');
+  t('רק שומן הוקלד: מופיע', idsOf(T.analyze(mixed({ kcal: 2069, protein: 149, carbs: 228, fat: 130 }, { fat: 130 }), env()), 'co_tgtmix'), 'a');
+  { const S5 = state(), base = S5.trainees[0]; S5.trainees = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'].map((n, i) => Object.assign({}, base, { id: 'm' + i, name: 'מתאמן ' + n,
+      program: Object.assign({}, base.program, { targets: BAD, targetsOverride: BAD }) }));
+    const F5 = get(T.analyze(S5, env()), 'co_tgtmix');
+    t('שישה מתאמנים: כולם בממצא', F5.ids.join(), 'm0,m1,m2,m3,m4,m5');
+    t('…ארבעה בשמם, ו"ועוד 2"', ['א', 'ב', 'ג', 'ד'].every(n => F5.text.indexOf('מתאמן ' + n + ': 120 ג׳ חלבון') >= 0) && !/מתאמן ה:|מתאמן ו:/.test(F5.text) && /פער של כ-620 קק״ל\. ועוד 2\. המתאמן רואה/.test(F5.text), true);
+    S5.trainees = S5.trainees.slice(0, 4); const F4 = get(T.analyze(S5, env()), 'co_tgtmix');
+    t('…ארבעה בדיוק: בלי "ועוד"', /ועוד/.test(F4.text), false); }
+  /* יום בשבוע שיש לו יעד משלו */
+  { const SD = mixed({ kcal: 2069, protein: 149, carbs: 228, fat: 62 }, null); SD.trainees[0].program.targetsOverride = { kcal: 2069, protein: 149, carbs: 228, fat: 62 };
+    SD.trainees[0].program.targetsByDay = { 2: { kcal: 3000 } };
+    const FD = get(T.analyze(SD, env()), 'co_tgtmix');
+    t('יעד ליום שלישי שלא מסתדר: מופיע, עם שם היום', !!FD && /^דנה כהן \(יום שלישי\): 149 ג׳ חלבון, 228 ג׳ פחמימה ו-62 ג׳ שומן הם כ-2,066 קק״ל, ויעד הקלוריות הוא 3,000: פער של כ-934 קק״ל\./.test(FD.text), true);
+    SD.trainees[0].program.targetsByDay = { 2: { kcal: 3000, protein: 200, carbs: 380, fat: 75 } };
+    t('יום שמולא כולו ומסתדר: לא מופיע', has(T.analyze(SD, env()), 'co_tgtmix'), false);
+    SD.trainees[0].program.targetsByDay = { 2: { water: 4 } };
+    t('יום עם מים בלבד: לא מופיע', has(T.analyze(SD, env()), 'co_tgtmix'), false);
+    const SO = mixed(null, null); SO.trainees[0].program.targetsByDay = { 5: { kcal: 3000, protein: 100, carbs: 100, fat: 50 } };
+    const FO = get(T.analyze(SO, env()), 'co_tgtmix');
+    t('רק יעד ליום שישי, בלי הקלדה לשבוע: מופיע', !!FO && /^דנה כהן \(יום שישי\): /.test(FO.text), true); }
+  /* החישוב החי קודם להעתק השמור: ההעתק מתעדכן רק בשמירה */
+  global.window.EBMetrics = { compute: () => ({ kcal: 2069, protein: 149, carbs: 228, fatG: 62 }) };
+  t('ההעתק השמור מסתדר, אבל מה שהוקלד לא מסתדר עם החישוב של עכשיו: מופיע', idsOf(T.analyze(mixed({ kcal: 2800, protein: 200, carbs: 350, fat: 67 }, { kcal: 2800 }), env()), 'co_tgtmix'), 'a');
+  t('…וההעתק השמור לא מסתדר, אבל עכשיו הכול מסתדר: לא מופיע', has(T.analyze(mixed(BAD, { kcal: 2069 }), env()), 'co_tgtmix'), false);
+  delete global.window.EBMetrics;
   delete global.window.EBTargets; }
 const AP = T.analyze(state(), env({ logs: [{ trainee_id: 'c', date: '2026-11-12', note: 'כואב לי בברך' }] }));
 t('כאב ביומן', get(AP, 'co_pain').ids.join(), 'c');

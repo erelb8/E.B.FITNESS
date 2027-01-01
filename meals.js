@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v320';
+  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v321';
 
   var BUCKET = 'programs';
   var MAXW   = 900;          // רוחב מרבי אחרי הקטנה
@@ -258,7 +258,7 @@
         + (goals.kcal
             ? '<div class="muted" style="font-size:12px;margin-top:10px;line-height:1.6">סך כל הארוחות בתפריט מול היעד היומי. '
               + 'אם נתת כמה אפשרויות לאותה ארוחה, זה יותר ממה שייאכל ביום — מה שנאכל בפועל מופיע למטה.</div>'
-              + (mixGap ? '<div data-ml-mix style="font-size:12px;margin-top:6px;line-height:1.6;color:var(--cop)">היעדים שהוקלדו ביד לא מסתדרים: '
+              + (mixGap ? '<div data-ml-mix style="font-size:12px;margin-top:6px;line-height:1.6;color:var(--cop)">' + esc(EBTargets.gapHead ? EBTargets.gapHead(t) : 'היעדים שהוקלדו ביד לא מסתדרים') + ': '
                   + esc(EBTargets.gapText(mixGap)) + '. לכן לא כל הפסים יכולים לצאת על היעד. מתקנים בתוכנית אימון ← הגדרות התוכנית ← יעדים יומיים.</div>' : '')
             : '<div class="muted" style="font-size:12px;margin-top:10px">אין יעדים מחושבים — חסרים משקל, גובה, גיל או מין.</div>')
         + '</div>';

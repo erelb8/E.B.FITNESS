@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v320">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v320">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v321">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v321">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -778,9 +778,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v320">
-<link rel="stylesheet" href="theme-light.css?v=v320">
-<link rel="stylesheet" href="theme.css?v=v320">
+<link rel="stylesheet" href="ui-fx.css?v=v321">
+<link rel="stylesheet" href="theme-light.css?v=v321">
+<link rel="stylesheet" href="theme.css?v=v321">
 <style id="tp-sharp">
 /* =====================================================================
    דף המתאמן: חום חד ומט (דצמבר 2026)
@@ -830,12 +830,12 @@ html:not([data-theme]) .sok,html:not([data-theme]) .chk{border-radius:10px}
 html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset:2px}
 </style>
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v320"></script>
+<script src="theme.js?v=v321"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v320" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v321" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -849,26 +849,26 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v320"></script>
-<script src="config.js?v=v320"></script>
-<script src="find.js?v=v320"></script>
-<script src="meal-library.js?v=v320"></script>
-<script src="exercise-library.js?v=v320"></script>
-<script src="anim.js?v=v320"></script>
-<script src="weight-plan.js?v=v320"></script>
-<script src="progress.js?v=v320"></script>
-<script src="habits.js?v=v320"></script>
-<script src="coach-bot.js?v=v320"></script>
-<script src="progress-chart.js?v=v320"></script>
-<script src="workout-log.js?v=v320"></script>
-<script src="share.js?v=v320"></script>
-<script src="targets.js?v=v320"></script>
-<script src="health.js?v=v320"></script>
-<script src="privacy.js?v=v320"></script>
-<script src="guides.js?v=v320"></script>
-<script src="meal-photo.js?v=v320"></script>
-<script src="food-data.js?v=v320"></script>
-<script src="meal-text.js?v=v320"></script>
+<script src="vendor/supabase.js?v=v321"></script>
+<script src="config.js?v=v321"></script>
+<script src="find.js?v=v321"></script>
+<script src="meal-library.js?v=v321"></script>
+<script src="exercise-library.js?v=v321"></script>
+<script src="anim.js?v=v321"></script>
+<script src="weight-plan.js?v=v321"></script>
+<script src="progress.js?v=v321"></script>
+<script src="habits.js?v=v321"></script>
+<script src="coach-bot.js?v=v321"></script>
+<script src="progress-chart.js?v=v321"></script>
+<script src="workout-log.js?v=v321"></script>
+<script src="share.js?v=v321"></script>
+<script src="targets.js?v=v321"></script>
+<script src="health.js?v=v321"></script>
+<script src="privacy.js?v=v321"></script>
+<script src="guides.js?v=v321"></script>
+<script src="meal-photo.js?v=v321"></script>
+<script src="food-data.js?v=v321"></script>
+<script src="meal-text.js?v=v321"></script>
 <script>
 (function () {
   'use strict';
@@ -4826,24 +4826,33 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       + 'text-decoration:underline;cursor:pointer">הזנת ארוחה משלי</button> מחשבת לבד.</div></details>';
   }
   const WEEK_HE = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
+  /* כל יום נמדד מול היעד של אותו יום: המאמן יכול לקבוע יעד אחר ליום מסוים בשבוע. עד v320
+     כל שבעת הימים נמדדו מול היעד של היום, ויום שנאכל בדיוק לפי היעד שלו נצבע כחריגה. */
+  function goalOfDay(iso, fallback) {
+    try { const d = (typeof EBTargets !== 'undefined') ? EBTargets.forDay(DATA.program, iso) : null; return d && d.values.kcal != null ? tnum(d.values.kcal) : fallback; }
+    catch (e) { return fallback; }
+  }
   function weekCard(by, tg) {
     const today = EBHabits.todayISO(), goal = tnum(tg.kcal);
     const days = [];
-    for (let b = 6; b >= 0; b--) { const iso = EBHabits.shiftISO(today, b); days.push({ iso: iso, t: dayEaten(iso, by) }); }
+    for (let b = 6; b >= 0; b--) { const iso = EBHabits.shiftISO(today, b); days.push({ iso: iso, t: dayEaten(iso, by), g: goalOfDay(iso, goal) }); }
     const logged = days.filter(d => d.t.n).length;
-    const max = Math.max(goal * 1.2, ...days.map(d => d.t.k), 1);
+    const varies = days.some(d => d.g !== goal);
+    const max = Math.max(...days.map(d => d.g * 1.2), ...days.map(d => d.t.k), 1);
     let h = '<div class="card" style="margin-bottom:12px">'
       + '<div style="display:flex;align-items:baseline;margin-bottom:10px">'
       + '<div style="flex:1;font-family:Heebo;font-weight:700;font-size:13.5px">השבוע שלי</div>'
       + '<span class="mt" style="font-size:12px">' + logged + ' מתוך 7 ימים רשומים</span></div>'
       + '<div style="position:relative;display:flex;gap:6px;align-items:flex-end;height:96px">'
-      + (goal ? '<div style="position:absolute;left:0;right:0;bottom:' + Math.round(goal / max * 96)
+      + (goal && !varies ? '<div style="position:absolute;left:0;right:0;bottom:' + Math.round(goal / max * 96)
           + 'px;border-top:1px dashed var(--line2)"></div>' : '');
     days.forEach(function (d) {
       /* יום "לפי התפריט" בלי קלוריות: עמודה בגובה היעד עם ✓ */
-      const hgt = d.t.k ? Math.max(4, Math.round(d.t.k / max * 96)) : d.t.plan ? Math.round((goal ? goal / max : 0.6) * 96) : 3;
-      const near = goal && d.t.k >= goal * 0.85 && d.t.k <= goal * 1.1;
-      h += '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
+      const hgt = d.t.k ? Math.max(4, Math.round(d.t.k / max * 96)) : d.t.plan ? Math.round((d.g ? d.g / max : 0.6) * 96) : 3;
+      const near = d.g && d.t.k >= d.g * 0.85 && d.t.k <= d.g * 1.1;
+      h += '<div data-wk-day="' + d.iso + '" data-wk-goal="' + Math.round(d.g) + '" data-wk-ok="' + (d.t.k ? (near ? '1' : '0') : '') + '" style="position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
+        /* יעדים שונים בין הימים: קו קצר לכל יום, בגובה היעד שלו */
+        + (varies && d.g ? '<div style="position:absolute;left:0;right:0;bottom:' + Math.round(d.g / max * 96) + 'px;border-top:1px dashed var(--line2)"></div>' : '')
         + (d.t.k ? '<span style="font-size:10px;color:var(--mut);margin-bottom:2px">' + Math.round(d.t.k) + '</span>'
            : d.t.plan ? '<span style="font-size:11px;color:var(--ok);margin-bottom:2px">✓</span>' : '')
         + '<div style="width:100%;max-width:26px;height:' + hgt + 'px;border-radius:6px 6px 2px 2px;background:'
@@ -4856,7 +4865,9 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
         + ';font-weight:' + (isT ? '700' : '400') + '">' + (isT ? 'היום' : WEEK_HE[new Date(d.iso + 'T00:00').getDay()]) + '</span>';
     });
     return h + '</div>'
-      + (goal ? '<div class="mt" style="font-size:11.5px;margin-top:8px">הקו המקווקו — היעד היומי: ' + Math.round(goal) + ' קק״ל</div>' : '')
+      + (goal ? '<div class="mt" data-wk-cap style="font-size:11.5px;margin-top:8px">' + (varies
+          ? 'הקו המקווקו — היעד של כל יום. היום: ' + Math.round(goal) + ' קק״ל'
+          : 'הקו המקווקו — היעד היומי: ' + Math.round(goal) + ' קק״ל') + '</div>' : '')
       + '</div>';
   }
 
@@ -6865,6 +6876,6 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   });
 })();
 </script>
-<script src="ui-fx.js?v=v320"></script>
+<script src="ui-fx.js?v=v321"></script>
 </body>
 </html>

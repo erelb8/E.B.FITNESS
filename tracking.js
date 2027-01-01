@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['tracking'] = 'v320';
+  (window.EB_MOD = window.EB_MOD || {})['tracking'] = 'v321';
 
   /* ---------- חישוב היעדים ---------- */
   var ACT = [

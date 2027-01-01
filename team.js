@@ -25,7 +25,7 @@
   'use strict';
 
   var W = (typeof window !== 'undefined') ? window : {};
-  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v320';
+  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v321';
 
   var DAY = 86400000;
   var WORKERS = [
@@ -466,13 +466,18 @@
     if (TG && TG.macroGap && TG.gapText) {
       var mix = [];
       act.forEach(function (t) {
-        var ov = (t.program && t.program.targetsOverride) || {};
-        if (!['kcal', 'protein', 'carbs', 'fat'].some(function (k) { return ov[k] != null && ov[k] !== ''; })) return;
-        var g = TG.macroGap((t.program || {}).targets);
-        if (g) mix.push({ t: t, g: g });
+        var ov = (t.program && t.program.targetsOverride) || {}, g = null, day = '';
+        /* היעדים כמו שהם מחושבים עכשיו (כמו בכרטיס ובחלון התפריט), ולא ההעתק השמור: הוא
+           מתעדכן רק בשמירה, ובינתיים הממצא היה חסר כאן בזמן שהכרטיס כבר התריע. */
+        if (['kcal', 'protein', 'carbs', 'fat'].some(function (k) { return ov[k] != null && ov[k] !== ''; }))
+          g = (W.EBMetrics && TG.mismatch) ? TG.mismatch(t) : TG.macroGap((t.program || {}).targets);
+        /* ויום בשבוע שיש לו יעד משלו (3,000 קק״ל ליום רגליים, עם החלבון, הפחמימה והשומן של שאר השבוע) */
+        if (!g && TG.mismatchOn && TG.daysWithOverride) TG.daysWithOverride(t.program || {}).some(function (d) {
+          g = TG.mismatchOn(t, d); if (g) day = ' (יום ' + TG.dayName(d) + ')'; return !!g; });
+        if (g) mix.push({ t: t, g: g, day: day });
       });
       if (mix.length) f.push(mk('coaching', 'co_tgtmix', 'wait', 'יעדים שהוקלדו ביד ולא מסתדרים',
-        mix.slice(0, 4).map(function (x) { return (x.t.name || 'בלי שם') + ': ' + TG.gapText(x.g); }).join('. ')
+        mix.slice(0, 4).map(function (x) { return (x.t.name || 'בלי שם') + x.day + ': ' + TG.gapText(x.g); }).join('. ')
         + (mix.length > 4 ? '. ועוד ' + (mix.length - 4) : '')
         + '. המתאמן רואה את כל המספרים. מתקנים בכרטיס המתאמן: תוכנית אימון ← הגדרות התוכנית ← יעדים יומיים.',
         mix.map(function (x) { return x.t; }), null, true));
