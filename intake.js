@@ -149,7 +149,7 @@
   }
   var DETAIL = /^\s*(אם כן,?\s*)?(נא\s+|אנא\s+)?(פרט|פרטי|פרט\/י|לפרט|פירוט|תשובה|ציין|ציינ[י]|ציי?ן\/י|לציין)\s*[:\-–]\s*/;
   function splitLine(L) {
-    var ci = colon(L), si = L.indexOf(';'), qi = L.indexOf('?'), label, raw, m, all, kept = false, more = '', spare = '';
+    var ci = colon(L), si = L.indexOf(';'), qi = L.indexOf('?'), label, raw, m, all, kept = false, more = '', spare = '', told = false;
     /* נקודה-פסיק מתנהגת כנקודתיים. מאמן שכותב "משקל עדכני ; 65"
        מתכוון בדיוק לאותו דבר, וזה מקלדת ולא כוונה. */
     if (ci < 0 && si > -1) ci = si;
@@ -176,8 +176,8 @@
         raw = aft;
       }
       if (/^\s*\(?\s*(כן\s*[\/\\]\s*לא|לא\s*[\/\\]\s*כן)\s*\)?[\s.,]*$/.test(raw)) raw = '';                   // רק האפשרויות: לא ענו
-      if (!/\d/.test(raw) && hintOf(raw, '') === '' && raw.replace(/\/(י|ה|ת|ני|נה)(?![א-ת])/g, '').split(/[^א-ת]+/).some(function (w) { return TELL[w]; })) raw = '';   // "אלרגיות? פרט/י" והתשובה בשורה הבאה
-      return { label: label + more, raw: raw, all: kept ? all : raw, q: true, spare: spare };
+      if (!/\d/.test(raw) && hintOf(raw, '') === '' && raw.replace(/\/(י|ה|ת|ני|נה)(?![א-ת])/g, '').split(/[^א-ת]+/).some(function (w) { return TELL[w]; })) { spare = raw.trim(); raw = ''; told = true; }   // "אלרגיות? פרט/י" והתשובה בשורה הבאה
+      return { label: label + more, raw: raw, all: kept ? all : raw, q: true, spare: spare, told: told };
     } else if (ci > -1) {
       label = L.slice(0, ci); raw = L.slice(ci + 1);
       m = label.match(/^([^0-9\-–—]{2,30})\s[\-–—]\s*(.+)$/);
@@ -260,7 +260,7 @@
   var ITEM = /^\s*(\d{1,2})[.)]\s+(?=\S)/;
   /* שורה שנראית כמו תשובה על אוכל או בריאות. נדרש כשהקשר לשאלה רופף — אחרי שורה ריקה, או מתחת
      לתשובה שכבר נכתבה. בלי זה הכותרת של החלק הבא ("תזונה ואורח חיים"), השם או "תודה רבה" נכנסו כתשובה. "שקד כהן", "בר לוי" ו"אמיר חלבי" הם שמות, ולכן רק "שקדים", "ברך" ו"חלב". */
-  var FOODS = 'אלרג|רגיש|[צס]ליאק|גלוטן|לקטוז|(^|[^א-ת])[ולהמב]{0,2}(חלב|דג|דגים)(?![א-ת])|ביצ|אגוז|בוטנ|שקדים|קשיו|פיסטוק|חיט[הי]|סויה|שומש|פירות|ירקות|תות|קיווי|אננס|בננ|אבוקדו|חומוס|בשר|(^|[^א-ת])עוף|עגבני|שוקולד';
+  var FOODS = 'אלרג|רגיש|[צס]ליאק|גלוטן|לקטוז|(^|[^א-ת])[ולהמב]{0,2}(חלב|דג|דגים)(?![א-ת])|ביצ(?!פס)|אגוז|בוטנ|שקדים|קשיו|פיסטוק|חיט[הי]|סויה|שומש|פירות|ירקות|תות|קיווי|אננס|בננ|אבוקדו|חומוס|בשר|(^|[^א-ת])עוף|עגבני|שוקולד';
   var TOPIC = new RegExp(FOODS + '|סו?כרת|לחץ דם|כולסטרול|אסת?[מט]מ?ה|תריס|הי?ריון|מניקה|קרוהן|קוליטיס|רפלוקס|כאב|ניתוח|פריצת|בלט|דיסק|קרע|שבר|דלקת|ברך(?![א-ת])|ברכיי?ם|כתף|(^|[^א-ת])גב(?![א-ת])|צוואר|קרסול|מרפק|אלטרוקסין|כדורים|צמחונ|טבעונ|כשר');
   var REPLY = /^(אין|לא|כן|יש|ללא|בלי|אני|היה|הייתה|היו|עברתי|סובלת?|נוטלת?|לוקחת?)(?![א-ת])/;
   var HEADING = /^(תודה|אורח חיים|תזונה|אימונים|הרגלים|היקפים|מדידות|מטרות|שינה|בריאות|כללי|פרטים|הערות|סיום)(?![א-ת])/;
@@ -291,6 +291,9 @@
       if (!String(lines[j]).trim()) { if (!free || gap) return null; gap = true; continue; }
       var m = free && String(lines[j]).match(ITEM);
       if (m && +m[1] === 1 && !/[:;?]/.test(lines[j]) && !matchKey(lines[j])) return { v: cleanFree(String(lines[j]).replace(ITEM, '')), i: j, no: 1 };
+      /* "אלרגיות?" ומתחתיה "שקדים: גורם לפריחה": מאכל ונקודתיים הם התשובה, לא שאלה חדשה */
+      var food = free && !gap && !/[?;]/.test(lines[j]) && !/^(injuries|pain)$/.test(key) ? String(lines[j]).slice(0, Math.max(0, colon(String(lines[j])))) : '';
+      if (food && !matchKey(food) && !LISTY.test(food) && new RegExp(FOODS).test(food) && !/\/|^\s*(האם|כמה|מה|איזה|אילו|איך)(?![א-ת])/.test(food) && food.trim().split(/\s+/).length <= 3 && /[א-ת]{2}/.test(String(lines[j]).slice(food.length))) return { v: cleanFree(lines[j]), i: j, no: 0 };
       if (isLabelLine(lines[j])) return null;
       var v = free ? cleanFree(lines[j]) : clean(lines[j]);
       if (!v) continue;
@@ -502,7 +505,7 @@
       if (!value) {
         var nx = lookAhead(lines, i, JOIN[key] || (!key && listy), key);
         if (nx) { value = free ? spareOf(S0.spare, nx.v) : stripOptTail(nx.v); full = value; no = nx.no; i = nx.i; same = false; }
-        else if (S0.spare) value = full = cleanFree(S0.spare);
+        else if (S0.spare) { value = full = cleanFree(S0.spare); if (S0.told) key = null; }          // "פרט/י" לא תופס את השדה
         else if (NUM[key] && full) value = full;
       }
       if (!value) continue;
