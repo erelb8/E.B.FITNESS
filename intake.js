@@ -176,6 +176,7 @@
         raw = aft;
       }
       if (/^\s*\(?\s*(כן\s*[\/\\]\s*לא|לא\s*[\/\\]\s*כן)\s*\)?[\s.,]*$/.test(raw)) raw = '';                   // רק האפשרויות: לא ענו
+      if (!/\d/.test(raw) && hintOf(raw, '') === '' && raw.replace(/\/(י|ה|ת|ני|נה)(?![א-ת])/g, '').split(/[^א-ת]+/).some(function (w) { return TELL[w]; })) raw = '';   // "אלרגיות? פרט/י" והתשובה בשורה הבאה
       return { label: label + more, raw: raw, all: kept ? all : raw, q: true, spare: spare };
     } else if (ci > -1) {
       label = L.slice(0, ci); raw = L.slice(ci + 1);
