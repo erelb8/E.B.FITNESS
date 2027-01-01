@@ -30,14 +30,14 @@ const ate = (id, k) => [{ id: id, name: 'ארוחה', k: k, p: 0, c: 0, f: 0 }];
 const FOOD = { [TUE]: ate('f1', 2900), [WED]: ate('f2', 2000), [THU]: ate('f3', 2900), [FRI]: ate('f4', 1650), [SUN]: ate('f5', 1000) };
 const HAB = { own: [], marks: { [MON]: { food: true } } };
 
-async function open(b, data) {
+async function open(b, data, food, hab) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.clock.install({ time: NOW });
   await p.route(/supabase\.co/, rt => {
     const fn = (rt.request().url().split('/rpc/')[1] || '').split('?')[0]; let body = 'null';
     if (fn === 'trainee_program') body = JSON.stringify([data]);
-    if (fn === 'trainee_extras') body = JSON.stringify([{ logs: [], weighins: [], session_state: { terms: { at: '2026-10-01T10:00:00.000Z', version: '3' }, foodLog: FOOD, habits: HAB } }]);
+    if (fn === 'trainee_extras') body = JSON.stringify([{ logs: [], weighins: [], session_state: { terms: { at: '2026-10-01T10:00:00.000Z', version: '3' }, foodLog: food || FOOD, habits: hab || HAB } }]);
     if (fn === 'trainee_save_state') body = 'true';
     rt.fulfill({ status: 200, contentType: 'application/json', body });
   });
@@ -50,6 +50,7 @@ async function open(b, data) {
       nums: cols.map(x => (x.querySelector('span') || {}).textContent || ''),
       oneLine: m.querySelectorAll('[data-wk-day]').length ? cols[0].parentElement.querySelectorAll(':scope > div[style*="dashed"]').length : -1,
       lineAt: cols.map(x => { const l = x.querySelector('div[style*="dashed"]'); return l ? parseInt(l.style.bottom, 10) : null; }),
+      avg: (m.innerText.match(/ממוצע[^\n]*/) || [])[0] || '', text: m.innerText.replace(/\s+/g, ' '),
       cap: (m.querySelector('[data-wk-cap]') || {}).textContent || '', head: (m.innerText.match(/(\d) מתוך 7 ימים רשומים/) || [])[1] || '' }; });
   return { c, p, errs, chart };
 }
@@ -96,9 +97,26 @@ async function open(b, data) {
   const D4 = base(); D4.program.targets = { protein: '160' };
   const E = await open(b, D4), W = E.chart;
   t('הגרף מוצג, בלי קו, בלי ציון ובלי כיתוב', W.n === 7 && W.oneLine === 0 && W.lines.join() === '0,0,0,0,0,0,0' && W.cap === '' && W.goals.join() === '0,0,0,0,0,0,0', W);
-  t('עמודה עם קלוריות בלי יעד: לא "ביעד"', W.ok.join() === ',0,0,0,0,,0', W.ok);
+  t('עמודה עם קלוריות בלי יעד: ניטרלית, לא "ביעד" ולא "חריגה"', W.ok.join() === ',,,,,,', W.ok);
   t('אין שגיאות', !E.errs.length, E.errs.join(' | '));
   await E.c.close();
+
+  console.log('=== יעד רק ליום אחד בשבוע (המאמן קבע קלוריות לשלישי בלבד) ===');
+  const D5 = base(); D5.program.targets = { protein: '160' }; D5.program.targetsByDay = { 2: { kcal: 3000 } };
+  const G = await open(b, D5), V = G.chart;
+  t('רק לשלישי יש יעד; ימים בלי יעד ניטרליים, ולא נמדדים מול היעד של יום אחר', V.goals.join() === '0,3000,0,0,0,0,0' && V.ok.join() === ',1,,,,,', [V.goals, V.ok]);
+  t('הכיתוב: להיום אין יעד', /להיום אין יעד/.test(V.cap), V.cap);
+  t('אין שגיאות', !G.errs.length, G.errs.join(' | '));
+  await G.c.close();
+
+  console.log('=== "אכלתי לפי התפריט" ועוד עוגייה ===');
+  const mk = { food: true }, F = { [TUE]: ate('c1', 150), [WED]: ate('c2', 2000), [SUN]: ate('c3', 150) };
+  const K = await open(b, base(), F, { own: [], marks: { [MON]: mk, [TUE]: mk, [WED]: mk, [SUN]: mk } }), Q = K.chart;
+  t('יום "לפי התפריט" עם עוגייה של 150: ✓, ולא עמודה כתומה של 150', Q.tick[1] === true && Q.ok[1] === '' && Q.tick[6] === true && Q.ok[6] === '' && !/150/.test(Q.nums.join()), [Q.nums, Q.ok]);
+  t('…ומי שכתב את כל היום (2,000) וגם סימן: עמודה רגילה, ביעד', Q.nums[2] === '2000' && Q.ok[2] === '1', [Q.nums, Q.ok]);
+  t('…ומתחת ל"אכלתי היום" כתוב שהקלוריות הן רק של מה שנרשם מחוץ לתפריט', /סימנת שאכלת היום לפי התפריט.*הקלוריות שכאן הן רק של מה שרשמת מחוץ לתפריט/.test(Q.text), Q.text.slice(0, 600));
+  t('אין שגיאות', !K.errs.length, K.errs.join(' | '));
+  await K.c.close();
 
   await b.close(); srv.close();
   console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass);

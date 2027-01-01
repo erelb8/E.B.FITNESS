@@ -148,6 +148,9 @@ t('בליווי, עם יעדים ובלי תפריט', get(A, 'co_nomenu').ids.j
     t('יעד ליום שלישי שלא מסתדר: מופיע, עם שם היום', !!FD && /^דנה כהן \(יום שלישי\): 149 ג׳ חלבון, 228 ג׳ פחמימה ו-62 ג׳ שומן הם כ-2,066 קק״ל, ויעד הקלוריות הוא 3,000: פער של כ-934 קק״ל\./.test(FD.text), true);
     SD.trainees[0].program.targetsByDay = { 2: { kcal: 3000, protein: 200, carbs: 380, fat: 75 } };
     t('יום שמולא כולו ומסתדר: לא מופיע', has(T.analyze(SD, env()), 'co_tgtmix'), false);
+    SD.trainees[0].program.targetsByDay = { 0: { kcal: 3000 }, 2: { kcal: 3100 }, 4: { kcal: 3000, protein: 200, carbs: 380, fat: 75 }, 5: { kcal: 1200 } };
+    const FM = get(T.analyze(SD, env()), 'co_tgtmix');   // עד v321 רק הראשון הוזכר, ומי שתיקן אותו חשב שסיים
+    t('שלושה ימים שלא מסתדרים: כולם מוזכרים בשם, והמספרים של הראשון', (FM ? FM.text : '').slice(0, 200), 'דנה כהן (3 ימים: ראשון, שלישי, שישי. ביום ראשון): 149 ג׳ חלבון, 228 ג׳ פחמימה ו-62 ג׳ שומן הם כ-2,066 קק״ל, ויעד הקלוריות הוא 3,000: פער של כ-934 קק״ל. המתאמן רואה את כל המספרים. מתקנים בכרטיס המתאמן: תוכנית אימון ← הגדרות התוכנית ← יעדים יומיים.'.slice(0, 200));
     SD.trainees[0].program.targetsByDay = { 2: { water: 4 } };
     t('יום עם מים בלבד: לא מופיע', has(T.analyze(SD, env()), 'co_tgtmix'), false);
     const SO = mixed(null, null); SO.trainees[0].program.targetsByDay = { 5: { kcal: 3000, protein: 100, carbs: 100, fat: 50 } };

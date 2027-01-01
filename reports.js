@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['reports'] = 'v321';
+  (window.EB_MOD = window.EB_MOD || {})['reports'] = 'v322';
 
   var DAY = 86400000;
 
@@ -34,7 +34,7 @@
     var x = new Date(d), p = function (n) { return String(n).padStart(2, '0'); };
     return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate());
   }
-  function ago(n) { return iso(Date.now() - n * DAY); }
+  function ago(n) { var d = new Date(); return iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - n)); }   // ימים בלוח, לא 24 שעות (מעבר שעון)
   function num(v) { var n = Number(v); return isFinite(n) ? n : null; }
   function r1(x) { return Math.round(x * 10) / 10; }
 

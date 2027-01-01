@@ -10,7 +10,7 @@
   'use strict';
 
   // חותמת גרסה — index.html משווה אליה כדי לזהות קובץ ישן במטמון
-  (window.EB_MOD = window.EB_MOD || {})['intake'] = 'v321';
+  (window.EB_MOD = window.EB_MOD || {})['intake'] = 'v322';
 
   /* ---------- מילון: תווית בשאלון -> שדה במערכת ---------- */
   /* הסדר משנה — הביטוי הראשון שמתאים מנצח, ולכן ביטויים ארוכים
@@ -63,7 +63,9 @@
   };
 
   /* שדות שנכנסים לכרטיס המתאמן עצמו; השאר נשמר ברשומת השאלון */
-  var CORE = ['name','phone','height','birthOrAge','goal','experience','gender'];
+  var CORE = ['name','phone','height','birthOrAge','goal','gender'];
+  /* שדות שנשמר מהם מספר אחד */
+  var NUM = { weight:1, height:1, waist:1, chest:1, arm:1, thigh:1, sleepHours:1, stress:1, daysPerWeek:1 };
 
   /* ---------- כלי עזר ---------- */
   function clean(v) {
@@ -82,6 +84,65 @@
       .replace(/[\s\/.,]+$/, '')
       .replace(/\s+/g, ' ')
       .trim();
+  }
+  /* תשובה בטקסט חופשי (אלרגיות, רקע רפואי, כל שאלה שאין לה שדה): לא נזרקת ממנה מילה. הכלל
+     של clean — סוגריים עם "/" הם האפשרויות של השאלה — מחק עד v321 גם תשובות: "יש (בוטנים/
+     שומשום)" נשמרה כ"יש", ו"אין (חוץ מבוטנים)" אחרי סימן שאלה נשמרה כ"אין". כאן יורדים רק
+     סוגריים שלפני התשובה, כשיש בהם אפשרויות או הוראה ("אם כן, פרט"). */
+  var HINT = /\/|אם |פרט|לדוגמ|למשל|כגון|חובה|אופציונל/;
+  var GENERIC = /אלרגיות|צמחונות|כשרות|רגישויות|תרופות|ניתוחים|מחלות|אם |פרט|לדוגמ|למשל|כגון|חובה|אופציונל|(^|[^א-ת])(כן|לא)([^א-ת]|$)/;
+  function cleanFree(v) {
+    var s = String(v == null ? '' : v).replace(/[_]{2,}/g, ' ').trim();
+    var m = s.match(/^[\s:*•\-–—.,]*\(([^)]*)\)([\s\S]*)$/);
+    if (m && HINT.test(m[1]) && (/[0-9A-Za-zא-ת]/.test(m[2]) || GENERIC.test(m[1]))) s = m[2];
+    if (s.indexOf('(') < 0 && s.indexOf(')') > -1) {
+      s = s.replace(/(^|[\s,])([א-ת]|\d{1,2})\)\s*/g, '$1$2. ');       // "א) בוטנים ב) קיווי" הם סעיפים
+      var close = s.lastIndexOf(')');
+      if (close > -1 && s.slice(0, close).indexOf('/') > -1) {          // סוף של רשימת אפשרויות שנשברה בין שורות
+        var tail = s.slice(close + 1);
+        if (/[0-9A-Za-zא-ת]/.test(tail)) s = tail; else if (/^\s*\//.test(s)) s = '';
+      }
+      s = s.replace(/\)/g, ' ');
+    }
+    if (!/[0-9A-Za-zא-ת]/.test(s)) return '';
+    return s.replace(/^[\s:*•\-–—\/.,]+/, '').replace(/[\s\/.,]+$/, '').replace(/\s+/g, ' ').trim();
+  }
+  /* שורה לשאלה ולתשובה. סימן שאלה שלפני הנקודתיים הוא סוף השאלה: "יש לך בעיות רפואיות? סוכרת:
+     מגיל 12". "רקע רפואי - הריון: שבוע 20" היא תשובה שיש בה נקודתיים. מחזיר null לשורה בלי מפריד. */
+  var ASK = /^\s*(ו?אם|איזה|אילו|אלו|מה|ממה|למה|כמה|ו?נא|ו?פרט)[^?:]{0,40}\?/;
+  var DETAIL = /^\s*(אם כן,?\s*)?(נא\s+|אנא\s+)?(פרט|פרטי|פרט\/י|לפרט|פירוט|תשובה)\s*[:\-–]\s*/;
+  function splitLine(L) {
+    var ci = L.indexOf(':'), si = L.indexOf(';'), qi = L.indexOf('?'), label, raw, m;
+    /* נקודה-פסיק מתנהגת כנקודתיים. מאמן שכותב "משקל עדכני ; 65"
+       מתכוון בדיוק לאותו דבר, וזה מקלדת ולא כוונה. */
+    if (ci < 0 && si > -1) ci = si;
+    if (qi > -1 && (ci < 0 || qi < ci)) {
+      raw = L.slice(qi + 1);
+      while ((m = raw.match(ASK))) { qi += m[0].length; raw = raw.slice(m[0].length); }   // "יש אלרגיות? אם כן, אילו?"
+      label = L.slice(0, qi + 1);
+      raw = raw.replace(DETAIL, '');
+    } else if (ci > -1) {
+      label = L.slice(0, ci); raw = L.slice(ci + 1);
+      m = label.match(/^([^0-9\-–—]{2,30})\s[\-–—]\s*(.+)$/);
+      if (m && (JOIN[matchKey(m[1])] || LISTY.test(m[1])) && !matchKey(m[2])) { label = m[1]; raw = (m[2] + ': ' + raw).replace(DETAIL, ''); }
+    } else {
+      /* מקף כמפריד — אבל רק כשמה שלפניו הוא תווית מוכרת.
+         "בטן - 73" הוא היקף; "058-627-5182" הוא טלפון, ואסור
+         לפרק אותו. ההבחנה היא בצד שמאל, לא בתו עצמו. */
+      m = L.match(/^([^0-9\-–—]{2,20})[\-–—]\s*(.+)$/);
+      if (!m || !matchKey(m[1])) m = L.match(/^([^()]{2,40})\([^)]*\/[^)]*\)\s*[\-–—]?\s*(.+)$/);   // "מטרה עיקרית (ירידה / עלייה) מסת שריר"
+      if (!m || !matchKey(m[1])) {
+        m = L.match(/^([^0-9\-–—]{2,20}?)\s+(\d+(?:[.,]\d+)?)\s*(ק["״']*ג|קג|קילו|ס["״']*מ|סמ|מטר|שעות)?\.?$/);   // "גובה 165", "גיל 31"
+        if (!m || !(NUM[matchKey(m[1])] || matchKey(m[1]) === 'birthOrAge')) return null;
+      }
+      label = m[1]; raw = m[2];
+    }
+    return { label: label, raw: raw, q: qi > -1 && /\?\s*$/.test(label) };
+  }
+  /* נשארו מילים מלבד המספר והיחידה? "72 (בהריון, חודש חמישי)", "5, מניקה בלילות" */
+  var UNIT = /^(ק|ג|קג|קילו|קילוגרם|ס|מ|סמ|מטר|שעות|שעה|ימים|יום|פעמים|פעם|בשבוע|בלילה|ביום|בערך|לערך|בממוצע|כ|עד|בין|ל|או|מתוך|עכשיו|כרגע|היום|ישן|ישנה|שינה|רמת|סטרס|של|בן|בת|גיל|שנה|שנים|ו|חצי|חודשים|kg|cm|years|old)$/i;
+  function moreThanNumber(v) {
+    return String(v || '').replace(/["'׳״]/g, '').split(/[^A-Za-zא-ת]+/).some(function (w) { return w && !UNIT.test(w); });
   }
   // מסיר סוגריים עם רשימת אפשרויות, כדי שהתווית תהיה נקייה להשוואה
   function labelKey(s) {
@@ -109,26 +170,46 @@
      לבוטנים" נשמרה כ"אין", והאלרגיה לא הגיעה לכרטיס בכלל. */
   var JOIN = { injuries: 1, medical: 1, pain: 1, diet: 1, supplements: 1 };
   var DATE_RE = /\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}/;
-  /* תשובה שנכתבה כרשימה, פריט בשורה ("אלרגיות:" ואחריה "בוטנים", "קיווי", "דגים"): רק
-     בשאלות שהתשובה להן היא רשימה, ורק שורות קצרות של מילים — לא טלפון, תאריך או שורה
-     שיש לה שדה משלה. */
+  /* תשובה שנכתבה כרשימה, פריט בשורה ("אלרגיות:" ואחריה "בוטנים", "קיווי", "דגים", גם
+     ממוספרת): רק בשאלות שהתשובה להן היא רשימה, ורק שורות קצרות — לא טלפון, תאריך, קישור
+     או שורה שיש לה שדה משלה. שורה על תזונה, תרופות או רקע רפואי נקלטת בשדה שלה, והרשימה
+     ממשיכה אחריה. short: התשובה התחילה בשורת השאלה ("אלרגיות: בוטנים" ואחריה "קיווי"), ואז
+     רק מילה או שתיים בשורה. */
   var LISTY = /אלרג|רגישו|סביל|תרופ|מגבל/;
-  function listMore(lines, i) {
-    var out = [];
-    for (var j = i + 1; j < lines.length && out.length < 6; j++) {
-      if (isLabelLine(lines[j])) break;
-      var v = clean(String(lines[j]).replace(/^[\s*•\-–—]+/, ''));
-      if (!v || v.length > 30 || /[0-9@]/.test(v) || v.split(' ').length > 4 || bareKey(v)) break;
-      out.push(v);
+  var ITEM = /^\s*(\d{1,2})[.)]\s+(?=\S)/;
+  function listMore(lines, i, key, no, short) {
+    var out = [], used = [];
+    for (var j = i + 1; j < lines.length && out.length < 12; j++) {
+      var m = String(lines[j]).match(ITEM), txt = String(lines[j]);
+      if (m) {                                         // פריט ממוספר: רק ברצף שהתחיל ב-1
+        if (!no || +m[1] !== no + 1 || /[:;?]/.test(txt)) break;
+        no++; txt = txt.replace(ITEM, '');
+      } else if (no || isLabelLine(txt)) break;
+      var v = cleanFree(txt.replace(/^[\s*•\-–—]+/, '')), words = v.split(' ').length, own = bareKey(v);
+      if (!v || v.length > (short ? 20 : 45) || words > (short ? 2 : 6)) break;
+      if (/\d{4}|\d[.\/-]\d|@|www|http/.test(v) || (/\d/.test(v) && matchKey(v))) break;
+      if (own && own !== key) {
+        if (short || !(own === 'diet' || own === 'medical' || own === 'supplements')) break;
+        continue;
+      }
+      out.push(v); used.push(j);
     }
-    return out;
+    return { out: out, used: used };
   }
-  // מחפש את הערך בשורות הבאות, אם השורה הנוכחית נשארה ריקה
-  function lookAhead(lines, i) {
-    for (var j = i + 1; j < Math.min(i + 3, lines.length); j++) {
+  /* מחפש את הערך בשורות הבאות, אם השורה הנוכחית נשארה ריקה. free: שאלה של טקסט חופשי — שם
+     מותרת גם שורה ריקה אחת בין השאלה לתשובה, וגם רשימה ממוספרת. */
+  function lookAhead(lines, i, free, key) {
+    var gap = false;
+    for (var j = i + 1; j < Math.min(i + (free ? 4 : 3), lines.length); j++) {
+      if (!String(lines[j]).trim()) { if (!free || gap) return null; gap = true; continue; }
+      var m = free && String(lines[j]).match(ITEM);
+      if (m && +m[1] === 1 && !/[:;?]/.test(lines[j]) && !matchKey(lines[j])) return { v: cleanFree(String(lines[j]).replace(ITEM, '')), i: j, no: 1 };
       if (isLabelLine(lines[j])) return null;
-      var v = clean(lines[j]);
-      if (v) return { v: v, i: j };
+      var v = free ? cleanFree(lines[j]) : clean(lines[j]);
+      if (!v) continue;
+      var own = gap ? bareKey(v) : null;
+      if (gap && ((own && own !== key) || /\d{4}|@/.test(v))) return null;   // אחרי שורה ריקה: שורה עם שדה משלה, או טלפון, היא לא התשובה
+      return { v: v, i: j, no: 0 };
     }
     return null;
   }
@@ -229,78 +310,26 @@
   }
 
   function parseIntake(text) {
-    var lines = joinOpenParens(String(text || '').split(/\r?\n/));
-    var out = {}, unknown = [], bare = [];
+    /* סמיילי ":)" הוא לא "שאלה: תשובה" */
+    var lines = joinOpenParens(String(text || '').split(/\r?\n/).map(function (x) {
+      return x.replace(/(\s)[:;]-?\)+(?=\s|$)/g, '$1').replace(/\s(:-?\(+|\(+-?:)\s*$/, '');
+    }));
+    var out = {}, unknown = [], bare = [], skip = {};
 
-    for (var i = 0; i < lines.length; i++) {
-      var raw = lines[i];
-      /* \s+ ולא \s*: "1. ליאל כהן" הוא מספר רשימה, אבל "29.10.2004"
-         הוא תאריך — והרווח אחרי הנקודה הוא ההבדל היחיד ביניהם.
-         בלי זה התאריך נחתך ל-"10.2004". */
-      var L = String(raw).replace(/^[\s*•\-–—]+/, '').replace(/^\d+\.\s+/, '').trim();
-      if (!L) continue;
-
-      // שורת היקפים: "בטן: 88 | חזה: 100 | זרוע: 35"
-      if (L.indexOf('|') > -1 && L.indexOf(':') > -1) {
-        L.split('|').forEach(function (part) {
-          /* הנקודתיים האחרונות ולא הראשונות: הקטע הראשון נושא גם את
-             כותרת המקטע, "היקפים: בטן: 92". לפי הראשונות התווית
-             הייתה "היקפים" — שאינה שדה — והבטן נעלמה בשקט. */
-          var ci = part.lastIndexOf(':');
-          if (ci < 0) ci = part.lastIndexOf(';');
-          if (ci < 0) return;
-          var k = matchKey(part.slice(0, ci)), v = clean(part.slice(ci + 1));
-          if (k && v && !out[k]) out[k] = v;
-        });
-        continue;
+    /* תשובה אחת לשדה שלה. מה שלא נכנס לשדה נשמר ב"פרטים נוספים" עם הכותרת שלו. מחזיר
+       פונקציה שמוסיפה לאותה תשובה עוד טקסט (חלק נוסף באותה שורה, אחרי "|"). */
+    function put(key, lk, value, full) {
+      function rest(label, v) { var u = { label: label, value: v }; unknown.push(u); return function (x) { u.value += ', ' + x; }; }
+      if (!key) return rest(lk, value);
+      if (NUM[key] || key === 'birthOrAge' || key === 'gender') {
+        full = full || value;
+        if (NUM[key] && !/\d/.test(value)) return rest(lk, full);          // "בעיות עיכול / בטן: לא אוכלת גלוטן"
+        if (key === 'gender') {
+          var g = value.match(/^(נקבה|אישה|אשה|בת|נ)(?![א-ת])|^(זכר|גבר|בן|ז)(?![א-ת])/);
+          if (g) { var left = value.slice(g[0].length); value = g[1] ? 'נקבה' : 'זכר'; if (/[א-ת]{2}/.test(left)) rest(lk, full); }
+        } else if (moreThanNumber(full)) rest(lk, full);                    // "72 (בהריון, חודש חמישי)": המספר בשדה, וכל השאר נשמר
       }
-
-      var label = null, value = '';
-      var ci2 = L.indexOf(':');
-      var si  = L.indexOf(';');
-      var qi  = L.indexOf('?');
-
-      /* נקודה-פסיק מתנהגת כנקודתיים. מאמן שכותב "משקל עדכני ; 65"
-         מתכוון בדיוק לאותו דבר, וזה מקלדת ולא כוונה. */
-      if (ci2 < 0 && si > -1) ci2 = si;
-
-      if (ci2 > -1) {
-        label = L.slice(0, ci2);
-        value = clean(L.slice(ci2 + 1));
-      } else if (qi > -1) {
-        label = L.slice(0, qi + 1);
-        value = clean(L.slice(qi + 1).replace(/\([^)]*\)/g, ' '));
-      } else {
-        /* מקף כמפריד — אבל רק כשמה שלפניו הוא תווית מוכרת.
-           "בטן - 73" הוא היקף; "058-627-5182" הוא טלפון, ואסור
-           לפרק אותו. ההבחנה היא בצד שמאל, לא בתו עצמו. */
-        var dm = L.match(/^([^0-9\-–—]{2,20})[\-–—]\s*(.+)$/);
-        if (dm && matchKey(dm[1])) {
-          label = dm[1];
-          value = clean(dm[2]);
-        } else {
-          /* שורה בלי מפריד. עד היום היא נזרקה בשקט — וזה בדיוק
-             איפה שיושבים "חיטוב", "בריאה לחלוטין" והטלפון. */
-          bare.push(L);
-          continue;
-        }
-      }
-
-      value = stripOptTail(value);
-      var fromNext = false;
-      if (!value) {
-        var nx = lookAhead(lines, i);
-        if (nx) { value = stripOptTail(nx.v); i = nx.i; fromNext = true; }
-      }
-      if (!value) continue;
-
-      var key = matchKey(label), lk = labelKey(label);
-      if (fromNext && (JOIN[key] || (!key && LISTY.test(lk)))) {
-        var rest = listMore(lines, i);
-        if (rest.length) { value += ', ' + rest.join(', '); i += rest.length; }
-      }
-      if (!key) unknown.push({ label: lk, value: value });
-      else if (!out[key]) out[key] = value;
+      if (!out[key]) out[key] = value;
       else if (String(out[key]) === value) { /* אותה תשובה פעמיים */ }
       else if (key === 'birthOrAge' && DATE_RE.test(value) && !DATE_RE.test(out[key])) {
         unknown.push({ label: 'גיל', value: out[key] }); out[key] = value;   // תאריך מלא עדיף על גיל
@@ -310,7 +339,71 @@
         if (isNo(out[key])) out[key] = value;
         else if (!isNo(value)) out[key] += ' · ' + lk + ': ' + value;
       }
-      else unknown.push({ label: lk, value: value });   // שדה של ערך אחד: הראשון נשאר, והשני לא נזרק
+      else return rest(lk, value);   // שדה של ערך אחד: הראשון נשאר, והשני לא נזרק
+      if (JOIN[key]) return function (x) { out[key] = isNo(out[key]) ? x : out[key] + ', ' + x; };
+      return function (x) { unknown.push({ label: '', value: x }); };
+    }
+    /* תשובת "כן" כשהפירוט כתוב בשאלה עצמה: "רקע רפואי (סוכרת, לחץ דם): כן" */
+    function yesOf(label, v) {
+      var m = /^(כן|יש|יש לי)$/.test(v) && String(label).match(/\(([^)]{2,80})\)/);
+      return m ? v + ' (' + m[1].trim() + ')' : v;
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      if (skip[i]) continue;
+      var raw = lines[i];
+      /* \s+ ולא \s*: "1. ליאל כהן" הוא מספר רשימה, אבל "29.10.2004"
+         הוא תאריך — והרווח אחרי הנקודה הוא ההבדל היחיד ביניהם.
+         בלי זה התאריך נחתך ל-"10.2004". */
+      var L = String(raw).replace(/^[\s*•\-–—]+/, '').replace(/^\d+[.)]\s+/, '').trim();
+      if (!L) continue;
+
+      /* כמה תשובות בשורה אחת: "בטן: 88 | חזה: 100 | זרוע: 35", "מגבלות תזונתיות: אין |
+         העדפות תזונתיות: טבעונית". חלק בלי כותרת ממשיך את התשובה שלפניו: "רקע רפואי: לחץ דם
+         | סוכרת סוג 1". עד v321 חלק בלי שדה, ותשובה שנייה לאותו שדה, נעלמו בשקט. */
+      if (L.indexOf('|') > -1 && /[:;?]/.test(L)) {
+        var add = null;
+        L.split('|').forEach(function (part) {
+          part = part.trim();
+          if (!/[0-9A-Za-zא-ת]/.test(part)) return;
+          var sp = /[:;?]/.test(part) ? splitLine(part) : null, lb, v;
+          if (!sp) { v = cleanFree(part); if (v) { if (add) add(v); else bare.push(v); } return; }
+          /* הנקודתיים האחרונות ולא הראשונות: הקטע הראשון נושא גם את
+             כותרת המקטע, "היקפים: בטן: 92". לפי הראשונות התווית
+             הייתה "היקפים" — שאינה שדה — והבטן נעלמה בשקט. */
+          lb = sp.label; v = sp.raw;
+          var last = part.lastIndexOf(':');
+          if (!matchKey(lb) && last > lb.length && matchKey(part.slice(lb.length + 1, last))) { lb = part.slice(lb.length + 1, last); v = part.slice(last + 1); }
+          var k = matchKey(lb);
+          v = yesOf(lb, !k || JOIN[k] || NUM[k] ? cleanFree(v) : clean(v));
+          if (v) add = put(k, labelKey(lb), v);
+        });
+        continue;
+      }
+
+      var S0 = splitLine(L);
+      if (!S0) {
+        /* שורה בלי מפריד. עד היום היא נזרקה בשקט — וזה בדיוק
+           איפה שיושבים "חיטוב", "בריאה לחלוטין" והטלפון. */
+        bare.push(L);
+        continue;
+      }
+      var label = S0.label, key = matchKey(label), lk = labelKey(label), free = !key || !!JOIN[key];
+      var full = cleanFree(S0.raw), listy = LISTY.test(lk), no = 0, same = true, ends = /,\s*$/.test(S0.raw);
+      var value = free ? full : stripOptTail(clean(S0.q ? S0.raw.replace(/\([^)]*\)/g, ' ') : S0.raw));
+      if (!value) {
+        var nx = lookAhead(lines, i, JOIN[key] || (!key && listy), key);
+        if (nx) { value = free ? nx.v : stripOptTail(nx.v); full = value; no = nx.no; i = nx.i; same = false; }
+        else if (NUM[key] && full) value = full;
+      }
+      if (!value) continue;
+      if (free) value = yesOf(label, value);
+
+      if (!isNo(value) && (JOIN[key] || listy) && (!same || ends || (listy && value.split(' ').length <= 3))) {
+        var more = listMore(lines, i, key, no, same && !ends);
+        if (more.out.length) { value += ', ' + more.out.join(', '); more.used.forEach(function (j) { skip[j] = 1; }); }
+      }
+      put(key, lk, value, full);
     }
 
     /* ---------- שורות חופשיות ----------
@@ -335,7 +428,7 @@
         out.name = L; return;
       }
       var bk = bareKey(L);
-      if (bk && !out[bk]) { out[bk] = L; return; }
+      if (bk && !out[bk] && !(NUM[bk] && !/\d/.test(L))) { put(bk, '', L); return; }
       unknown.push({ label: '', value: L });
     });
 
@@ -357,6 +450,7 @@
       var m = String(o[k]).match(/\d+(\.\d+)?/);
       o[k] = m ? Number(m[0]) : '';
     });
+    if (o.height && o.height < 3) o.height = Math.round(o.height * 100);   // "1.66 מטר"
     // תאריך לידה או גיל
     if (o.birthOrAge) {
       var s = o.birthOrAge;
@@ -408,6 +502,7 @@
     if (!txt.trim()) { toast('צריך להדביק את השאלון'); return; }
     var p = parseIntake(txt);
     if (!p.name) { toast('לא זוהה שם — בדוק שהשאלון הודבק במלואו'); return; }
+    p._raw = txt.trim().slice(0, 20000);
     PARSED = p;
 
     var h = '<div class="mh"><h3>אישור קליטה</h3><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">';
@@ -466,7 +561,7 @@
           + '<span style="flex:1;font-size:13px">' + esc(p[k]) + '</span></div>';
       });
       (p._unknown || []).forEach(function (u) {
-        h += '<div class="line-item"><span class="muted" style="width:150px;font-size:12.5px">' + esc(u.label.slice(0, 40)) + '</span>'
+        h += '<div class="line-item"><span class="muted" style="width:150px;font-size:12.5px">' + esc(u.label) + '</span>'
           + '<span style="flex:1;font-size:13px">' + esc(u.value) + '</span></div>';
       });
       h += '</div>';
@@ -495,6 +590,9 @@
 
     // רשומת השאלון — כל מה שאין לו שדה ייעודי
     var intake = { date: todayISO(), answers: {}, extra: p._unknown || [] };
+    /* הטקסט כמו שהמתאמן שלח אותו. הפענוח טועה לפעמים, ובלי המקור מה שהוא פספס אבד. נשמר באותו
+       מקום פרטי של השאלון, מוצג בלשונית "שאלון", והתזכורת שבחלון התפריט קוראת גם אותו. */
+    if (p._raw) intake.raw = p._raw;
     Object.keys(HE).forEach(function (k) {
       if (CORE.indexOf(k) < 0 && p[k] !== undefined && p[k] !== '') intake.answers[k] = p[k];
     });
@@ -562,9 +660,11 @@
         + '<span style="flex:1;font-size:14px">' + esc(ans[key]) + '</span></div>';
     });
     (k.extra || []).forEach(function (u) {
-      h += '<div class="line-item"><span class="muted" style="width:170px;font-size:13px">' + esc(u.label.slice(0, 50)) + '</span>'
+      h += '<div class="line-item"><span class="muted" style="width:170px;font-size:13px">' + esc(u.label) + '</span>'
         + '<span style="flex:1;font-size:14px">' + esc(u.value) + '</span></div>';
     });
+    if (k.raw) h += '<details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;color:var(--cop)">הטקסט המקורי ששלח המתאמן</summary>'
+      + '<div data-ik-raw style="white-space:pre-wrap;font-size:13px;line-height:1.6;margin-top:8px">' + esc(k.raw) + '</div></details>';
     return h + '</div>';
   }
 

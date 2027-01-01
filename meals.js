@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v321';
+  (window.EB_MOD = window.EB_MOD || {})['meals'] = 'v322';
 
   var BUCKET = 'programs';
   var MAXW   = 900;          // רוחב מרבי אחרי הקטנה
@@ -132,14 +132,24 @@
     (t.mealsCustom || []).forEach(function (x) { if (x && x.custom) known[hid(x.type || 'other', x.name)] = { name: x.name, k: num(x.k) }; });
     return known;
   }
+  /* יום שסומן "אכלתי לפי התוכנית" ונרשמו בו גם קלוריות, אבל רק של חלק מהיום: עוגייה שנוספה, או
+     ארוחה אחת מתוך ארבע. המספר שלו הוא לא מה שנאכל באותו יום, ולכן הוא לא נכנס לממוצע ולא
+     נמדד מול היעד. מ-60% מהיעד ומעלה זה כבר יום שנרשם כולו (מי שכותב כל מה שאכל, וגם מסמן).
+     אותו כלל בדף המתאמן: dayEaten ב-t.html. עד v321 שבעה ימים "לפי התוכנית" עם עוגייה אחת יצאו "ממוצע 150 קק״ל". */
+  function partDay(t, iso, planOk, marked, k) {
+    if (!planOk || !(k > 0)) return false;
+    var g = null; try { g = window.EBTargets && EBTargets.goalOn ? EBTargets.goalOn(t, iso, 'kcal') : null; } catch (e) {}
+    return g ? k < 0.6 * g.mid : !marked;
+  }
   function dayEaten(t, iso, known) {
     known = known || knownMeals(t);
     var day = (((t.habitsLog || {}).marks) || {})[iso] || {};
     var ids = Object.keys(day.meals || {});
     var free = ((t.foodLog || {})[iso] || []).map(function (x) { return { name: x.name + ' ✎', k: num(x.k) }; });
     var items = ids.map(function (id) { return known[id] || { name: id.split('|').slice(1).join('|'), k: 0 }; }).concat(free);
-    return { items: items, k: items.reduce(function (a, x) { return a + (x.k || 0); }, 0),
-             planOk: !!day.food, any: !!(items.length || day.food) };
+    var k = items.reduce(function (a, x) { return a + (x.k || 0); }, 0);
+    return { items: items, k: k, planOk: !!day.food, any: !!(items.length || day.food),
+             part: partDay(t, iso, !!day.food, ids.length, k) };
   }
   function eatenBlock(t, goals) {
     var marks = (t.habitsLog && t.habitsLog.marks) || {};
@@ -162,7 +172,7 @@
       anyDay++;
       var items = ids.map(function (id) { return known[id] || { name: id.split('|').slice(1).join('|'), k: 0 }; }).concat(free);
       var k = items.reduce(function (a, x) { return a + (x.k || 0); }, 0);
-      var d = new Date(iso + 'T00:00');
+      var d = new Date(iso + 'T00:00'), part = partDay(t, iso, !!day.food, ids.length, k);
       /* מול היעד של אותו יום (יעד ליום בשבוע, יעד שהוקלד — גם טווח — ואחריהם החישוב) */
       var g = null;
       try { g = window.EBTargets && EBTargets.goalOn ? EBTargets.goalOn(t, iso, 'kcal') : null; } catch (e) { g = null; }
@@ -170,9 +180,10 @@
       rows.push('<div class="row" style="padding:7px 0;border-top:1px solid var(--line);font-size:13px;align-items:flex-start">'
         + '<span class="muted" style="min-width:62px">' + (b === 0 ? 'היום' : b === 1 ? 'אתמול' : d.getDate() + '.' + (d.getMonth() + 1)) + '</span>'
         + '<span style="flex:1;min-width:0">' + (items.length ? items.map(function (x) { return esc(x.name); }).join(' · ')
+              + (part ? ' <span class="muted">וגם ' + (t.gender === 'נקבה' ? 'סימנה' : 'סימן') + ' "אכלתי לפי התוכנית"</span>' : '')
             : '<span class="muted">' + (t.gender === 'נקבה' ? 'סימנה' : 'סימן') + ' "אכלתי לפי התוכנית"</span>') + '</span>'
         + (k ? '<span style="font-family:Heebo;font-weight:700;white-space:nowrap">' + Math.round(k)
-            + (g ? '<span class="muted" style="font-weight:400"> / ' + (g.range ? Math.round(g.lo) + '–' + Math.round(g.hi) : Math.round(g.mid)) + '</span>' : '') + '</span>' : '')
+            + (g && !part ? '<span class="muted" style="font-weight:400"> / ' + (g.range ? Math.round(g.lo) + '–' + Math.round(g.hi) : Math.round(g.mid)) + '</span>' : '') + '</span>' : '')
         + '</div>');
     }
     var h = '<div class="card" style="margin-bottom:14px">'

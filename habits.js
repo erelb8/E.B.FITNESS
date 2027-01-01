@@ -25,7 +25,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['habits'] = 'v321';
+  (window.EB_MOD = window.EB_MOD || {})['habits'] = 'v322';
 
   var KEEP_DAYS = 120;
   var KINDS = ['mob', 'food'];
@@ -41,10 +41,13 @@
   }
   function todayISO() { return localISO(new Date()); }
 
+  /* יום אחורה בלוח השנה, ולא 24 שעות: בלילה שבו עוברים לשעון קיץ יש 23 שעות, וחיסור של 24
+     מחצות קפץ יום. עד v321 יום שישי 26.3.2027 נעלם מהגרף השבועי עד סוף אותו שבוע. */
   function shiftISO(iso, back) {
-    var t = new Date(String(iso).slice(0, 10) + 'T00:00').getTime();
-    if (!isFinite(t)) return null;
-    return localISO(new Date(t - back * dayMs()));
+    var d = new Date(String(iso).slice(0, 10) + 'T00:00');
+    if (!isFinite(d.getTime())) return null;
+    d.setDate(d.getDate() - back);
+    return localISO(d);
   }
 
   /* מזהה יציב לפריט מוביליטי. שם התרגיל הוא המזהה: הוא מה שהמתאמן
@@ -209,7 +212,7 @@
     days = days || 7;
     var out = [], now = new Date();
     for (var i = days - 1; i >= 0; i--) {
-      var d = new Date(now.getTime() - i * dayMs());
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
       var iso = localISO(d);
       out.push({ date: iso, wd: d.getDay(), done: dayDone(habits, iso, kind) });
     }

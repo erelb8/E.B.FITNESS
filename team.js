@@ -25,7 +25,7 @@
   'use strict';
 
   var W = (typeof window !== 'undefined') ? window : {};
-  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v321';
+  (W.EB_MOD = W.EB_MOD || {})['team'] = 'v322';
 
   var DAY = 86400000;
   var WORKERS = [
@@ -332,7 +332,19 @@
       monName(pm) + ': ' + money(a1) + ', מול ' + money(a2) + ' ב' + monName(ppm) + ' (ירידה של ' + Math.round((1 - a1 / a2) * 100) + '%). לבדוק מי הפסיק לשלם.', [], { k: 'go', v: 'money', label: 'למסך התשלומים' }, true));
 
     if (day <= 7) f.push(mk('finance', 'fin_close', 'info', 'סגירת החודש שעבר',
-      'לוודא שיצאה קבלה על כל תשלום של ' + monName(prevMon(mon)) + ' ולשלוח את הדוח לרואה החשבון.', [], { k: 'report', label: 'דוח לרואה החשבון' }));
+      'לוודא שיצאה קבלה על כל תשלום של ' + monName(prevMon(mon)) + ' ולשלוח את הדוח לרואה החשבון.', [], { k: 'report', y: prevMon(mon).slice(0, 4), label: 'דוח לרואה החשבון' }));
+    /* ינואר: השנה שנסגרה. עד v321 ההודעה על סוף השנה נעלמה ב-1 בינואר, והדוח נפתח על השנה
+       החדשה, הריקה — בדיוק בחודש שבו הוא נחוץ. המועד של 31 בינואר הוא של עוסק פטור (רשות המסים,
+       "הצהרת עוסק פטור"), והתקרה של השנה החדשה מתפרסמת סביב ינואר. */
+    if (today.slice(5, 7) === '01') {
+      var ly = String(Number(year) - 1), lp = pays.filter(function (p) { return p.date.slice(0, 4) === ly; });
+      var lt = lp.reduce(function (a, p) { return a + num(p.amount); }, 0), over = B.type === 'patur' && num(B.ceiling) > 0 && lt > num(B.ceiling);
+      if (lp.length) f.push(mk('finance', 'fin_yearclose_' + ly, over ? 'pain' : 'wait', 'סגירת שנת ' + ly,
+        'נרשמו ב-' + ly + ' ' + money(lt) + ' (' + nP(lp.length) + ').' + (over ? ' זה מעל תקרת עוסק פטור שהגדרת (' + money(B.ceiling) + ').' : '')
+        + ' לוודא שלא חסר תשלום שלא נרשם, ולשלוח את הדוח השנתי לרואה החשבון.'
+        + (B.type === 'patur' ? ' עוסק פטור מגיש הצהרה על המחזור של השנה עד 31 בינואר, ואת התקרה ל-' + year + ' כדאי לעדכן בפרטי העסק.'
+           : B.type ? '' : ' אם אתה עוסק פטור: ההצהרה על המחזור של השנה מוגשת עד 31 בינואר.'), [], { k: 'report', y: ly, label: 'דוח ' + ly + ' לרואה החשבון' }));
+    }
     if (today.slice(5) >= '11-15') f.push(mk('finance', 'fin_yearend', 'info', 'סוף שנת המס מתקרב',
       'לתאם עם רואה החשבון את סגירת השנה ואת ההצהרה השנתית. הדוח השנתי מוכן כאן.', [], { k: 'report', label: 'דוח לרואה החשבון' }));
     return f;
@@ -466,14 +478,21 @@
     if (TG && TG.macroGap && TG.gapText) {
       var mix = [];
       act.forEach(function (t) {
-        var ov = (t.program && t.program.targetsOverride) || {}, g = null, day = '';
+        var ov = (t.program && t.program.targetsOverride) || {}, g = null, day = '', bad;
         /* היעדים כמו שהם מחושבים עכשיו (כמו בכרטיס ובחלון התפריט), ולא ההעתק השמור: הוא
            מתעדכן רק בשמירה, ובינתיים הממצא היה חסר כאן בזמן שהכרטיס כבר התריע. */
         if (['kcal', 'protein', 'carbs', 'fat'].some(function (k) { return ov[k] != null && ov[k] !== ''; }))
           g = (W.EBMetrics && TG.mismatch) ? TG.mismatch(t) : TG.macroGap((t.program || {}).targets);
         /* ויום בשבוע שיש לו יעד משלו (3,000 קק״ל ליום רגליים, עם החלבון, הפחמימה והשומן של שאר השבוע) */
-        if (!g && TG.mismatchOn && TG.daysWithOverride) TG.daysWithOverride(t.program || {}).some(function (d) {
-          g = TG.mismatchOn(t, d); if (g) day = ' (יום ' + TG.dayName(d) + ')'; return !!g; });
+        if (!g && TG.mismatchOn && TG.daysWithOverride) {
+          /* כל הימים שלא מסתדרים, ולא רק הראשון: מי שתיקן את יום ראשון חשב שסיים */
+          bad = TG.daysWithOverride(t.program || {}).filter(function (d) { return TG.mismatchOn(t, d); });
+          if (bad.length) {
+            g = TG.mismatchOn(t, bad[0]);
+            day = bad.length === 1 ? ' (יום ' + TG.dayName(bad[0]) + ')'
+              : ' (' + bad.length + ' ימים: ' + bad.map(function (d) { return TG.dayName(d); }).join(', ') + '. ביום ' + TG.dayName(bad[0]) + ')';
+          }
+        }
         if (g) mix.push({ t: t, g: g, day: day });
       });
       if (mix.length) f.push(mk('coaching', 'co_tgtmix', 'wait', 'יעדים שהוקלדו ביד ולא מסתדרים',
@@ -742,8 +761,13 @@
   }
 
   /* ---------- דוח לרואה החשבון ---------- */
-  function report(st, env) {
-    env = env || {}; var today = env.today || isoOf(new Date()), year = today.slice(0, 4);
+  /* השנה שהדוח נפתח עליה: בינואר השנה שנסגרה (אם נרשמו בה תשלומים), ובשאר השנה הנוכחית */
+  function reportYear(st, today) {
+    var y = today.slice(0, 4), l = String(Number(y) - 1);
+    return today.slice(5, 7) === '01' && paysOf(st).some(function (p) { return p.date.slice(0, 4) === l; }) ? l : y;
+  }
+  function report(st, env, forYear) {
+    env = env || {}; var today = env.today || isoOf(new Date()), year = String(forYear || reportYear(st, today));
     var pays = paysOf(st).filter(function (p) { return p.date.slice(0, 4) === year; });
     var name = {}; (st.trainees || []).forEach(function (t) { name[t.id] = t.name; });
     var biz = (st.settings && st.settings.business) || 'BAUER POWER';
@@ -789,6 +813,8 @@
     if (qid === 'ytd') {
       var y = today.slice(0, 4), s = pays.filter(function (p) { return p.date.slice(0, 4) === y; }).reduce(function (a, p) { return a + num(p.amount); }, 0);
       var B = bizOf(st), out = 'נרשמו ב-' + y + ' תשלומים של ' + money(s) + '.';
+      var ly = String(Number(y) - 1), ls = today.slice(5, 7) === '01' ? pays.filter(function (p) { return p.date.slice(0, 4) === ly; }).reduce(function (a, p) { return a + num(p.amount); }, 0) : 0;
+      if (ls) out += ' בשנה שנסגרה, ' + ly + ', נרשמו ' + money(ls) + '.';
       if (B.type === 'patur' && num(B.ceiling) > 0) out += ' התקרה של עוסק פטור שהגדרת היא ' + money(B.ceiling) + ', כלומר נשארו ' + money(Math.max(0, num(B.ceiling) - s)) + '.';
       return out + ' הסכום כולל רק מה שנרשם באפליקציה.';
     }
@@ -1121,7 +1147,7 @@
     var a = x.act;
     if (a.k === 'go' && typeof go === 'function') return go(a.v);
     if (a.k === 'set') return settings();
-    if (a.k === 'report') return reportModal();
+    if (a.k === 'report') return reportModal(a.y);
     if (a.k === 'msg') return msgModal(x);
   }
   /* "טופל": הממצא נעלם עד שהרכב המתאמנים בו משתנה. נשמר בהגדרות
@@ -1139,11 +1165,16 @@
     rerender();
   }
 
-  function reportModal() {
+  function reportModal(forYear) {
     if (typeof openModal !== 'function') return;
-    var txt = report(W.S || {}, liveEnv());
+    var env = liveEnv(), today = env.today || isoOf(new Date()), y = String(forYear || reportYear(W.S || {}, today));
+    var txt = report(W.S || {}, env, y), has = {};
+    has[today.slice(0, 4)] = has[y] = 1; paysOf(W.S || {}).forEach(function (p) { has[p.date.slice(0, 4)] = 1; });
+    var years = Object.keys(has).filter(function (x) { return /^\d{4}$/.test(x); }).sort().slice(-4);
     openModal('<div class="mh"><h3>דוח לרואה החשבון</h3><button class="iconbtn" onclick="closeModal()">✕</button></div><div class="mb">'
-      + '<div class="muted" style="font-size:12.5px;margin-bottom:8px">כל התשלומים שנרשמו השנה. אפשר להעתיק ולשלוח.</div>'
+      + (years.length > 1 ? '<div class="row" style="gap:6px;margin-bottom:10px">' + years.map(function (x) {
+          return '<button class="btn sm' + (x === y ? '' : ' ghost') + '" data-rep-year="' + x + '" onclick="EBTeam.reportModal(\'' + x + '\')">' + x + '</button>'; }).join('') + '</div>' : '')
+      + '<div class="muted" style="font-size:12.5px;margin-bottom:8px">כל התשלומים שנרשמו ב-' + y + '. אפשר להעתיק ולשלוח.</div>'
       + '<textarea class="f" id="tm_rep" readonly style="min-height:300px;line-height:1.6;font-size:12.5px">' + E(txt) + '</textarea></div>'
       + '<div class="mf"><button class="btn" onclick="EBTeam.copy(\'tm_rep\')">העתקה</button>'
       + '<button class="btn ghost" onclick="closeModal()">סגירה</button></div>', true);
@@ -1212,7 +1243,7 @@
     if (typeof save === 'function') save();
   }
 
-  var API = { briefCard: briefCard, briefCount: briefCount, WORKERS: WORKERS, QUICK: QUICK, analyze: analyze, ask: ask, report: report, context: context, mask: mask, unmask: unmask,
+  var API = { briefCard: briefCard, briefCount: briefCount, WORKERS: WORKERS, QUICK: QUICK, analyze: analyze, ask: ask, report: report, reportYear: reportYear, reportModal: reportModal, context: context, mask: mask, unmask: unmask,
     hasTerm: hasTerm, medGroups: medGroups, riskyFor: riskyFor,
     view: view, afterRender: afterRender, count: count, open: open, draft: draft, send: send, quick: quick, clear: clear,
     act: act, done: done, settings: settings, wa: wa, copy: copy, reset: reset };

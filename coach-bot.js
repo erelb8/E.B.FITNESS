@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v321';
+  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v322';
 
   var LOGS = [], WEIGH = [], PROGRAM = null, GOAL = '', HABITS = null, FOOD = null;
 
@@ -100,7 +100,7 @@
     var out = [];
     var cur = new Date();
     for (var i = days - 1; i >= 0; i--) {
-      var d = new Date(cur.getTime() - i * dayMs());
+      var d = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() - i);   // ימים בלוח, לא 24 שעות (מעבר שעון)
       var iso = localISO(d);
       out.push({ date: iso, wd: d.getDay(), trained: !!seen[iso] });
     }

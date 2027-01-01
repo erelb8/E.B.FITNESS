@@ -19,9 +19,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BAUER POWER">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v321">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v321">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v321">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v322">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=v322">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v322">
 <meta name="format-detection" content="telephone=no">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -755,15 +755,15 @@ tbody tr:hover{background:var(--panel)}
   .rep-sub{flex-basis:100%;margin-inline-start:106px;min-width:0}
 }
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v321">
-<link rel="stylesheet" href="theme-light.css?v=v321">
-<link rel="stylesheet" href="theme.css?v=v321">
+<link rel="stylesheet" href="ui-fx.css?v=v322">
+<link rel="stylesheet" href="theme-light.css?v=v322">
+<link rel="stylesheet" href="theme.css?v=v322">
 <!-- ערכת הצבע (חום מט / חום ולבן / שחור ולבן) — לפני הציור הראשון, כדי שלא יהבהב -->
-<script src="theme.js?v=v321"></script>
+<script src="theme.js?v=v322"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v321" alt="" width="30" height="30"><span class="brand-word" dir="ltr">BAUER<span class="dot"></span>POWER</span> <small id="brandSub">ניהול מתאמנים</small></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v322" alt="" width="30" height="30"><span class="brand-word" dir="ltr">BAUER<span class="dot"></span>POWER</span> <small id="brandSub">ניהול מתאמנים</small></div>
   <div class="spacer"></div>
   <button class="syncpill s-off" id="syncPill" onclick="go('settings')" title="מצב סנכרון">מקומי בלבד</button>
   <span class="now" id="topDate"></span>
@@ -783,8 +783,8 @@ tbody tr:hover{background:var(--panel)}
 <div id="toast"></div>
 
 <!-- ספריית Supabase מקומית (לא מ-CDN) כדי שהאפליקציה תעבוד גם בלי רשת -->
-<script src="vendor/supabase.js?v=v321"></script>
-<script src="config.js?v=v321"></script>
+<script src="vendor/supabase.js?v=v322"></script>
+<script src="config.js?v=v322"></script>
 
 <script>
 /* =======================================================================
@@ -819,7 +819,7 @@ function age(b){ if(!b) return null; const d=new Date(b), t=new Date(); let a=t.
 
 /* ---------------- אחסון ---------------- */
 const KEY='ebfit_v1';
-const EB_VERSION='v321';   // חייב להתאים ל-VERSION ב-sw.js
+const EB_VERSION='v322';   // חייב להתאים ל-VERSION ב-sw.js
 window.EB_APP_VER=EB_VERSION;   // נשלח בכל שורה — השרת דוחה גרסאות ישנות (sync.js)
 let mem=null, canStore=true;
 function load(){
@@ -1309,11 +1309,6 @@ function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); 
 function authErrorBox(){
   return AUTH_ERROR
     ? '<div class="auth-error" role="alert"><span class="mark">!</span><div><strong>לא הצלחנו להתחבר</strong>'+esc(AUTH_ERROR)+'</div></div>'
-    : '';
-}
-function authNoticeBox(){
-  return AUTH_NOTICE
-    ? '<div class="auth-notice" role="status"><span class="mark">✓</span><div><strong>החשבון נוצר בהצלחה</strong>'+esc(AUTH_NOTICE)+'</div></div>'
     : '';
 }
 function authNoticeBox(){
@@ -1937,11 +1932,11 @@ function dashEvents(){
         let g=null; try{ g=(window.EBTargets&&EBTargets.goalOn) ? EBTargets.goalOn(t,iso,'kcal') : null; }catch(e){}
         const n=d.items.length;
         ev.push({t, kind:'food', when:iso+'T12:00', day:iso,
-          what:(t.gender==='נקבה'?'רשמה':'רשם')+' תזונה'+(n?' · '+(n===1?'ארוחה אחת':n+' ארוחות'):' · "אכלתי לפי התוכנית"')
-              +(d.k?' · '+Math.round(d.k).toLocaleString('he-IL')+(g?' מתוך '+EBTargets.goalText(g):'')+' קק״ל':''),
+          what:(t.gender==='נקבה'?'רשמה':'רשם')+' תזונה'+(d.part?' · "אכלתי לפי התוכנית", ובנפרד נרשמו '+Math.round(d.k).toLocaleString('he-IL')+' קק״ל':(n?' · '+(n===1?'ארוחה אחת':n+' ארוחות'):' · "אכלתי לפי התוכנית"')
+              +(d.k?' · '+Math.round(d.k).toLocaleString('he-IL')+(g?' מתוך '+EBTargets.goalText(g):'')+' קק״ל':'')),
           /* היום עוד לא נגמר — "מתחת ליעד" בצהריים הוא לא ממצא.
              יעד שהוקלד כטווח: הטווח עצמו הוא הסבילות — מעל הקצה העליון זה מעל היעד. */
-          delta: g&&d.k ? (g.range ? (d.k>g.hi?'over':(d.k<g.lo?(b?'under':null):'ok'))
+          delta: g&&d.k&&!d.part ? (g.range ? (d.k>g.hi?'over':(d.k<g.lo?(b?'under':null):'ok'))
                                    : (d.k>g.mid*1.1?'over':(d.k<g.mid*0.8?(b?'under':null):'ok'))) : null});
       }
     });
@@ -4197,11 +4192,11 @@ function weeklySummary(t){
   /* הממוצע הוא של הימים שיש בהם קלוריות. יום שסומן רק "אכלתי לפי התוכנית" נספר כיום שנרשם,
      אבל אין בו מספר: עד v320 הוא נכנס לממוצע כאפס, ושלושה ימים על היעד עם ארבעה ימים
      כאלה יצאו "ממוצע 887 קק״ל (היעד 2,069)". */
-  let fDays=0, kDays=0, fSum=0; const fGoals=[];
+  let fDays=0, kDays=0, fSum=0, parts=0; const fGoals=[];
   if(window.EBMeals&&EBMeals.dayEaten){
     const known=EBMeals.knownMeals(t);
     for(let b=0;b<7;b++){ const iso=addDays(T,-b), d=EBMeals.dayEaten(t,iso,known); if(!d.any) continue;
-      fDays++; if(!(d.k>0)) continue;
+      fDays++; if(d.part) parts++; if(!(d.k>0)||d.part) continue;   // d.part: "לפי התוכנית" ועוד עוגייה — המספר הוא רק של העוגייה
       kDays++; fSum+=d.k;
       /* היעד של כל יום שנרשם, כמו שהמתאמן רואה אותו: יעד ליום בשבוע, יעד שהוקלד ביד (גם טווח), החישוב */
       try{ const g=(window.EBTargets&&EBTargets.goalOn) ? EBTargets.goalOn(t,iso,'kcal') : null; if(g) fGoals.push(g); }catch(e){} }
@@ -4219,7 +4214,7 @@ function weeklySummary(t){
     L.push('⚖️ משקל: '+lastW.w+' ק״ג'+(dd!=null&&dd!==0?' ('+(dd>0?'+':'')+dd+' מהשקילה הקודמת)':dd===0?' (יציב)':''));
   }
   if(fDays) L.push('🍽 תזונה: רשמת '+fDays+' מתוך 7 ימים'+(kDays?' · ממוצע '+Math.round(fSum/kDays).toLocaleString('he-IL')+' קק״ל'
-    +(kDays<fDays?(kDays===1?' ביום האחד שנרשמו בו קלוריות':' ב-'+kDays+' הימים שנרשמו בהם קלוריות'):'')+goalTxt:''));
+    +(kDays<fDays?(kDays===1?' ביום האחד שנרשמו בו '+(parts?'כל הקלוריות':'קלוריות'):' ב-'+kDays+' הימים שנרשמו בהם '+(parts?'כל הקלוריות':'קלוריות')):'')+goalTxt:''));
   L.push('');
   // משפט אחד לפי הנתונים
   if(!wk) L.push('השבוע לא נרשם אימון. הכול בסדר? '+(she?'תכתבי':'תכתוב')+' לי ונתאים את התוכנית לשבוע הקרוב.');
@@ -5290,47 +5285,47 @@ if (location.protocol === 'file:') {
 }
 </script>
 
-<script src="health.js?v=v321"></script>
-<script src="privacy.js?v=v321"></script>
-<script src="backup.js?v=v321"></script>
-<script src="reorder.js?v=v321"></script>
-<script src="access.js?v=v321"></script>
-<script src="analysis.js?v=v321"></script>
-<script src="reports.js?v=v321"></script>
-<script src="business.js?v=v321"></script>
-<script src="team.js?v=v321"></script>
-<script src="intake.js?v=v321"></script>
-<script src="files.js?v=v321"></script>
-<script src="builder.js?v=v321"></script>
-<script src="import-program.js?v=v321"></script>
-<script src="program-templates.js?v=v321"></script>
-<script src="workout-log.js?v=v321"></script>
-<script src="tracking.js?v=v321"></script>
-<script src="metrics.js?v=v321"></script>
-<script src="targets.js?v=v321"></script>
-<script src="weight-plan.js?v=v321"></script>
-<script src="find.js?v=v321"></script>
-<script src="meal-library.js?v=v321"></script>
+<script src="health.js?v=v322"></script>
+<script src="privacy.js?v=v322"></script>
+<script src="backup.js?v=v322"></script>
+<script src="reorder.js?v=v322"></script>
+<script src="access.js?v=v322"></script>
+<script src="analysis.js?v=v322"></script>
+<script src="reports.js?v=v322"></script>
+<script src="business.js?v=v322"></script>
+<script src="team.js?v=v322"></script>
+<script src="intake.js?v=v322"></script>
+<script src="files.js?v=v322"></script>
+<script src="builder.js?v=v322"></script>
+<script src="import-program.js?v=v322"></script>
+<script src="program-templates.js?v=v322"></script>
+<script src="workout-log.js?v=v322"></script>
+<script src="tracking.js?v=v322"></script>
+<script src="metrics.js?v=v322"></script>
+<script src="targets.js?v=v322"></script>
+<script src="weight-plan.js?v=v322"></script>
+<script src="find.js?v=v322"></script>
+<script src="meal-library.js?v=v322"></script>
 <!-- חלקים של המאמן בלבד (תאילנדי, פירות). לא נטען ב-t.html בכוונה. -->
-<script src="meal-extra.js?v=v321"></script>
-<script src="progress-chart.js?v=v321"></script>
-<script src="notes.js?v=v321"></script>
-<script src="notes-ui.js?v=v321"></script>
-<script src="guides.js?v=v321"></script>
-<script src="library-ui.js?v=v321"></script>
-<script src="menu-auto.js?v=v321"></script>
-<script src="period-card.js?v=v321"></script>
-<script src="ui-fx.js?v=v321"></script>
-<script src="export-plan.js?v=v321"></script>
-<script src="cardio.js?v=v321"></script>
-<script src="cardio-ui.js?v=v321"></script>
-<script src="exercise-library.js?v=v321"></script>
-<script src="exercise-ui.js?v=v321"></script>
-<script src="video-prep.js?v=v321"></script>
-<script src="video.js?v=v321"></script>
-<script src="anim.js?v=v321"></script>
-<script src="meals.js?v=v321"></script>
-<script src="sync.js?v=v321"></script>
+<script src="meal-extra.js?v=v322"></script>
+<script src="progress-chart.js?v=v322"></script>
+<script src="notes.js?v=v322"></script>
+<script src="notes-ui.js?v=v322"></script>
+<script src="guides.js?v=v322"></script>
+<script src="library-ui.js?v=v322"></script>
+<script src="menu-auto.js?v=v322"></script>
+<script src="period-card.js?v=v322"></script>
+<script src="ui-fx.js?v=v322"></script>
+<script src="export-plan.js?v=v322"></script>
+<script src="cardio.js?v=v322"></script>
+<script src="cardio-ui.js?v=v322"></script>
+<script src="exercise-library.js?v=v322"></script>
+<script src="exercise-ui.js?v=v322"></script>
+<script src="video-prep.js?v=v322"></script>
+<script src="video.js?v=v322"></script>
+<script src="anim.js?v=v322"></script>
+<script src="meals.js?v=v322"></script>
+<script src="sync.js?v=v322"></script>
 <script>
 /* =================== חיבור הסנכרון לאפליקציה =================== */
 

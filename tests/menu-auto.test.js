@@ -455,9 +455,9 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       extra: heedMore(tq => { tq.intake = { answers: {}, extra: [{ label: 'אלרגיות', value: 'בוטנים' }, { label: '', value: 'תזונה, אורח חיים והתאוששות' },
         { label: 'האם מבוצע שימוש בתוספי תזונה', value: 'קריאטין' }, { label: '', value: 'מרגיש טוב בדרך כלל' }, { label: '', value: 'רגישות ללקטוז' },
         { label: 'אלרגיה לתרופות', value: 'אין' }, null, { label: 'x' }] }; }),
-      many: heedMore(tq => { tq.intake = { extra: [1, 2, 3, 4, 5].map(i => ({ label: '', value: 'אלרגיה מספר ' + i })) }; }),
-      four: heedMore(tq => { tq.intake = { extra: [1, 2, 3, 4].map(i => ({ label: '', value: 'אלרגיה מספר ' + i })) }; }),
-      three: heedMore(tq => { tq.intake = { extra: [1, 2, 3].map(i => ({ label: '', value: 'אלרגיה מספר ' + i })) }; }),
+      many: heedMore(tq => { tq.intake = { extra: [1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ label: '', value: 'אלרגיה מספר ' + i })) }; }),
+      four: heedMore(tq => { tq.intake = { extra: [1, 2, 3, 4, 5, 6, 7].map(i => ({ label: '', value: 'אלרגיה מספר ' + i })) }; }),
+      three: heedMore(tq => { tq.intake = { extra: [1, 2, 3, 4, 5, 6].map(i => ({ label: '', value: 'אלרגיה מספר ' + i })) }; }),
       /* הבודק העצמאי: שלוש שורות "להרגיש" לפני "אלרגיות: בוטנים" דחקו אותה החוצה, ושורה כזאת לבדה פתחה תיבה */
       feel: heedMore(tq => { tq.intake = { extra: [{ label: '', value: 'רוצה להרגיש טוב יותר' }, { label: '', value: 'הרגיש חלש בחודש האחרון' }, { label: 'מטרה', value: 'מרגיש עייף אחרי העבודה' },
         { label: 'אלרגיות', value: 'בוטנים' }] }; }),
@@ -518,6 +518,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
         refer: el.querySelector('[data-mn-refer]') ? el.querySelector('[data-mn-refer]').innerText.replace(/\s+/g, ' ').trim() : '', cut: el.querySelector('[data-mn-heed-cut]') ? el.querySelector('[data-mn-heed-cut]').innerText.trim() : '',
         more: el.querySelector('[data-mn-heed-more]') ? el.querySelector('[data-mn-heed-more]').innerText.trim() : '', tail: el.lastElementChild.innerText.trim() } : null;
       closeModal(); delete tq.intake; delete tq.healthNote; delete tq.notes; if (g0 === undefined) delete tq.goal; else tq.goal = g0; return o; };
+    const heedKeep = (k, v) => { const tq = who('s2'), had = Object.prototype.hasOwnProperty.call(tq, k), keep = tq[k]; const o = heedBox(x => { x[k] = v; }); if (had) tq[k] = keep; else delete tq[k]; return o; };
     const LONGX = 'מאוד אוהבת לבשל בבית ולאכול עם המשפחה בערב, בדרך כלל אוכלת ארוחת ערב מאוחרת אחרי העבודה ומשתדלת לא לנשנש בין הארוחות, בסופי שבוע אוכלים אצל ההורים של בעלי. חשוב לדעת שאני אלרגית לאגוזי מלך וקשיו';
     const LONGM = LONGX.replace('אלרגית לאגוזי מלך וקשיו', 'סוכרתית ומזריקה אינסולין');
     const NEUT = 'אוהבת לבשל בבית ולאכול עם המשפחה בערב אחרי העבודה ';
@@ -531,7 +532,8 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       otherNoise: heedBox(tq => { tq.intake = { answers: { water: 'לא שותה מספיק', injuries: 'כתף ימין רגישה', supplements: 'חלבון סויה', occupation: 'עובדת עם בוטנים', pain: 'לא אוכלת לפני אימון', sleepQuality: 'אין בעיות' } }; }),
       otherMed: heedBox(tq => { tq.intake = { answers: { injuries: 'ברך שמאל. סוכרת סוג 2', occupation: 'אחות, בהריון שבוע 12' } }; }),
       goal: heedBox(tq => { tq.goal = 'חיטוב, ואני סוכרתית סוג 1'; }),
-      goalPlain: heedBox(tq => { tq.goal = 'חיטוב והעלאת מסת שריר בלי סויה'; }),
+      goalFood: heedBox(tq => { tq.goal = 'חיטוב והעלאת מסת שריר בלי סויה'; }),
+      goalPlain: heedBox(tq => { tq.goal = 'חיטוב והעלאת מסת שריר בלי לוותר על אהבה לאוכל'; }),
       jot: heedBox(tq => { tq.notes = 'משלם בביט\nאחרי שיחה: אלרגית לאגוזים!\nמגיעה בימי שני'; }),
       jotNoise: heedBox(tq => { tq.notes = 'משלם בביט\nרגישה בכתף\nלא אוכלת בבוקר\nאין אלרגיות\nאוהבת אגוזים'; }),
       jotMany: heedBox(tq => { tq.notes = 'צמחונית\nסוכרת סוג 2\nאלרגיה לדגים\nטבעונית בעבר'; }),
@@ -547,7 +549,17 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       longTwo: heedBox(tq => { tq.intake = { answers: { diet: 'אלרגית לבוטנים. ' + 'ג'.repeat(300) + ' וגם צליאק מאובחן מגיל חמש' } }; }),
       /* מצב רפואי בתחילת טקסט ארוך ואלרגיה אחריו, ואין מקום לשני הקטעים: נשאר הקטע של האלרגיה */
       longRank: heedBox(tq => { tq.intake = { answers: { medical: NEUT + 'יש לי סוכרת מגיל צעיר ' + NEUT.repeat(4) + 'וחשוב לדעת שאני אלרגית לבוטנים ' + NEUT.repeat(3) } }; }),
+      /* אותו דבר, עם הרבה מאוד מצבים לפני האלרגיה: אין מקום לכולם, והאלרגיה נשארת */
+      longFull: heedBox(tq => { tq.intake = { answers: { medical: (NEUT + 'סוכרת ').repeat(12) + 'אלרגית לבוטנים, שומשום, קיווי, דגים, ביצים וחלב' } }; }),
       spread: heedBox(tq => { tq.intake = { answers: { diet: SPREAD } }; }),
+      /* מקורות שעד v321 לא נקראו: הטקסט המקורי של השאלון, ההערה בהצהרת הבריאות החתומה, וצ׳ק-אין חודשי */
+      raw: heedBox(tq => { tq.goal = 'חיטוב'; tq.intake = { answers: {}, extra: [], raw: 'שם: דנה\nמטרה: חיטוב (בהריון/מניקה)\nאלרגיות (אגוזים/חלב): אין\nמגבלות: (אלרגיות / צמחונות) אין' }; }),
+      rawSame: heedBox(tq => { tq.intake = { answers: { diet: 'אלרגית לבוטנים' }, extra: [], raw: 'מגבלות תזונתיות: אלרגית לבוטנים' }; }),
+      rawPlain: heedBox(tq => { tq.intake = { answers: {}, extra: [], raw: 'שם: דנה\nאלרגיות: אין\nמגבלות תזונתיות: (אלרגיות / כשרות) אין' }; }),
+      declared: heedKeep('health', { notes: 'אלרגית לבוטנים, בהריון שבוע 14' }),
+      declaredNo: heedKeep('health', { notes: 'אין, הכל תקין' }),
+      monthly: heedKeep('checkins', [{ month: '2026-12', note: 'התחלתי לקחת אינסולין', painNote: 'רגישות בברך' }, { month: '2026-11', note: 'חודש עמוס' }]),
+      monthlyNo: heedKeep('checkins', [{ month: '2026-12', note: 'חודש טוב, לא אכלתי מספיק', painNote: 'רגישות בברך' }]),
       short: heedBox(tq => { tq.intake = { answers: { diet: 'צמחונית, בלי לקטוז' } }; }),
       /* תשובות "אין" בניסוח שלא ברשימה, וכמה "אין" במשפט אחד */
       negs: heedBox(tq => { tq.intake = { extra: X(['אלרגיות', 'אין כרגע'], ['תרופות', 'לא שידוע לי'], ['רגישויות', 'אין, תודה'], ['אלרגיות למזון', 'אין אלרגיות ואין רגישויות'], ['הריון או הנקה', 'לא בהריון ולא מניקה'],
@@ -584,7 +596,9 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       'לא אוכלת בשר בהריון שבוע 9', 'אחרי הריון, מניקה, ושוב בהריון', 'לא יודעת אם אני בהריון', 'אין לי זמן לבשל בגלל ההריון', 'לא לוקחת תרופות לסוכרת', 'לא ישנה טוב בגלל ההריון',
       'אין לי סוכרת ואני בהריון', 'לא מצליחה לרדת במשקל מאז ניתוח שרוול', 'אין תיאבון מאז שהתחלתי דיאליזה', 'אין לי בעיות עם הסוכרת שלי', 'לא רק סוכרת, גם לחץ דם', 'סוכרת: לא יודעת', 'אין לחץ דם, אבל יש הפרעת אכילה', 'אסתמה או סוכרת', 'סוכרת לא מאוזנת אבל בטיפול', 'אין לי בעיות, רק סוכרת גבולית', 'האם את בהריון? כן', 'יש סוכרת במשפחה ואצלי טרום סוכרת', 'לא יודעת, אולי סוכרת', 'אין לי מושג מה לאכול מאז שאובחנה אצלי סוכרת'];
     const shownIn = v => { const o = heedBox(tq => { tq.intake = { answers: { medical: v } }; }); return !!o && o.lines.length === 1 && o.lines[0].indexOf('רקע רפואי: ') === 0; };
-    out.referNeg = { neg: RNEG.length, pos: RPOS.length, wrong: RNEG.filter(v => referIn(tq => { tq.intake = { answers: { medical: v } }; })), hidden: RNEG.filter(v => !shownIn(v)),
+    /* משפטים שכל כולם "אין": אין בהם מה להציג, והתיבה לא נפתחת */
+    const ALLNO = ['אין סוכרת, אין לחץ דם, בריאה'];
+    out.referNeg = { neg: RNEG.length, pos: RPOS.length, wrong: RNEG.filter(v => referIn(tq => { tq.intake = { answers: { medical: v } }; })), hidden: RNEG.filter(v => ALLNO.indexOf(v) < 0 && !shownIn(v)), allNo: ALLNO.filter(v => shownIn(v)),
       missed: RPOS.filter(v => !referIn(tq => { tq.intake = { answers: { medical: v } }; })),
       /* בשורה שלא זוהתה הכותרת והתשובה נקראות יחד: "האם את בהריון" + "לא, מניקה" */
       label: [referIn(tq => { tq.intake = { extra: X(['האם את בהריון', 'לא, מניקה']) }; }), referIn(tq => { tq.intake = { extra: X(['האם את בהריון', 'כן, שבוע 14']) }; }),
@@ -726,6 +740,11 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       tq.foodLog = {}; tq.foodLog[T0] = [{ name: 'בדיקה', k: o.calc }]; tq.habitsLog = { marks: {} }; planDay(1); o.planOneSum = sumLine();
       tq.foodLog = {}; tq.habitsLog = { marks: {} }; [0, 1, 2, 3].forEach(planDay); o.planOnlySum = sumLine();
       tq.foodLog = {}; tq.habitsLog = { marks: {} }; [0, 1, 2].forEach(n => { tq.foodLog[addDays(T0, -n)] = [{ name: 'בדיקה', k: o.calc }]; }); o.allKcalSum = sumLine();
+      /* "אכלתי לפי התוכנית" ועוד עוגייה של 150: המספר של היום הוא רק של העוגייה */
+      const cookie = (n, k) => { planDay(n); tq.foodLog[addDays(T0, -n)] = [{ name: 'עוגייה', k: k }]; }, dayBox = () => { const d = document.createElement('div'); const en = EBSync.enabled, us = EBSync.user; EBSync.enabled = () => true; EBSync.user = () => ({ id: 'u-test' }); try { d.innerHTML = EBMeals.tab(tq); } finally { EBSync.enabled = en; EBSync.user = us; } return d.textContent.replace(/\s+/g, ' '); };
+      [3, 4, 5, 6].forEach(n => cookie(n, 150)); o.partSum = sumLine(); tq.foodLog[T0] = []; cookie(0, 150); cookie(1, 150); o.partFeed = feed(); o.partBox = dayBox();
+      cookie(1, o.calc); o.partFull = feed();                                  // כתב את כל מה שאכל, וגם סימן: יום רגיל, מול היעד
+      tq.foodLog = {}; tq.habitsLog = { marks: {} }; [0, 1].forEach(n => cookie(n, 150)); o.partOnlySum = sumLine();
       delete tq.habitsLog; tq.program = keep; log(o.calc, 0); o.plain = feed(); o.plainSum = sumLine();
       /* כרטיס היעדים של המאמן: יום בשבוע שיש לו יעד משלו, והמספרים של אותו יום לא מסתדרים */
       const dayGaps = () => { const d = document.createElement('div'); d.innerHTML = targetsCard(tq);
@@ -1040,9 +1059,9 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   const HM = r.heedMore;
   t('שורה מהשאלון שלא זוהתה ("אלרגיות: בוטנים", "רגישות ללקטוז") מוצגת בתזכורת', !!HM.extra && /מהשאלון של המתאמן/.test(HM.extra.txt) && /אלרגיות: בוטנים/.test(HM.extra.txt) && /רגישות ללקטוז/.test(HM.extra.txt), HM.extra);
   t('…וכותרת של השאלון, תשובה על תוספים, "מרגיש טוב" ותשובת "אין" — לא', !!HM.extra && !/אורח חיים|קריאטין|מרגיש|אלרגיה לתרופות/.test(HM.extra.txt), HM.extra);
-  t('…לכל היותר שלוש שורות כאלה, וכתוב כמה נשארו בשאלון ואיפה', !!HM.many && /אלרגיה מספר 3/.test(HM.many.txt) && !/אלרגיה מספר 4/.test(HM.many.txt)
+  t('…עד שש שורות של אלרגיה (במקום שלוש), וכתוב כמה נשארו בשאלון ואיפה', !!HM.many && /אלרגיה מספר 6/.test(HM.many.txt) && !/אלרגיה מספר 7/.test(HM.many.txt)
     && /ועוד 2 שורות כאלה בשאלון \(כרטיס המתאמן ← מנהלה ← שאלון\)\./.test(HM.many.txt), HM.many);
-  t('…"ועוד שורה אחת כזאת" כשנשארה אחת, ובלי המשפט כשהכול מוצג', !!HM.four && /ועוד שורה אחת כזאת בשאלון/.test(HM.four.txt) && !/אלרגיה מספר 4/.test(HM.four.txt) && !!HM.three && /אלרגיה מספר 3/.test(HM.three.txt) && !/ועוד/.test(HM.three.txt), [HM.four, HM.three]);
+  t('…"ועוד שורה אחת כזאת" כשנשארה אחת, ובלי המשפט כשהכול מוצג', !!HM.four && /ועוד שורה אחת כזאת בשאלון/.test(HM.four.txt) && !/אלרגיה מספר 7/.test(HM.four.txt) && !!HM.three && /אלרגיה מספר 6/.test(HM.three.txt) && !/ועוד/.test(HM.three.txt), [HM.four, HM.three]);
   t('"להרגיש", "הרגיש", "מרגיש" הם לא רגישות: לא מוצגים ולא דוחקים את "אלרגיות: בוטנים"', !!HM.feel && /אלרגיות: בוטנים/.test(HM.feel.txt) && !/להרגיש|הרגיש|מרגיש|ועוד/.test(HM.feel.txt) && HM.feelOnly === null, [HM.feel, HM.feelOnly]);
   const ordTxt = HM.order ? HM.order.txt : '', at = x => ordTxt.indexOf(x);
   t('אלרגיה ואי-סבילות מוצגות ראשונות, גם כשנכתבו אחרונות; השאר לפי הסדר, ומה שלא נכנס נספר', at('אלרגיות: בוטנים') > 0 && at('אלרגיות: בוטנים') < at('צליאק') && at('צליאק') < at('סוכרת סוג 2')
@@ -1062,7 +1081,8 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     ['תוספי תזונה: לא לוקחת. אלרגית לסויה', 'שתיית מים (ליטר): 2 ליטר, רגישה ללקטוז אז בלי חלב', 'מיקום אימון: מתאמנת בחדר כושר, אלרגית לאגוזים']) && !H2.other.refer && !H2.other.cut && !H2.other.more, H2.other);
   t('…ותשובה רגילה לשאלה אחרת לא פותחת תיבה: "לא שותה מספיק", "כתף ימין רגישה", "חלבון סויה", "עובדת עם בוטנים"', H2.otherNoise === null, H2.otherNoise);
   t('…מצב רפואי בתשובה לשאלה אחרת מוצג, ואיתו השורה על דיאטן קליני או רופא', box(H2.otherMed, 'מהשאלון של המתאמן', ['פציעות: ברך שמאל. סוכרת סוג 2', 'עיסוק ושגרת יום: אחות, בהריון שבוע 12']) && !!H2.otherMed.refer, H2.otherMed);
-  t('המטרה שבכרטיס: מוצגת כשכתוב בה מצב רפואי ("סוכרתית"), ולא כשכתוב בה רק "בלי סויה"', box(H2.goal, 'מהשאלון של המתאמן', ['מטרה: חיטוב, ואני סוכרתית סוג 1']) && !!H2.goal.refer && H2.goalPlain === null, [H2.goal, H2.goalPlain]);
+  t('המטרה שבכרטיס: מוצגת כשכתוב בה מצב רפואי ("סוכרתית") או מאכל שלא אוכלים ("בלי סויה"), ולא סתם "אוכל"', box(H2.goal, 'מהשאלון של המתאמן', ['מטרה: חיטוב, ואני סוכרתית סוג 1']) && !!H2.goal.refer
+    && box(H2.goalFood, 'מהשאלון של המתאמן', ['מטרה: חיטוב והעלאת מסת שריר בלי סויה']) && !H2.goalFood.refer && H2.goalPlain === null, [H2.goal, H2.goalFood, H2.goalPlain]);
   t('הערות המאמן בכרטיס: רק השורה שכתובה בה אלרגיה, בלי "משלם בביט"', box(H2.jot, 'מהכרטיס של המתאמן', ['הערות המאמן בכרטיס: אחרי שיחה: אלרגית לאגוזים!']) && !H2.jot.refer, H2.jot);
   t('…שורות רגילות בהערות המאמן ("רגישה בכתף", "לא אוכלת בבוקר", "אין אלרגיות", "אוהבת אגוזים") לא פותחות תיבה', H2.jotNoise === null, H2.jotNoise);
   t('…עד שתי שורות, אלרגיה ראשונה, וכתוב כמה נשארו', box(H2.jotMany, 'מהכרטיס של המתאמן', ['הערות המאמן בכרטיס: אלרגיה לדגים · צמחונית · ועוד 2 שורות בכרטיס']) && !!H2.jotMany.refer, H2.jotMany);
@@ -1075,10 +1095,15 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     && box(H2.longJot, 'מהכרטיס של המתאמן', ['הערות המאמן בכרטיס: ' + TAILX]) && H2.longJot.cut === CUTL, [H2.longDiet, H2.longOther, H2.longNote, H2.longJot]);
   t('…וברקע הרפואי: "סוכרתית ומזריקה אינסולין" שבסוף מוצג, עם השורה על דיאטן קליני', box(H2.longMed, 'מהשאלון של המתאמן', ['רקע רפואי: …של בעלי. חשוב לדעת שאני סוכרתית ומזריקה אינסולין']) && H2.longMed.cut === CUTL && !!H2.longMed.refer, H2.longMed);
   t('טקסט ארוך בלי שום מילה מהרשימה: 140 התווים הראשונים, וכתוב שקוצר', !!H2.longPlain && H2.longPlain.lines.length === 1 && /^תזונה ומגבלות: ב{140}…$/.test(H2.longPlain.lines[0]) && H2.longPlain.cut === CUTL, H2.longPlain);
-  t('מצב רפואי בהתחלה ואלרגיה אחריו, ואין מקום לשניהם: נשאר הקטע של האלרגיה, והשורה על הדיאטן עדיין מופיעה', !!H2.longRank && H2.longRank.lines.length === 1
-    && /אלרגית לבוטנים/.test(H2.longRank.lines[0]) && !/סוכרת/.test(H2.longRank.lines[0]) && /^רקע רפואי: ….*…$/.test(H2.longRank.lines[0]) && H2.longRank.lines[0].length < 260 && H2.longRank.cut === CUTL && !!H2.longRank.refer, H2.longRank);
-  t('אלרגיה בהתחלה וצליאק בסוף של טקסט ארוך: שני הקטעים מוצגים', !!H2.longTwo && /^תזונה ומגבלות: אלרגית לבוטנים\. ג+ … וגם צליאק מאובחן מגיל חמש$/.test(H2.longTwo.lines[0]) && H2.longTwo.lines[0].length < 260 && H2.longTwo.cut === CUTL, H2.longTwo);
-  t('כשכל המילים בתוך 140 התווים הראשונים — מוצגת ההתחלה, וגם אז כתוב שקוצר', !!H2.spread && /^תזונה ומגבלות: אלרגית לבוטנים ולאגוזים, רגישה ללקטוז .* וגם סויה עושה לי בע…$/.test(H2.spread.lines[0]) && H2.spread.cut === CUTL, H2.spread);
+  t('מצב רפואי בהתחלה ואלרגיה הרבה אחריו: שני הקטעים מוצגים, והשורה על הדיאטן מופיעה', !!H2.longRank && H2.longRank.lines.length === 1
+    && /אלרגית לבוטנים/.test(H2.longRank.lines[0]) && /יש לי סוכרת מגיל צעיר/.test(H2.longRank.lines[0]) && /^רקע רפואי: ….* … .*…$/.test(H2.longRank.lines[0]) && H2.longRank.lines[0].length < 380 && H2.longRank.cut === CUTL && !!H2.longRank.refer, H2.longRank);
+  t('…וכשאין מקום לכל המצבים: האלרגיה מוצגת שלמה, עם כל המאכלים', !!H2.longFull && /אלרגית לבוטנים, שומשום, קיווי, דגים, ביצים וחלב/.test(H2.longFull.lines[0]) && H2.longFull.lines[0].length < 900 && H2.longFull.cut === CUTL && !!H2.longFull.refer, H2.longFull);
+  t('אלרגיה בהתחלה וצליאק בסוף של טקסט ארוך: שני הקטעים מוצגים', !!H2.longTwo && /^תזונה ומגבלות: אלרגית לבוטנים\. … וגם צליאק מאובחן מגיל חמש$/.test(H2.longTwo.lines[0]) && H2.longTwo.lines[0].length < 260 && H2.longTwo.cut === CUTL, H2.longTwo);
+  t('תשובה ארוכה שכולה מגבלות: מוצגת שלמה, ולא נחתכת אחרי 140 תווים', !!H2.spread && /^תזונה ומגבלות: אלרגית לבוטנים ולאגוזים, רגישה ללקטוז .* וגם סויה עושה לי בעיות בבטן כבר כמה שנים טובות$/.test(H2.spread.lines[0]) && H2.spread.cut === '', H2.spread);
+  t('מה שלא נכנס לשום שדה מוצג מהטקסט המקורי של השאלון, עם השורה על הדיאטן', box(H2.raw, 'מהשאלון של המתאמן', ['בטקסט המקורי: מטרה: חיטוב (בהריון/מניקה)']) && !!H2.raw.refer, H2.raw);
+  t('…בלי לחזור על מה שכבר מוצג, ובלי להידלק על אפשרויות שבתוך השאלה ("אלרגיות / כשרות") כשהתשובה "אין"', box(H2.rawSame, 'מהשאלון של המתאמן', ['תזונה ומגבלות: אלרגית לבוטנים']) && H2.rawPlain === null, [H2.rawSame, H2.rawPlain]);
+  t('הערה בהצהרת הבריאות החתומה מוצגת, עם השורה על הדיאטן; "אין, הכל תקין" — לא', !!H2.declared && JSON.stringify(H2.declared.lines) === JSON.stringify(['הערה בהצהרת הבריאות: אלרגית לבוטנים, בהריון שבוע 14']) && !!H2.declared.refer && H2.declaredNo === null, [H2.declared, H2.declaredNo]);
+  t('צ׳ק-אין חודשי: אינסולין מוצג, "רגישות בברך" ו"חודש עמוס" — לא', !!H2.monthly && JSON.stringify(H2.monthly.lines) === JSON.stringify(['בצ׳ק-אין החודשי: התחלתי לקחת אינסולין']) && !!H2.monthly.refer && H2.monthlyNo === null, [H2.monthly, H2.monthlyNo]);
   t('טקסט קצר: בלי השורה על קיצור', box(H2.short, 'מהשאלון של המתאמן', ['תזונה ומגבלות: צמחונית, בלי לקטוז']) && H2.short.cut === '', H2.short);
   t('שבע תשובות "אין" בניסוחים שלא ברשימה לא תופסות מקום: מוצג רק "צליאק מאובחן", בלי "ועוד"', box(H2.negs, 'מהשאלון של המתאמן', ['צליאק מאובחן']) && !H2.negs.more && !H2.negs.refer, H2.negs);
   t('כשכל מה שנכתב הוא "אין" — בשאלון, בשורות שלא זוהו, בהערות הבריאות ובהערות המאמן — אין תיבה', H2.negsOnly === null, H2.negsOnly);
@@ -1087,7 +1112,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('…סימן חלש לפני שורה שרק הכותרת שלה מזכירה אלרגיה והתשובה נראית כמו "לא"', box(H2.weak, 'מהשאלון של המתאמן', ['ארוחת בוקר: לא אוכלת בבוקר', 'נמנעת ממטוגן', 'אלרגיות: לא משהו רציני']), H2.weak);
   t('…"אלרגיות: אין חוץ מקיווי" ו"אלרגיות: קיווי" לפני "אלרגיות: לא משהו רציני", גם כשנכתבו אחריה', box(H2.labelNo, 'מהשאלון של המתאמן', ['אלרגיות: אין חוץ מקיווי', 'אלרגיות: קיווי', 'אלרגיות: לא משהו רציני']), H2.labelNo);
   t('אותה שורה שלוש פעמים נספרת פעם אחת', box(H2.dups, 'מהשאלון של המתאמן', ['אלרגיות: בוטנים', 'צמחונית']) && !H2.dups.more, H2.dups);
-  t('כותרת ארוכה של שאלה מקוצרת ל-40 תווים; כותרת של 40 בדיוק נשארת שלמה', box(H2.label, 'מהשאלון של המתאמן', ['האם יש לך אלרגיות או רגישויות למזון כלשה…: בוטנים'])
+  t('כותרת ארוכה של שאלה מוצגת שלמה (עד v321 היא נחתכה ב-40 תווים, ולפעמים האלרגיה היתה בה)', box(H2.label, 'מהשאלון של המתאמן', ['האם יש לך אלרגיות או רגישויות למזון כלשהו שחשוב שנדע עליהן לפני שמתחילים לעבוד: בוטנים'])
     && box(H2.label40, 'מהשאלון של המתאמן', ['האם יש לך אלרגיות או רגישויות למזון כלשה: בוטנים']), [H2.label, H2.label40]);
   t('תשובה שנשמרה כמספר מוצגת כשהכותרת שלה מזכירה אלרגיה', box(H2.num, 'מהשאלון של המתאמן', ['כמה אלרגיות ידועות: 3']), H2.num);
   t('"הכול בסדר", "תקין" ו"אוכלת הכול" לא פותחים תיבה', H2.fine === null, H2.fine);
@@ -1100,7 +1125,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('…ו"לא בהריון", "הריון: לא", "אין סוכרת" לא פותחים תיבה בכלל', RF.none.neg === null, RF.none.neg);
   const RN = r.referNeg;
   t('מצב שנכתב בשלילה ("אין סוכרת, אין לחץ דם"), או הריון שעבר: השורה על הדיאטן לא נדלקת (' + RN.neg + ' ניסוחים)', RN.neg >= 35 && RN.wrong.length === 0, RN.wrong);
-  t('…והתשובה עצמה עדיין מוצגת בתיבה', RN.hidden.length === 0, RN.hidden);
+  t('…והתשובה עצמה עדיין מוצגת בתיבה, חוץ ממי שכל התשובה שלו היא "אין"', RN.hidden.length === 0 && RN.allNo.length === 0, [RN.hidden, RN.allNo]);
   t('…ושלילה שלא נוגעת למצב עצמו לא מכבה אותה: "סוכרת לא מאוזנת", "לא אוכלת בשר בהריון", "לא בכושר ויש לי סוכרת", "אין בעיות חוץ מסוכרת" (' + RN.pos + ' ניסוחים)', RN.pos >= 27 && RN.missed.length === 0, RN.missed);
   t('…גם כשהכותרת והתשובה בשורות נפרדות, בהערות הבריאות ובהערות המאמן', RN.label.join() === 'false,true,true' && RN.note.join() === 'false,true' && RN.jot.join() === 'false,true', [RN.label, RN.note, RN.jot]);
   const TP = r.top;
@@ -1148,6 +1173,10 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     DY.planSum === '🍽 תזונה: רשמת 7 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל ב-3 הימים שנרשמו בהם קלוריות (היעד ' + cTxt + ')', DY.planSum);
   t('…יום אחד עם קלוריות ויום אחד לפי התוכנית: "ביום האחד שנרשמו בו קלוריות"', DY.planOneSum === '🍽 תזונה: רשמת 2 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל ביום האחד שנרשמו בו קלוריות (היעד ' + cTxt + ')', DY.planOneSum);
   t('…רק ימים לפי התוכנית: בלי ממוצע ובלי יעד; וכשבכל הימים יש קלוריות — בלי התוספת', DY.planOnlySum === '🍽 תזונה: רשמת 4 מתוך 7 ימים' && DY.allKcalSum === '🍽 תזונה: רשמת 3 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל (היעד ' + cTxt + ')', [DY.planOnlySum, DY.allKcalSum]);
+  t('הסיכום השבועי: שלושה ימים מלאים וארבעה ימים "לפי התוכנית" עם עוגייה של 150 קק״ל — הממוצע הוא של המלאים בלבד',
+    DY.partSum === '🍽 תזונה: רשמת 7 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל ב-3 הימים שנרשמו בהם כל הקלוריות (היעד ' + cTxt + ')' && DY.partOnlySum === '🍽 תזונה: רשמת 2 מתוך 7 ימים', [DY.partSum, DY.partOnlySum]);
+  t('…בפיד: "לפי התוכנית, ובנפרד נרשמו 150", בלי "מתחת ליעד"; ומי שכתב את כל היום וגם סימן — נמדד מול היעד', /"אכלתי לפי התוכנית", ובנפרד נרשמו 150 קק״ל \| null$/.test(DY.partFeed.yest) && DY.partFull.yest === cTxt + ' מתוך ' + cTxt + ' קק״ל | ok', [DY.partFeed, DY.partFull]);
+  t('…ובכרטיס "מה סימן שאכל": כתוב שסומן גם "אכלתי לפי התוכנית", ו-150 לא מוצג מול היעד', /עוגייה ✎ וגם סימנ?ה? ?"אכלתי לפי התוכנית"/.test(DY.partBox.replace('סימנה', 'סימן')) && !/150 \/ /.test(DY.partBox), DY.partBox);
   t('כרטיס היעדים: בלי יעד ליום בשבוע — אין התרעת יום', DY.gapNone.length === 0, DY.gapNone);
   t('…3,000 קק״ל ליום שלישי ו-3,100 לשישי, עם החלבון, הפחמימה והשומן של שאר השבוע: התרעה לכל אחד מהם, ולא ליום שיש לו רק מים או קלוריות קרובות',
     DY.gapKcal.length === 2 && /^2: ביום שלישי המספרים לא מסתדרים\. .* הם כ-[\d,]+ קק״ל, ויעד הקלוריות הוא 3,000: פער של כ-[\d,]+ קק״ל\. ממלאים ליום הזה גם את החלבון, הפחמימה והשומן, או מתקנים את הקלוריות\.$/.test(DY.gapKcal[0])

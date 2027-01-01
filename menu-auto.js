@@ -57,7 +57,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v321';
+  (window.EB_MOD = window.EB_MOD || {})['menuAuto'] = 'v322';
 
   /* משבצות לכל דיאטה. pool: מאיזה חלק בספרייה; types: אילו סוגי ארוחה
      מתאימים למשבצת (הראשון קודם); ובצום — גם תבנית לשם, כדי ש"ארוחה
@@ -375,44 +375,83 @@
      לפי זה (אלרגיה, צמחונות, מחלה), לכן המילים שלו מוצגות מעל הארוחות, שהמאמן יראה
      אותן לפני "הוספה". בלי פרשנות: תשובה ריקה או "אין" פשוט לא מוצגת, וכל השאר
      מוצג כמו שנכתב. */
-  var ALG = '(אלרגי(ות|ה)|רגישו(יות|ת))';
-  var NONE = new RegExp('^(' + [
-    'אין|לא|ללא|-|כלום|שום דבר|הכו?ל|אין לי',
-    'תקין|תקינה|הכו?ל (תקין|בסדר)',
-    '(אין|ללא) מגבלות( תזונתיות)?( בכלל)?',
-    'אוכלת? הכו?ל',
-    '(אין|ללא) בעיות( רפואיות| בריאות(יות)?)?',
-    'בריאה?( לחלוטין)?',
-    '(אין|ללא)( לי)?( שום)? ' + ALG + '(( ו| או | ?\\/ ?| ולא | ואין | וגם לא )' + ALG + ')?( ידוע(ות|ה))?( למזון| לאוכל| לתרופות| לשום דבר| לכלום)?( ידוע(ות|ה))?',
-    'לא (אלרגית?|רגישה?)( לשום דבר| לכלום| למזון| לאוכל| לשום מזון| לשום מאכל)?',
-    'לא ידוע( לי)?',
-    '(לא (נוטלת?|לוקחת?)|אין|ללא)( לי)?( שום)? תרופ(ות|ה)( קבוע(ות|ה))?( באופן קבוע)?',
-    'לא (נוטלת?|לוקחת?)',
-    'לא רלוונטי( לי)?',
-    'לא (ב)?הי?ריון|לא מניקה|לא סוכרתית?',
-    '(אין|ללא)( לי)? (סו?כרת|מחלות( רקע)?)'
-  ].join('|') + ')$');
-  /* "אין" בניסוח שלא ברשימה: מילת שלילה, ואחריה רק מילות מילוי ("אין כרגע", "לא שידוע
-     לי", "אין, תודה"). מספיקה מילה אחת שאינה מילוי, והתשובה מוצגת: "אין חוץ מקיווי". */
-  var NEGW = '(אין|לא|ללא|בלי|שום|כלום|שלילי)';
-  var FILL = '(לי|לנו|כרגע|כעת|כיום|היום|נכון להיום|נכון לעכשיו|לעכשיו|עדיין|בכלל|כלל|ממש|שידוע(ות)?( לי)?|ידוע(ות|ה)?( לי)?'
-    + '|שאני יודעת?( עלי(הן|הם|ו|ה))?|שאני מכירה?|למיטב ידיעתי|עד כמה ש(ידוע לי|אני יודעת?)|תודה( לאל)?|ב״ה|ב"ה|ברוך השם'
-    + '|משהו|שום דבר|דבר|כאלה|כאלו|כזה|כזאת|מיוחד(ות|ים|ת)?|אף פעם|מעולם|ו?לא היו( לי)?|ו?גם לא( היו)?|' + NEGW + ')';
-  var NONE2 = new RegExp('^' + NEGW + '([\\s,.;!־-]+' + FILL + ')*$');
   function plain(raw) {   // רק מה שנכתב כטקסט, ברווחים רגילים
-    return typeof raw !== 'string' && typeof raw !== 'number' ? '' : String(raw).replace(/\s+/g, ' ').trim();
+    return typeof raw !== 'string' && typeof raw !== 'number' ? '' : String(raw).trim().replace(/\s*\n\s*/g, ' · ').replace(/\s+/g, ' ');
   }
-  /* כמה תשובות "אין" במשפט אחד ("אין אלרגיות ואין רגישויות", "לא בהריון ולא מניקה", "בריאה, לא
-     נוטלת תרופות", "אין אלרגיות ובריאה") הן "אין". מספיק חלק אחד שאינו "אין", והתשובה מוצגת
-     כולה: "אין, חוץ מבוטנים", "אין אלרגיות ורגישה ללקטוז". */
-  var PARTS = /\s*[,;.]\s*|\s+וגם\s+|\s+ו(?=[א-ת])/;
-  function bare(v) { return v.replace(/[\s.!…]+$/, '').replace(/^["'״׳\s]+|["'״׳\s]+$/g, ''); }
-  function none1(x) { return !x || NONE.test(x) || NONE2.test(x); }
+  /* תשובת "אין" נבדקת מילה מילה, ולא מול רשימה של משפטים. עד v321 "אין לי אלרגיות" זוהתה,
+     ו"כרגע אין", "לא ידוע על אלרגיות" ו"אין לי צליאק" הוצגו בתיבה ודחקו ממנה "צליאק מאובחן".
+       N מילת שלילה · F מילוי · G שם כללי ("אלרגיות", "מחלות רקע") · C מצב מסוים ("סוכרת",
+       "בהריון") · O מזון ("אין אלרגיה לבוטנים") · K "הכול בסדר" · E "אוכלת הכול".
+     מילה אחת שלא ברשימות מספיקה, והתשובה מוצגת. מצב מסוים נשלל רק כשהשלילה צמודה אליו או
+     מגיעה דרך "או": "אין סוכרת או צליאק" היא "אין", ו"אין מחלות רקע בהריון", "לא סוכרתית
+     בהריון" ו"אין אלרגיות וצליאק" מוצגות. השלילה לא עוברת מקף, נקודתיים או ירידת שורה ("אין
+     אלרגיות - אלרגיה לדגים"), ולא עוברת מילים שסוגרות אותה ("אין משהו מיוחד סוכרת"). f הן
+     מילות המילוי שהיא כן עוברת ("אין לי כרגע סוכרת"). שלילה בסוף ("אלרגיות אין", "עד היום לא") היא "אין";
+     "אלרגיה לא ידועה" מוצגת. "שום" לבד הוא המאכל ("אלרגיות: שום", "בלי שום"). */
+  var WORDS = {};
+  [['N', 'אין לא ללא בלי כלום שלילי שלילית אינני איני מעולם'],
+   ['f', 'לי לנו כרגע כעת כיום עדיין בכלל כלל ממש שידוע שידועה שידועות ידוע ידועה ידועות ידועים על עלי עליי אף היה היו הייתה סובל סובלת אני'],
+   ['F', 'היום נכון להיום לעכשיו עכשיו עד תודה לאל ברוך השם בה משהו דבר כאלה כאלו כזה כזאת מיוחד מיוחדת מיוחדים מיוחדות פעם באופן קבוע קבועה קבועות קבועים רלוונטי'
+     + ' נוטל נוטלת לוקח לוקחת'],
+   ['G', 'אלרגיות אלרגיה רגישויות רגישות מגבלות מגבלה הגבלות תזונתיות תזונתית בעיות בעיה רפואיות רפואית בריאות בריאותיות בריאותית מחלות מחלה רקע תרופות תרופה מזון מאכל מאכלים כרוניות כרונית'],
+   ['C', 'סוכרת סכרת סוכרתי סוכרתית צליאק צליאקי צליאקית הריון היריון מניקה הנקה לחץדם אסתמה אסטמה כולסטרול אלרגי אלרגית רגיש רגישה'],
+   ['O', 'גלוטן לקטוז חלב ביצים בוטנים אגוזים שומשום סויה דגים'],
+   ['K', 'תקין תקינה הכל הכול בסדר טוב בריא בריאה לחלוטין'], ['E', 'אוכל אוכלת']
+  ].forEach(function (g) { g[1].split(' ').forEach(function (w) { WORDS[w] = g[0]; }); });
+  function wordOf(w) {   // k: הסוג · v: עם ו' החיבור · p: עם אות יחס ("לבוטנים", "בהריון")
+    var v = '', p = '';
+    if (!WORDS.hasOwnProperty(w) && /^ו./.test(w)) { v = 'ו'; w = w.slice(1); }
+    if (!WORDS.hasOwnProperty(w) && /^[בלמהש]./.test(w)) { p = w.charAt(0); w = w.slice(1); }
+    return WORDS.hasOwnProperty(w) ? { k: WORDS[w], w: w, v: v, p: p } : null;
+  }
+  /* פסוקית אחת: 1 היא "אין" · 0 רק מילות מילוי ("תודה") · -1 כתוב בה משהו */
+  function clause(c) {
+    var ws = c.split(/\s+/).filter(Boolean), ts = [], i, t;
+    for (i = 0; i < ws.length; i++) {
+      if (ws[i] === 'או' || ws[i] === '/') { ts.push({ k: '|' }); continue; }
+      if (ws[i] === '~') { ts.push({ k: '~' }); continue; }
+      if (/^ל?שום$/.test(ws[i])) {                                   // "שום אלרגיה", "לשום דבר" — ולא המאכל
+        t = ws[i + 1] === 'דבר' ? { k: 'N' } : wordOf(ws[i + 1] || '');
+        if (!t || !/[NGC]/.test(t.k)) return -1;
+        ts.push({ k: 'N' }); continue;
+      }
+      t = wordOf(ws[i]); if (!t) return -1;
+      ts.push(t);
+    }
+    var neg = false, known = false, far = '', topic = '', near = '', open = false, good = false, eats = false, lastN = -1;   // topic: השם האחרון מאז השלילה · near: מה שצמוד לפני
+    for (i = 0; i < ts.length; i++) {
+      t = ts[i];
+      if (t.k === 'N') { neg = true; lastN = i; known = false; topic = ''; far = t.w === 'כלום' ? t.w : ''; }
+      else if (t.k === 'f') { if ((/^ש?ידוע/.test(t.w) && near === 'N') || (t.w === 'ממש' && neg)) known = true; else if (/^על/.test(t.w)) known = false; }   // "לא ידוע לי על סוכרת", ולא "לא שידוע לי צליאק" או "לא ממש סוכרתית"
+      else if (t.k === '|') topic = '';
+      else if (t.k === '~') { neg = false; far = topic = ''; }
+      else if (t.k === 'F') far = t.w;
+      else if (t.k === 'K') good = true;
+      else if (t.k === 'E') eats = true;
+      else if (t.k === 'O') { if (!(neg && t.p === 'ל' && /[GCO|]/.test(near))) return -1; topic = 'O'; }
+      else if (t.k === 'G') {
+        if (!neg || (t.v && !topic && near !== '|') || (far && !topic && !(/^תרופ/.test(t.w) && /^(נוטל|לוקח)/.test(far)))) open = true;
+        else if ((topic || known) && !t.p && (/^(אלרגיה|רגישות)$/.test(t.w) || (topic && !t.v && near !== 'G'))) open = true;
+        topic = 'G';
+      }
+      else if (t.k === 'C') { if (!neg || far || topic || known || t.v) open = true; topic = 'C'; }
+      near = t.k;
+    }
+    if (good || eats) return neg || open || !good ? -1 : 1;
+    if (open) {                                                       // "סוכרת לא", "אלרגיות אין לי": שלילה אחת, בסוף
+      var tail = ts.slice(lastN + 1);
+      return lastN > -1 && tail.every(function (x, j) { return /f/i.test(x.k) && (!/^ידוע/.test(x.w) || /^(לי|לנו)$/.test((tail[j + 1] || {}).w)); })
+        && !ts.slice(0, lastN).some(function (x) { return x.k === 'N'; }) ? 1 : -1;
+    }
+    return neg || lastN > -1 ? 1 : 0;
+  }
   function isNone(v) {
-    var x = bare(v);
-    if (none1(x)) return true;
-    var parts = x.split(PARTS).map(bare).filter(Boolean);
-    return parts.length > 1 && parts.every(none1);
+    var x = plain(v).replace(/["'״׳]/g, '').replace(/לחץ דם( גבוה)?/g, 'לחץדם').replace(/\//g, ' / ').replace(/\s[\-–—]+(\s|$)|[:]/g, ' ~ ').replace(/[\-–—־]/g, ' ')
+      .replace(/(למיטב ידיעתי|(עד כמה )?שאני (יודעת?|מכירה?))/g, 'שידוע').replace(/\s(הכו?ל (טוב|בסדר|תקין))/g, ', $1')
+      .replace(/\sוגם\s/g, ', ').replace(/\sו(?=(בריאה?|אוכלת?|הכו?ל|תקינה?|תקין)([^א-ת]|$))/g, ', ');
+    if (!/[0-9A-Za-zא-ת]/.test(x)) return true;
+    var no = false;
+    return x.split(/[,;.!?()·…]+/).every(function (c) { var r = clause(c.trim()); if (r === 1) no = true; return r >= 0; }) && no;
   }
   /* המילים שהתזכורת מחפשת, בארבע דרגות. מילה נבדקת מתחילתה: "להרגיש" היא לא "רגישות".
      A — אלרגיה או אי-סבילות שכתובה במפורש. תמיד ראשונה.
@@ -421,19 +460,29 @@
      D — סימן חלש: "רגיש", "לא אוכל…", "נמנע מ…", ומזון שאלרגיה אליו נפוצה. */
   var W = '(^|[^א-ת])', Z = '([^א-ת]|$)';
   var A_SRC = 'אלרג|[צס]ליאק|גלוטן|לקטוז|אי[\\s־-]?סביל|חוסר סבילות|לא סביל|אנפילק|אפיפן';
-  var R_SRC = 'סו?כרת|אינסולין|' + W + '[בוהלשמ]{0,2}הי?ריון|' + W + '[בוהלשמ]{0,2}כלי(ות|ה)' + Z + '|דיאליזה|כבד שומני|מחלת כבד'
-    + '|הפרע(ת|ות) אכילה|אנורקס|בולימי|בולמוס|בריאטרי|שרוול קיבה|ניתוח שרוול|קיצור קיבה|מעקף קיבה|טבעת קיבה';
-  var B_SRC = R_SRC + '|מניקה|הנקה|קרוהן|קוליטיס|מעי רגיז|מעי דלקתי|מחלת מעי|רפלוקס|תרופ|מטפורמין|גלוקופאג|אוזמפיק|ויגובי|מונג.?ארו|סקסנדה'
-    + '|ויקטוזה|טרוליסיטי|צמחונ|טבעונ|כשרות';
+  var PREG = W + '[בוהלשמ]{0,2}הי?ריון|' + W + '[בה]+חודש ה?(רביעי|חמישי|שישי|שביעי|שמיני|תשיעי)' + Z;
+  var R_SRC = 'סו?כרת|סוכר (בדם )?(גבוה|לא מאוזן)|אינסולין|מטפורמין|גלוקופאג|' + PREG + '|' + W + '[בוהלשמ]{0,2}כלי(ות|ה)' + Z + '|כליי?תי|דיאליזה'
+    + '|כבד שומני|מחל(ת|ות) כבד|שחמת|השתלת כבד|אי ספיקת כבד|הפטיטיס'
+    + '|הפרע(ת|ות|ה) ב?אכילה|אנורקס|בולימי|בולמוס|בריאטרי|שרוול קיבה|ניתוח שרוול|קיצור קיבה|מעקף קיבה|טבעת קיבה'
+    + '|(עברתי|עברה|עשיתי|עשתה|אחרי|לאחר|מאז) ה?שרוול(?! (ברך|מרפק))';
+  var B_SRC = R_SRC + '|מניקה|הנקה|קרוהן|קוליטיס|[Ii][Bb][Ss]|מעי רגי[זש]|מעי דלקתי|מחלת מעי|רפלוקס|תרופ|אוזמפיק|ויגובי|מונג.?ארו|סקסנדה'
+    + '|ויקטוזה|טרוליסיטי|צמחונ|טבעונ|' + W + '(על ה|[בלמוש]{0,2})כשרות';
+  var FOOD = '(מוצרי )?(חלב|לקטוז|ביצ|אגוז|בוטנ|שקד|קשיו|דג|חיט|גלוט|סוי|שומש|פיר|פרי|ירק|מזון|מזונות|אוכל|תבלינ|חריף|שוקולד|קפה|קפאין|שום|בצל|עגבני|תות|קיווי|אננס|בננ|אבוקדו|הדר|קטני|חומוס|בשר|עוף)';
+  var NOEAT = W + '(לא|אינני|איני|איננה|אינה|אינו|איננו|אינם) ((יכול|יכולה|יכולים|יכולות|מסוגלת?) (לאכול|לשתות|לצרוך)|(אוכל|אוכלת|אוכלים|אוכלות|צורך|צורכת|צורכים|צורכות)' + Z + ')';
   var D_SRC = W + '([ושב]?רגיש|[ושבלכה]{0,2}רגישו[תי])|' + W + 'מרגישו(ת|יות) ל(?!א' + Z + ')'
-    + '|' + W + '(לא|אינני|איני|איננה|אינה|אינו|איננו|אינם) (אוכל|אוכלת|אוכלים|אוכלות|צורך|צורכת|צורכים|צורכות)' + Z
+    + '|' + NOEAT
     + '|' + W + '(לא|אינני|איני|איננה|אינה|אינו) שות(ה|ים|ות)(?![א-ת])(?! (מספיק|הרבה|מים|כמעט))'
-    + '|אסור לי|' + W + '[ושה]?נמנע(ת|ים|ות)? מ'
-    + '|' + W + '(בלי|ללא) (מוצרי )?(חלב|בשר|דגים|ביצים|חיטה|עוף|חזיר|פירות ים)'
-    + '|בוטנים|אגוזים|שומשום|סויה|פירות ים';
+    + '|אסור לי|' + W + '[ושה]?נמנע(ת|ים|ות)? מ|עוש(ה|ים) לי (רע|כאב|נפיח|גזים|בחיל)'
+    + '|' + W + '(בלי|ללא) (מוצרי )?(חלב|בשר|דגים|ביצים|חיטה|עוף|חזיר|פירות ים)|בוטנים|אגוזים|שומשום|סויה|פירות ים';
   var FIRST = new RegExp(A_SRC), STRONG = new RegExp(A_SRC + '|' + B_SRC),
       HEED_SRC = A_SRC + '|' + B_SRC + '|' + D_SRC, HEED = new RegExp(HEED_SRC);
   function rank(x) { return FIRST.test(x) ? 0 : STRONG.test(x) ? 1 : HEED.test(x) ? 2 : 3; }
+  /* תשובה לשאלה אחרת, צ׳ק-אין והערות המאמן: סימן חלש נחשב רק כשהוא על אוכל. "רגישה לחלב", "אסור
+     לי אגוזים" ו"לא יכולה לאכול ביצים" כן; "רגישות בברך", "נמנעת מסקוואט", "לא אוכלת מסודר",
+     "חלבון סויה" ו"עובדת עם בוטנים" לא. */
+  var EATS = new RegExp(NOEAT + '(?! ?(מסודר|בבוקר|בצהריים|בערב|בלילה|מאוחר|לפני|אחרי|בין|מספיק|הרבה|טוב|נכון|ארוחת|כמעט|כל))|עוש(ה|ים) לי (רע|כאב|נפיח|גזים|בחיל)|'
+    + '(רגיש(ה|ים|ות|ויות)?|נמנע(ת|ים|ות)?|אסור לי( לאכול| לשתות)?|אסור) ?[למ]?-? ?' + FOOD + '|' + W + '(בלי|ללא) (מוצרי )?(חלב|בשר|דגים|ביצים|חיטה|עוף|חזיר|סויה|בוטנים|אגוזים|שומשום|פירות ים)');
+  function rankFood(x) { var r = rank(x); return r < 2 ? r : EATS.test(x) ? 2 : 3; }
   /* השורה על דיאטן קליני נדלקת רק כשהמצב נכתב בחיוב. "אין סוכרת, אין לחץ דם" ו"לא בהריון" הן
      מהתשובות הנפוצות בשאלון בריאות, ושורה שנדלקת עליהן מלמדת לדלג עליה. שלילה מבטלת רק כשהיא
      נוגעת למצב עצמו: מילת השלילה, ואחריה עד המילה רק מילות קישור ("אין לי שום", "לא אובחנתי ב",
@@ -441,19 +490,31 @@
      דולקות — כשיש ספק, השורה מופיעה. מבטלים גם: "או" אחרי מצב שנשלל ("אין סוכרת או מחלת כבד"), "לא" או "אין" שסוגרים את
      הפסוקית מיד אחרי המילה ("סוכרת: לא"; "סוכרת לא מאוזנת" נשארת), והריון שעבר ("אחרי ההריון").
      פסוקית: עד פסיק, נקודה, "אבל", "חוץ מ". התשובה עצמה מוצגת בתיבה בכל מקרה. */
-  var CARRY = '(לי|לנו|לה|לו|שום|אף|כרגע|עדיין|כיום|ידוע|ידועה|על|בעיות|בעיה|בעיית|מחלות|מחלת|מחלה|רקע|של|היסטוריה|משפחתית'
-    + '|סובלת?|סבלתי|חולה|חולת|אובחנתי|אובחנה|אובחן|אצלי|נמצאה?|קיימת?|עברתי|עברה|עבר|הייתה|היה|היו|ניתוח|ניתוחי|ניתוחים)';
-  var NEGB = new RegExp(W + '[וש]?(אין|ללא|בלי|לא|שלילי|אינני|איני|איננה|אינה|אינו)(\\s+' + CARRY + ')*\\s*[בלמהוכ]{0,2}$');
+  /* שם כללי סוגר את השלילה לפני הריון, ולפני מצב שיש אחריו פרטים: "אין מחלות רקע בהריון שבוע 20",
+     "לא עברתי ניתוחים סוכרת מגיל 12" ו"אין בעיות בהריון" נשארות דולקות. מצב שכתוב על בן משפחה
+     ("לאבא יש סוכרת", "סוכרת במשפחה") ושתייה ממותקת ("משקאות מסוכרת") לא מדליקים. */
+  var CARRY1 = 'לי|לנו|לה|לו|שום|אף|כרגע|עדיין|כיום|ידוע|ידועה|על|אני|סובלת?|סבלתי|חולה|חולת|אובחנתי|אובחנה|אובחן|אצלי|נמצאה?|קיימת?|עברתי|עברה|עבר|הייתי|הייתה|היה|היו|רקע של|של';
+  var CARRY2 = CARRY1 + '|בעיות|בעיה|בעיית|מחלות|מחלת|מחלה|היסטוריה|משפחתית|ניתוח|ניתוחי|השתלת|השתלה';
+  var NEGW = W + '[וש]?(אין|ללא|בלי|לא|שלילי|אינני|איני|איננה|אינה|אינו)';
+  var NEG1 = new RegExp(NEGW + '(\\s+(' + CARRY1 + '))*\\s*[בלמהוכ]{0,2}$'), NEG2 = new RegExp(NEGW + '(\\s+(' + CARRY2 + '))*\\s*[בלמהוכ]{0,2}$');
+  var SURE = /^[א-ת]*\s*(סוג|מגיל|מאז|מאוזנ|מטופל|בטיפול|שבוע|חודש|כבר|\d)/;
   var ORB = /^[א-ת]*\s+או\s*(בעיות|בעיה|בעיית|מחלות|מחלת|מחלה)?\s*[בלמהוכ]{0,2}$/;
   var NEGA = /^[א-ת]*\s*[:?\-–—]?\s*(אין|לא|ללא|שלילי)(\s+(כרגע|עדיין|כיום|רלוונטי|ידוע|ידועה|קיים|קיימת))?\s*$/;
   var PASTP = /(^|[^א-ת])(אחרי|לאחר|לפני|מאז|בעקבות|שלפני|שאחרי)$/;
+  var KIN = '(אבא|אמא|אבי|אימי|אמי|סבא|סבתא|ההורים|הוריי|הורים|אחי|אחותי|אח|אחות|דוד|דודה|משפחה)';
+  var KINB = new RegExp('(משפחתית?|תורשתית?) (של|ל)\\s*$|' + W + '[לשהו]{0,2}' + KIN + '( שלי)?( (יש|חולה|חולים|סובלת?|עם|סוכרתית?))?\\s*[בלמהוכ]{0,2}$');
+  var KINA = new RegExp('^[א-ת]*\\s*(סוג \\d\\s*)?(ב|אצל |של |ל)ה?' + KIN + Z);
+  var SWEET = /(שתיי?ה|משקה|משקאות|משקאות קלים|קולה|תה|מיץ)\s+[ולה]?מ$/;
   function refers(text) {
     return String(text || '').split(/[.,;!\n()\/]|\s(?:אבל|אך|למעט|חוץ|מלבד|פרט)\s/).some(function (cl) {
+      if (new RegExp('כליה (אחת|בודדת)|' + W + '(ללא|בלי) כליה').test(cl)) return true;   // "נולדתי ללא כליה אחת"
       var re = new RegExp(R_SRC, 'g'), m, negEnd = -1;
       while ((m = re.exec(cl))) {
         if (!m[0]) { re.lastIndex++; continue; }
-        var at = m.index, end = at + m[0].length, before = cl.slice(0, at);
-        var neg = NEGB.test(before) || (negEnd >= 0 && ORB.test(cl.slice(negEnd, at))) || NEGA.test(cl.slice(end))
+        var at = m.index, end = at + m[0].length, before = cl.slice(0, at), after = cl.slice(end), preg = /ריון|חודש/.test(m[0]);
+        if (SWEET.test(before) || KINB.test(before) || KINA.test(after)) continue;
+        if (/^[א-ת]*\s*[:\-–—]?\s*כן([^א-ת]|$)/.test(after)) return true;       // "הריון: כן"
+        var neg = NEG1.test(before) || (!preg && !SURE.test(after) && NEG2.test(before)) || (negEnd >= 0 && ORB.test(cl.slice(negEnd, at))) || NEGA.test(after)
           || (/ריון/.test(m[0]) && PASTP.test(before.trim()));
         if (!neg) return true;
         negEnd = end;
@@ -463,79 +524,101 @@
   }
   var MAXX = 3, MAXN = 3;   // כמה שורות מהשאלון, וכמה שורות מהערות המאמן
   /* טקסט ארוך לא נחתך לפני שבודקים מה כתוב בו (הבודק העצמאי, 31.12.2026: תשובה של
-     יותר מ-140 תווים שנגמרה ב"אלרגית לאגוזי מלך וקשיו" הוצגה בלי האלרגיה). מוצגים הקטעים
-     שסביב המילים שהתזכורת מחפשת, אלרגיה קודם, והתיבה כותבת שהטקסט קוצר ואיפה הוא מלא. */
-  var MAXC = 140, PRE = 30, POST = 90, ROOM = 230, CUT = 0;
+     יותר מ-140 תווים שנגמרה ב"אלרגית לאגוזי מלך וקשיו" הוצגה בלי האלרגיה). סביב כל מילה
+     שהתזכורת מחפשת מוצג חלון משלה, עד סוף המשפט, אלרגיה קודם. חלון שלם או כלום: עד v321 כמה
+     חלונות צמודים אוחדו לקטע אחד שנחתך באמצע, והאלרגיה שבסופו נעלמה. התיבה כותבת שהטקסט
+     קוצר ואיפה הוא מלא. */
+  var MAXC = 140, PRE = 30, POST = 90, TAIL = 160, ROOM = 800, CUT = 0;
   function brief(v) {
     var out = v.length <= MAXC ? v : shorter(v);
     if (out !== v) CUT++;   // התיבה תכתוב שטקסט קוצר
     return out;
   }
+  function union(list) {   // חלונות שנוגעים זה בזה (עד 15 תווים) הופכים לקטע אחד
+    var mg = [];
+    list.slice().sort(function (p, q) { return p.s - q.s; }).forEach(function (w) {
+      var p = mg[mg.length - 1];
+      if (p && w.s <= p.e + 15) p.e = Math.max(p.e, w.e); else mg.push({ s: w.s, e: w.e });
+    });
+    return mg;
+  }
   function shorter(v) {
-    var re = new RegExp(HEED_SRC, 'g'), m, wins = [], end = 0, sp;
+    var re = new RegExp(HEED_SRC, 'g'), m, wins = [], sp, left = 0;
     while ((m = re.exec(v))) {
       if (!m[0]) { re.lastIndex++; continue; }
-      var at = m.index, s = Math.max(0, at - PRE), e = Math.min(v.length, at + POST);
+      var at = m.index, to = at + m[0].length, s = Math.max(0, at - PRE), e = Math.min(v.length, to + POST);
       if (s > 0) { sp = v.indexOf(' ', s); if (sp > -1 && sp < at) s = sp + 1; }
-      if (e < v.length) { sp = v.lastIndexOf(' ', e); if (sp > at + 20) e = sp; }
-      wins.push({ s: s, e: e, r: FIRST.test(m[0]) ? 0 : 1 });
-      end = at + m[0].length;
-    }
-    if (!wins.length || end <= MAXC - 10) return v.slice(0, MAXC) + '…';   // אין מה לחפש, או שהכול בהתחלה
-    var mg = [];
-    wins.forEach(function (w) {
-      var p = mg[mg.length - 1];
-      if (p && w.s <= p.e + 15) { p.e = Math.max(p.e, w.e); p.r = Math.min(p.r, w.r); } else mg.push(w);
-    });
-    var keep = [], used = 0, left = 0;
-    mg.slice().sort(function (p, q) { return p.r - q.r || p.s - q.s; }).forEach(function (w) {
-      var len = w.e - w.s;
-      if (!keep.length && len > ROOM) {
-        w.e = w.s + ROOM; sp = v.lastIndexOf(' ', w.e); if (sp > w.s + ROOM / 2) w.e = sp;
-        len = w.e - w.s; left++;
+      if (e < v.length) {
+        sp = v.slice(to, to + POST + TAIL).search(/[.;!?]/);
+        if (sp > -1) e = to + sp + 1; else { sp = v.lastIndexOf(' ', e); if (sp > to) e = sp; }
       }
-      if (keep.length && used + len > ROOM) { left++; return; }
-      keep.push(w); used += len;
+      wins.push({ s: s, e: e, r: FIRST.test(m[0]) ? 0 : 1 });
+    }
+    if (!wins.length) return v.slice(0, MAXC) + '…';   // אין מה לחפש
+    var keep = [];
+    wins.slice().sort(function (p, q) { return p.r - q.r || p.s - q.s; }).forEach(function (w) {
+      var next = keep.concat(w), len = union(next).reduce(function (a, x) { return a + x.e - x.s; }, 0);
+      if (keep.length && len > ROOM) { left++; return; }
+      keep = next;
     });
-    keep.sort(function (p, q) { return p.s - q.s; });
+    keep = union(keep);
     return (keep[0].s > 0 ? '…' : '') + keep.map(function (w) { return v.slice(w.s, w.e).trim(); }).join(' … ')
       + (left || keep[keep.length - 1].e < v.length ? '…' : '');
   }
   function said(t, k) { var v = plain(((t.intake || {}).answers || {})[k]); return v && !isNone(v) ? v : ''; }
   /* נראית כתשובת "לא" (ולא "אין חוץ מ…", "לא, רק…") */
   var BUT = new RegExp('חוץ מ|מלבד|פרט ל|למעט|' + W + '(רק|אבל|אך)' + Z);
-  function looksNo(v) { return /^(אין|לא|ללא|בלי|שום|כלום)([^א-ת]|$)/.test(v) && !BUT.test(v); }
+  function looksNo(v) { return /^(אין|לא|ללא|בלי|שום (?=דבר)|כלום)([^א-ת]|$|(?=דבר))/.test(v) && !BUT.test(v); }
   /* שאר השאלון: שורות שהקליטה לא זיהתה (intake.extra — "אלרגיות: בוטנים" נשמרת שם), ותשובות
      שהיא שייכה לשדה אחר ("תוספי תזונה: לא לוקחת. אלרגית לסויה"; שורה חופשית כמו "מתאמנת בחדר
      כושר, אלרגית לאגוזים" נשמרת כמיקום האימון).
      - שורה שלא זוהתה מוצגת כשהיא מזכירה משהו מהרשימות שלמעלה. רוב השורות שם הן כותרות של
        השאלון ותשובות על תוספים, ואלה רק היו מלמדות את המאמן לדלג על התיבה.
      - תשובה לשאלה אחרת (מים, עיסוק, פציעות) מוצגת רק כשכתובים בה אלרגיה, מצב רפואי או סוג
-       תזונה: "לא שותה מספיק" היא תשובה רגילה לשאלה על מים.
+       תזונה, או סימן חלש שהוא על אוכל ("לא לוקחת, אסור לי אגוזים"): "לא שותה מספיק" היא
+       תשובה רגילה לשאלה על מים.
      - הסדר: אלרגיה, אחריה מצב רפואי וסוג תזונה, אחריהם הסימנים החלשים, ובסוף שורה שרק
        הכותרת שלה מזכירה אלרגיה והתשובה נראית כמו "לא" ("אלרגיות: לא משהו רציני").
        כך שלוש תשובות "אין" בניסוח לא מוכר לא דוחקות את "צליאק מאובחן" החוצה.
      - אותה שורה פעמיים נספרת פעם אחת. */
   function extras(t) {
-    var k = t.intake || {}, ans = k.answers || {}, hit = [], seen = {}, all = [];
+    var k = t.intake || {}, ans = k.answers || {}, hit = [], seen = {}, all = [], stored = [plain(t.goal)];
     var he = (window.EBIntake && window.EBIntake.labels) || {};
-    function add(label, raw, other) {
-      var lab = plain(label), val = plain(raw), rv, rl, r;
-      if (!val || isNone(val)) return;
-      rv = rank(val); rl = lab ? rank(lab) : 3;
-      if (other) { if (rv > 1) return; r = rv; }
-      else if (looksNo(val)) { if (rv < 3) r = rv; else if (rl < 3) r = 4; else return; }
-      else { r = Math.min(rv, rl); if (r > 2) return; }
+    function put(lab, val, r) {
       var key = (lab + ':' + val).replace(/[\s.,;:!]+/g, ' ').trim();
       if (seen[key]) return; seen[key] = 1;
       all.push(lab + ' ' + val);
-      hit.push({ x: (lab ? (lab.length > 40 ? lab.slice(0, 40) + '…' : lab) + ': ' : '') + brief(val), r: r, i: hit.length });
+      hit.push({ l: lab, v: val, r: r, i: hit.length });
     }
-    Object.keys(ans).forEach(function (key) { if (key !== 'diet' && key !== 'medical') add(he[key] || key, ans[key], true); });
+    function add(label, raw, other) {
+      var lab = plain(label), val = plain(raw), rv, rl, r;
+      if (!val || isNone(val)) return;
+      if (other) { r = rankFood(val); if (r > 2) return; return put(lab, val, r); }
+      rv = rank(val); rl = lab ? rank(lab) : 3;
+      if (looksNo(val)) { if (rv < 3) r = rv; else if (rl < 3) r = 4; else return; }
+      else { r = Math.min(rv, rl); if (r > 2) return; }
+      put(lab, val, r);
+    }
+    Object.keys(ans).forEach(function (key) { stored.push(plain(ans[key])); if (key !== 'diet' && key !== 'medical') add(he[key] || key, ans[key], true); });
     add('מטרה', t.goal, true);
-    (k.extra || []).forEach(function (u) { if (u) add(u.label, u.value, false); });
+    (k.extra || []).forEach(function (u) { if (!u) return; stored.push(plain(u.label) + ' ' + plain(u.value)); add(u.label, u.value, false); });
+    /* הטקסט המקורי (intake.raw, מ-v322): מה שכתוב בו והפענוח לא שמר בשום תשובה */
+    stored = stored.join('\n');
+    String(typeof k.raw === 'string' ? k.raw : '').split(/[\n|]+/).forEach(function (line) {
+      var x = plain(line), q = x.indexOf('?'), c = x.search(/[:;]/), at = q > -1 && (c < 0 || q < c) ? q : c;
+      var lab = at > -1 ? x.slice(0, at) : '', val = (at > -1 ? x.slice(at + 1) : x).replace(/^\s*\([^)]*\/[^)]*\)\s*/, '').trim(), r, m, re = new RegExp(HEED_SRC, 'g'), miss = false;
+      if (!val || isNone(val)) return;
+      r = lab && rank(lab) > 1 ? rankFood(val) : rank(val); if (r > 2) return;
+      while ((m = re.exec(val))) {
+        if (!m[0]) { re.lastIndex++; continue; }
+        if (stored.indexOf(m[0].replace(/^[^א-תA-Za-z]+|[^א-תA-Za-z]+$/g, '')) < 0) miss = true;
+      }
+      if (miss) put('בטקסט המקורי', x, r);
+    });
     hit.sort(function (p, q) { return p.r - q.r || p.i - q.i; });
-    return { lines: hit.slice(0, MAXX).map(function (o) { return o.x; }), more: Math.max(0, hit.length - MAXX), all: all.join('\n') };
+    /* שלוש שורות, ואלרגיות עד שש: שורה על אלרגיה לא נשארת מאחורי "ועוד שורות" בגלל שתי אחרות */
+    var n = Math.max(MAXX, Math.min(6, hit.filter(function (o) { return o.r === 0; }).length));
+    return { lines: hit.slice(0, n).map(function (o) { return (o.l ? brief(o.l) + ': ' : '') + brief(o.v); }), more: Math.max(0, hit.length - n), all: all.join('\n') };
   }
   /* שורות מדורגות, עד max, ואחריהן כמה נשארו בכרטיס */
   function topLines(list, max) {
@@ -559,10 +642,29 @@
     return { text: topLines(keep, MAXN), all: keep.join('\n') };
   }
   /* ההערות הכלליות של המאמן על המתאמן (t.notes) הן לא על תזונה, ולכן מוצגת מהן רק שורה
-     שכתובים בה אלרגיה, מצב רפואי או סוג תזונה: "אלרגית לאגוזים" שנרשמה שם אחרי שיחת טלפון. */
+     שכתובים בה אלרגיה, מצב רפואי, סוג תזונה או מה לא לאכול: "אלרגית לאגוזים" שנרשמה שם אחרי
+     שיחת טלפון. */
   function coachJot(t) {
     if (typeof t.notes !== 'string' || !t.notes.trim()) return { text: '', all: '' };
-    var keep = t.notes.split(/\n+/).map(plain).filter(function (x) { return x && !isNone(x) && rank(x) < 2; });
+    var keep = t.notes.split(/\n+/).map(plain).filter(function (x) { return x && !isNone(x) && rankFood(x) < 3; });
+    return { text: topLines(keep, 2), all: keep.join('\n') };
+  }
+  /* מה שהמתאמן כתב בעצמו אחרי השאלון, ועד v321 לא נקרא כאן: ההערה שבהצהרת הבריאות שעליה הוא
+     חתם, והטקסט החופשי של הצ׳ק-אין החודשי. ההערה בהצהרה היא על בריאות ומוצגת כמו שהיא;
+     מהצ׳ק-אין ("החודש היה עמוס") רק שורה על אלרגיה, מצב רפואי או אוכל, מהחדש לישן. */
+  function declared(t) {
+    var n = t.health && typeof t.health === 'object' ? t.health.notes : '';
+    if (typeof n !== 'string' || !n.trim()) return { text: '', all: '' };
+    var keep = n.split(/\n+/).map(plain).filter(function (x) { return x && !isNone(x); });
+    return { text: topLines(keep, MAXN), all: keep.join('\n') };
+  }
+  function monthly(t) {
+    var keep = [];
+    (Array.isArray(t.checkins) ? t.checkins : []).filter(Boolean).slice().sort(function (a, b) { return String(b.month).localeCompare(String(a.month)); }).forEach(function (c) {
+      [c.note, c.painNote].forEach(function (n) {
+        String(typeof n === 'string' ? n : '').split(/\n+/).map(plain).forEach(function (x) { if (x && !isNone(x) && rankFood(x) < 3 && keep.indexOf(x) < 0) keep.push(x); });
+      });
+    });
     return { text: topLines(keep, 2), all: keep.join('\n') };
   }
 
@@ -627,11 +729,11 @@
     var mix = gapT ? '<div data-mn-mix style="font-size:12.5px;line-height:1.5;margin-bottom:6px;color:var(--cop)">' + esc(EBTargets.gapHead ? EBTargets.gapHead(t) : 'היעדים שהוקלדו ביד לא מסתדרים') + ': '
       + esc(EBTargets.gapText(gapT)) + '. התפריט נבנה ליעד הקלוריות, ולכן החלבון, הפחמימה והשומן לא יצאו כולם על היעד.</div>' : '';
     CUT = 0;
-    var lim = said(t, 'diet'), med = said(t, 'medical'), ex = extras(t), more = ex.lines, mine = coachNote(t), jot = coachJot(t);
+    var lim = said(t, 'diet'), med = said(t, 'medical'), ex = extras(t), more = ex.lines, mine = coachNote(t), jot = coachJot(t), sign = declared(t), month = monthly(t);
     var asked = lim || med || more.length;
     /* הכלל של העסק: במצבים האלה את התפריט קובע דיאטן קליני או רופא. החלון לא חוסם, הוא מזכיר. */
-    var refer = refers([lim, med, ex.all, mine.all, jot.all].join('\n'));
-    var heed = asked || mine.text || jot.text
+    var refer = refers([lim, med, ex.all, mine.all, jot.all, sign.all, month.all].join('\n'));
+    var heed = asked || mine.text || jot.text || sign.text || month.text
       ? '<div data-mn-heed style="font-size:12.5px;line-height:1.5;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-inline-start:3px solid var(--cop);border-radius:10px">'
         + '<b>' + (asked ? 'מהשאלון של המתאמן' : 'מהכרטיס של המתאמן') + '</b>'
         + (lim ? '<div>תזונה ומגבלות: ' + esc(brief(lim)) + '</div>' : '')
@@ -639,6 +741,8 @@
         + more.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('')
         + (ex.more ? '<div class="muted" data-mn-heed-more style="font-size:12px">' + (ex.more === 1 ? 'ועוד שורה אחת כזאת' : 'ועוד ' + ex.more + ' שורות כאלה')
             + ' בשאלון (כרטיס המתאמן ← מנהלה ← שאלון).</div>' : '')
+        + (sign.text ? '<div>הערה בהצהרת הבריאות: ' + esc(sign.text) + '</div>' : '')
+        + (month.text ? '<div>בצ׳ק-אין החודשי: ' + esc(month.text) + '</div>' : '')
         + (mine.text ? '<div>הערות בריאות בכרטיס: ' + esc(mine.text) + '</div>' : '')
         + (jot.text ? '<div>הערות המאמן בכרטיס: ' + esc(jot.text) + '</div>' : '')
         + (refer ? '<div data-mn-refer style="margin-top:3px">הריון, סוכרת, מחלת כליות או כבד, הפרעת אכילה וניתוח בריאטרי: במצבים כאלה את התפריט קובע דיאטן קליני או רופא.</div>' : '')
