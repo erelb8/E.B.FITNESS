@@ -528,7 +528,8 @@
   function foodStats() {
     if (!FOOD || !FOOD.days) return null;
     var week = FOOD.days.slice(1, 8);
-    var full = week.filter(function (d) { return d.n >= 2; });
+    /* יום "לפי התפריט" שנרשם בו רק חלק (part) הוא לא יום של 200 קק״ל, ולא "אוכל מעט מדי" */
+    var full = week.filter(function (d) { return d.n >= 2 && !d.part; });
     var any = FOOD.days.slice(0, 7).filter(function (d) { return d.n >= 1; }).length;
     var avg = function (k) { return full.length ? Math.round(full.reduce(function (a, d) { return a + (d[k] || 0); }, 0) / full.length) : 0; };
     return { logged: any, full: full.length, kcal: avg('k'), protein: avg('p'), tKcal: FOOD.kcal || 0, tProt: FOOD.protein || 0 };

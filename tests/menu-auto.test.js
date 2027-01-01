@@ -743,6 +743,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
       /* "אכלתי לפי התוכנית" ועוד עוגייה של 150: המספר של היום הוא רק של העוגייה */
       const cookie = (n, k) => { planDay(n); tq.foodLog[addDays(T0, -n)] = [{ name: 'עוגייה', k: k }]; }, dayBox = () => { const d = document.createElement('div'); const en = EBSync.enabled, us = EBSync.user; EBSync.enabled = () => true; EBSync.user = () => ({ id: 'u-test' }); try { d.innerHTML = EBMeals.tab(tq); } finally { EBSync.enabled = en; EBSync.user = us; } return d.textContent.replace(/\s+/g, ' '); };
       [3, 4, 5, 6].forEach(n => cookie(n, 150)); o.partSum = sumLine(); tq.foodLog[T0] = []; cookie(0, 150); cookie(1, 150); o.partFeed = feed(); o.partBox = dayBox();
+      { const km = tq.meals; tq.meals = [{ type: 'breakfast', name: 'חביתה', kcal: 450 }]; tq.foodLog = {}; planDay(1); tq.habitsLog.marks[addDays(T0, -1)].meals = { 'breakfast|חביתה': true }; o.partMeal = feed(); tq.meals = km; }
       cookie(1, o.calc); o.partFull = feed();                                  // כתב את כל מה שאכל, וגם סימן: יום רגיל, מול היעד
       tq.foodLog = {}; tq.habitsLog = { marks: {} }; [0, 1].forEach(n => cookie(n, 150)); o.partOnlySum = sumLine();
       delete tq.habitsLog; tq.program = keep; log(o.calc, 0); o.plain = feed(); o.plainSum = sumLine();
@@ -1176,6 +1177,7 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   t('הסיכום השבועי: שלושה ימים מלאים וארבעה ימים "לפי התוכנית" עם עוגייה של 150 קק״ל — הממוצע הוא של המלאים בלבד',
     DY.partSum === '🍽 תזונה: רשמת 7 מתוך 7 ימים · ממוצע ' + cTxt + ' קק״ל ב-3 הימים שנרשמו בהם כל הקלוריות (היעד ' + cTxt + ')' && DY.partOnlySum === '🍽 תזונה: רשמת 2 מתוך 7 ימים', [DY.partSum, DY.partOnlySum]);
   t('…בפיד: "לפי התוכנית, ובנפרד נרשמו 150", בלי "מתחת ליעד"; ומי שכתב את כל היום וגם סימן — נמדד מול היעד', /"אכלתי לפי התוכנית", ובנפרד נרשמו 150 קק״ל \| null$/.test(DY.partFeed.yest) && DY.partFull.yest === cTxt + ' מתוך ' + cTxt + ' קק״ל | ok', [DY.partFeed, DY.partFull]);
+  t('…וכשסומנה ארוחה מהתפריט עצמו (450), לא כתוב "ובנפרד": היא חלק מהתוכנית', /"אכלתי לפי התוכנית", ונרשמו בפירוט 450 קק״ל \| null$/.test(DY.partMeal.yest), DY.partMeal);
   t('…ובכרטיס "מה סימן שאכל": כתוב שסומן גם "אכלתי לפי התוכנית", ו-150 לא מוצג מול היעד', /עוגייה ✎ וגם סימנ?ה? ?"אכלתי לפי התוכנית"/.test(DY.partBox.replace('סימנה', 'סימן')) && !/150 \/ /.test(DY.partBox), DY.partBox);
   t('כרטיס היעדים: בלי יעד ליום בשבוע — אין התרעת יום', DY.gapNone.length === 0, DY.gapNone);
   t('…3,000 קק״ל ליום שלישי ו-3,100 לשישי, עם החלבון, הפחמימה והשומן של שאר השבוע: התרעה לכל אחד מהם, ולא ליום שיש לו רק מים או קלוריות קרובות',

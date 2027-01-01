@@ -6473,7 +6473,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       const by = slots(), today = EBHabits.todayISO(), days = [];
       for (let b = 0; b < 14; b++) {
         const iso = EBHabits.shiftISO(today, b), d = dayEaten(iso, by);
-        days.push({ iso: iso, k: Math.round(d.k), p: Math.round(d.p), n: d.n });
+        days.push({ iso: iso, k: Math.round(d.k), p: Math.round(d.p), n: d.n, part: !!d.part });   // part: "לפי התפריט" ועוד עוגייה
       }
       const tg = todayTargets() || {};
       return { days: days, kcal: Number(String(tg.kcal || '').split(/[-–]/)[0]) || 0,

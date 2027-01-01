@@ -1932,7 +1932,7 @@ function dashEvents(){
         let g=null; try{ g=(window.EBTargets&&EBTargets.goalOn) ? EBTargets.goalOn(t,iso,'kcal') : null; }catch(e){}
         const n=d.items.length;
         ev.push({t, kind:'food', when:iso+'T12:00', day:iso,
-          what:(t.gender==='נקבה'?'רשמה':'רשם')+' תזונה'+(d.part?' · "אכלתי לפי התוכנית", ובנפרד נרשמו '+Math.round(d.k).toLocaleString('he-IL')+' קק״ל':(n?' · '+(n===1?'ארוחה אחת':n+' ארוחות'):' · "אכלתי לפי התוכנית"')
+          what:(t.gender==='נקבה'?'רשמה':'רשם')+' תזונה'+(d.part?' · "אכלתי לפי התוכנית", '+(d.marked?'ונרשמו בפירוט ':'ובנפרד נרשמו ')+Math.round(d.k).toLocaleString('he-IL')+' קק״ל':(n?' · '+(n===1?'ארוחה אחת':n+' ארוחות'):' · "אכלתי לפי התוכנית"')
               +(d.k?' · '+Math.round(d.k).toLocaleString('he-IL')+(g?' מתוך '+EBTargets.goalText(g):'')+' קק״ל':'')),
           /* היום עוד לא נגמר — "מתחת ליעד" בצהריים הוא לא ממצא.
              יעד שהוקלד כטווח: הטווח עצמו הוא הסבילות — מעל הקצה העליון זה מעל היעד. */

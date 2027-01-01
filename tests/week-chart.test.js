@@ -30,14 +30,14 @@ const ate = (id, k) => [{ id: id, name: 'ארוחה', k: k, p: 0, c: 0, f: 0 }];
 const FOOD = { [TUE]: ate('f1', 2900), [WED]: ate('f2', 2000), [THU]: ate('f3', 2900), [FRI]: ate('f4', 1650), [SUN]: ate('f5', 1000) };
 const HAB = { own: [], marks: { [MON]: { food: true } } };
 
-async function open(b, data, food, hab) {
+async function open(b, data, food, hab, logs) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.clock.install({ time: NOW });
   await p.route(/supabase\.co/, rt => {
     const fn = (rt.request().url().split('/rpc/')[1] || '').split('?')[0]; let body = 'null';
     if (fn === 'trainee_program') body = JSON.stringify([data]);
-    if (fn === 'trainee_extras') body = JSON.stringify([{ logs: [], weighins: [], session_state: { terms: { at: '2026-10-01T10:00:00.000Z', version: '3' }, foodLog: food || FOOD, habits: hab || HAB } }]);
+    if (fn === 'trainee_extras') body = JSON.stringify([{ logs: logs || [], weighins: [], session_state: { terms: { at: '2026-10-01T10:00:00.000Z', version: '3' }, foodLog: food || FOOD, habits: hab || HAB } }]);
     if (fn === 'trainee_save_state') body = 'true';
     rt.fulfill({ status: 200, contentType: 'application/json', body });
   });
@@ -117,6 +117,16 @@ async function open(b, data, food, hab) {
   t('…ומתחת ל"אכלתי היום" כתוב שהקלוריות הן רק של מה שנרשם מחוץ לתפריט', /סימנת שאכלת היום לפי התפריט.*הקלוריות שכאן הן רק של מה שרשמת מחוץ לתפריט/.test(Q.text), Q.text.slice(0, 600));
   t('אין שגיאות', !K.errs.length, K.errs.join(' | '));
   await K.c.close();
+  /* המאמן החכם מקבל את אותם ימים: עד v321 כתב על שבוע כזה "אוכל מעט מדי, ממוצע 200 קק״ל ביום" */
+  const LOG = [{ date: FRI, day_name: 'יום A', entries: [{ name: 'סקוואט', sets: [{ w: 60, r: 8 }, { w: 60, r: 8 }, { w: 60, r: 8 }] }] }];
+  const two = d => [].concat(ate(d + 'a', 100), ate(d + 'b', 100)), F2 = {}, M2 = {};
+  [MON, TUE, WED, THU, FRI, SAT].forEach(d => { F2[d] = two(d); M2[d] = mk; });
+  const K2 = await open(b, base(), F2, { own: [], marks: M2 }, LOG), T2 = await K2.p.evaluate(() => EBBot.messages({ skipWeight: true }).map(m => m.title + ': ' + m.text));
+  t('שבוע "לפי התפריט" עם שתי עוגיות ביום: המאמן החכם לא כותב "אוכל מעט מדי" או "חלבון נמוך"', T2.length > 0 && !/מעט מדי|חלבון נמוך/.test(T2.join()), T2);
+  await K2.c.close();
+  const K3 = await open(b, base(), F2, { own: [], marks: {} }, LOG), T3 = await K3.p.evaluate(() => EBBot.messages({ skipWeight: true }).map(m => m.title));
+  t('…ומי שלא סימן "לפי התפריט" ורשם רק 200 ביום: כן כותב', /מעט מדי/.test(T3.join()), T3);
+  await K3.c.close();
 
   await b.close(); srv.close();
   console.log('\n' + (fail ? '### נכשלו: ' + fail : 'הכל עבר') + '  |  עברו: ' + pass);

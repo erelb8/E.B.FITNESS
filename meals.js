@@ -148,7 +148,7 @@
     var free = ((t.foodLog || {})[iso] || []).map(function (x) { return { name: x.name + ' ✎', k: num(x.k) }; });
     var items = ids.map(function (id) { return known[id] || { name: id.split('|').slice(1).join('|'), k: 0 }; }).concat(free);
     var k = items.reduce(function (a, x) { return a + (x.k || 0); }, 0);
-    return { items: items, k: k, planOk: !!day.food, any: !!(items.length || day.food),
+    return { items: items, k: k, planOk: !!day.food, any: !!(items.length || day.food), marked: ids.length,
              part: partDay(t, iso, !!day.food, ids.length, k) };
   }
   function eatenBlock(t, goals) {

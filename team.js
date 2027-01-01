@@ -36,6 +36,8 @@
     { id: 'ops',      t: 'מנהל תפעול',     s: 'נתונים נקיים ומערכת בריאה',     ic: '⚙' }
   ];
   var SEV = { pain: 0, wait: 1, info: 2 };
+  /* התקרה של שנה שנסגרה לא משתנה כשמעדכנים את התקרה של השנה החדשה (לפי רשות המסים; שנה שלא כאן נבדקת מול התקרה שהוגדרה) */
+  var CEIL = { '2025': 120000, '2026': 122833 };
   var BIZ_DEFAULT = { type: '', ceiling: 122833, payDay: 10, maxTrainees: '', insuranceUntil: '', certUntil: '', declMonths: 24, cashLimit: 6000 };
 
   /* ---------- עזרים טהורים ---------- */
@@ -338,9 +340,9 @@
        "הצהרת עוסק פטור"), והתקרה של השנה החדשה מתפרסמת סביב ינואר. */
     if (today.slice(5, 7) === '01') {
       var ly = String(Number(year) - 1), lp = pays.filter(function (p) { return p.date.slice(0, 4) === ly; });
-      var lt = lp.reduce(function (a, p) { return a + num(p.amount); }, 0), over = B.type === 'patur' && num(B.ceiling) > 0 && lt > num(B.ceiling);
+      var lt = lp.reduce(function (a, p) { return a + num(p.amount); }, 0), cl = CEIL[ly] || num(B.ceiling), over = B.type === 'patur' && cl > 0 && lt > cl;
       if (lp.length) f.push(mk('finance', 'fin_yearclose_' + ly, over ? 'pain' : 'wait', 'סגירת שנת ' + ly,
-        'נרשמו ב-' + ly + ' ' + money(lt) + ' (' + nP(lp.length) + ').' + (over ? ' זה מעל תקרת עוסק פטור שהגדרת (' + money(B.ceiling) + ').' : '')
+        'נרשמו ב-' + ly + ' ' + money(lt) + ' (' + nP(lp.length) + ').' + (over ? ' זה מעל תקרת עוסק פטור של ' + ly + ' (' + money(cl) + ').' : '')
         + ' לוודא שלא חסר תשלום שלא נרשם, ולשלוח את הדוח השנתי לרואה החשבון.'
         + (B.type === 'patur' ? ' עוסק פטור מגיש הצהרה על המחזור של השנה עד 31 בינואר, ואת התקרה ל-' + year + ' כדאי לעדכן בפרטי העסק.'
            : B.type ? '' : ' אם אתה עוסק פטור: ההצהרה על המחזור של השנה מוגשת עד 31 בינואר.'), [], { k: 'report', y: ly, label: 'דוח ' + ly + ' לרואה החשבון' }));

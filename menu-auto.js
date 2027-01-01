@@ -422,7 +422,8 @@
     for (i = 0; i < ts.length; i++) {
       t = ts[i];
       if (t.k === 'N') { neg = true; lastN = i; known = false; topic = ''; far = t.w === 'כלום' ? t.w : ''; }
-      else if (t.k === 'f') { if ((/^ש?ידוע/.test(t.w) && near === 'N') || (t.w === 'ממש' && neg)) known = true; else if (/^על/.test(t.w)) known = false; }   // "לא ידוע לי על סוכרת", ולא "לא שידוע לי צליאק" או "לא ממש סוכרתית"
+      else if (t.w === 'אני' && near === 'N') { neg = false; topic = ''; }                 // "אוכלת הכול? לא אני אלרגית לבוטנים": ה"לא" עונה על השאלה
+      else if (t.k === 'f') { if ((/^ש?ידוע/.test(t.w) && near === 'N') || ((t.w === 'ממש' || /^סובל/.test(t.w)) && neg)) known = true; else if (/^על/.test(t.w)) known = false; }   // "לא ידוע לי על סוכרת", ולא "לא שידוע לי צליאק" או "לא ממש סוכרתית"
       else if (t.k === '|') topic = '';
       else if (t.k === '~') { neg = false; far = topic = ''; }
       else if (t.k === 'F') far = t.w;
@@ -460,7 +461,9 @@
      D — סימן חלש: "רגיש", "לא אוכל…", "נמנע מ…", ומזון שאלרגיה אליו נפוצה. */
   var W = '(^|[^א-ת])', Z = '([^א-ת]|$)';
   var A_SRC = 'אלרג|[צס]ליאק|גלוטן|לקטוז|אי[\\s־-]?סביל|חוסר סבילות|לא סביל|אנפילק|אפיפן';
-  var PREG = W + '[בוהלשמ]{0,2}הי?ריון|' + W + '[בה]+חודש ה?(רביעי|חמישי|שישי|שביעי|שמיני|תשיעי)' + Z;
+  /* חודש לבדו ("אני בחודש שביעי") הוא הריון רק כשזה כל מה שכתוב. "החודש הרביעי היה קשה", "חתונה בחודש שביעי" — לא */
+  var PREG = W + '[בוהלשמ]{0,2}הי?ריון|(^|[\\n(.,·] *)(אני |כרגע |עכשיו |כבר |נמצאת )*[בה]{0,2}חודש ה?(רביעי|חמישי|שישי|שביעי|שמיני|תשיעי)(?= *($|[\\n).,·]))';
+  var WHEN = /תאריך|מתי|התחל|סיום|מועד|יעד/;
   var R_SRC = 'סו?כרת|סוכר (בדם )?(גבוה|לא מאוזן)|אינסולין|מטפורמין|גלוקופאג|' + PREG + '|' + W + '[בוהלשמ]{0,2}כלי(ות|ה)' + Z + '|כליי?תי|דיאליזה'
     + '|כבד שומני|מחל(ת|ות) כבד|שחמת|השתלת כבד|אי ספיקת כבד|הפטיטיס'
     + '|הפרע(ת|ות|ה) ב?אכילה|אנורקס|בולימי|בולמוס|בריאטרי|שרוול קיבה|ניתוח שרוול|קיצור קיבה|מעקף קיבה|טבעת קיבה'
@@ -495,24 +498,29 @@
      ("לאבא יש סוכרת", "סוכרת במשפחה") ושתייה ממותקת ("משקאות מסוכרת") לא מדליקים. */
   var CARRY1 = 'לי|לנו|לה|לו|שום|אף|כרגע|עדיין|כיום|ידוע|ידועה|על|אני|סובלת?|סבלתי|חולה|חולת|אובחנתי|אובחנה|אובחן|אצלי|נמצאה?|קיימת?|עברתי|עברה|עבר|הייתי|הייתה|היה|היו|רקע של|של';
   var CARRY2 = CARRY1 + '|בעיות|בעיה|בעיית|מחלות|מחלת|מחלה|היסטוריה|משפחתית|ניתוח|ניתוחי|השתלת|השתלה';
-  var NEGW = W + '[וש]?(אין|ללא|בלי|לא|שלילי|אינני|איני|איננה|אינה|אינו)';
+  var NEGW = W + '[וש]?(אין|ללא|בלי|לא(?!\\s+אני)|שלילי|אינני|איני|איננה|אינה|אינו)';
   var NEG1 = new RegExp(NEGW + '(\\s+(' + CARRY1 + '))*\\s*[בלמהוכ]{0,2}$'), NEG2 = new RegExp(NEGW + '(\\s+(' + CARRY2 + '))*\\s*[בלמהוכ]{0,2}$');
   var SURE = /^[א-ת]*\s*(סוג|מגיל|מאז|מאוזנ|מטופל|בטיפול|שבוע|חודש|כבר|\d)/;
   var ORB = /^[א-ת]*\s+או\s*(בעיות|בעיה|בעיית|מחלות|מחלת|מחלה)?\s*[בלמהוכ]{0,2}$/;
   var NEGA = /^[א-ת]*\s*[:?\-–—]?\s*(אין|לא|ללא|שלילי)(\s+(כרגע|עדיין|כיום|רלוונטי|ידוע|ידועה|קיים|קיימת))?\s*$/;
   var PASTP = /(^|[^א-ת])(אחרי|לאחר|לפני|מאז|בעקבות|שלפני|שאחרי)$/;
   var KIN = '(אבא|אמא|אבי|אימי|אמי|סבא|סבתא|ההורים|הוריי|הורים|אחי|אחותי|אח|אחות|דוד|דודה|משפחה)';
+  /* …אבל "אני אמא בהריון", "גם לי וגם לאמא יש סוכרת" ו"סוכרת במשפחה וגם אצלי" הם על המתאמנת עצמה. בהריון
+     נחשבות קרובות רק מי שיכולות להיות: "אחותי בהריון", "אשתי בהריון". */
+  var SELF = /(^|[^א-ת])(ו?גם|ו) ?(לי|אצלי|אני)(?![א-ת])|(^|[^א-ת])(לי|אצלי|אני) ו(גם )?ל?ה?(אבא|אמא|אבי|אמי|אח|סב|הורי)|(^|\s)אני (אמא|אבא|אח|אחות|סבתא|סבא|דוד|דודה)(?![א-ת])/;
+  var KINP = /(^|[^א-ת])(אחותי|אשתי|בת הזוג|זוגתי|גיסתי|הבת שלי|בתי|חברה שלי)( שלי)?\s*[בלמהוכ]{0,2}$/;
   var KINB = new RegExp('(משפחתית?|תורשתית?) (של|ל)\\s*$|' + W + '[לשהו]{0,2}' + KIN + '( שלי)?( (יש|חולה|חולים|סובלת?|עם|סוכרתית?))?\\s*[בלמהוכ]{0,2}$');
   var KINA = new RegExp('^[א-ת]*\\s*(סוג \\d\\s*)?(ב|אצל |של |ל)ה?' + KIN + Z);
   var SWEET = /(שתיי?ה|משקה|משקאות|משקאות קלים|קולה|תה|מיץ)\s+[ולה]?מ$/;
   function refers(text) {
     return String(text || '').split(/[.,;!\n()\/]|\s(?:אבל|אך|למעט|חוץ|מלבד|פרט)\s/).some(function (cl) {
-      if (new RegExp('כליה (אחת|בודדת)|' + W + '(ללא|בלי) כליה').test(cl)) return true;   // "נולדתי ללא כליה אחת"
+      if (new RegExp('כליה (אחת|בודדת)|' + W + '(ללא|בלי) כליה|תרמתי כליה').test(cl)) return true;   // "נולדתי ללא כליה אחת"
       var re = new RegExp(R_SRC, 'g'), m, negEnd = -1;
       while ((m = re.exec(cl))) {
         if (!m[0]) { re.lastIndex++; continue; }
         var at = m.index, end = at + m[0].length, before = cl.slice(0, at), after = cl.slice(end), preg = /ריון|חודש/.test(m[0]);
-        if (SWEET.test(before) || KINB.test(before) || KINA.test(after)) continue;
+        if (SWEET.test(before)) continue;
+        if (preg ? KINP.test(before) : !SELF.test(cl) && (KINB.test(before) || KINA.test(after))) continue;
         if (/^[א-ת]*\s*[:\-–—]?\s*כן([^א-ת]|$)/.test(after)) return true;       // "הריון: כן"
         var neg = NEG1.test(before) || (!preg && !SURE.test(after) && NEG2.test(before)) || (negEnd >= 0 && ORB.test(cl.slice(negEnd, at))) || NEGA.test(after)
           || (/ריון/.test(m[0]) && PASTP.test(before.trim()));
@@ -581,6 +589,7 @@
        הכותרת שלה מזכירה אלרגיה והתשובה נראית כמו "לא" ("אלרגיות: לא משהו רציני").
        כך שלוש תשובות "אין" בניסוח לא מוכר לא דוחקות את "צליאק מאובחן" החוצה.
      - אותה שורה פעמיים נספרת פעם אחת. */
+  var POSQ = /(אוכלת?|אוכלים) (את )?הכו?ל|(^|[^א-ת])בריאה?(?![א-ת])|הכו?ל (תקין|בסדר)/;
   function extras(t) {
     var k = t.intake || {}, ans = k.answers || {}, hit = [], seen = {}, all = [], stored = [plain(t.goal)];
     var he = (window.EBIntake && window.EBIntake.labels) || {};
@@ -592,7 +601,9 @@
     }
     function add(label, raw, other) {
       var lab = plain(label), val = plain(raw), rv, rl, r;
-      if (!val || isNone(val)) return;
+      /* "האם את בריאה? לא", "אוכלת הכול? לא": כאן דווקא "לא" הוא מה שצריך לראות */
+      if (lab && POSQ.test(lab) && !/יש|מחל|בעי|סובל|אלרג|רגיש|תרופ/.test(lab) && /^לא(?![א-ת])/.test(val)) return put(lab, val, Math.min(rank(val), 1));
+      if (!val || isNone(val) || (WHEN.test(lab) && /חודש/.test(val) && !/ריון/.test(val) && rank(val.replace(/חודש/g, '')) > 2)) return;
       if (other) { r = rankFood(val); if (r > 2) return; return put(lab, val, r); }
       rv = rank(val); rl = lab ? rank(lab) : 3;
       if (looksNo(val)) { if (rv < 3) r = rv; else if (rl < 3) r = 4; else return; }
@@ -606,7 +617,7 @@
     stored = stored.join('\n');
     String(typeof k.raw === 'string' ? k.raw : '').split(/[\n|]+/).forEach(function (line) {
       var x = plain(line), q = x.indexOf('?'), c = x.search(/[:;]/), at = q > -1 && (c < 0 || q < c) ? q : c;
-      var lab = at > -1 ? x.slice(0, at) : '', val = (at > -1 ? x.slice(at + 1) : x).replace(/^\s*\([^)]*\/[^)]*\)\s*/, '').trim(), r, m, re = new RegExp(HEED_SRC, 'g'), miss = false;
+      var lab = at > -1 ? x.slice(0, at) : '', val = (at > -1 ? x.slice(at + 1) : x).replace(/^\s*\([^)]*\/[^)]*\)\s*/, '').replace(/^\s*(נא |אנא )?(לפרט|פרטי?|פירוט)?\s*\([^)]*\)\s*:\s*/, '').trim(), r, m, re = new RegExp(HEED_SRC, 'g'), miss = false;
       if (!val || isNone(val)) return;
       r = lab && rank(lab) > 1 ? rankFood(val) : rank(val); if (r > 2) return;
       while ((m = re.exec(val))) {

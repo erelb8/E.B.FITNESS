@@ -89,8 +89,8 @@
      של clean — סוגריים עם "/" הם האפשרויות של השאלה — מחק עד v321 גם תשובות: "יש (בוטנים/
      שומשום)" נשמרה כ"יש", ו"אין (חוץ מבוטנים)" אחרי סימן שאלה נשמרה כ"אין". כאן יורדים רק
      סוגריים שלפני התשובה, כשיש בהם אפשרויות או הוראה ("אם כן, פרט"). */
-  var HINT = /\/|אם |פרט|לדוגמ|למשל|כגון|חובה|אופציונל/;
-  var GENERIC = /אלרגיות|צמחונות|כשרות|רגישויות|תרופות|ניתוחים|מחלות|אם |פרט|לדוגמ|למשל|כגון|חובה|אופציונל|(^|[^א-ת])(כן|לא)([^א-ת]|$)/;
+  var HINT = /\/|אם (כן|יש)(?! לי)|פרט|לדוגמ|למשל|כגון|חובה|אופציונל/;
+  var GENERIC = /אלרגיות|צמחונות|כשרות|רגישויות|תרופות|ניתוחים|מחלות|אם (כן|יש)(?! לי)|פרט|לדוגמ|למשל|כגון|חובה|אופציונל|(^|[^א-ת])(כן|לא)([^א-ת]|$)/;
   function cleanFree(v) {
     var s = String(v == null ? '' : v).replace(/[_]{2,}/g, ' ').trim();
     var m = s.match(/^[\s:*•\-–—.,]*\(([^)]*)\)([\s\S]*)$/);
@@ -109,7 +109,14 @@
   }
   /* שורה לשאלה ולתשובה. סימן שאלה שלפני הנקודתיים הוא סוף השאלה: "יש לך בעיות רפואיות? סוכרת:
      מגיל 12". "רקע רפואי - הריון: שבוע 20" היא תשובה שיש בה נקודתיים. מחזיר null לשורה בלי מפריד. */
-  var ASK = /^\s*(ו?אם|איזה|אילו|אלו|מה|ממה|למה|כמה|ו?נא|ו?פרט)[^?:]{0,40}\?/;
+  /* המשך של השאלה אחרי סימן שאלה: "אם כן, אילו?", "ממה?". תשובה יכולה להתחיל באותן מילים ולהיגמר
+     בסימן שאלה ("אם אני אוכלת אגוזים הגרון מתנפח, זה חשוב?", "מה זאת אומרת?"), ולכן רק ניסוח קצר
+     וידוע; ושאלה שלא מתחילה ב"אם כן" נחשבת המשך רק כשנשארה אחריה תשובה. */
+  var QW = '(אילו|אלו|איזה|איזו|מהן|מהם|מהי|מה|ממה|למה|כמה|ממתי|מתי|היכן|איפה)(?![א-ת])';
+  var ASK = new RegExp('^\\s*(ו?אם (כן|יש)(?! לי)[\\s,\\-]*|(ו?נא\\s+|אנא\\s+)?ל?פרטי?(?![א-ת])\\s*)(' + QW + ')?(\\s+[א-ת]+){0,3}\\s*\\?'), ASK1 = new RegExp('^\\s*' + QW + '\\s*\\?'), ASK2 = new RegExp('^\\s*' + QW + '(\\s+[א-ת]+){1,2}\\s*\\?(?=.*[0-9A-Za-zא-ת])');
+  /* אפשרויות או הסבר בין סימן השאלה לנקודתיים: "יש אישור רפואי? כן/לא: כן", "רמת סטרס? מ-1 עד 10: 8" */
+  var HINTC = /^\s*(כן\s*\/\s*לא|לא\s*\/\s*כן|\(?\s*(מ|בין)?\s*-?\s*\d+\s*(עד|ל|-|–)\s*-?\s*\d+\s*\)?|\([^)]*\)|ב?(ק["״']*ג|ס["״']*מ)|((אם|במידה) ו?(כן|יש)(?! לי)[\s,\-]*)?((נא|אנא)\s+)?(פרטי?|פרט\/י|לפרט|פירוט|לציין|ציי?ני?|בחרי?|לבחור|סמני?|לסמן|לדוגמ[אה]|למשל|כגון)(?![א-ת])[^:?]{0,80})\s*[:]\s*/;
+  var HINTW = /(אם|במידה) ו?(כן|יש)|(^|\s)(נא|אנא|כאן|פה|למטה)(?![א-ת])|פרט\/י|(^|\s)(פרטי?|לפרט|פירוט|לציין|ציי?ני?)(?![א-ת])|[(),]/g;
   var DETAIL = /^\s*(אם כן,?\s*)?(נא\s+|אנא\s+)?(פרט|פרטי|פרט\/י|לפרט|פירוט|תשובה)\s*[:\-–]\s*/;
   function splitLine(L) {
     var ci = L.indexOf(':'), si = L.indexOf(';'), qi = L.indexOf('?'), label, raw, m;
@@ -118,9 +125,13 @@
     if (ci < 0 && si > -1) ci = si;
     if (qi > -1 && (ci < 0 || qi < ci)) {
       raw = L.slice(qi + 1);
-      while ((m = raw.match(ASK))) { qi += m[0].length; raw = raw.slice(m[0].length); }   // "יש אלרגיות? אם כן, אילו?"
+      while ((m = raw.match(ASK) || raw.match(ASK1) || raw.match(ASK2))) { qi += m[0].length; raw = raw.slice(m[0].length); }   // "יש אלרגיות? אם כן, אילו?"
       label = L.slice(0, qi + 1);
       raw = raw.replace(DETAIL, '');
+      if ((m = raw.match(HINTC))) {
+        raw = raw.slice(m[0].length);
+        if (/[א-ת]{3}/.test(m[1].replace(HINTW, ' '))) label += ' (' + (m[1].match(/\(([^)]*)\)/) || ['', m[1].replace(/^\s*(נא\s+|אנא\s+)?(פרטי?|לפרט|פירוט)(?![א-ת])/, '')])[1].trim() + ')';   // "פרט (סוכרת, צליאק): כן" — כדי ש"כן" יגיד למה
+      }
     } else if (ci > -1) {
       label = L.slice(0, ci); raw = L.slice(ci + 1);
       m = label.match(/^([^0-9\-–—]{2,30})\s[\-–—]\s*(.+)$/);
@@ -130,15 +141,38 @@
          "בטן - 73" הוא היקף; "058-627-5182" הוא טלפון, ואסור
          לפרק אותו. ההבחנה היא בצד שמאל, לא בתו עצמו. */
       m = L.match(/^([^0-9\-–—]{2,20})[\-–—]\s*(.+)$/);
-      if (!m || !matchKey(m[1])) m = L.match(/^([^()]{2,40})\([^)]*\/[^)]*\)\s*[\-–—]?\s*(.+)$/);   // "מטרה עיקרית (ירידה / עלייה) מסת שריר"
       if (!m || !matchKey(m[1])) {
-        m = L.match(/^([^0-9\-–—]{2,20}?)\s+(\d+(?:[.,]\d+)?)\s*(ק["״']*ג|קג|קילו|ס["״']*מ|סמ|מטר|שעות)?\.?$/);   // "גובה 165", "גיל 31"
-        if (!m || !(NUM[matchKey(m[1])] || matchKey(m[1]) === 'birthOrAge')) return null;
+        m = L.match(/^([^()]{2,40})\([^)]*\/[^)]*\)\s*[\-–—]?\s*(.+)$/);                        // "מטרה עיקרית (ירידה / עלייה) מסת שריר"
+        if (m && !exactKey(m[1])) m = null;
+      }
+      if (!m) {
+        /* "גובה 165", "גיל 31": רק כשהמילים הן שם השדה עצמו והמספר סביר. "ניתוח בטן 2015",
+           "משקל לפני ההריון 58" ו"אמא לילדה גיל 4" הם משפטים, ונשארים שלמים. */
+        m = L.match(/^([^0-9\-–—]{2,24}?)\s+(\d+(?:[.,]\d+)?)\s*(ק["״']*ג|קג|קילו|ס["״']*מ|סמ|מטר|שעות)?\.?$/);
+        var ek = m && exactKey(m[1]);
+        if (!ek || !(NUM[ek] || ek === 'birthOrAge') || !sane(ek, m[2])) return null;
       }
       label = m[1]; raw = m[2];
     }
     return { label: label, raw: raw, q: qi > -1 && /\?\s*$/.test(label) };
   }
+  /* התווית היא שם השדה ותו לא ("היקף בטן", "גובה", "משקל עדכני") */
+  function exactKey(label) {
+    var t = labelKey(label).replace(/^(ה?היקף|היקפים|רמת|אני)\s+/, '').replace(/\s+(שלי|נוכחי|נוכחית|עדכני|היום|כרגע|כיום|עכשיו|בערך)$/, '');
+    for (var i = 0; i < MAP.length; i++) for (var j = 0; j < MAP[i][1].length; j++) if (t === MAP[i][1][j] || t === 'ה' + MAP[i][1][j]) return MAP[i][0];
+    return null;
+  }
+  /* מספר שיכול להיות התשובה. "בטן: 2015", "שעות שינה: 23:00 עד 7:00" נשמרים כטקסט, לא כמספר שגוי. */
+  var RANGE = { weight: [30, 250], height: [120, 230], waist: [45, 200], chest: [50, 200], arm: [15, 70], thigh: [30, 120], sleepHours: [1, 16], stress: [0, 10], daysPerWeek: [1, 7], birthOrAge: [10, 99] };
+  function numOf(k, v) {
+    var s = String(v), m;
+    if (k === 'height' && (m = s.match(/(?:^|[^\d])1?\s*מטר\s*ו?\s*-?\s*(\d{2})(?!\d)/))) return 100 + Number(m[1]);      // "מטר 70", "1 מטר ו-70"
+    m = s.match(k === 'daysPerWeek' || k === 'stress' ? /\d+(\.\d+)?/ : /\d+([.,]\d+)?/);                                 // "1,70", "72,5": פסיק עשרוני
+    if (!m) return null;
+    var n = Number(m[0].replace(',', '.'));
+    return k === 'height' && n < 3 ? Math.round(n * 100) : n;
+  }
+  function sane(k, v) { var n = numOf(k, v), r = RANGE[k]; return n !== null && (!r || (n >= r[0] && n <= r[1])); }
   /* נשארו מילים מלבד המספר והיחידה? "72 (בהריון, חודש חמישי)", "5, מניקה בלילות" */
   var UNIT = /^(ק|ג|קג|קילו|קילוגרם|ס|מ|סמ|מטר|שעות|שעה|ימים|יום|פעמים|פעם|בשבוע|בלילה|ביום|בערך|לערך|בממוצע|כ|עד|בין|ל|או|מתוך|עכשיו|כרגע|היום|ישן|ישנה|שינה|רמת|סטרס|של|בן|בת|גיל|שנה|שנים|ו|חצי|חודשים|kg|cm|years|old)$/i;
   function moreThanNumber(v) {
@@ -177,6 +211,12 @@
      רק מילה או שתיים בשורה. */
   var LISTY = /אלרג|רגישו|סביל|תרופ|מגבל/;
   var ITEM = /^\s*(\d{1,2})[.)]\s+(?=\S)/;
+  /* שורה שנראית כמו תשובה על אוכל או בריאות. נדרש כשהקשר לשאלה רופף — אחרי שורה ריקה, או מתחת
+     לתשובה שכבר נכתבה. בלי זה הכותרת של החלק הבא ("תזונה ואורח חיים"), השם או "תודה רבה" נכנסו כתשובה. "שקד כהן", "בר לוי" ו"אמיר חלבי" הם שמות, ולכן רק "שקדים", "ברך" ו"חלב". */
+  var TOPIC = new RegExp('אלרג|רגיש|[צס]ליאק|גלוטן|לקטוז|(^|[^א-ת])[ולהמב]{0,2}(חלב|דג|דגים)(?![א-ת])|ביצ|אגוז|בוטנ|שקדים|קשיו|פיסטוק|חיט[הי]|סויה|שומש|פירות|ירקות|תות|קיווי|אננס|בננ|אבוקדו|חומוס|בשר|(^|[^א-ת])עוף|עגבני|שוקולד'
+    + '|סו?כרת|לחץ דם|כולסטרול|אסת?[מט]מ?ה|תריס|הי?ריון|מניקה|קרוהן|קוליטיס|רפלוקס|כאב|ניתוח|פריצת|בלט|דיסק|קרע|שבר|דלקת|ברך(?![א-ת])|ברכיי?ם|כתף|(^|[^א-ת])גב(?![א-ת])|צוואר|קרסול|מרפק|אלטרוקסין|כדורים|צמחונ|טבעונ|כשר');
+  var REPLY = /^(אין|לא|כן|יש|ללא|בלי|אני|היה|הייתה|היו|עברתי|סובלת?|נוטלת?|לוקחת?)(?![א-ת])/;
+  var HEADING = /^(תודה|אורח חיים|תזונה|אימונים|הרגלים|היקפים|מדידות|מטרות|שינה|בריאות|כללי|פרטים|הערות|סיום)(?![א-ת])/;
   function listMore(lines, i, key, no, short) {
     var out = [], used = [];
     for (var j = i + 1; j < lines.length && out.length < 12; j++) {
@@ -186,7 +226,7 @@
         no++; txt = txt.replace(ITEM, '');
       } else if (no || isLabelLine(txt)) break;
       var v = cleanFree(txt.replace(/^[\s*•\-–—]+/, '')), words = v.split(' ').length, own = bareKey(v);
-      if (!v || v.length > (short ? 20 : 45) || words > (short ? 2 : 6)) break;
+      if (!v || v.length > (short ? 20 : 45) || words > (short ? 2 : 6) || HEADING.test(v) || (short && !TOPIC.test(v))) break;
       if (/\d{4}|\d[.\/-]\d|@|www|http/.test(v) || (/\d/.test(v) && matchKey(v))) break;
       if (own && own !== key) {
         if (short || !(own === 'diet' || own === 'medical' || own === 'supplements')) break;
@@ -208,7 +248,7 @@
       var v = free ? cleanFree(lines[j]) : clean(lines[j]);
       if (!v) continue;
       var own = gap ? bareKey(v) : null;
-      if (gap && ((own && own !== key) || /\d{4}|@/.test(v))) return null;   // אחרי שורה ריקה: שורה עם שדה משלה, או טלפון, היא לא התשובה
+      if (gap && ((own && own !== key) || /\d{4}|@/.test(v) || HEADING.test(v) || !(TOPIC.test(v) || REPLY.test(v)))) return null;   // אחרי שורה ריקה: שורה עם שדה משלה, טלפון או כותרת היא לא התשובה
       return { v: v, i: j, no: 0 };
     }
     return null;
@@ -266,13 +306,18 @@
     return null;
   }
 
+  /* "ניתוח בטן: 2015", "כאבי בטן" הם לא היקף, ו"משקל יעד: 60" הוא לא המשקל של היום (ממנו מחושבות הקלוריות) */
+  var BODY = { waist: 1, chest: 1, arm: 1, thigh: 1 };
+  var NOTSIZE = /ניתוח|כאב|כואב|פציע|שבר|קרע|דלקת|לידה|קיסרי|בעי[הו]|גזים|נפיח|עיכול|תרגיל|אימוני/;
+  var NOTNOW = /יעד|רצוי|רוצה|לפני|בעבר|שיא|מטרה|אידיאלי|חלום/;
   function matchKey(label) {
     var L = labelKey(label);
     if (!L) return null;
     for (var i = 0; i < MAP.length; i++) {
       var syns = MAP[i][1];
+      if (BODY[MAP[i][0]] && NOTSIZE.test(L)) continue;
       for (var j = 0; j < syns.length; j++) {
-        if (hasWord(L, syns[j])) return MAP[i][0];
+        if (hasWord(L, syns[j])) return MAP[i][0] === 'weight' && NOTNOW.test(L) && !/נוכחי|עדכני|היום|כרגע/.test(L) ? null : MAP[i][0];
       }
     }
     return null;
@@ -312,6 +357,8 @@
   function parseIntake(text) {
     /* סמיילי ":)" הוא לא "שאלה: תשובה" */
     var lines = joinOpenParens(String(text || '').split(/\r?\n/).map(function (x) {
+      /* שאלון שהועתק מוואטסאפ: "[12.10, 18:22] דני: שם: דני רוזן" */
+      x = x.replace(/^[\s\u200e\u200f]*\[\d{1,2}[.\/]\d{1,2}([.\/]\d{2,4})?,? \d{1,2}:\d{2}(:\d{2})?\][\s\u200e\u200f]*[^:\[\]]{1,40}:\s?/, '');
       return x.replace(/(\s)[:;]-?\)+(?=\s|$)/g, '$1').replace(/\s(:-?\(+|\(+-?:)\s*$/, '');
     }));
     var out = {}, unknown = [], bare = [], skip = {};
@@ -361,6 +408,7 @@
       /* כמה תשובות בשורה אחת: "בטן: 88 | חזה: 100 | זרוע: 35", "מגבלות תזונתיות: אין |
          העדפות תזונתיות: טבעונית". חלק בלי כותרת ממשיך את התשובה שלפניו: "רקע רפואי: לחץ דם
          | סוכרת סוג 1". עד v321 חלק בלי שדה, ותשובה שנייה לאותו שדה, נעלמו בשקט. */
+      if (L.indexOf('|') > -1) L = L.replace(/\([^)]*\)/g, function (x) { return x.replace(/\s*\|\s*/g, ' / '); });   // "(ירידה במשקל | מסת שריר)": אפשרויות, לא תשובות
       if (L.indexOf('|') > -1 && /[:;?]/.test(L)) {
         var add = null;
         L.split('|').forEach(function (part) {
@@ -399,7 +447,7 @@
       if (!value) continue;
       if (free) value = yesOf(label, value);
 
-      if (!isNo(value) && (JOIN[key] || listy) && (!same || ends || (listy && value.split(' ').length <= 3))) {
+      if (!isNo(value) && !(same && /^(אין|לא|ללא|כלום)(?![א-ת])/.test(value)) && (JOIN[key] || listy) && (!same || ends || (listy && value.split(' ').length <= 3))) {
         var more = listMore(lines, i, key, no, same && !ends);
         if (more.out.length) { value += ', ' + more.out.join(', '); more.used.forEach(function (j) { skip[j] = 1; }); }
       }
@@ -424,7 +472,7 @@
          לא לתפוס תאריך של משהו אחר. */
       if (!out.birthOrAge && L.length <= 24 && !/[A-Za-z֐-׿]/.test(L)
           && /(^|\s)\d{1,2}[./]\d{1,2}[./](19|20)\d{2}(\s|$)/.test(L)) { out.birthOrAge = L; return; }
-      if (!out.name && idx === 0 && /^[֐-׿\s'"״׳]{3,40}$/.test(L) && L.split(/\s+/).length <= 4) {
+      if (!out.name && idx === 0 && !HEADING.test(L) && !/אלרג|רגיש|[צס]ליאק|סו?כרת|הי?ריון|מניקה|צמחונ|טבעונ/.test(L) && /^[֐-׿\s'"״׳]{3,40}$/.test(L) && L.split(/\s+/).length <= 4) {
         out.name = L; return;
       }
       var bk = bareKey(L);
@@ -445,12 +493,15 @@
       o.phone = d;
     }
     // מספרים
-    ['weight','height','waist','chest','arm','thigh','sleepHours','stress','daysPerWeek'].forEach(function (k) {
+    Object.keys(NUM).forEach(function (k) {
       if (!o[k]) return;
-      var m = String(o[k]).match(/\d+(\.\d+)?/);
-      o[k] = m ? Number(m[0]) : '';
+      var was = String(o[k]), n = numOf(k, was);
+      if (n !== null && !sane(k, was)) {                                   // מספר שלא יכול להיות התשובה: נשמר כמו שנכתב, והשדה ריק
+        n = null;
+        if (o._unknown && !o._unknown.some(function (u) { return u.value === was; })) o._unknown.push({ label: HE[k], value: was });
+      }
+      o[k] = n === null ? '' : n;
     });
-    if (o.height && o.height < 3) o.height = Math.round(o.height * 100);   // "1.66 מטר"
     // תאריך לידה או גיל
     if (o.birthOrAge) {
       var s = o.birthOrAge;
