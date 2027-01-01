@@ -599,13 +599,15 @@
       all.push(lab + ' ' + val);
       hit.push({ l: lab, v: val, r: r, i: hit.length });
     }
+    /* תשובה לשאלה על מחלות מוצגת גם כשהמילה עצמה לא ברשימה: "האם יש מחלות? לופוס" */
+    var ILL = /מחל(ה|ות)(?! ?(ב|של ה)?משפח)|בעי(ה|ות|יה) (רפואי|בריאות)|אבחנה/;
     function add(label, raw, other) {
       var lab = plain(label), val = plain(raw), rv, rl, r;
       /* "האם את בריאה? לא", "אוכלת הכול? לא": כאן דווקא "לא" הוא מה שצריך לראות */
       if (lab && POSQ.test(lab) && !/יש|מחל|בעי|סובל|אלרג|רגיש|תרופ/.test(lab) && /^לא(?![א-ת])/.test(val)) return put(lab, val, Math.min(rank(val), 1));
       if (!val || isNone(val) || (WHEN.test(lab) && /חודש/.test(val) && !/ריון/.test(val) && rank(val.replace(/חודש/g, '')) > 2)) return;
       if (other) { r = rankFood(val); if (r > 2) return; return put(lab, val, r); }
-      rv = rank(val); rl = lab ? rank(lab) : 3;
+      rv = rank(val); rl = !lab ? 3 : ILL.test(lab) ? Math.min(2, rank(lab)) : rank(lab);
       if (looksNo(val)) { if (rv < 3) r = rv; else if (rl < 3) r = 4; else return; }
       else { r = Math.min(rv, rl); if (r > 2) return; }
       put(lab, val, r);
