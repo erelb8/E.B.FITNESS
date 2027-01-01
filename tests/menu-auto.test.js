@@ -835,6 +835,14 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
     out.intakeNote = { mixed: noteOf('שם מלא: דנה לוי\nפציעות: ברך ימין\nבעיות רפואיות: אין\nכאבים: לא'), med: noteOf('שם מלא: דנה לוי\nפציעות: אין\nבעיות רפואיות: אסתמה\nכאבים: אין'),
       pain: noteOf('שם מלא: דנה לוי\nפציעות: לא\nבעיות רפואיות: ללא\nכאבים: בגב התחתון בסקוואט'), none: noteOf('שם מלא: דנה לוי\nפציעות: אין\nבעיות רפואיות: אין\nכאבים: לא'),
       two: noteOf('שם מלא: דנה לוי\nבעיות רפואיות: אין\nמחלות רקע: סוכרת סוג 2'), added: S.trainees.length - nTr };
+    /* ---------- שאלון בלי שם (שיחת וואטסאפ): נפתח עם שדה שם ריק, לא נוצר בלי שם, והאלרגיה מגיעה לחלון התפריט ---------- */
+    { const open = txt => { EBIntake.open(); document.getElementById('ik_txt').value = txt; EBIntake.preview(); return document.getElementById('ik_name'); };
+      const keep = S.trainees.slice(); let e = open('[12.10, 18:22] עידו: יש אלרגיות?\n[12.10, 18:23] דנה: לא\n[12.10, 18:23] דנה: רק לבוטנים\n[12.10, 18:24] עידו: משקל?\n[12.10, 18:24] דנה: 62\nגובה: 165\nגיל: 30\nמין: נקבה');
+      const o = { shown: e && e.value, says: /לא זוהה שם/.test(document.getElementById('modal').innerText) }; EBIntake.apply(); o.blocked = S.trainees.length === keep.length;
+      if (e) { e.value = 'דנה לוי'; EBIntake.apply(); const t = S.trainees.find(x => x.name === 'דנה לוי' && !keep.includes(x)); o.made = !!t;
+        if (t) { EBMenu.open(t.id); const h = document.querySelector('[data-mn-heed]'); o.box = h ? h.innerText : 'אין תיבה: ' + document.getElementById('modal').innerText.slice(0, 200); } }
+      closeModal(); e = open('מה שלומך'); o.empty = e === null; closeModal(); e = open('שם: רון לוי\nמשקל: 80'); o.named = e.value + /לא זוהה שם/.test(document.getElementById('modal').innerText); closeModal();
+      S.trainees.length = 0; keep.forEach(x => S.trainees.push(x)); out.noName = o; }
     return out;
   }, { SEED, REPS });
 
@@ -1016,6 +1024,10 @@ const SEED = Number(process.env.SEED || 20261231), REPS = Number(process.env.REP
   const IN = r.intakeNote;
   t('קליטת השאלון: תשובת "אין" לא נכנסת להצהרת הבריאות שבחלון האישור', IN.mixed === 'פציעות: ברך ימין' && IN.med === 'רקע רפואי: אסתמה' && IN.pain === 'כאבים במאמץ: בגב התחתון בסקוואט', IN);
   t('…כשכל התשובות "אין" אין הצהרה בכלל, ותשובה שנייה אמיתית מחליפה "אין"', IN.none === null && IN.two === 'רקע רפואי: סוכרת סוג 2' && IN.added === 0, IN);
+  const NN = r.noName;
+  t('שאלון בלי שם נפתח עם שדה ריק והסבר, ולא נוצר מתאמן בלי שם', NN.shown === '' && NN.says && NN.blocked, NN);
+  t('…ואחרי כתיבת השם המתאמן נוצר, והאלרגיה מהשיחה מופיעה בחלון התפריט', NN.made && /לבוטנים/.test(NN.box || ''), NN);
+  t('…טקסט שאין בו כלום עדיין נדחה, ושאלון עם שם נפתח בלי ההערה', NN.empty && NN.named === 'רון לויfalse', NN);
   /* בטלפון */
   t('בטלפון: החלון נפתח מלמעלה, והמיקוד לא קופץ לתיבת הסימון שבתחתית', ph.box && ph.top0 === 0 && ph.focus !== 'mn_replace' && ph.focus2 !== 'mn_replace', ph);
   t('בטלפון: "החלפה" ו"הצעה אחרת" לא מזיזות את הגלילה', ph.tall >= 90 && ph.afterSwap === 90 && ph.afterAgain === 90 && ph.sameBox && ph.maskKept, ph);

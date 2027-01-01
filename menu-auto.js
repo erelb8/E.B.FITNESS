@@ -514,7 +514,7 @@
   var SWEET = /(שתיי?ה|משקה|משקאות|משקאות קלים|קולה|תה|מיץ)\s+[ולה]?מ$/;
   function refers(text) {
     return String(text || '').split(/[.,;!\n()\/]|\s(?:אבל|אך|למעט|חוץ|מלבד|פרט)\s/).some(function (cl) {
-      if (new RegExp('כליה (אחת|בודדת)|' + W + '(ללא|בלי) כליה|תרמתי כליה').test(cl)) return true;   // "נולדתי ללא כליה אחת"
+      if (new RegExp('כליה (אחת|בודדת)|' + W + '(ללא|בלי) כליה|(תרמתי|נתתי)( [א-ת]+)? כליה').test(cl)) return true;   // "נולדתי ללא כליה אחת"
       var re = new RegExp(R_SRC, 'g'), m, negEnd = -1;
       while ((m = re.exec(cl))) {
         if (!m[0]) { re.lastIndex++; continue; }
@@ -589,7 +589,7 @@
        הכותרת שלה מזכירה אלרגיה והתשובה נראית כמו "לא" ("אלרגיות: לא משהו רציני").
        כך שלוש תשובות "אין" בניסוח לא מוכר לא דוחקות את "צליאק מאובחן" החוצה.
      - אותה שורה פעמיים נספרת פעם אחת. */
-  var POSQ = /(אוכלת?|אוכלים) (את )?הכו?ל|(^|[^א-ת])בריאה?(?![א-ת])|הכו?ל (תקין|בסדר)/;
+  var POSQ = /(אוכלת?|אוכלים) (את )?הכו?ל|(^|[^א-ת])(את|אתה|הינך|הנך|אני|מרגישה?) בריאה?(?![א-ת])|^בריאה?$|הכו?ל (תקין|בסדר)/;
   function extras(t) {
     var k = t.intake || {}, ans = k.answers || {}, hit = [], seen = {}, all = [], stored = [plain(t.goal)];
     var he = (window.EBIntake && window.EBIntake.labels) || {};
@@ -616,8 +616,10 @@
     /* הטקסט המקורי (intake.raw, מ-v322): מה שכתוב בו והפענוח לא שמר בשום תשובה */
     stored = stored.join('\n');
     String(typeof k.raw === 'string' ? k.raw : '').split(/[\n|]+/).forEach(function (line) {
-      var x = plain(line), q = x.indexOf('?'), c = x.search(/[:;]/), at = q > -1 && (c < 0 || q < c) ? q : c;
-      var lab = at > -1 ? x.slice(0, at) : '', val = (at > -1 ? x.slice(at + 1) : x).replace(/^\s*\([^)]*\/[^)]*\)\s*/, '').replace(/^\s*(נא |אנא )?(לפרט|פרטי?|פירוט)?\s*\([^)]*\)\s*:\s*/, '').trim(), r, m, re = new RegExp(HEED_SRC, 'g'), miss = false;
+      /* אותה חלוקה לשאלה ולתשובה כמו בקליטת השאלון, כדי שרשימת הדוגמאות של הטופס לא תיחשב תשובה */
+      var x = plain(line), sp = window.EBIntake && window.EBIntake.split ? window.EBIntake.split(x) : null, c = sp ? -1 : x.search(/[:;?]/);
+      if (sp) x = sp.line;   // בלי "[12.10, 18:23] דנה:" של וואטסאפ
+      var lab = sp ? sp.label : c > -1 ? x.slice(0, c) : '', val = (sp ? sp.raw : x.slice(c + 1)).replace(/^\s*\([^)]*\/[^)]*\)\s*/, '').trim(), r, m, re = new RegExp(HEED_SRC, 'g'), miss = false;
       if (!val || isNone(val)) return;
       r = lab && rank(lab) > 1 ? rankFood(val) : rank(val); if (r > 2) return;
       while ((m = re.exec(val))) {
