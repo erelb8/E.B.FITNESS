@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="התוכנית שלי">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icons/icon-180.png?v=v322">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v322">
+<link rel="apple-touch-icon" href="icons/icon-180.png?v=v323">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=v323">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -456,6 +456,20 @@ html[data-theme="light"] .th-go{color:#FFFFFF;background:#A8764A}
 .rest-btn svg{width:14px;height:14px}
 .rest-btn:active{transform:scale(.96)}
 .ex-last{font-size:12.5px;color:var(--mut);margin-top:4px}
+.ex-sug{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;line-height:1.55;color:var(--tx);margin-top:6px}
+.ex-sug b{color:var(--or)}
+.ex-sug button{font:inherit;font-weight:700;padding:7px 12px;border-radius:20px;border:1px solid var(--or);background:transparent;color:var(--or);cursor:pointer}
+.ex-sug button.on{background:var(--or-soft)}
+.ex-first{font-size:12.5px;line-height:1.6;margin-top:6px}
+.ex-first summary{color:var(--or);font-weight:700;cursor:pointer;padding:4px 0}
+.ex-first ol{margin:6px 0;padding-inline-start:20px}
+.ex-first li{margin-bottom:4px}
+.ex-first p{margin:0;color:var(--mut)}
+.warm-ok{display:none;margin-inline-start:8px;font-size:12.5px}
+.warmbox.done .warm-ok{display:inline}
+.warm-mv{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.warm-mv button{font:inherit;font-size:13px;padding:8px 12px;border-radius:20px;border:1px solid var(--or);background:transparent;color:var(--tx);cursor:pointer}
+.warm-btn{width:100%;margin-top:12px}
 .ex-mynote{display:block;width:100%;text-align:right;background:none;border:0;border-right:2px solid var(--or);padding:2px 8px 2px 0;margin-top:6px;
   font:inherit;font-size:12.5px;line-height:1.5;color:var(--tx);cursor:pointer;overflow-wrap:anywhere}
 .ex-swapped{font-size:12px;color:var(--cop);margin-top:5px;line-height:1.5}
@@ -778,9 +792,9 @@ html[data-theme="light"] .pw-c.sel u{background:#FFFFFF}
 .ex .meta{font-size:13.5px}
 .ex{padding:14px!important;border-radius:16px!important}
 </style>
-<link rel="stylesheet" href="ui-fx.css?v=v322">
-<link rel="stylesheet" href="theme-light.css?v=v322">
-<link rel="stylesheet" href="theme.css?v=v322">
+<link rel="stylesheet" href="ui-fx.css?v=v323">
+<link rel="stylesheet" href="theme-light.css?v=v323">
+<link rel="stylesheet" href="theme.css?v=v323">
 <style id="tp-sharp">
 /* =====================================================================
    דף המתאמן: חום חד ומט (דצמבר 2026)
@@ -830,12 +844,12 @@ html:not([data-theme]) .sok,html:not([data-theme]) .chk{border-radius:10px}
 html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset:2px}
 </style>
 <!-- ערכת הצבע — לפני הציור, נשמרת במכשיר של המתאמן -->
-<script src="theme.js?v=v322"></script>
+<script src="theme.js?v=v323"></script>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v322" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
+  <div class="brand"><img class="brand-logo" src="icons/logo-96.png?v=v323" alt="" width="34" height="34"><span>BAUER<span class="dot"></span>POWER</span></div>
   <h1 id="hTitle">טוען…</h1>
   <div class="sub" id="hSub"></div>
   <span class="savechip" id="saveChip" aria-live="polite"></span>
@@ -849,26 +863,26 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
 <div id="toast"></div>
 
-<script src="vendor/supabase.js?v=v322"></script>
-<script src="config.js?v=v322"></script>
-<script src="find.js?v=v322"></script>
-<script src="meal-library.js?v=v322"></script>
-<script src="exercise-library.js?v=v322"></script>
-<script src="anim.js?v=v322"></script>
-<script src="weight-plan.js?v=v322"></script>
-<script src="progress.js?v=v322"></script>
-<script src="habits.js?v=v322"></script>
-<script src="coach-bot.js?v=v322"></script>
-<script src="progress-chart.js?v=v322"></script>
-<script src="workout-log.js?v=v322"></script>
-<script src="share.js?v=v322"></script>
-<script src="targets.js?v=v322"></script>
-<script src="health.js?v=v322"></script>
-<script src="privacy.js?v=v322"></script>
-<script src="guides.js?v=v322"></script>
-<script src="meal-photo.js?v=v322"></script>
-<script src="food-data.js?v=v322"></script>
-<script src="meal-text.js?v=v322"></script>
+<script src="vendor/supabase.js?v=v323"></script>
+<script src="config.js?v=v323"></script>
+<script src="find.js?v=v323"></script>
+<script src="meal-library.js?v=v323"></script>
+<script src="exercise-library.js?v=v323"></script>
+<script src="anim.js?v=v323"></script>
+<script src="weight-plan.js?v=v323"></script>
+<script src="progress.js?v=v323"></script>
+<script src="habits.js?v=v323"></script>
+<script src="coach-bot.js?v=v323"></script>
+<script src="progress-chart.js?v=v323"></script>
+<script src="workout-log.js?v=v323"></script>
+<script src="share.js?v=v323"></script>
+<script src="targets.js?v=v323"></script>
+<script src="health.js?v=v323"></script>
+<script src="privacy.js?v=v323"></script>
+<script src="guides.js?v=v323"></script>
+<script src="meal-photo.js?v=v323"></script>
+<script src="food-data.js?v=v323"></script>
+<script src="meal-text.js?v=v323"></script>
 <script>
 (function () {
   'use strict';
@@ -880,7 +894,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   const esc = s => String(s == null ? '' : s)
     .replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
-  let DATA = null, DAY = 0, STATE = {}, FEEL = null, sb = null;
+  let DATA = null, DAY = 0, STATE = {}, sb = null;
   /* הדמות בהדמיות: המאמן קובע ברירת מחדל בתוכנית (fig), והמתאמן/ת יכולים
      לבחור אחרת בחלון "התאמה אישית" (נובמבר 2026). הבחירה במכשיר בלבד,
      לפי הקישור — מאמן שפותח את הקישור של מתאמן במחשב שלו לא משנה לו כלום. */
@@ -1214,7 +1228,17 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   /* הערה למאמן בסיום אימון, לפי יום. עד ספטמבר 2026 שני כפתורי הסיום שלחו
      p_note: null, ולמתאמן לא הייתה שום דרך לכתוב למאמן על אימון —
      כולל "הברך כאבה", שלוח הבקרה של המאמן יודע להתריע עליו. */
-  const FIN_NOTE = {};
+  /* ההערה ו"איך היה" נשמרים תוך כדי כתיבה ב-STATE.fin[יום] = {n, f}. עד ינואר 2027
+     הם חיו רק בזיכרון של הדף: מי שיצא בטעות או רענן לפני "שמירה" איבד אותם. */
+  function finOf(i) { return ((STATE && STATE.fin) || {})[i] || {}; }
+  function finSet(i, patch) {
+    const all = STATE.fin = STATE.fin || {}, x = Object.assign({}, all[i] || {}, patch);
+    if (!x.n) delete x.n;
+    if (!x.f) delete x.f;
+    if (x.n || x.f) all[i] = x; else delete all[i];
+    if (!Object.keys(all).length) delete STATE.fin;
+    writeState(); queueStateSync();
+  }
 
   /* הארוחות שהמתאמן בחר לעצמו. נשמרות גם במכשיר וגם בשרת: המכשיר
      כדי שההוספה תהיה מיידית וגם בלי רשת, והשרת כדי שהמאמן יראה. */
@@ -1229,6 +1253,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
   /* מצב עריכה במודל האימון: השינויים נצברים מקומית ונשמרים לשרת
      רק בלחיצה על שמירה, כדי שהמאמן יראה עדכון אחד שלם. */
+  let EDIT_MOVE = 0, EDIT_STATE = null;   // הסימונים וההערות לפני מחיקה בעריכה, כדי ש"ביטול" יחזיר גם אותם
   let EDIT_W = false, EDIT_SNAP = null, EDIT_EX_SNAP = null;
   const exKey = () => 'ebfit_myex_' + String(TOKEN || '').slice(0, 12);
   function readEx() { try { return JSON.parse(localStorage.getItem(exKey())) || []; } catch (e) { return []; } }
@@ -2210,7 +2235,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       if (!Array.isArray(day.exercises)) day.exercises = [];
       const k = exKeyN(x.n);
       let at = -1; day.exercises.forEach((e, j) => { if (exKeyN(e.name) === k) at = j; });
-      if (at > -1) { day.exercises.splice(at, 1); shiftStateEx(EX_DAY, at); }
+      if (at > -1) { day.exercises.splice(at, 1); editShift(() => shiftStateEx(EX_DAY, at)); }
       else addToDay(EX_DAY, [libRow(x)]);
       EX_DIRTY = true; refreshEx(id); queueEdit();
       return;
@@ -2519,13 +2544,27 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     if (!Array.isArray(DATA.program.days)) DATA.program.days = [];
     EDIT_SNAP    = JSON.parse(JSON.stringify(DATA.program));
     EDIT_EX_SNAP = JSON.parse(JSON.stringify(MY_EX));
-    EDIT_W = true;
+    EDIT_W = true; EDIT_STATE = null;   // EDIT_MOVE לא מתאפס: אולי שליחה קודמת עוד בדרך
     refreshWorkoutBody();
   };
+  const dayKey = k => k === 'fin' || /^\d+:\d+$/.test(k);
+  function editShift(fn) {
+    if (!EDIT_STATE) { const s = {}; Object.keys(STATE).forEach(k => { if (dayKey(k)) s[k] = STATE[k]; }); EDIT_STATE = { wk: STATE.wk, s: JSON.parse(JSON.stringify(s)) }; }
+    fn(); EDIT_MOVE++;
+  }
+  /* ההזזה נשמרת רק אחרי שהתוכנית הערוכה התקבלה. לפני כן ריענון בלי קליטה היה
+     מחזיר את התוכנית הישנה עם סימונים שכבר זזו: 80 ק״ג על התרגיל הלא נכון */
+  function editMoved(mv) { if (mv && mv === EDIT_MOVE) { EDIT_MOVE = 0; writeCache(DATA); writeState(); queueStateSync(); } }
   window.__cancelW = async () => {
     const pushed = EDIT_PUSHED;
     clearTimeout(EDIT_TIMER);
     if (EDIT_SNAP) DATA.program = EDIT_SNAP;
+    if (EDIT_STATE && EDIT_STATE.wk === STATE.wk) {   // עבר שבוע באמצע: הסימונים כבר עברו ל"שבוע שעבר"
+      Object.keys(STATE).forEach(k => { if (dayKey(k)) delete STATE[k]; });
+      Object.assign(STATE, EDIT_STATE.s); EDIT_MOVE = 0;
+      writeState(); queueStateSync();
+    }
+    EDIT_STATE = null;
     if (EDIT_EX_SNAP) { MY_EX = EDIT_EX_SNAP; writeEx(); }
     const box = document.getElementById('tn_box');
     if (box) box.value = (EDIT_SNAP && EDIT_SNAP.traineeNote) || '';
@@ -2558,9 +2597,11 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     if (!sb || !TOKEN) return false;
     if (EDIT_BUSY) { EDIT_AGAIN = true; return false; }
     EDIT_BUSY = true;
+    const mv = EDIT_MOVE;
     try {
       const r = await sb.rpc('trainee_update_program', { p_token: TOKEN, p_program: DATA.program });
       if (r.error) throw r.error;
+      editMoved(mv);
       const r2 = await sb.rpc('trainee_update_exercises', { p_token: TOKEN, p_exercises: MY_EX });
       if (r2.error) throw r2.error;
       const box = document.getElementById('tn_box');
@@ -2602,10 +2643,12 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     if (!EDIT_W) return;
     clearTimeout(EDIT_TIMER);
     editState('שומר…');
+    const mv = EDIT_MOVE;
     try {
       const r = await sb.rpc('trainee_update_program', { p_token: TOKEN, p_program: DATA.program });
       if (r.error) throw r.error;
       if (r.data) DATA.program = r.data;
+      editMoved(mv);
       const r2 = await sb.rpc('trainee_update_exercises', { p_token: TOKEN, p_exercises: MY_EX });
       if (r2.error) throw r2.error;
       if (Array.isArray(r2.data)) { MY_EX = r2.data; writeEx(); }
@@ -2655,6 +2698,12 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       if (di === from) return;
       next[(di > from ? di - 1 : di) + ':' + rest] = STATE[k];
     });
+    /* ההערה ו"איך היה" זזים עם היום שלהם: בלי זה ההערה על יום ב' נשלחה עם יום ג' */
+    if (next.fin) {
+      const fin = {};
+      Object.keys(next.fin).forEach(k => { const di = +k; if (di !== from) fin[di > from ? di - 1 : di] = next.fin[k]; });
+      if (Object.keys(fin).length) next.fin = fin; else delete next.fin;
+    }
     STATE = next;
   }
 
@@ -2739,7 +2788,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       if (!day || !day.exercises[xi]) return;
       if (!confirm('להסיר את "' + (day.exercises[xi].name || 'התרגיל') + '" מהיום הזה?')) return;
       day.exercises.splice(xi, 1);
-      shiftStateEx(dd2, xi);
+      editShift(() => shiftStateEx(dd2, xi));
       refreshWorkoutBody();
       return;
     }
@@ -2750,7 +2799,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       if (!day) return;
       if (!confirm('למחוק את "' + (day.name || 'היום') + '" וכל התרגילים שבו?')) return;
       DATA.program.days.splice(dd3, 1);
-      shiftStateDay(dd3);
+      editShift(() => shiftStateDay(dd3));
       refreshWorkoutBody();
       return;
     }
@@ -3953,11 +4002,25 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
      התוכנית עצמה אל מתחת למסך. נפתח בלחיצה. */
   function warmupNote(txt) {
     if (!txt || !String(txt).trim()) return '';
-    return '<details class="card" style="margin-bottom:12px;border-color:var(--or);background:var(--or-soft)">'
+    const on = STATE.warm === warmDay(), moves = warmMoves(txt);
+    return '<details class="card warmbox' + (on ? ' done' : '') + '" style="margin-bottom:12px;border-color:var(--or);background:var(--or-soft)">'
       + '<summary style="cursor:pointer;font-family:Heebo;font-weight:700;font-size:14px;color:var(--or);list-style-position:inside">'
-      + '🔥 חימום — לפני כל אימון</summary>'
+      + '🔥 חימום — לפני כל אימון<span class="warm-ok">✓ בוצע</span></summary>'
       + '<div style="font-size:13.5px;line-height:1.7;white-space:pre-wrap;margin-top:10px">'
-      + esc(txt) + '</div></details>';
+      + esc(txt) + '</div>'
+      + (moves.length ? '<div class="warm-mv">' + moves.map(n => '<button onclick="EBAnim.open(this.dataset.n)" data-n="' + esc(n) + '">🎬 ' + esc(n) + '</button>').join('') + '</div>' : '')
+      + '<button class="btn warm-btn" data-warm aria-pressed="' + on + '">' + (on ? '✓ החימום בוצע' : 'סיימתי את החימום') + '</button></details>';
+  }
+  /* הסימון שייך ליום אחד: STATE.warm = התאריך. מחר הוא מתחיל ריק (ינואר 2027) */
+  function warmDay() { return LOG_DATE || isoLocal(new Date()); }
+  /* כפתור הדמיה רק לתנועה ששמה זהה לשם בספרייה. "סיבובי כתפיים" בלי תרגיל כזה
+     נשאר טקסט: עדיף בלי הדמיה מאשר הדמיה של תנועה אחרת */
+  function warmMoves(txt) {
+    try {
+      if (!window.EBAnim) return [];
+      return EBWLog.warmParts(txt).map(n => exByName(n)).filter(x => x && EBAnim.has(x.n)).map(x => x.n)
+        .filter((n, k, a) => a.indexOf(n) === k).slice(0, 8);
+    } catch (e) { return []; }
   }
 
   /* מבנה הסטים — אותו הסבר לכל המתאמנים, בראש כל יום שיש בו תרגיל
@@ -3969,6 +4032,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
        בכל פתיחה, לפני התרגיל הראשון */
     return '<details class="sets-guide"><summary class="sg-h">ℹ איך עובדים עם הסטים</summary>'
       + EBWLog.SETS_GUIDE.map(r => '<div class="sg-r"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>').join('')
+      + '<div class="sg-r"><b>משקל</b><span>יש הצעה למשקל ואין בדיוק כזה? לוקחים את הקרוב מלמטה</span></div>'
       + '</details>';
   }
 
@@ -4185,10 +4249,10 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
         h += '<div class="card" style="margin:4px 0 10px;background:var(--ink)">'
           + '<label style="font-size:13px;color:var(--mut)">איך היה?</label>'
           + '<div class="feel">' + ['קל', 'בסדר', 'קשה'].map(f =>
-              '<button data-feel="' + f + '"' + (FEEL === f ? ' class="on"' : '') + '>' + f + '</button>'
+              '<button data-feel="' + f + '" data-feeld="' + i + '"' + (finOf(i).f === f ? ' class="on"' : '') + '>' + f + '</button>'
             ).join('') + '</div>'
           + '<textarea data-finnote="' + i + '" maxlength="500" placeholder="הערה למאמן (לא חובה) — למשל אם משהו כאב או הרגיש לא נכון" style="width:100%;margin-top:10px;min-height:54px;resize:vertical;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;color:var(--tx)">'
-          + esc(FIN_NOTE[i] || '') + '</textarea>'
+          + esc(finOf(i).n || '') + '</textarea>'
           + '<button class="btn" data-fin="' + i + '" style="width:100%;margin-top:10px"'
           + (dayAny(i) ? '' : ' disabled') + '>💾 שמירת האימון ושליחה למאמן</button></div>';
       }
@@ -4396,7 +4460,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
   document.addEventListener('input', function (e) {
     const fn = e.target.closest && e.target.closest('[data-finnote]');
-    if (fn) { FIN_NOTE[fn.dataset.finnote] = fn.value; return; }
+    if (fn) { finSet(fn.dataset.finnote, { n: fn.value.slice(0, 500) }); return; }
   });
 
   /* ---------- הצהרת בריאות ----------
@@ -5305,6 +5369,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     const vb = vidBox(e);
     const info = (e.note ? '<div class="note">' + esc(e.note) + '</div>' : '')
       + lastLine(e)
+      + weightLine(e, d, i, st)
       + myNoteLine(e, d, i)
       + (swapped ? '<div class="ex-swapped">במקום ' + esc(orig.name || '') + ' · רק באימון הזה'
           + '<button data-unswap="' + d + ':' + i + '">ביטול</button></div>' : '')
@@ -5338,6 +5403,62 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       const best = EBWLog.bestOf ? EBWLog.bestOf(EXTRAS.logs, e.name) : 0;
       const pr = !best || !l.weight ? '' : best > l.weight ? ' · שיא <b>' + EBWLog.r1(best) + ' ק״ג</b>' : ' · זה השיא';
       return '<div class="ex-last">בפעם הקודמת <b>' + (l.weight ? EBWLog.r1(l.weight) + ' ק״ג' : '') + (l.weight && l.reps ? ' × ' : '') + (l.reps ? l.reps : '') + '</b>' + pr + '</div>';
+    } catch (er) { return ''; }
+  }
+
+  /* ---------- איזה משקל לשים (ינואר 2027) ----------
+     פעם ראשונה בתרגיל עם משקל: הסבר קצר איך בוחרים. מהפעם השנייה: הצעה לפי
+     האימון הקודם (EBWLog.suggestWeight). הרמז האפור בסטים נשאר מה שבאמת הורם
+     בפעם הקודמת, ומשתנה רק אחרי נגיעה ב"לרשום": וי על סט ריק ממלא אותו מהרמז,
+     ובלי זה מי שרק מסמן וי היה "עולה" במשקל ביומן בלי להרים אותו. */
+  const LOADED = { bar: 1, db: 1, machine: 1, cable: 1, smith: 1, kb: 1 };
+  function equipOf(e) {
+    const n = String((e && e.name) || ''), x = exByName(n);
+    if (x) return x.e;
+    return /מכונ|מכשיר/.test(n) ? 'machine' : /כבל|פולי/.test(n) ? 'cable' : /סמית/.test(n) ? 'smith' : /קטלבל/.test(n) ? 'kb'
+      : /משקול/.test(n) ? 'db' : /במוט/.test(n) ? 'bar' : '';
+  }
+  /* ההצעה שנבחרה, רק כל עוד היא ההצעה של עכשיו לתרגיל הזה. המאמן כתב משקל, החליף
+     את התרגיל בשורה, או שנכתב כאב מאז: הבחירה הישנה לא נכנסת לסטים. */
+  function sugNow(e, d) {
+    const n = myNote(e);   // גם מה שנכתב בהערה האישית: כאב, או "להוריד משקל"
+    return EBWLog.hurts(n) || EBWLog.holds(n) ? null : EBWLog.suggestWeight(EXTRAS.logs, e, progDays()[d] || {}, equipOf(e));
+  }
+  function sugOf(e, d, st) {
+    const g = st && st.sug;
+    if (!g || g.n !== exKeyN(e && e.name)) return '';
+    try { const s = sugNow(e, d); return s && s.w === g.w ? String(g.w) : ''; } catch (er) { return ''; }
+  }
+  function weightLine(e, d, i, st) {
+    try {
+      if (!SRV_LOADED && !(EXTRAS.logs || []).length) return '';   // ההיסטוריה עוד לא הגיעה
+      const day = progDays()[d] || {}, range = EBWLog.canSuggest(e, day);
+      if (!range) return '';
+      if (!EBWLog.lastTimeOf(EXTRAS.logs, e.name)) {
+        if (!LOADED[equipOf(e)]) return '';
+        return '<details class="ex-first"><summary>פעם ראשונה? איך להבין איזה משקל מתאים לך</summary><ol>'
+          + '<li>' + (isBarEx(e) ? 'מתחילים ממוט ריק, או מהמוט הכי קל שיש' : 'מתחילים ממשקל שמרגיש קל') + ' ועושים 8 חזרות. זה סט ניסיון.</li>'
+          + '<li>הלך בקלות? נחים דקה, מוסיפים קצת ומנסים שוב.</li>'
+          + '<li>המשקל המתאים: מגיעים ל-' + range.lo + ' חזרות נקיות, ונשאר כוח לעוד 2 בערך.</li></ol>'
+          + '<p>לא הגעת ל-' + range.lo + ', או שהתנועה התקלקלה? יורדים במשקל. מה שנרשם היום יופיע כאן בפעם הבאה.</p></details>';
+      }
+      const s = sugNow(e, d);
+      if (!s) return '';
+      const kg = '<b>' + s.w + ' ק״ג</b>';
+      /* אותו תרגיל ביומיים בתוכנית: "בפעם הקודמת" שמעל הוא היום השני, ולכן כאן כתוב מאיזה יום המשקל */
+      const was = s.day ? 'באימון הקודם של ' + esc(s.day) : 'בפעם הקודמת';
+      const txt = s.kind === 'up' ? kg + '. ' + was + ' הגעת לכל החזרות'
+        : s.kind === 'notch' ? '<b>לעלות מדרגה אחת</b>. ' + was + ' הגעת לכל החזרות עם ' + s.w + ' ק״ג'
+        : s.kind === 'more' ? 'להישאר על ' + kg + ' ולהגיע ל-' + s.reps + ' חזרות בכל הסטים. המדרגה הבאה היא קפיצה גדולה'
+        : s.kind === 'sets' ? kg + ' בכל הסטים'
+        : s.kind === 'hard' ? 'להישאר על ' + kg + ' גם היום, ולא לעלות עדיין'
+        : 'להישאר על ' + kg + ' ולהגיע ל-' + s.reps + ' חזרות בכל הסטים';
+      const on = sugOf(e, d, st) === String(s.w);
+      const S = (st && st.sets) || {}, roles = rolesOf(e, d);
+      const typed = Object.keys(S).some(q => S[q] && filled(S[q].w) && !(S[q].a && S[q].t) && (!roles || roles[q] === 'work'));
+      return '<div class="ex-sug"><span>הצעה להיום: ' + txt + '</span>'
+        + (s.kind !== 'notch' && lastPh(e, 'weight') !== String(s.w) && !typed && !exDone(e, st) ? '<button data-sug="' + s.w + '" data-sugk="' + d + ':' + i + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + (on ? '✓ מופיע בסטים' : 'לרשום ' + s.w) + '</button>' : '')
+        + '</div>';
     } catch (er) { return ''; }
   }
 
@@ -5421,6 +5542,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     const x = EBEx.byId(id); if (!x || !SWAP_AT) return;
     const k = SWAP_AT.d + ':' + SWAP_AT.i, st = STATE[k] = STATE[k] || {};
     /* סטים שנרשמו על התרגיל המקורי לא עוברים לחלופה — משקל אחר לגמרי */
+    delete st.sug;
     st.swap = { name: x.n, note: x.note || '', of: exKeyN(rawEx(SWAP_AT.d, SWAP_AT.i).name) };
     delete st.sets; delete st.weight; delete st.reps; st.done = false;
     writeState(); queueStateSync();
@@ -5428,7 +5550,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   }
   function unswap(d, i) {
     const st = STATE[d + ':' + i]; if (!st || !st.swap) return;
-    delete st.swap; delete st.sets; delete st.weight; delete st.reps; st.done = false;
+    delete st.swap; delete st.sug; delete st.sets; delete st.weight; delete st.reps; st.done = false;
     writeState(); queueStateSync();
     refreshWorkoutBody(); bar();
   }
@@ -5439,12 +5561,15 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
      לא נמחקת ב"סיימתי" ולא בתחילת שבוע, ומופיעה בכל יום שבו התרגיל חוזר. */
   function myNote(e) { const N = STATE && STATE.xnotes; return (N && N[exKeyN(e && e.name)]) || ''; }
   function myNoteLine(e, d, i) {
+    /* בתצוגה המקדימה של המאמן לא מציגים: כתוב למתאמן שהמאמן לא רואה אותה */
+    if (COACH_PEEK) return '';
     const n = myNote(e);
     return n ? '<button class="ex-mynote" data-mynote="' + d + ':' + i + '" aria-label="עריכת ההערה שלי">📝 ' + esc(n) + '</button>' : '';
   }
   let NOTE_NAME = '';
   function noteModal(d, i) {
     closeNote();
+    if (COACH_PEEK) { toast('ההערה הזאת אישית, ולא מוצגת בתצוגה המקדימה'); return; }
     const e = effEx(rawEx(d, i), STATE[d + ':' + i] || {});
     NOTE_NAME = exKeyN(e.name); if (!NOTE_NAME) return;
     const m = document.createElement('div');
@@ -5455,26 +5580,34 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       + '<div class="category-dialog-body">'
       + '<textarea id="noteT" maxlength="140" rows="3" placeholder="למשל: מושב בגובה 4, אחיזה רחבה" style="width:100%;background:var(--card);'
       + 'border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:16px;color:var(--tx);resize:none">' + esc(myNote(e)) + '</textarea>'
-      + '<div class="msg" style="margin:8px 0 12px">נשארת בתרגיל הזה מאימון לאימון.</div>'
+      + '<div class="msg" style="margin:8px 0 12px">נשמרת לבד, ונשארת בתרגיל הזה מאימון לאימון. היא בשבילך, והמאמן לא רואה אותה. לכתוב למאמן: בתיבה שבסוף האימון.</div>'
       + '<div style="display:flex;gap:8px"><button class="btn" data-note-save style="flex:1">שמירה</button>'
       + (myNote(e) ? '<button class="btn ghost" data-note-del style="flex:none">הסרה</button>' : '') + '</div>'
       + '</div></div>';
     document.body.appendChild(m);
     document.body.style.overflow = 'hidden';
   }
-  function closeNote() {
-    const m = document.getElementById('noteModal');
-    if (m) m.remove();
-    NOTE_NAME = '';
-    if (!document.getElementById('categoryModal')) document.body.style.overflow = '';
-  }
-  function saveNote(del) {
-    const ta = document.getElementById('noteT'), v = del ? '' : String((ta && ta.value) || '').replace(/\s+/g, ' ').trim().slice(0, 140);
-    if (!NOTE_NAME) return;
+  /* נשמרת תוך כדי כתיבה, ולכן גם סגירה ב-×, "חזור" או ריענון לא מוחקים
+     (ינואר 2027: מתאמנת איבדה הערות כי לא לחצה על "שמירה") */
+  const noteTxt = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  function notePut(v) {
+    if (!NOTE_NAME || ((STATE.xnotes || {})[NOTE_NAME] || '') === v) return;
     STATE.xnotes = STATE.xnotes || {};
     STATE.xnotes[NOTE_NAME] = v;
     writeState(); queueStateSync();
-    closeNote(); refreshWorkoutBody();
+  }
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'noteT') notePut(noteTxt(e.target.value)); });
+  function closeNote() {
+    const m = document.getElementById('noteModal'), had = !!m;
+    if (m) m.remove();
+    NOTE_NAME = '';
+    if (had) refreshWorkoutBody();
+    if (!document.getElementById('categoryModal')) document.body.style.overflow = '';
+  }
+  function saveNote(del) {
+    const ta = document.getElementById('noteT');
+    notePut(del ? '' : noteTxt(ta && ta.value));
+    closeNote();
   }
 
   /* ---------- מחשבון פלטות ----------
@@ -5512,7 +5645,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       const c = (st.sets || {})[q] || {};
       if (c.ok && !c.t) continue;
       if (roles && roles[q] === 'move') continue;
-      w = filled(c.w) ? String(c.w) : setHint(e, st, q, roles).w;
+      w = filled(c.w) ? String(c.w) : setHint(e, st, q, roles, d).w;
     }
     const m = document.createElement('div');
     m.className = 'category-modal'; m.id = 'plateModal'; m.style.zIndex = '95';
@@ -5555,7 +5688,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   }
   function numStr(v) { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n > 0 ? String(n) : ''; }
   function repLow(e) { const t = String((e && e.reps) || ''); if (/שנ|דק|sec|min/i.test(t)) return ''; const m = t.match(/\d+/); return m ? m[0] : ''; }
-  function setHint(e, st, sIdx, roles) {
+  function setHint(e, st, sIdx, roles, d) {
     const S = (st && st.sets) || {}, role = roles && roles[sIdx];
     let w = '', r = '';
     for (let q = sIdx - 1; q >= 0; q--) {
@@ -5564,7 +5697,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       if (c && (filled(c.w) || filled(c.r))) { w = filled(c.w) ? String(c.w) : ''; r = filled(c.r) ? String(c.r) : ''; break; }
     }
     if (role === 'move') return { w: '', r: r || repLow(e) };
-    if (role !== 'warm') { if (!w) w = numStr(e.weight) || lastPh(e, 'weight'); if (!r) r = lastPh(e, 'reps') || repLow(e); }
+    if (role !== 'warm') { const sg = w && r ? '' : sugOf(e, d, st); if (!w) w = sg || numStr(e.weight) || lastPh(e, 'weight'); if (!r) r = (sg ? '' : lastPh(e, 'reps')) || repLow(e); }
     else if (!r) r = repLow(e);
     return { w: w || '', r: r || '' };
   }
@@ -5575,7 +5708,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     let h = '<div class="sets"><div class="shead"><span></span><span>ק״ג</span><span>חזרות</span><span>בוצע</span></div>';
     for (let q = 0; q < n; q++) {
       const c = (st.sets && st.sets[q]) || (legacy && q === 0 ? { w: st.weight, r: st.reps, ok: true } : {});
-      const hint = setHint(e, st, q, roles), role = roles && roles[q], at = ' data-s="' + q + '" data-i="' + i + '" data-d="' + d + '"';
+      const hint = setHint(e, st, q, roles, d), role = roles && roles[q], at = ' data-s="' + q + '" data-i="' + i + '" data-d="' + d + '"';
       if (role && role !== roles[q - 1]) {
         let to = q; while (roles[to + 1] === role) to++;
         h += '<div class="srole r-' + role + '">' + (to > q ? 'סטים <bdi dir="ltr">' + (q + 1) + '–' + (to + 1) + '</bdi>' : 'סט ' + (q + 1)) + ' · ' + esc(EBWLog.ROLE_LABEL[role]) + '</div>';
@@ -5598,7 +5731,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     if (card) {
       card.classList.toggle('done', all);
       card.querySelectorAll('.srow').forEach(row => {
-        const q = +row.dataset.srow, c = st.sets[q] || {}, hint = setHint(ex, st, q, roles);
+        const q = +row.dataset.srow, c = st.sets[q] || {}, hint = setHint(ex, st, q, roles, d);
         row.classList.toggle('ok', !!c.ok && !c.t);
         row.classList.toggle('typed', !!c.ok && !!c.t);
         const b = row.querySelector('.sok'); if (b) b.setAttribute('aria-pressed', String(!!c.ok && !c.t));
@@ -5793,6 +5926,33 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     const us = e.target.closest('[data-unswap]');
     if (us) { const a = us.dataset.unswap.split(':'); unswap(+a[0], +a[1]); return; }
     if (e.target.closest('[data-swap-close]') || e.target.id === 'swapModal') { closeSwap(); return; }
+    const sg = e.target.closest('[data-sug]');
+    if (sg) {
+      const k = sg.dataset.sugk, st = STATE[k] = STATE[k] || {};
+      const a = k.split(':'), ex = effEx(rawEx(+a[0], +a[1]), st);
+      const off = sugOf(ex, +a[0], st) === sg.dataset.sug, roles = rolesOf(ex, +a[0]), W = st.sets || {};
+      if (off) delete st.sug; else st.sug = { n: exKeyN(ex.name), w: Number(sg.dataset.sug) };
+      /* סט שכבר הוקלדו בו חזרות בלי משקל מקבל את המשקל שנבחר, וביטול מוריד אותו */
+      Object.keys(W).forEach(q => {
+        const c = W[q]; if (!c || (roles && roles[q] !== 'work')) return;
+        if (off) { if (c.a && c.t) { delete c.w; delete c.a; } }
+        else if (filled(c.r) && !filled(c.w)) { c.w = sg.dataset.sug; c.a = 1; }
+      });
+      if (!Object.keys(st).length) delete STATE[k];
+      writeState(); queueStateSync(); refreshWorkoutBody();
+      return;
+    }
+    const wm = e.target.closest('[data-warm]');
+    if (wm) {
+      const t0 = warmDay(), on = STATE.warm !== t0;
+      if (on) STATE.warm = t0; else delete STATE.warm;
+      writeState(); queueStateSync();
+      const box = wm.closest('.warmbox');
+      box.classList.toggle('done', on); wm.setAttribute('aria-pressed', String(on));
+      wm.textContent = on ? '✓ החימום בוצע' : 'סיימתי את החימום';
+      if (on) box.open = false;
+      return;
+    }
     const mn = e.target.closest('[data-mynote]');
     if (mn) { const a = mn.dataset.mynote.split(':'); noteModal(+a[0], +a[1]); return; }
     if (e.target.closest('[data-note-save]')) { saveNote(false); return; }
@@ -5852,9 +6012,10 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
 
     const fl = e.target.closest('[data-feel]');
     if (fl) {
-      FEEL = FEEL === fl.dataset.feel ? null : fl.dataset.feel;
-      document.querySelectorAll('[data-feel]').forEach(b =>
-        b.classList.toggle('on', b.dataset.feel === FEEL));
+      const fd = fl.dataset.feeld, now = finOf(fd).f === fl.dataset.feel ? '' : fl.dataset.feel;
+      finSet(fd, { f: now });
+      document.querySelectorAll('[data-feeld="' + fd + '"]').forEach(b =>
+        b.classList.toggle('on', b.dataset.feel === now));
       return;
     }
 
@@ -5980,6 +6141,13 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       adoptLegacy(st);
       const c = st.sets[q] = st.sets[q] || {};
       c[sf] = e.target.value;
+      /* נבחרה הצעה והוקלדו רק חזרות: המשקל שמופיע באפור נרשם איתן, כי הוא נבחר במפורש */
+      if (sf === 'w') delete c.a;
+      else {
+        const wi = e.target.closest('.srow') && e.target.closest('.srow').querySelector('input[data-sf="w"]'), sg = sugOf(exo, d, st);
+        if (filled(c.r) && !filled(c.w) && sg && wi && wi.placeholder === sg) { c.w = sg; c.a = 1; }
+        else if (!filled(c.r) && c.a) { delete c.w; delete c.a; }
+      }
       /* סט שהוקלד בו מספר נחשב בוצע; סט שרוקן — לא */
       c.ok = filled(c.w) || filled(c.r);
       /* t = הוקלד ועוד לא אושר בווי. נחשב בוצע (שלא יאבד למי ששכח את הווי),
@@ -6043,8 +6211,18 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     /* הודעה רק על השבוע האחרון שעבר. סימונים מלפני שבועיים ומעלה —
        כבר לא רלוונטיים לשלוח */
     const prev = weekStart(Date.now() - 7 * 86400000);
-    if (Object.keys(left).length && STATE.wk >= prev) STATE.leftover = { wk: STATE.wk, s: left };
-    else delete STATE.leftover;
+    /* הערה ו"איך היה" הולכים עם האימון שלהם. הערה ביום שלא סומן בו כלום
+       נשארת בתיבה, כי אין אימון לשלוח אותה איתו; "איך היה" בלי אימון נמחק */
+    const fin = STATE.fin || {}, finL = {}, finK = {};
+    Object.keys(fin).forEach(d => {
+      if (Object.keys(left).some(k => k.indexOf(d + ':') === 0)) finL[d] = fin[d];
+      else if (fin[d].n) finK[d] = { n: fin[d].n };
+    });
+    if (Object.keys(finK).length) STATE.fin = finK; else delete STATE.fin;
+    if (Object.keys(left).length && STATE.wk >= prev) {
+      STATE.leftover = { wk: STATE.wk, s: left };
+      if (Object.keys(finL).length) STATE.leftover.fin = finL;
+    } else delete STATE.leftover;
     STATE.wk = wk;
     writeState();
     queueStateSync();
@@ -6100,7 +6278,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     if (btn) { btn.disabled = true; btn.textContent = 'שולח…'; }
     let ok = 0;
     for (const x of L) {
-      const day = days[x.d];
+      const day = days[x.d], LF = ((STATE.leftover || {}).fin || {})[x.d] || {};
       const entries = (day.exercises || []).map((e, j) => {
         if (!isReal(e)) return null;
         return entryOf(e, S0[x.d + ':' + j]);
@@ -6109,8 +6287,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
         /* בלי סימון יום (סומן בגרסה ישנה) — שבת של אותו שבוע */
         const sat = new Date(STATE.leftover.wk + 'T00:00'); sat.setDate(sat.getDate() + 6);
         const { error } = await logRpc({ p_token: TOKEN, p_day_index: x.d,
-          p_day_name: day.name || ('יום ' + (x.d + 1)), p_entries: entries, p_feel: null,
-          p_note: 'נשלח באיחור, אחרי האיפוס השבועי' }, markedOn(S0, x.d) || isoLocal(sat));
+          p_day_name: day.name || ('יום ' + (x.d + 1)), p_entries: entries, p_feel: LF.f || null,
+          p_note: 'נשלח באיחור, אחרי האיפוס השבועי' + (String(LF.n || '').trim() ? '\n' + String(LF.n).trim() : '') }, markedOn(S0, x.d) || isoLocal(sat));
         if (error) throw error;
         ok++;
         Object.keys(S0).forEach(k => { if (k.indexOf(x.d + ':') === 0) delete S0[k]; });
@@ -6255,15 +6433,25 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
   window.addEventListener('pagehide', flushAll);
+  /* אימון נשלח והסימונים נוקו, אבל הדף נסגר או רוענן (או שלא הייתה קליטה) לפני
+     שהניקוי הגיע לשרת: בטעינה הבאה הטיוטה הישנה חזרה משם, ואפשר היה לשלוח את אותו
+     אימון שוב. כאן נרשם איזה יום בתוכנית נשלח ומתי, ומהשרת לא חוזרים סימונים של
+     היום הזה מאותו תאריך או לפניו. ימים אחרים כן. נמחק כששמירה שהתחילה אחריו הצליחה. */
+  function clearedKey() { return 'ebfit_t_cleared_' + String(TOKEN || '').slice(0, 12); }
+  function clearedAt() { try { return localStorage.getItem(clearedKey()) || ''; } catch (e) { return ''; } }
+  function clearedDays() { try { return JSON.parse(clearedAt() || '{}').d || {}; } catch (e) { return {}; } }
+  function clearedNow(i) { try { const d = clearedDays(); d[i] = isoLocal(new Date()); localStorage.setItem(clearedKey(), JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
   async function sendState() {
     if (!sb || !TOKEN || !SRV_LOADED) return;
     STATE_DIRTY = false;
+    const cleared = clearedAt();
     /* rpc לא זורק כשהשרת דוחה — הוא מחזיר { error }. עד ספטמבר 2026 דחייה
        נחשבה הצלחה, ולא נוסה שוב. */
     try {
       STATE_SENDING = true;
       const r = await sb.rpc('trainee_save_state', { p_token: TOKEN, p_state: STATE });
       if (r && r.error) STATE_DIRTY = true;
+      else if (cleared && clearedAt() === cleared) { try { localStorage.removeItem(clearedKey()); } catch (e) {} }
     } catch (e) { STATE_DIRTY = true; }
     STATE_SENDING = false;
   }
@@ -6420,7 +6608,15 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
       /* טיוטה משבוע שעבר לא חוזרת מהשרת — היא כבר אופסה (rollWeek).
          בלוב בלי wk נכתב בגרסה ישנה, לפני האיפוס השבועי, ולכן מתקבל */
       if (hasDraft(srv) && !hasDraft(STATE) && !localNewer && !STATE_DIRTY && !STATE_SENDING && (!srv.wk || srv.wk === STATE.wk)) {
-        Object.keys(srv).forEach(k => { if (/^\d+:\d+$/.test(k)) STATE[k] = srv[k]; });
+        const sent = clearedDays(), day0 = k => String(k).split(':')[0];
+        const old = (k, at) => sent[day0(k)] && !(at && String(at).slice(0, 10) > sent[day0(k)]);
+        const back = {};
+        Object.keys(srv).forEach(k => { if (/^\d+:\d+$/.test(k) && !old(k, (srv[k] || {}).at)) { STATE[k] = srv[k]; back[day0(k)] = 1; } });
+        if (srv.fin && typeof srv.fin === 'object' && !STATE.fin) {
+          const fin = {};
+          Object.keys(srv.fin).forEach(k => { if (!sent[k] || back[k]) fin[k] = srv.fin[k]; });
+          if (Object.keys(fin).length) STATE.fin = fin;
+        }
         writeState();
       }
       /* ההרגלים מתאחדים ולא נדרסים — ראה merge ב-habits.js. הם
@@ -6444,6 +6640,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
         if (add) writeState();
       }
       if (window.EBProg) EBProg.mergeServer(EXTRAS.weighins);
+      if (clearedAt() && !STATE_DIRTY && !STATE_SENDING) queueStateSync();   // הניקוי עוד לא הגיע לשרת — נשלח עכשיו
       feedBot();
       paint();
     } catch (e) {
@@ -6505,7 +6702,7 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     /* מזהה הדיווח: שליחה חוזרת מהתור לא תירשם פעמיים */
     const cid = newCid(); if (entries[0]) entries[0].cid = cid;
     const args = { p_day_index: i, p_day_name: day.name || ('יום ' + (i + 1)),
-                   p_entries: entries, p_feel: FEEL, p_note: (FIN_NOTE[i] || '').trim() || null };
+                   p_entries: entries, p_feel: finOf(i).f || null, p_note: (finOf(i).n || '').trim() || null };
     /* אימון של אתמול שנשלח היום נרשם באתמול */
     const at = LOG_DATE || markedOn(STATE, i);
     let queued = false, refused = null, tried = navigator.onLine !== false;
@@ -6529,9 +6726,8 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
     /* מנקים רק את היום ששודר. מי שסימן מראש תרגילים ביום אחר
        לא אמור לאבד אותם רק כי סיים אימון. */
     Object.keys(STATE).forEach(k => { if (k.indexOf(i + ':') === 0) delete STATE[k]; });
-    writeState(); queueStateSync();
+    clearedNow(i); finSet(i, { n: '', f: '' });
     if (queued) outMerge(); else loadExtras();
-    FEEL = null; delete FIN_NOTE[i];
     const back = LOG_DATE;
     closeCategory(); paint();
     if (sumHtml) showFinish(sumHtml, back); else toast(queued ? 'האימון נשמר בטלפון ויישלח כשתהיה רשת' : 'נשלח למאמן');
@@ -6885,6 +7081,6 @@ html:not([data-theme]) :focus-visible{outline:2px solid var(--or);outline-offset
   });
 })();
 </script>
-<script src="ui-fx.js?v=v322"></script>
+<script src="ui-fx.js?v=v323"></script>
 </body>
 </html>

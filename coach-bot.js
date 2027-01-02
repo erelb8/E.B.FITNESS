@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v322';
+  (window.EB_MOD = window.EB_MOD || {})['bot'] = 'v323';
 
   var LOGS = [], WEIGH = [], PROGRAM = null, GOAL = '', HABITS = null, FOOD = null;
 
@@ -486,6 +486,9 @@
     realDays().forEach(function (d) {
       (d.exercises || []).forEach(function (e) {
         var n = String(e.name || '').trim(), top = topReps(e.reps);
+        /* מכונת סיוע (יותר ק״ג = קל יותר) ותרגיל שהמאמן כתב בו לא לעלות: כמו בכרטיס התרגיל */
+        var W = window.EBWLog;
+        if (W && W.holds && (W.assisted(n) || W.holds(e.note))) return;
         if (n && top && top <= 20) target[n] = top;
       });
     });

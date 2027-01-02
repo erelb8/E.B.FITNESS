@@ -18,7 +18,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['wlog'] = 'v322';
+  (window.EB_MOD = window.EB_MOD || {})['wlog'] = 'v323';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -196,6 +196,122 @@
     return best;
   }
 
+  /* ---------- הצעת משקל לאימון הזה (ינואר 2027) ----------
+     מתאמנת ביקשה "הצעה לאיזה משקל, על בסיס האימון הקודם". הכלל: קודם להגיע
+     לכל החזרות בכל הסטים, ורק אז לעלות מדרגה אחת. null = אין מה להציע, ואז
+     מוצגת רק שורת "בפעם הקודמת". לא מציעים כש:
+     - המאמן כתב משקל במספר: המשקל שלו קובע
+     - זמן, מרחק, "לכשל", כוח מתפרץ ומוביליטי: שם לא עולים לפי חזרות
+     - עברו יותר משלושה שבועות, או שטווח החזרות של הפעם הקודמת אחר לגמרי
+     - הסטים היו במשקלים רחוקים זה מזה (פירמידה): אין "משקל אחד" להשוות אליו
+     - לא הגיעו למינימום החזרות: כמה להוריד זו החלטה של המאמן, לא של נוסחה
+     - נכתב כאב בשבועיים האחרונים, בכל אימון: המאמן החכם כבר אומר "לא ממשיכים
+       דרך כאב", ושורה שמבקשת עוד חזרות באותו משקל סותרת אותו
+     - המאמן כתב בהערה או בשדה המשקל שלא לעלות, כמה לשים, או משקל קל
+     - מכונת סיוע וכל תרגיל "בעזרת": שם יותר ק״ג זה קל יותר, וההצעה הפוכה
+     - משקל גוף, גומייה ו-TRX: מספר שנכתב שם הוא לא עומס שעולים בו מדרגה
+     נבדק על היומנים האמיתיים (220 תרגילים עם משקל קודם) לפני ההעלאה. */
+  var POWER_RE = /מתפרץ|מתפרצ|ניתור|קפיצ|זריק|הטלה|פאוור|קלין|סנאץ|חטיפה|ספרינט|סווינג|power|jump/i;
+  var PAIN_RE = /כאב|כואב|נתפס|פציע|פצוע|נפצע|פגיעה|דלקת|דקיר|נקע|נפיח|נפוח|התנפח|סחרחורת|צריבה|חבלה/;
+  /* הגבול לפני "לא" נחוץ: בלעדיו "מלא כאבים" נקרא "לא כאבים" */
+  var NO_PAIN_RE = /(^|[^א-ת])[ושכ]{0,2}(?:בלי|ללא|אין|לא)\s+(?:שום\s+)?(?:כאב|כואב|פציע)[א-ת]*/g;
+  /* "מונע פציעות" בהערה של תרגיל זה דגש. אצל מתאמן ("הורדתי כדי למנוע כאב") זה תסמין, ולכן רק ב-holds */
+  var PREVENT_RE = /(?:מונע|למנוע|מניעת)[א-ת]*\s+(?:כאב|פציע)[א-ת]*/g;
+  var ASSIST_RE = /סיוע|בעזרת|assist|גרביטרון|גרוויטרון/i;
+  var KG_RE = /\d\s*(?:ק["״'׳”“]{0,2}ג|קילו|kg)/i;
+  /* הערה של המאמן שאומרת לא לעלות. "לא לעלות" ו"להישאר" לבד הם לרוב דגש טכני
+     ("לא לעלות מעל גובה החזה", "עוזר להישאר זקוף"), ולכן נדרשת לידם מילה של משקל */
+  var KG_W = '[בה]?(?:משקל(?!\\s+ה?גוף)|עומס|קילו|ק["״]?ג)';
+  var KG_N = '\\d+(?:[.,]\\d+)?(?![\\d.,]|\\s*(?:שנ|מעלות|חזר|דק|סט|°))';   // "להישאר על 40" כן, "להישאר 2 שניות" לא
+  var HOLD_RE = new RegExp([
+    /* "להוריד את המשקל לאט" זו ירידה איטית, לא הורדת עומס */
+    '(?:תוריד|להוריד|מוריד|הורד|לרדת|תרד|יורד|להפחית|תפחית|להקל|תקל)[א-ת]*\\s+(?:(?:קצת\\s+)?ב?(?:משקל|עומס)(?!\\s+ה?גוף)|(?:קצת\\s+)?את\\s+ה(?:משקל|עומס)(?!\\s+(?:לאט|מהר|בשליט|באיטי|לחזה|לרצפה|למטה|עד\\s+(?:ל|ה)?(?:חזה|רצפה|סוף|ברך))))',
+    '(?:^|[^א-ת])[ושכ]{0,2}(?:לא|בלי|אל|אין)\\s+(?:לעלות|להעלות|תעל[הי]|מעלים|עולים|להוסיף|תוסיפי?|מוסיפים)(?:\\s+[^\\s.,;!]+){0,2}?\\s+(?:' + KG_W + '|' + KG_N + ')',
+    '(?:^|[^א-ת])[ושכ]{0,2}(?:לא|בלי|אל|אין)\\s+(?:לעלות|להעלות|תעל[הי]|מעלים|עולים)(?:\\s+(?:השבוע|עדיין|כרגע|היום|בינתיים|יותר))?\\s*(?:$|[.,;!\\n])',
+    '(?:להישאר|להשאר|תי?שאר|נשאר|לשמור|שומרים)[א-ת]*\\s+(?:על\\s+|עם\\s+|ב-?)?(?:' + KG_W + '|ב?אותו|' + KG_N + ')',
+    'ב?אותו\\s+ה?(?:משקל|עומס)', 'משקל\\s+קבוע', 'משקל(?:ים)?\\s+(?:קל|נמוכ|נמוך)', 'כאב|כואב|פציע'
+  ].join('|'));
+  function hurts(txt) { return PAIN_RE.test(String(txt || '').replace(NO_PAIN_RE, ' ')); }
+  function holds(txt) { return HOLD_RE.test(String(txt || '').replace(NO_PAIN_RE, ' ').replace(PREVENT_RE, ' ')); }
+  function assisted(name) { return ASSIST_RE.test(String(name || '')); }
+  var LIGHT_RE = /קל|נמוך|ריק|גוף|גומי|בלי|ללא/;
+  var NO_KG = { bw: 1, band: 1, trx: 1, water: 1, ball: 1 };
+  function repRange(reps) {
+    var m = String(reps == null ? '' : reps).trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?(?:\s*חזרות)?(?:\s*לכל\s+\S+)?$/);
+    if (!m) return null;
+    var lo = Number(m[1]), hi = Number(m[2] || m[1]);
+    if (lo < 4 || hi < lo || hi > 30) return null;
+    return { lo: lo, hi: hi };
+  }
+  /* כמה זו "מדרגה". 0 = אי אפשר לדעת (במכונה, בכבל ובקטלבל המדרגה שונה ממכשיר
+     למכשיר, ובתרגיל שהמאמן כתב בלי ציוד אין לדעת על מה עובדים), ואז מציעים לעלות מדרגה בלי להמציא מספר שאין על המכשיר */
+  function stepOf(w, equip) {
+    if (equip === 'machine' || equip === 'cable' || equip === 'kb') return 0;
+    if (equip === 'db') return w % 1 ? 2.5 : w < 10 ? 1 : 2;
+    return equip === 'bar' || equip === 'smith' ? 2.5 : 0;
+  }
+  function canSuggest(ex, day) {
+    ex = ex || {};
+    if (/\d/.test(String(ex.weight || '')) || KG_RE.test(String(ex.note || ''))) return null;
+    if (assisted(ex.name)) return null;
+    if (isFlexDay(day) || FLEX_RE.test(String(ex.name || ''))) return null;
+    if (POWER_RE.test(String(ex.name || '')) || POWER_RE.test(String((day || {}).name || ''))) return null;
+    return repRange(ex.reps);
+  }
+  function suggestWeight(logs, ex, day, equip) {
+    var range = canSuggest(ex, day), name = String((ex || {}).name || '').trim();
+    if (!range || !name || (NO_KG[equip] && !/עם משקל|משקול/.test(name))) return null;
+    if (holds(ex.note) || LIGHT_RE.test(String(ex.weight || ''))) return null;
+    if ((logs || []).some(function (l) { var g = dayGap(l.date); return g !== null && g <= 14 && hurts(l.note); })) return null;
+    var dayName = String((day || {}).name || '').trim(), hit = null, last = null;
+    (logs || []).forEach(function (l) {
+      var same = !!dayName && String(l.dayName || l.day_name || '').trim() === dayName, d = String(l.date || '').slice(0, 10);
+      (l.entries || []).forEach(function (e) {
+        if (!e || !e.done || String(e.ex || '').trim() !== name) return;
+        if (!hit || (same && !hit.same) || (same === hit.same && d >= hit.d)) hit = { same: same, d: d, e: e, l: l };
+        if (!last || d > last.d) last = { d: d, l: l };
+      });
+    });
+    if (!hit) return null;
+    var gap = dayGap(hit.d);
+    if (gap === null || gap < 0 || gap > 21 || hurts(hit.l.note)) return null;
+    var roles = setRoles(ex, day);
+    var need = roles ? roles.filter(function (r) { return r === 'work'; }).length : setCount(ex);
+    var log = hit.e.setLog || [], legacy = !log.length;
+    /* סטי החימום יורדים מהחשבון רק כשיש כאלה בתוכנית */
+    var warm = roles && roles[0] !== 'work';
+    var sets = (legacy ? [{ w: hit.e.weight, r: hit.e.reps }] : warm ? log.slice(-need) : log)
+      .map(function (s) { return { w: num(s && s.w), r: num(s && s.r) }; });
+    if (sets.some(function (s) { return s.w === null || s.r === null; })) return null;
+    var top = Math.max.apply(null, sets.map(function (s) { return s.w; }));
+    var low = Math.min.apply(null, sets.map(function (s) { return s.w; }));
+    var reps = Math.min.apply(null, sets.filter(function (s) { return s.w === top; }).map(function (s) { return s.r; }));
+    if (low < top * 0.85 || reps < range.lo - 2) return null;
+    /* "קשה" נבדק גם באימון האחרון של אותו תרגיל ביום אחר, לא רק באימון שממנו לוקחים את המשקל.
+       day מוחזר רק כשיש אימון חדש יותר: אז "בפעם הקודמת" בכרטיס הוא לא האימון הזה */
+    var hard = hit.l.feel === 'קשה' || last.l.feel === 'קשה';
+    var out = function (kind, w, r) { return { kind: kind, w: Math.round(w * 100) / 100, from: top, reps: r || range.hi, day: last.d > hit.d ? dayName || 'היום הזה' : '' }; };
+    var all = legacy || (sets.length >= need && low === top);
+    if (!all) return hard || sets.some(function (s) { return s.r < range.lo; }) ? null : out('sets', top);
+    if (reps < range.hi) return out('reps', top);
+    if (hard) return out('hard', top);
+    var step = stepOf(top, equip);
+    /* במשקולות קלות מדרגה אחת היא קפיצה גדולה (2.5 ← 5 זה כפול): קודם עוד שתי חזרות */
+    if (step > top * 0.25) return reps < range.hi + 2 ? out('more', top, range.hi + 2) : out('notch', top);
+    return step ? out('up', top + step) : out('notch', top);
+  }
+
+  /* ---------- תנועות מתוך טקסט החימום (ינואר 2027) ----------
+     החימום הוא טקסט חופשי. כאן רק מפרקים אותו לשמות אפשריים ("חתול-פרה 8" ←
+     "חתול-פרה"); מי שקורא מחפש כל שם בספרייה, ומציג הדמיה רק בהתאמה מלאה. */
+  function warmParts(txt) {
+    var seen = {};
+    return String(txt || '').replace(/\([^)]*\)/g, ' ').split(/[\n,;:·•■]|\s[-–—]\s|\.\s/).map(function (s) {
+      return s.replace(/^\s*\d+[.)]\s*/, '').replace(/\s\d+.*$/, '').replace(/\s+(בלי משקל|לכל (צד|רגל|יד|כיוון))\s*$/, '')
+        .replace(/[.!]+\s*$/, '').replace(/\s+/g, ' ').trim();
+    }).filter(function (s) { if (s.length < 3 || s.length > 40 || seen[s]) return false; seen[s] = 1; return true; });
+  }
+
   /* ---------- מחשבון פלטות ----------
      כמה לשים בכל צד של המוט כדי להגיע למשקל. מהכבדה לקלה, כמו שמעמיסים.
      left — מה שאי אפשר להרכיב מהפלטות הקיימות (למשל 61 ק״ג על מוט 20). */
@@ -309,6 +425,7 @@
   window.EBWLog = {
     localISO: localISO, dayGap: dayGap,
     suggestDay: suggestDay, setCount: setCount,
+    suggestWeight: suggestWeight, canSuggest: canSuggest, hurts: hurts, holds: holds, assisted: assisted, warmParts: warmParts,
     setRoles: setRoles, rolesLine: rolesLine, isFlexDay: isFlexDay,
     ROLE_LABEL: ROLE_LABEL, SETS_GUIDE: SETS_GUIDE,
     isInfo: isInfo, isReal: isReal, realCount: realCount,

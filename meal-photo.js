@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  (window.EB_MOD = window.EB_MOD || {})['mealPhoto'] = 'v322';
+  (window.EB_MOD = window.EB_MOD || {})['mealPhoto'] = 'v323';
 
   var H = null;            // מה שהדף נותן: url, key, token(), shrink, log, toast, repaint, agreed(), agree()
   var READY = null;        // null = עוד לא נבדק
